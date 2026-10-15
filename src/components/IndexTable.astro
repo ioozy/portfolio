@@ -1,10 +1,12 @@
 ---
 /**
  * 其他作品（spec 6.6；AD 5.7）。三線表：年份｜作品｜類型｜我的角色｜成果｜視角。
- * 不寫「表 1」、不寫件數。嘉義土管放第一列（indexOrder）。
+ * 不寫「表 1」、不寫件數，也不加表題（D-P07）；表的名稱由報讀器才讀得到的 h2 提供。表下加 AD 5.7 的註。
+ * 嘉義土管放第一列（indexOrder）。
  * 連結只放在「作品」那一格，不把 tr 包進連結；有案例頁的列，hover 時底色改成 --paper-2。
  */
 import LensMark from './LensMark.astro';
+import TypeSwatch from './TypeSwatch.astro';
 import { localePath, t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import type { Work } from '~/lib/graph';
@@ -20,7 +22,7 @@ const c = u.index.cols;
 ---
 <section class="index grid" aria-labelledby="index-h">
   <h2 id="index-h" class="vh">{u.index.heading}</h2>
-  <table class="z-main">
+  <table class="z-main" aria-labelledby="index-h">
     <thead class="ff-ui">
       <tr><th scope="col">{c.year}</th><th scope="col">{c.work}</th><th scope="col">{c.type}</th><th scope="col">{c.role}</th><th scope="col">{c.outcome}</th><th scope="col">{c.lens}</th></tr>
     </thead>
@@ -29,7 +31,7 @@ const c = u.index.cols;
         <tr id={`w-${w.id}`} class:list={{ 'has-page': w.data.page }}>
           <td class="year ff-ui">{w.data.period.start.slice(0, 4)}{!w.data.period.verified && !STRICT && u.unverified}</td>
           <th scope="row">{w.data.page ? <a href={localePath(locale, `/work/${w.id}/`)}>{t(w.data.title, locale)}</a> : t(w.data.title, locale)}</th>
-          <td class="type">{u.context[w.data.context]}</td>
+          <td class="type"><TypeSwatch type={w.data.context} />{' '}{u.context[w.data.context]}</td>
           <td class="role">{t(w.data.role, locale)}</td>
           <td class="outcome">{w.data.outcome && t(w.data.outcome, locale)}</td>
           <td class="lens ff-ui"><LensMark lenses={w.data.lenses} {locale} /></td>
@@ -37,6 +39,7 @@ const c = u.index.cols;
       ))}
     </tbody>
   </table>
+  <p class="note z-main">{u.index.note}</p>
 </section>
 
 <style>
@@ -49,6 +52,7 @@ const c = u.index.cols;
   tbody th { font-weight: 600; } /* AD 5.7：作品 黑體 600 */
   td, th { padding-block: 7px; } /* AD 5.7：列與列之間不畫線，只用 14px 的列距分開 */
   tr.has-page:hover { background: var(--paper-2); } /* spec 6.6 */
+  .note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); color: var(--ink-3); }
 
   /* 手機：每列三行（年份・類型・視角／標題／角色——成果），列高 ≥44px（spec 6.6；AD 5.7） */
   @media (max-width: 767px) {

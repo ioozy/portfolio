@@ -58,9 +58,17 @@ const sections = [
   </div>
 </header>
 
+<script>
+  // 點了選單裡的連結就關上選單（D-A30）。沒有 JS 時選單照樣能開，用「關閉」鈕關（spec 5.5）
+  const menu = document.getElementById('site-menu');
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) menu.hidePopover();
+  });
+</script>
+
 <style>
   .masthead { background: var(--paper); }
-  .masthead-row { display: flex; align-items: center; gap: var(--sp-5); min-height: var(--header-h); } /* gap 暫用（Q-19） */
+  .masthead-row { display: flex; align-items: center; gap: var(--gutter); min-height: var(--header-h); } /* 組與組之間＝欄間（D-A24） */
   .masthead-nav { margin-inline-start: auto; }
   .masthead-name { text-decoration: none; }
   .masthead-name .ff-display { font-size: 17px; }                  /* AD 5.1：陳竹筠 明體 B 17px */
@@ -68,11 +76,11 @@ const sections = [
   .masthead-nav ul, .site-menu ul, .site-menu ol { list-style: none; margin: 0; padding: 0; }
   .masthead-nav a { color: var(--ink-2); font-size: var(--fs-ui); text-decoration: none; } /* AD 5.1：黑體 15px ink-2 */
   .masthead-nav a:hover, .masthead-nav a:focus-visible { text-decoration: underline; }
-  .masthead-tools { display: flex; align-items: center; gap: var(--sp-4); } /* gap 暫用（Q-19） */
+  .masthead-tools { display: flex; align-items: center; gap: var(--gap-text); } /* D-A24 */
 
   /* 履歷 PDF：全站唯一的按鈕外觀（AD 5.1）：1px 墨框、直角、黑體 600 14px、高 44px；hover 反白 */
   .button {
-    display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--sp-3); /* 內距暫用（Q-19） */
+    display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--gap-text); /* 內距一個字（D-A24） */
     border: 1px solid var(--ink); font-weight: 600; font-size: 14px; text-decoration: none;
   }
   .button:hover { background: var(--ink); color: var(--paper); }
@@ -88,6 +96,6 @@ const sections = [
   }
   @media (min-width: 768px) {
     .menu-toggle { display: none; }
-    .masthead-nav ul { display: flex; gap: var(--sp-5); } /* 暫用（Q-19） */
+    .masthead-nav ul { display: flex; gap: var(--gap-text); } /* D-A24 */
   }
 </style>

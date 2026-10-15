@@ -75,7 +75,7 @@ const s = dome.stats;
   .dome-interactive:has(input[value='operate']:checked) .readout .operate { display: inline; }
 
   .periods { border: 0; margin: 0; padding: 0; }
-  .periods label { display: grid; grid-template-columns: auto 1fr; column-gap: .5em; align-items: baseline; min-height: 44px; } /* 欄距暫用（Q-19） */
+  .periods label { display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-icon); align-items: baseline; min-height: 44px; } /* D-A24 */
   .periods .key { width: 8px; height: 8px; } /* AD 5.4 視角點 8px */
   .periods .key circle { fill: none; stroke: var(--place); stroke-width: 1; }
   .periods label:has(input:checked) .key circle { fill: var(--place); } /* spec 8.2：前面是實心藍點 */
@@ -92,6 +92,13 @@ const s = dome.stats;
   .bands thead tr { border-top: var(--rule-heavy) solid var(--ink); border-bottom: var(--stroke-aux) solid var(--ink); }
   .bands tfoot tr { border-bottom: var(--rule-heavy) solid var(--ink); }
   .bands td { text-align: end; }
+
+  /* 圖寬（D-A20）：桌面 560、平板 520（AD 5.9）；手機出血到 375px（spec 8.2、P-01），更窄的手機用全寬 */
+  .plot { max-width: 560px; }
+  @media (max-width: 1199px) { .plot { max-width: 520px; } }
+  @media (max-width: 767px) {
+    .plot { width: min(100vw, 375px); max-width: none; margin-inline: calc((100% - min(100vw, 375px)) / 2); }
+  }
 
   /* 桌面：控制項在圖的右側；手機：在圖的上方（spec 8.2）。圖 c3–9（AD 4.6） */
   @media (min-width: 1200px) {

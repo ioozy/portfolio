@@ -1,12 +1,13 @@
 ---
 /**
  * 經歷（spec 6.5）。整區出血、換 --paper-2 底（AD 4.3、5.6）。
- * 骨架階段：先做「手機直式清單」這一版（由新到舊；名稱、類型、期間），所有寬度都用它；
+ * 骨架階段：先做「手機直式清單」這一版（由新到舊；類型圖樣、名稱、期間），所有寬度都用它；
  * 桌面的一層一列 SVG（列高 44px、地表線、類型圖樣、年月尺規）還沒實作（strata 模組）。
  * 讀數：一行純文字，預設停在 2025.08；只有各層本身是連結。
  * 題詞：只在桌面的中文頁直排，用源流明體 B；平板、手機、英文頁一律橫排。
  */
 import Display from './Display.astro';
+import TypeSwatch from './TypeSwatch.astro';
 import { localePath, t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { month, monthRange } from '~/i18n/format';
@@ -26,13 +27,14 @@ const sep = locale === 'zh' ? '、' : ', ';
 ---
 <section id="experience" class="experience" aria-labelledby="experience-h">
   <div class="grid">
+    {/* 標題只給報讀器：這一區以題詞開場（AD 4.3；D-A17） */}
     <h2 id="experience-h" class="vh">{u.experience.heading}</h2>
     <Display as="p" class="epigraph">{t(epigraph, locale)}</Display>
     <p class="readout ff-ui">{u.experience.readout(month(defaultMonth, locale), active.length, active.map((l) => t(l.data.label, locale)).join(sep))}</p>
     <ol class="layers">
       {strata.layers.map((l) => (
         <li data-type={l.data.type} data-highlight={l.data.highlight ? '' : undefined}>
-          <span class="type ff-ui">{u.context[l.data.type]}</span>
+          <span class="type ff-ui"><TypeSwatch type={l.data.type} highlight={l.data.highlight} />{' '}{u.context[l.data.type]}</span>
           <span class="name">{l.link ? <a href={localePath(locale, `/work/${l.link}/`)}>{t(l.data.label, locale)}</a> : t(l.data.label, locale)}</span>
           <span class="period ff-ui">
             {l.spans.length
@@ -50,7 +52,7 @@ const sep = locale === 'zh' ? '、' : ', ';
   .epigraph { font-size: var(--fs-epigraph); line-height: var(--lh-epigraph); letter-spacing: var(--ls-epigraph); }
   .readout { font-size: var(--fs-ui); }
   .layers { list-style: none; padding: 0; }
-  .layers li { display: grid; grid-template-columns: auto 1fr auto; column-gap: 1em; align-items: baseline; min-height: 44px; } /* spec 6.5：列高 44px；欄距暫用（Q-19） */
+  .layers li { display: grid; grid-template-columns: auto 1fr auto; column-gap: var(--gap-text); align-items: baseline; min-height: 44px; } /* spec 6.5：列高 44px；D-A24 */
   .layers .name { font-weight: 600; font-size: var(--fs-ui); } /* AD 5.6 手機：名稱黑體 600 15px */
   .layers .type, .layers .period { font-size: var(--fs-label); color: var(--ink-3); } /* AD 5.6 手機：期間 13px */
   .layers .period .span + .span::before { content: '、'; }

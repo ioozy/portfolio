@@ -11,7 +11,7 @@ role: { zh: 活動組長 } # spec 6.2
 team: { note: { zh: 待補：團隊 } }
 featured: 3
 page: true
-plate: { type: stakeholder-dots } # P-10
+plate: { type: stakeholder-dots, caption: { zh: 待補：各類型件數的出處 } } # P-10；圖說寫出件數與出處（spec 8.4）
 stakeholders: # 計數點陣的資料（P-10）；數字待委託人確認
   - { type: crew, count: 9 } #       spec 6.2 的例子
   - { type: volunteer, count: 21 } # spec 6.2 的例子
@@ -23,6 +23,7 @@ cover:
 locations:
   - { name: { zh: 臺北市文山區 }, city: Taipei, country: TW, precision: district } # AD 4.4「文山區店家」；待確認
 case:
+  roleSummary: { zh: 待補：角色摘要 }
   question: { zh: 待補：問題 }
   approach: { zh: 待補：方法 }
   myPart: [{ zh: 待補：動作 1 }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]

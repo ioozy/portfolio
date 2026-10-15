@@ -75,3 +75,15 @@ test('HTML 只會拿到 x、y、期別', () => {
   const l = layout(rows);
   assert.deepEqual(Object.keys(l.dots[0]).sort(), ['period', 'x', 'y']);
 });
+
+test('所有標籤都在圖框內，手機出血時不會被裁掉（D-A20、D-A21）', () => {
+  const l = layout(rows);
+  for (const r of l.rings) if (r.label) assert.ok(r.label.x >= 0 && r.label.x <= 100 && r.label.y >= 0 && r.label.y <= 100);
+  for (const e of l.extremes) assert.ok(e.label.x >= 0 && e.label.x <= 100 && e.label.y >= 0 && e.label.y <= 100, e.kind);
+  assert.deepEqual([l.samplingLabel.x, l.samplingLabel.y], [100, 100]); // 東南 → 右下角
+});
+
+test('錯開間距以手機 375px、點徑 5px＋1px 為準', () => {
+  assert.equal(GEOMETRY.step, (6 / 375) * 100);
+  assert.equal(layout(rows).maxOffsetDeg, 12.2);
+});

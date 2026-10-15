@@ -16,7 +16,13 @@ const { work, locale } = Astro.props;
 const d = work.data;
 const plate = d.plate;
 const u = ui[locale];
-const sep = locale === 'zh' ? '、' : ', '; // AD 2.7 第 2 點
+// 計數點陣（P-10；D-A29）：每類一組，10 點一列，方便按十位數核對件數；點徑同點圖（6px＋1px）
+const PER_ROW = 10;
+const DOT = 6;
+const STEP = DOT + 1;
+// 她帶領的人（組員、志工）用主視角色實色；其餘（攤位、店家）用 ink-4 空心（AD 3.4 第 3 點、AD 6.1）
+const LED = ['crew', 'volunteer'];
+const lens = d.lenses[0];
 ---
 {plate.type === 'dome-dots' && <DomePlate {locale} />}
 {plate.type === 'work-types' && d.kind === 'professional' && (
@@ -25,14 +31,35 @@ const sep = locale === 'zh' ? '、' : ', '; // AD 2.7 第 2 點
   </ul>
 )}
 {plate.type === 'stakeholder-dots' && (
-  <p class="pending ff-ui">
-    {(d.stakeholders ?? []).map((s) => `${u.stakeholder[s.type]} ${s.count}`).join(sep)}
-    <br />{u.figPending('計數點陣')}
-  </p>
+  <div class="counts ff-ui">
+    {(d.stakeholders ?? []).map((s) => {
+      const rows = Math.ceil(s.count / PER_ROW);
+      const lead = LED.includes(s.type);
+      return (
+        <div class="band">
+          <span class="count-label">{u.stakeholder[s.type]}{' '}<span class="nb">{s.count}</span></span>
+          <svg width={PER_ROW * STEP} height={rows * STEP} aria-hidden="true">
+            {Array.from({ length: s.count }, (_, i) => (
+              <circle class:list={['dot', { led: lead }, lens]} cx={(i % PER_ROW) * STEP + STEP / 2} cy={Math.floor(i / PER_ROW) * STEP + STEP / 2} r={DOT / 2} />
+            ))}
+          </svg>
+        </div>
+      );
+    })}
+  </div>
 )}
 {plate.type === 'timeline' && <p class="pending ff-ui">{u.figPending('時間條')}</p>}
 
 <style>
   .type-list { margin: 0; padding: 0; list-style: none; }
+  .counts { display: flex; flex-wrap: wrap; gap: var(--gap-group) var(--gutter); }
+  .band { display: grid; gap: var(--gap-icon); align-content: start; }
+  .count-label { font-size: var(--fs-label); color: var(--ink-2); } /* AD 6.1：圖內標籤 13px ink-2 */
+  .dot { fill: none; stroke: var(--ink-4); stroke-width: 1px; }
+  .dot.led.story { fill: var(--story); stroke: var(--story); }
+  .dot.led.place { fill: var(--place); stroke: var(--place); }
+  .dot.led.people { fill: var(--people); stroke: var(--people); }
+  @media (max-width: 767px) { .dot { r: 2.5px; } } /* 手機點徑 5px，同點圖 */
+  @media (forced-colors: active) { .dot { stroke: CanvasText; } .dot.led { fill: CanvasText; } }
   .pending { color: var(--ink-3); font-size: var(--fs-small); }
 </style>

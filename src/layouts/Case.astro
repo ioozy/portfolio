@@ -4,7 +4,7 @@
  *  1 作品 No. n／5＋上一件／下一件  2 H1 發現大標  3 作品標題＋類型  4 導言  5 我做的部分（3 個動作）
  *  6 問題  7 方法  8 決策（≤3）  9 發現（含主圖）  10 對投資與開發的意涵  11 限制  12 下一步
  *  13 出處  14 證據  15 下一件
- * 旁注欄放規格列：類型、期間、角色摘要、團隊、工具、地點。手機：規格列移到標題下方，排成兩欄定義表。
+ * 旁注欄放規格列：類型、期間、角色摘要（case.roleSummary，D-P05）、團隊、工具、地點。手機：規格列移到標題下方，排成兩欄定義表。
  * 刻意留白：決策旁的旁注欄不放任何東西；不寫「面試時可以問我」。
  * 圖號只在案例頁使用，每一個都要在內文中被引用（integrity E-INT-16）。
  */
@@ -55,7 +55,7 @@ const figures = c.figures.map((f) => (f === 'dome-dots' ? { f, fig: ++fig, tab: 
     <dl class="spec z-m ff-ui">
       <div><dt>{u.meta.type}</dt><dd>{u.context[d.context]}</dd></div>
       <div><dt>{u.meta.period}</dt><dd><Period period={d.period} {locale} /></dd></div>
-      <div><dt>{u.meta.role}</dt><dd>{t(d.role, locale)}</dd></div>
+      <div><dt>{u.meta.role}</dt><dd>{t(c.roleSummary, locale)}</dd></div>
       <div><dt>{u.meta.team}</dt><dd>{t(d.team.note, locale)}</dd></div>
       {d.tools.length > 0 && (
         <div><dt>{u.meta.tools}</dt><dd>{d.tools.map((ref, i) => <Fragment>{i > 0 && sep}<a href={`${localePath(locale, '/')}#tool-${ref.id}`}>{t(g.toolsById.get(ref.id)!.data.name, locale)}</a></Fragment>)}</dd></div>
@@ -115,7 +115,7 @@ const figures = c.figures.map((f) => (f === 'dome-dots' ? { f, fig: ++fig, tab: 
   .case-title { font-weight: 600; font-size: var(--fs-sub); } /* AD 4.6：作品標題黑體 600 */
   .lede { font-size: var(--fs-lede); line-height: var(--lh-lede); letter-spacing: var(--ls-lede); } /* spec 2.2：系統黑體 */
   .spec { font-size: var(--fs-ui); }
-  .spec div { display: grid; grid-template-columns: max-content 1fr; column-gap: 1em; } /* 手機兩欄定義表（spec 7）；欄距暫用（Q-19） */
+  .spec div { display: grid; grid-template-columns: max-content 1fr; column-gap: var(--gap-text); } /* 手機兩欄定義表（spec 7）；D-A24 */
   .spec dt { color: var(--ink-3); font-size: var(--fs-label); }
   .spec dd { margin: 0; }
   .label { font-family: var(--font-zh-sans); font-weight: 600; font-size: var(--fs-ui); color: var(--ink-2); } /* AD 4.6：小節標籤 黑體 600 15px ink-2 */

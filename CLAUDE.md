@@ -5,7 +5,7 @@
 ## 先讀這些
 - `docs/spec.md`：**唯一的實作依據**（G2 設計規格）。第 17 節是還在等設計決定的項目。
 - `docs/decisions.md`：每個設計決定的理由、提出者、校正者。
-- `docs/pending.md`：骨架階段的待決定（Q）與待補內容（C）；程式裡標「暫用（Q-xx）」的值都對應這份清單。
+- `docs/pending.md`：骨架階段的待決定（Q，已判定，對照 `docs/decisions.md`）與待補內容（C）。
 - 需要細節時才讀：`docs/art-direction.md`（視覺）、`docs/tech-spec.md`（技術）、`docs/research.md`（AI 感特徵與參考案例）、`docs/data-note.md`（大巨蛋資料）、`docs/maintenance.md`（各模組的維護方式）。
 
 ## 工作方式

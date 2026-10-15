@@ -3,7 +3,7 @@
 # 論文仍在期刊版權期間：只放完整引用、她自己的話寫的摘要、她自己重繪的圖（CLAUDE.md）。
 kind: project
 title: { zh: 臺北大巨蛋與周邊房價, en: The Taipei Dome and Nearby Housing Prices } # TS 2.3 範例
-headline: { zh: 停工期成交價｜比復工後低約一成 } # TS 2.3 範例；依 spec §4 改用「｜」斷行、斷行處不放逗號
+headline: { zh: 停工期成交價｜比復工後低約一成, en: Halt-era sales｜about 10% below post-restart prices } # TS 2.3；英文依 D-P06 和中文同樣寫「約一成」
 dek: { zh: 待補：導言 }
 period: { start: 2025-02, end: 2025-12, verified: false } # TS 2.3 範例值，待查證（spec 9.3）
 context: research
@@ -26,6 +26,7 @@ plate:
 locations:
   - { name: { zh: 臺北市信義區, en: "Xinyi, Taipei" }, city: Taipei, country: TW, precision: district }
 case:
+  roleSummary: { zh: 共同作者, en: Co-author } # D-P05：三個動作已寫在「我做的部分」，規格列不重複
   origin: { zh: 課程期末報告 } # spec 7：「起源：課程期末報告」
   question: { zh: 待補：問題 }
   approach: { zh: 待補：方法 }

@@ -6,7 +6,7 @@ title: { zh: 待補：作品標題 }
 headline: { zh: 待補：發現句 }
 dek: { zh: 待補：導言 }
 period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4
-context: internship # 待確認（Q-04）
+context: extracurricular # D-C02
 lenses: [story, people] # TS 10.2：先用 v1 的指派
 role: { zh: 待補：角色 }
 team: { note: { zh: 待補：團隊 } }
@@ -19,6 +19,7 @@ locations:
   - { name: { zh: 溫哥華, en: Vancouver }, city: Vancouver, country: CA, precision: city }
   - { name: { zh: 多倫多, en: Toronto }, city: Toronto, country: CA, precision: city }
 case:
+  roleSummary: { zh: 待補：角色摘要 }
   question: { zh: 待補：問題 }
   approach: { zh: 待補：方法 }
   myPart: [{ zh: 待補：動作 1 }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]

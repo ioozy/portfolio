@@ -1,6 +1,6 @@
 # Chu-Yun Chen — portfolio
 
-陳竹筠的中英雙語作品集（Astro 7.3.8，純靜態，部署到 Vercel）。設計與內容規則見 `CLAUDE.md` 與 `docs/spec.md`；骨架階段還沒決定的事見 `docs/pending.md`。
+陳竹筠的中英雙語作品集（Astro 7.3.8，純靜態，部署到 Vercel）。設計與內容規則見 `CLAUDE.md` 與 `docs/spec.md`；骨架階段的判定見 `docs/decisions.md`，還要提供的內容見 `docs/pending.md`。
 
 ## 指令
 
@@ -67,6 +67,6 @@
 
 ## 骨架階段還沒做的
 
-文氏圖幾何（venn）、地層的桌面 SVG 與年月尺規、工具區的主從式增強（toolkit.ts）、email 複製、中文標題字子集化（cjk-subset）與 Fonts API（需要字型檔）、og 圖（`npm run og`）、View Transitions 與 Speculation Rules、時期效果圖（圖 2）、計數點陣與時間條、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
+文氏圖幾何（venn）、地層的桌面 SVG 與年月尺規、工具區的主從式增強（toolkit.ts）、中文標題字子集化（cjk-subset）與 Fonts API（需要字型檔）、og 圖（`npm run og`）、View Transitions 與 Speculation Rules、時期效果圖（圖 2）、加拿大時間條（等起訖日期）、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
 
 原始資料（含價格欄位）由委託人保管，不放進這個 repo。

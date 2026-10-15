@@ -5,7 +5,7 @@ org: { zh: KPMG, en: KPMG }
 workTypes: # spec §1、8.4
   - { zh: 估價報告書複核 }
   - { zh: 重大交易資料彙整 }
-  - { zh: 顧問案的資料整理與簡報 }
+  - { zh: 顧問案資料整理與簡報 } # 委託人 2026-10-15 刪掉「的」（D-C03）
 title: { zh: KPMG 不動產顧問兼職實習 } # 暫用 spec 6.5 的地層名稱，待確認
 headline: { zh: 待補：發現句 }
 dek: { zh: 待補：導言 }
@@ -27,6 +27,7 @@ cover:
 locations:
   - { name: { zh: 待補：城市 }, city: Taipei, country: TW, precision: city } # 待確認
 case:
+  roleSummary: { zh: 待補：角色摘要 }
   question: { zh: 待補：問題 }
   approach: { zh: 待補：方法 }
   myPart: [{ zh: 待補：動作 1 }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]

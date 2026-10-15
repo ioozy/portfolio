@@ -49,6 +49,7 @@ const zh = {
   index: {
     heading: '其他作品', // AD 4.3
     cols: { year: '年份', work: '作品', type: '類型', role: '我的角色', outcome: '成果', lens: '視角' }, // spec 6.6
+    note: '註：成果欄為公開數據；團隊作品的數字是團隊成果。', // AD 4.4（D-P07）
   },
   tools: {
     heading: '工具',
@@ -66,6 +67,7 @@ const zh = {
     copy: '複製', // spec 6.8
     copied: '已複製',
     resumeLang: '中文',
+    mailLabel: (email: string) => `寄信到 ${email}`,
     version: '版本', // spec 6.8
     updated: '更新日期',
     sources: '資料出處',
@@ -99,7 +101,7 @@ const zh = {
     readout: (label: string, n: number, median: string) => `${label}　${n} 筆，距離中位數 ${median}`, // spec 8.2
     center: '大巨蛋',
     north: '北',
-    sampling: '抽樣範圍 2.5 km（無樣本）', // spec 8.2（P-01）
+    sampling: '抽樣範圍｜2.5 km｜（無樣本）', // spec 8.2（P-01）；「｜」是圖內換行處（D-A21）
     nearest: (d: string) => `最近 ${d}`,
     farthest: (d: string) => `最遠 ${d}`,
     plateLegend: (label: string, n: number, rest: number) => `● ${label} ${n} 筆　○ 其他兩期 ${rest} 筆`, // spec 8.2
@@ -163,7 +165,7 @@ const en: typeof zh = {
     month: 'Choose a month', // spec 6.5
     periodPending: P,
   },
-  index: { heading: P, cols: { year: P, work: P, type: P, role: P, outcome: P, lens: P } },
+  index: { heading: P, cols: { year: P, work: P, type: P, role: P, outcome: P, lens: P }, note: P },
   tools: {
     heading: 'Tools',
     groups: { 're-analysis': P, data: P, design: P, collab: P, marketing: P, 'ai-build': P },
@@ -173,6 +175,7 @@ const en: typeof zh = {
     copy: P,
     copied: P,
     resumeLang: 'English', // AD 4.4
+    mailLabel: (email) => `${P}：${email}`,
     version: P,
     updated: P,
     sources: P,

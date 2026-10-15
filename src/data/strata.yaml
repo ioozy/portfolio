@@ -2,7 +2,7 @@
 - id: acsea
   order: 1
   label: { zh: ACSEA 臺灣節策展見習 }
-  type: internship # 待確認（Q-04）
+  type: extracurricular # D-C02
   link: curating-taiwan-canada
 - id: kpmg
   order: 2
@@ -24,7 +24,7 @@
 - id: job104
   order: 5
   label: { zh: 104（大使 → 領頭羊） }
-  type: internship # 待確認（Q-04）
+  type: internship # D-C02
   link: teen-audience-104
 - id: campus
   order: 6

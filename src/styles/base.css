@@ -21,7 +21,9 @@ body {
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   letter-spacing: var(--ls-body);
+  font-variant-numeric: lining-nums proportional-nums; /* AD 2.6 第 5 點：中文內文用等高數字 */
 }
+:root:lang(en) body { font-variant-numeric: oldstyle-nums proportional-nums; } /* AD 2.6 第 5 點：英文內文用舊式數字 */
 
 :lang(en) { hyphens: auto; }     /* AD 2.7 第 7 點：hyphens 只用在 lang="en" */
 p { text-wrap: pretty; }          /* AD 2.7 第 6 點 */
