@@ -1,0 +1,78 @@
+---
+/**
+ * 大巨蛋 180 筆交易點圖的 SVG 本體（spec 8.2）。首頁靜態版與案例頁互動版共用同一份幾何。
+ * 只輸出計算後的 x、y 與期別（class）；不送出日期、id、價格。
+ * 兩層：底層 180 個空心點；上層 180 個實心點，由外層的 CSS 決定哪一期顯示（SVG 不能用 CSS 改疊放順序）。
+ */
+import type { Layout } from '~/lib/dome';
+import { pointAt, GEOMETRY } from '~/lib/dome';
+import { km, meters } from '~/i18n/format';
+import { ui } from '~/i18n/ui';
+import type { Locale } from '~/i18n/locale';
+
+interface Props {
+  layout: Layout;
+  locale: Locale;
+  /** 有值：role="img" 並指向文字摘要；沒有值：aria-hidden（首頁卡片） */
+  labelledby?: string;
+}
+const { layout: L, locale, labelledby } = Astro.props;
+const u = ui[locale].dome;
+const c = L.center;
+const outer = L.rings[L.rings.length - 1].r;
+const r = GEOMETRY.dot / 2;
+const sq = GEOMETRY.centerMark;
+const ringLabels = L.rings.map((ring) => ({ ...pointAt(L, ring.r, L.labelBearing), text: ring.dashed ? u.sampling : km(ring.m) }));
+const a11y = labelledby ? { role: 'img' as const, 'aria-labelledby': labelledby } : { 'aria-hidden': 'true' as const };
+---
+<svg class="dome-svg" viewBox={`0 0 ${L.size} ${L.size}`} {...a11y}>
+  <g class="rings">
+    {L.rings.map((ring) => <circle cx={c} cy={c} r={ring.r} class:list={['ring', { dashed: ring.dashed }]} />)}
+  </g>
+  <g class="north">
+    <line x1={c} y1={c - outer} x2={c} y2={c - outer - GEOMETRY.northTick} />
+    <text x={c} y={c - outer - GEOMETRY.northTick} text-anchor="middle">{u.north}</text>
+  </g>
+  <g class="center">
+    <rect x={c - sq / 2} y={c - sq / 2} width={sq} height={sq} />
+    <text x={c + sq} y={c} dominant-baseline="middle">{u.center}</text>
+  </g>
+  <g class="base">
+    {L.dots.map((d) => <circle cx={d.x} cy={d.y} r={r} />)}
+    {L.stacks.map((s) => <circle cx={s.x} cy={s.y} r={r} />)}
+  </g>
+  <g class="top">
+    {L.dots.map((d) => <circle cx={d.x} cy={d.y} r={r} class={d.period} />)}
+    {L.stacks.map((s) => <circle cx={s.x} cy={s.y} r={r} class={s.periods.join(' ')} />)}
+  </g>
+  <g class="stack-labels">
+    {L.stacks.map((s) => <text x={s.x + r * 2} y={s.y} dominant-baseline="middle">×{s.n}</text>)}
+  </g>
+  <g class="labels">
+    {ringLabels.map((l) => <text x={l.x} y={l.y}>{l.text}</text>)}
+    {L.extremes.map((e) => (
+      <Fragment>
+        <line class="leader" x1={e.x} y1={e.y} x2={e.lx} y2={e.ly} />
+        <text x={e.lx} y={e.ly}>{e.kind === 'nearest' ? u.nearest(meters(e.dist_m)) : u.farthest(meters(e.dist_m))}</text>
+      </Fragment>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .dome-svg { display: block; width: 100%; height: auto; overflow: visible; } /* overflow：外圈標籤的邊距待決定（Q-08） */
+  .ring, .north line, .leader { fill: none; stroke: var(--ink-4); stroke-width: 1px; vector-effect: non-scaling-stroke; } /* spec 8.2、AD 5.9：1px ink-4 */
+  .ring.dashed { stroke-dasharray: 4 2; } /* AD 5.9：4px 線、2px 空 */
+  .center rect { fill: none; stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; } /* spec 8.2：空心方形 */
+  .base circle { fill: none; stroke: var(--ink-4); stroke-width: 1px; vector-effect: non-scaling-stroke; } /* AD 5.9 */
+  .top circle {
+    fill: var(--place); stroke: var(--paper); stroke-width: .6; /* spec 8.2：加紙色描邊；寬度沿用 TS 4.1 的 0.6 單位 */
+    opacity: 0; transition: opacity var(--dur-state) var(--ease-out); /* spec 8.2：切換時填色用 --dur-state */
+  }
+  text { font-family: var(--font-ui); font-size: 13px; fill: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; } /* AD 6.1 */
+  @media (forced-colors: active) {
+    .ring, .north line, .leader, .center rect, .base circle { stroke: CanvasText; }
+    .top circle { fill: CanvasText; stroke: Canvas; }
+    text { fill: CanvasText; }
+  }
+</style>

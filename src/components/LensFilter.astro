@@ -1,0 +1,63 @@
+---
+/**
+ * 視角篩選（spec 6.4）。多選、取聯集，不可能篩出 0 件；只影響精選作品，Index 不連動。
+ * - 桌面：在 M 欄，跟著作品區黏住；平板：在作品區開頭；手機：收在預設摺疊的 <details>「依視角篩選」裡。
+ * - 沒有 JS：顯示全部作品與靜態文氏圖，按鈕隱藏（由 lens.ts 移除 hidden）。
+ * - 文氏圖（三圓、面積對應件數、空交集不接觸）還沒實作；退路開關 venn: 'off' 就是目前的樣子。
+ */
+import { ui } from '~/i18n/ui';
+import type { Locale } from '~/i18n/locale';
+import { LENSES, type LensId } from '~/lib/graph';
+
+interface Props {
+  locale: Locale;
+  counts: Record<LensId, number>;
+  total: number;
+  class?: string;
+}
+const { locale, counts, total, class: cls } = Astro.props;
+const u = ui[locale];
+const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
+---
+<div class:list={['lens-filter', cls]} data-lens-filter data-status={u.work.status} data-status-all={fill(u.work.statusAll, { total })} data-or={u.work.or}>
+  <details class="lens-panel" hidden data-js-only>
+    <summary class="ff-ui">{u.work.filter}</summary>
+    <div class="lens-buttons ff-ui" role="group" aria-label={u.work.filter}>
+      {LENSES.filter((l) => counts[l] > 0).map((l) => (
+        <button type="button" data-lens={l} data-name={u.lens[l].name} aria-pressed="false">
+          <svg class="key" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3.5" class={l} /></svg>
+          <span class="name">{u.lens[l].name}　<span class="count">{counts[l]}</span></span>
+          <span class="sub">{u.lens[l].sub}</span>
+        </button>
+      ))}
+      <button type="button" data-lens-reset><span class="name">{u.work.all}　<span class="count">{total}</span></span></button>
+    </div>
+    <p role="status" class="vh" data-lens-status></p>
+  </details>
+</div>
+
+<script>
+  import '~/scripts/lens.ts';
+</script>
+
+<style>
+  /* AD 5.5：兩行（名稱＋件數／副標）；選取時 2px 墨色底線、前面實心色點；高度 ≥44px；色點旁一定附文字 */
+  .lens-buttons button {
+    display: grid; grid-template-columns: auto 1fr; column-gap: .5em; align-items: baseline; /* 欄距暫用（Q-19） */
+    min-height: 44px; font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: start;
+  }
+  .key { width: 8px; height: 8px; }
+  .key circle { stroke-width: 1; fill: none; }
+  .key .place { stroke: var(--place); } .key .people { stroke: var(--people); } .key .story { stroke: var(--story); }
+  [aria-pressed='true'] .key .place { fill: var(--place); }
+  [aria-pressed='true'] .key .people { fill: var(--people); }
+  [aria-pressed='true'] .key .story { fill: var(--story); }
+  [aria-pressed='true'] .name { border-bottom: 2px solid var(--ink); }
+  .count { font-family: var(--font-latin-sans); font-variant-numeric: tabular-nums; }
+  .sub { grid-column: 2; font-size: var(--fs-label); color: var(--ink-2); }
+  [data-lens-reset] .name { grid-column: 2; }
+  /* 平板以上不摺疊：lens.ts 在 ≥768 時打開 details，這裡藏起 summary */
+  @media (min-width: 768px) { summary { display: none; } }
+  /* 桌面：M 欄，跟著作品區黏住（spec 6.4） */
+  @media (min-width: 1200px) { .lens-filter { position: sticky; top: 0; align-self: start; } }
+</style>

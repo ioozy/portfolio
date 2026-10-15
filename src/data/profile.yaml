@@ -1,0 +1,20 @@
+# Now 列、首屏、聯絡方式（M3、M4）。身分改變時只改這裡，不改版型。
+# 「待補」與 example.invalid 都是佔位；正式版 build 會擋下（E-INT-01、E-INT-07）。
+- id: me
+  name: { zh: 陳竹筠, en: Chu-Yun Chen }
+  claim: { zh: 待補：主張句 }
+  status:
+    kind: seeking
+    availableFrom: 2027-09 # CLAUDE.md、spec §1
+    seeking: { zh: 不動產估價／顧問／研究 Analyst } # spec §1
+  graduation: 2027-07 # spec §1
+  languages: { zh: 待補：語言 }
+  epigraph: { zh: 待補：題詞（她的提問） }
+  reviewedAt: "2026-10-15" # 待確認：這是她確認內容的日期
+  boreholeDefault: 2025-08 # spec 6.5
+  email: pending@example.invalid # 待補：長期用的個人信箱（不可以是學校信箱）
+  linkedin: https://example.invalid/linkedin # 待補
+  resume:
+    zh: /files/chu-yun-chen-resume-zh.pdf # 公開版：沒有電話、身分證、地址（spec 14）
+    en: /files/chu-yun-chen-resume-en.pdf
+    updated: "2026-10-15" # 待補：放入 PDF 後改成 PDF 的日期

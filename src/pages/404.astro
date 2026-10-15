@@ -1,0 +1,43 @@
+---
+/**
+ * 404（spec 6.9；AD 5.11）：「404」＋「查無此地號」，只有一行。下方連到首頁、履歷 PDF、5 件作品。
+ * 中英並列在同一頁（TS 3.1）。
+ */
+import '~/styles/tokens.css';
+import '~/styles/base.css';
+import Display from '~/components/Display.astro';
+import { graph } from '~/lib/graph';
+import { ui } from '~/i18n/ui';
+import { localePath, t, LOCALES, htmlLang, inlineLang } from '~/i18n/locale';
+
+const g = await graph();
+---
+<!doctype html>
+<html lang={htmlLang.zh}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>404｜{g.profile.name.zh}</title>
+  </head>
+  <body>
+    <main class="wrap">
+      {LOCALES.map((l) => (
+        <section lang={inlineLang[l]}>
+          <h1><span class="code">404</span>{' '}<Display class="title">{ui[l].notFound.title}</Display></h1>
+          <p>{ui[l].notFound.note}</p>
+          <ul>
+            <li><a href={localePath(l, '/')}>{ui[l].notFound.home}</a></li>
+            <li><a href={g.profile.resume[l]}>{ui[l].resume}</a></li>
+            {g.featured.map((w) => <li><a href={localePath(l, `/work/${w.id}/`)}>No. {w.data.featured}{' '}{t(w.data.title, l)}</a></li>)}
+          </ul>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>
+
+<style>
+  .code { font-family: var(--font-latin-serif); font-weight: 600; font-size: 52px; } /* AD 5.11 */
+  .title { font-size: var(--fs-finding); } /* AD 2.4：404 大標 */
+</style>

@@ -1,0 +1,27 @@
+---
+/**
+ * 首頁 No.1 卡片的靜態點圖（spec 8.2「首頁靜態版」）。
+ * 同一份幾何，固定停工期，沒有控制項，不寫圖號；整張圖包在卡片連結裡，aria-hidden。
+ */
+import DomeSvg from './DomeSvg.astro';
+import { graph } from '~/lib/graph';
+import { t, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { dome } = await graph();
+const halt = dome.stats.periods.find((p) => p.id === 'halt')!;
+const label = t(dome.study.periods.find((p) => p.id === 'halt')!.label, locale);
+---
+<div class="dome dome-static" aria-hidden="true">
+  <DomeSvg layout={dome.layout} {locale} />
+  <p class="legend ff-ui">{ui[locale].dome.plateLegend(label, halt.n, dome.stats.total - halt.n)}</p>
+</div>
+
+<style>
+  .dome-static :global(.top .halt) { opacity: 1; }
+  .legend { font-size: var(--fs-small); color: var(--ink-2); } /* AD 7-4：圖說 14px ink-2 */
+</style>

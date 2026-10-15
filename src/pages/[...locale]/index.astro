@@ -1,0 +1,51 @@
+---
+/**
+ * 首頁（spec §6）。順序：封面 → 作品 → 經歷 → 其他作品 → 工具 → 頁尾。
+ * 沒有通用的 <Section> 元件：每個區塊各自寫結構（TS 1.3；N3）。
+ */
+import Base from '~/layouts/Base.astro';
+import Cover from '~/components/Cover.astro';
+import LensFilter from '~/components/LensFilter.astro';
+import WorkCard from '~/components/WorkCard.astro';
+import Strata from '~/components/Strata.astro';
+import IndexTable from '~/components/IndexTable.astro';
+import Toolkit from '~/components/Toolkit.astro';
+import { graph } from '~/lib/graph';
+import { nowItems } from '~/lib/now';
+import { LOCALES, paramOf, t, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+import { plain } from '~/lib/text';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale: paramOf(locale) }, props: { locale } }));
+}
+
+const { locale } = Astro.props as { locale: Locale };
+const g = await graph();
+const p = g.profile;
+const u = ui[locale];
+---
+<Base {locale} path="/" title={t(p.name, locale)} description={plain(t(p.claim, locale))}>
+  <Cover {locale} name={p.name} claim={p.claim} now={nowItems(p, g.roles, g.asOf, locale)} leads={g.featured.filter((w) => w.data.cover)} />
+
+  <section id="work" class="works grid" aria-labelledby="work-h">
+    <h2 id="work-h" class="z-main">{u.work.heading}</h2>
+    <LensFilter class="z-m" {locale} counts={g.lensCount} total={g.featured.length} />
+    <div class="cards z-main">
+      {g.featured.map((work) => <WorkCard {work} {locale} />)}
+    </div>
+  </section>
+
+  <Strata {locale} strata={g.strata} epigraph={p.epigraph} defaultMonth={p.boreholeDefault} />
+  <IndexTable {locale} works={g.index} />
+  <Toolkit {locale} groups={g.toolGroups} usesByTool={g.usesByTool} />
+</Base>
+
+<style>
+  .works { margin-top: calc(var(--gap-work) * var(--row)); } /* AD 4.3 */
+  .cards > :global(* + *) { margin-top: calc(2 * var(--row)); } /* 卡片之間的距離暫用（Q-10） */
+  @media (min-width: 1200px) {
+    .cards { display: grid; grid-template-columns: subgrid; }
+    .cards > :global(*) { grid-column: 1 / -1; }
+  }
+</style>
