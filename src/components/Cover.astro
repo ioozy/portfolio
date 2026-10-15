@@ -1,0 +1,103 @@
+---
+/**
+ * 封面（第一屏，spec 6.2；AD 4.4、4.5、5.2、5.3）。不放圖、沒有按鈕組、沒有動畫。
+ * 署名：中文頁「陳竹筠　Chu-Yun Chen」；英文頁「Chu-Yun Chen」放在主張句上方，用 --fs-name。
+ * Now 定義表：欄名 13px ink-3，值 15px ink；資料來自 profile。
+ * 封面導讀 3 條：一整列連結；三列直排疊放；數字不跳動。
+ */
+import Display from './Display.astro';
+import Lines from './Lines.astro';
+import { t, inlineLang, type Locale } from '~/i18n/locale';
+import type { NowItem } from '~/lib/now';
+import type { Work } from '~/lib/graph';
+
+interface Props {
+  locale: Locale;
+  name: { zh: string; en?: string };
+  claim: { zh: string; en?: string };
+  now: NowItem[];
+  leads: Work[];
+}
+const { locale, name, claim, now, leads } = Astro.props;
+
+/** 「1 篇」→ 數字「1」＋單位「篇」（單位比數字細，AD 5.3） */
+function split(fig: string): [string, string] {
+  const m = fig.match(/^([\d.,–\-]+)\s*(.*)$/);
+  return m ? [m[1], m[2]] : ['', fig];
+}
+---
+<section class="cover grid" aria-labelledby="claim">
+  {locale === 'en' && (
+    <p class="byline z-t"><span class="name-en">{name.en}</span>{' '}<Display class="name-sub" lang={inlineLang.zh}>{name.zh}</Display></p>
+  )}
+  <Display as="h1" id="claim" class="claim z-t"><Lines text={t(claim, locale)} {locale} /></Display>
+  {locale === 'zh' && (
+    <p class="byline z-t"><Display>{name.zh}</Display>{'　'}<span class="name-en" lang={inlineLang.en}>{name.en}</span></p>
+  )}
+  <dl class="now">
+    {now.map((i) => (
+      <div>
+        <dt>{i.label}</dt>
+        <dd>{i.value}{i.note && <Fragment><br />{i.note}</Fragment>}</dd>
+      </div>
+    ))}
+  </dl>
+  <ol class="leads z-main">
+    {leads.map((w) => {
+      const c = w.data.cover!;
+      const [num, unit] = split(t(c.figure, locale));
+      return (
+        <li>
+          <a href={`#w-${w.id}`}>
+            <span class="lead-fig nb">{num && <span class="num">{num}</span>}{num && unit && ' '}{unit && <span class="unit">{unit}</span>}</span>
+            <span class="lead-text">
+              <span class="lead-role">{t(c.role, locale)}</span>
+              {c.note && <span class="lead-note">{t(c.note, locale)}</span>}
+            </span>
+            <span class="lead-no">No. {w.data.featured} →</span>
+          </a>
+        </li>
+      );
+    })}
+  </ol>
+</section>
+
+<style>
+  .claim { font-size: var(--fs-claim); line-height: var(--lh-claim); letter-spacing: var(--ls-claim); } /* AD 2.4、2.5 */
+  .byline { font-size: var(--fs-name); } /* spec 6.2 */
+  .byline .name-en { font-family: var(--font-latin-serif); font-weight: 600; }
+
+  /* Now 定義表（spec 6.2）：欄名 13px ink-3，值 15px ink */
+  .now { font-family: var(--font-ui); }
+  .now dt { font-size: var(--fs-label); color: var(--ink-3); line-height: var(--lh-label); letter-spacing: var(--ls-label); }
+  .now dd { margin: 0; font-size: var(--fs-ui); color: var(--ink); line-height: var(--lh-ui); }
+
+  /* 封面導讀（AD 5.3）：最上方 1px 墨線，列與列之間 1px --line。字級待決定（Q-06） */
+  .leads { list-style: none; padding: 0; border-top: var(--rule) solid var(--ink); }
+  .leads li + li { border-top: var(--rule) solid var(--line); }
+  .leads a { display: grid; text-decoration: none; }
+  .leads .num { font-family: var(--font-latin-serif); font-weight: 600; font-variant-numeric: lining-nums; } /* AD 5.3 */
+  .leads .unit { font-weight: 400; } /* AD 5.3：單位比數字細 */
+  .lead-role { display: block; font-weight: 600; } /* AD 5.3：黑體 600 */
+  .lead-note { display: block; font-size: var(--fs-small); color: var(--ink-2); } /* AD 5.3：14px ink-2 */
+  .lead-no { font-family: var(--font-latin-serif); font-size: 14px; } /* AD 5.3 */
+  .leads a:hover .lead-role, .leads a:focus-visible .lead-role { text-decoration: underline 2px; } /* AD 5.3 */
+
+  /* 手機：數字和「No. n →」同一行，角色在下一行（AD 5.3）。平板暫用同一排法（Q-12） */
+  @media (max-width: 1199px) {
+    .leads a { grid-template-columns: 1fr auto; }
+    .lead-no { grid-column: 2; grid-row: 1; }
+    .lead-text { grid-column: 1 / -1; }
+  }
+  @media (min-width: 768px) {
+    .now div { display: grid; grid-template-columns: max-content 1fr; column-gap: 1em; } /* 欄距暫用（Q-19） */
+  }
+  /* 桌面：主張句 T 欄（c3–8），規格表 c9–12，導讀 主欄（AD 4.4）；欄寬 數字 c3–5、文字 c6–11、No. c12 */
+  @media (min-width: 1200px) {
+    .now { grid-column: 9 / -1; grid-row: 1 / span 2; align-self: end; }
+    .leads a { grid-template-columns: repeat(10, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .lead-fig { grid-column: 1 / 4; }
+    .lead-text { grid-column: 4 / 10; }
+    .lead-no { grid-column: 10 / -1; justify-self: end; }
+  }
+</style>

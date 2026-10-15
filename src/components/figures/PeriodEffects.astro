@@ -1,0 +1,24 @@
+---
+/**
+ * 大巨蛋 圖 2：時期效果（spec 8.3，只放在案例頁，旁邊附完整引用）。還沒實作，先放圖號與待補。
+ * 要點：真實時間軸的階梯圖；計畫期、停工期 --place 2px；參照期 --ink-3 虛線「參照期（定義為 0）」；
+ * 零線貫穿；縱軸只標 0、−5%、−10%、−15%；不畫垂直連接線；沒有標準誤就不畫信賴區間。
+ */
+import { ui } from '~/i18n/ui';
+import type { Locale } from '~/i18n/locale';
+
+interface Props {
+  locale: Locale;
+  figNo: number;
+}
+const { locale, figNo } = Astro.props;
+const u = ui[locale];
+---
+<figure class="period-effects">
+  <figcaption><span class="no">{u.fig(figNo)}</span>{'　'}{u.figPending(locale === 'zh' ? '時期效果' : 'period effects')}</figcaption>
+</figure>
+
+<style>
+  figcaption { font-size: var(--fs-small); color: var(--ink-3); }
+  .no { font-weight: 600; color: var(--ink); }
+</style>

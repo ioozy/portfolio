@@ -1,0 +1,14 @@
+# 大巨蛋研究的期別與時期效果（spec 8.2、8.3）。不放道路服務水準（spec 8.3）。
+- id: study
+  samplingRadius_m: 2500
+  sampling: { zh: 待補：一句話說明抽樣範圍 2.5 km、樣本集中在 1.25 km 內 }
+  periods:
+    - { id: plan, label: { zh: 計畫期 }, expectedN: 45 }
+    - { id: halt, label: { zh: 停工期 }, expectedN: 63 }
+    - { id: operate, label: { zh: 復工至營運期 }, reference: true, expectedN: 72 }
+  # 論文報告值（TS 2.2）。性質（係數×100 或已換算）與顯著性待委託人確認（spec §17 #3）
+  effects:
+    - { period: plan, reported: -10.23, sig: tbc }
+    - { period: halt, reported: -11.43, sig: tbc }
+    - { period: operate, reported: 0, sig: ref }
+  reportedAs: tbc

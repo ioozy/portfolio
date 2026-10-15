@@ -1,0 +1,16 @@
+---
+/**
+ * 語言切換：一般的 <a>，停在同一頁的另一種語言（spec 5.3；TS 3.5）。
+ * 中文頁顯示「English」，英文頁顯示「中文」。切換時保留 query 與 hash（src/scripts/lang.ts），不做轉場。
+ */
+import { localePath, other, hreflang, inlineLang, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  path: string;
+}
+const { locale, path } = Astro.props;
+const to = other(locale);
+---
+<a href={localePath(to, path)} hreflang={hreflang[to]} lang={inlineLang[to]} data-lang-switch>{ui[locale].langSwitch}</a>

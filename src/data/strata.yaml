@@ -1,0 +1,32 @@
+# 經歷地層：6 層，由新到舊（spec 6.5）。highlight 只給 kpmg、dome（spec 9.2）。
+- id: acsea
+  order: 1
+  label: { zh: ACSEA 臺灣節策展見習 }
+  type: internship # 待確認（Q-04）
+  link: curating-taiwan-canada
+- id: kpmg
+  order: 2
+  label: { zh: KPMG 不動產顧問兼職實習 }
+  type: internship
+  highlight: true
+  link: kpmg-advisory
+- id: dome
+  order: 3
+  label: { zh: 大巨蛋房價研究 }
+  type: research
+  highlight: true
+  link: taipei-dome
+- id: yushan
+  order: 4
+  label: { zh: 雨山祭（組員 → 組長） }
+  type: extracurricular
+  link: yushan-2025
+- id: job104
+  order: 5
+  label: { zh: 104（大使 → 領頭羊） }
+  type: internship # 待確認（Q-04）
+  link: teen-audience-104
+- id: campus
+  order: 6
+  label: { zh: 校內社團與活動 } # 含 GDSC（spec 6.5）
+  type: extracurricular

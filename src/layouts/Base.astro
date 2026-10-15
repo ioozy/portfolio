@@ -1,0 +1,42 @@
+---
+/**
+ * 全站外框：head、跳到主要內容、頂列、main、頁尾（TS 7：地標 header／nav／main／footer）。
+ * View Transitions 的 inline script 與 Speculation Rules（spec 11）還沒接上。
+ */
+import '~/styles/tokens.css';
+import '~/styles/base.css';
+import Head from '~/components/Head.astro';
+import Masthead from '~/components/Masthead.astro';
+import Footer from '~/components/Footer.astro';
+import { graph } from '~/lib/graph';
+import { htmlLang, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  title: string;
+  description: string;
+  isCase?: boolean;
+}
+const { locale, path, title, description, isCase } = Astro.props;
+const g = await graph();
+const p = g.profile;
+---
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <Head {locale} {path} {title} {description} {isCase} person={p} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui[locale].skip}</a>
+    <Masthead {locale} {path} name={p.name} resume={p.resume[locale]} featured={g.featured} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer {locale} profile={p} resumeKB={g.resumeKB} year={g.asOf.slice(0, 4)} />
+    <script>
+      import '~/scripts/lang.ts';
+    </script>
+  </body>
+</html>

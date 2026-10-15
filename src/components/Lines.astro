@@ -1,0 +1,16 @@
+---
+/**
+ * 依「｜」斷行（spec §4、P-13）。斷行處不放逗號；報讀器另外讀一個隱藏的逗號。
+ */
+import { lines } from '~/lib/text';
+import type { Locale } from '~/i18n/locale';
+
+interface Props {
+  text: string;
+  locale: Locale;
+}
+const { text, locale } = Astro.props;
+const parts = lines(text);
+const comma = (p: string) => (locale === 'zh' ? '，' : /[,:;.]$/.test(p) ? ' ' : ', ');
+---
+{parts.map((p, i) => (i < parts.length - 1 ? <Fragment>{p}<span class="vh">{comma(p)}</span><br /></Fragment> : p))}

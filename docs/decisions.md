@@ -64,3 +64,12 @@ B01–B17 見章程 1.5 節。狀態：鎖定，只有委託人能推翻。
 | D-T13 | 動態 | 一條 easing `cubic-bezier(.2,.7,.2,1)` | §2.7 | 鎖定 | K17、P-11 |
 | D-T14 | 標題斷行 | 用「｜」標記；`<title>` 與 og 文字去掉這個標記 | §4 | 鎖定 | P-13 |
 | D-T15 | 網站分析 | Vercel Web Analytics，只在正式版載入，不用 cookie | §14 | 鎖定 | X20、P-14 |
+
+## 實作提案（骨架，待委託人確認）
+| 編號 | 主題 | 現行內容 | 05 | 狀態 | 依據 |
+|---|---|---|---|---|---|
+| D-T16 | 內容模型的補充欄位 | 封面導讀加 `cover.note`（說明欄）；Index 加 `outcome`（成果欄）與 `indexOrder`（嘉義土管放第一列）；`profile.epigraph`（題詞）；`strata` 加 `order` 與 `type`（類型圖樣）；`roles.term`（「2027 春」）；`Case.origin`（「起源：課程期末報告」）；卡片圖改為 dome-dots／work-types／stakeholder-dots／timeline／type-only；`stakeholders.type` 列舉 crew／volunteer／stall／shop，`venue.type` 列舉 campus-open-space／street／exhibition-hall | §6.2、§6.5、§6.6、§7、§8.4、§9.2 | 提案 | 這些欄位在 05 有顯示位置，但 TS 2.2 的 schema 沒有對應欄位；列舉值依 §9.2 由 CDev 定。Claude Code 建骨架時提出，2026-10-15 |
+| D-T17 | 團隊人數改為選填，正式版必填 | `team.size` 在 schema 選填；正式版缺值由 integrity 擋下（E-INT-04），和 `en` 的處理一致 | §9.1 | 提案 | 多數作品的人數還不知道；不填假數字（TS 2.1 第 5 點）。Claude Code 提出，2026-10-15 |
+| D-T18 | 誠信檢查分級 | 「第一作者」與「+」在任何模式都讓 build 失敗；其餘只在正式版失敗、預覽版警告 | §9.2、§9.4 | 提案 | 05 對這兩項寫「就讓 build 失敗」，沒有區分模式；CLAUDE.md 列為必須遵守。Claude Code 提出，2026-10-15 |
+| D-T19 | 開發期依賴加 `@types/node` | 鎖定 22.20.5 | §1.4（TS） | 提案 | build 期程式用到 `node:fs` 與 `process`，`astro check` 需要型別；不進瀏覽器。Claude Code 提出，2026-10-15 |
+

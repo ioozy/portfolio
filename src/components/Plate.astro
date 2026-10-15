@@ -1,0 +1,38 @@
+---
+/**
+ * 卡片上的圖（spec 8.4）。每件作品的圖由自己的資料產生；沒有可畫的資料時用 type-only（純排版），不放佔位插畫。
+ * 骨架階段：大巨蛋已完成；KPMG 是文字圖（本來就是表）；計數點陣與時間條的排法待決定，先以文字列出資料。
+ */
+import DomePlate from './figures/DomePlate.astro';
+import type { Work } from '~/lib/graph';
+import { t, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  work: Work;
+  locale: Locale;
+}
+const { work, locale } = Astro.props;
+const d = work.data;
+const plate = d.plate;
+const u = ui[locale];
+const sep = locale === 'zh' ? '、' : ', '; // AD 2.7 第 2 點
+---
+{plate.type === 'dome-dots' && <DomePlate {locale} />}
+{plate.type === 'work-types' && d.kind === 'professional' && (
+  <ul class="type-list">
+    {d.workTypes.map((w) => <li>{t(w, locale)}</li>)}
+  </ul>
+)}
+{plate.type === 'stakeholder-dots' && (
+  <p class="pending ff-ui">
+    {(d.stakeholders ?? []).map((s) => `${u.stakeholder[s.type]} ${s.count}`).join(sep)}
+    <br />{u.figPending('計數點陣')}
+  </p>
+)}
+{plate.type === 'timeline' && <p class="pending ff-ui">{u.figPending('時間條')}</p>}
+
+<style>
+  .type-list { margin: 0; padding: 0; list-style: none; }
+  .pending { color: var(--ink-3); font-size: var(--fs-small); }
+</style>

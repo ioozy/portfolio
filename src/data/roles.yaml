@@ -1,0 +1,27 @@
+# 經歷（地層與 Now 列的資料來源）。
+# 只放期間有依據的角色；雨山祭、104、校內社團的角色等委託人提供起訖月份後再加（docs/pending.md）。
+# title 要和 LinkedIn、履歷逐字一致（A13），目前是規格裡的寫法，待委託人確認。
+- id: kpmg
+  org: { zh: KPMG, en: KPMG }
+  title: { zh: 不動產顧問兼職實習 }
+  type: internship
+  period: { start: 2025-07, end: 2026-06, verified: true } # CLAUDE.md、spec §1
+  stratum: kpmg
+- id: dome-research
+  org: { zh: 待補：研究單位 }
+  title: { zh: 共同作者 } # D-C01
+  type: research
+  period: { start: 2025-02, end: 2025-12, verified: false } # TS 2.3 範例值，待查證
+  stratum: dome
+- id: acsea
+  org: { zh: ACSEA }
+  title: { zh: 臺灣節策展見習 }
+  type: internship # 待確認：「見習」屬於四類中的哪一類（Q-04）
+  period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07–09
+  stratum: acsea
+- id: utrecht
+  org: { zh: 烏特勒支大學, en: Utrecht University }
+  title: { zh: 交換學生 }
+  type: exchange # 不進地層，只出現在 Now 列（TS 2.5）
+  term: { zh: 2027 春 } # spec 6.2
+  period: { start: 2027-02, end: 2027-07, verified: false } # 待查證：交換起訖月份（只用來決定 Now 列何時不再顯示）

@@ -1,0 +1,145 @@
+---
+/**
+ * 案例頁模板（spec 7；骨架沿用 AD 4.6）。正文順序：
+ *  1 作品 No. n／5＋上一件／下一件  2 H1 發現大標  3 作品標題＋類型  4 導言  5 我做的部分（3 個動作）
+ *  6 問題  7 方法  8 決策（≤3）  9 發現（含主圖）  10 對投資與開發的意涵  11 限制  12 下一步
+ *  13 出處  14 證據  15 下一件
+ * 旁注欄放規格列：類型、期間、角色摘要、團隊、工具、地點。手機：規格列移到標題下方，排成兩欄定義表。
+ * 刻意留白：決策旁的旁注欄不放任何東西；不寫「面試時可以問我」。
+ * 圖號只在案例頁使用，每一個都要在內文中被引用（integrity E-INT-16）。
+ */
+import Base from './Base.astro';
+import Display from '~/components/Display.astro';
+import Lines from '~/components/Lines.astro';
+import Period from '~/components/Period.astro';
+import DomeDots from '~/components/figures/DomeDots.astro';
+import PeriodEffects from '~/components/figures/PeriodEffects.astro';
+import { graph, neighbours, type Work } from '~/lib/graph';
+import { localePath, t, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+import { plain } from '~/lib/text';
+
+interface Props {
+  locale: Locale;
+  work: Work;
+}
+const { locale, work } = Astro.props;
+const g = await graph();
+const d = work.data;
+const c = d.case!;
+const u = ui[locale];
+const s = u.case.sections;
+const sep = locale === 'zh' ? '、' : ', ';
+const nb = neighbours(g.featured, work);
+const path = `/work/${work.id}/`;
+const workHref = (w: Work) => localePath(locale, `/work/${w.id}/`);
+const titleSuffix = locale === 'zh' ? `｜${g.profile.name.zh}` : ` — ${g.profile.name.en}`;
+
+// 圖表編號：依 figures 的順序，每頁從 1 起（AD 7-3）
+let fig = 0;
+let tab = 0;
+const figures = c.figures.map((f) => (f === 'dome-dots' ? { f, fig: ++fig, tab: ++tab } : { f, fig: ++fig, tab: 0 }));
+---
+<Base {locale} {path} title={plain(t(d.headline, locale)) + titleSuffix} description={t(d.dek, locale)} isCase>
+  <article class="case grid">
+    <!-- 1 -->
+    <p class="case-no z-main ff-ui">
+      {d.featured && <span>{u.case.no(d.featured, g.featured.length)}</span>}
+      {nb && <Fragment>{'　'}<a href={workHref(nb.prev)} rel="prev">← {u.case.prev}</a>{'　'}<a href={workHref(nb.next)} rel="next">{u.case.next} →</a></Fragment>}
+    </p>
+    <!-- 2 -->
+    <Display as="h1" class="headline z-main"><Lines text={t(d.headline, locale)} {locale} /></Display>
+    <!-- 3 -->
+    <p class="case-title z-main">{t(d.title, locale)}{'　'}<span class="ff-ui">{u.context[d.context]}</span>{c.origin && <span class="ff-ui">{'　'}{u.meta.origin}：{t(c.origin, locale)}</span>}</p>
+    <!-- 規格列：桌面在旁注欄；手機在標題下方 -->
+    <dl class="spec z-m ff-ui">
+      <div><dt>{u.meta.type}</dt><dd>{u.context[d.context]}</dd></div>
+      <div><dt>{u.meta.period}</dt><dd><Period period={d.period} {locale} /></dd></div>
+      <div><dt>{u.meta.role}</dt><dd>{t(d.role, locale)}</dd></div>
+      <div><dt>{u.meta.team}</dt><dd>{t(d.team.note, locale)}</dd></div>
+      {d.tools.length > 0 && (
+        <div><dt>{u.meta.tools}</dt><dd>{d.tools.map((ref, i) => <Fragment>{i > 0 && sep}<a href={`${localePath(locale, '/')}#tool-${ref.id}`}>{t(g.toolsById.get(ref.id)!.data.name, locale)}</a></Fragment>)}</dd></div>
+      )}
+      <div><dt>{u.meta.place}</dt><dd>{d.locations.map((p) => t(p.name, locale)).join(sep)}</dd></div>
+    </dl>
+    <!-- 4 -->
+    <p class="lede z-t">{t(d.dek, locale)}</p>
+
+    <!-- 5–8 -->
+    <section class="part"><h2 class="label">{s.myPart}</h2><ol class="body z-t">{c.myPart.map((a) => <li>{t(a, locale)}</li>)}</ol></section>
+    <section class="part"><h2 class="label">{s.question}</h2><p class="body z-t">{t(c.question, locale)}</p></section>
+    <section class="part"><h2 class="label">{s.approach}</h2><p class="body z-t">{t(c.approach, locale)}</p></section>
+    <section class="part"><h2 class="label">{s.decisions}</h2><ol class="body z-t">{c.decisions.map((x) => <li>{t(x, locale)}</li>)}</ol></section>
+
+    <!-- 9 發現（含主圖） -->
+    <section class="part">
+      <h2 class="label">{s.findings}</h2>
+      <div class="body z-t">{c.findings.map((x) => <p>{t(x, locale)}</p>)}</div>
+      {figures.map((x) => (x.f === 'dome-dots' ? <DomeDots {locale} figNo={x.fig} tableNo={x.tab} /> : <PeriodEffects {locale} figNo={x.fig} />))}
+    </section>
+
+    <!-- 10–12 -->
+    {c.implication && <section class="part"><h2 class="label">{s.implication}</h2><p class="body z-t">{t(c.implication, locale)}</p></section>}
+    <section class="part"><h2 class="label">{s.limitation}</h2><p class="body z-t">{t(c.limitation, locale)}</p></section>
+    <section class="part"><h2 class="label">{s.next}</h2><p class="body z-t">{t(c.next, locale)}</p></section>
+
+    <!-- 13 出處：完整引用，作者照期刊原樣列出，不加粗 -->
+    {(c.citation || c.footnotes.length > 0) && (
+      <section class="part">
+        <h2 class="label">{s.citation}</h2>
+        <div class="body z-t">
+          {c.citation && <p class="citation">{c.citation.text}</p>}
+          {c.footnotes.length > 0 && <ol class="footnotes">{c.footnotes.map((f) => <li>{t(f, locale)}</li>)}</ol>}
+        </div>
+      </section>
+    )}
+    <!-- 14 證據 -->
+    {c.evidence.length > 0 && (
+      <section class="part">
+        <h2 class="label">{s.evidence}</h2>
+        <ul class="body z-t">{c.evidence.map((e) => <li><a class="ext" href={e.href}>{t(e.label, locale)}<span class="vh">{u.external}</span></a></li>)}</ul>
+      </section>
+    )}
+    <!-- 15 下一件 -->
+    {nb && (
+      <nav class="part next-work" aria-labelledby="next-h">
+        <h2 id="next-h" class="label">{s.nextWork}</h2>
+        <a class="body z-main" href={workHref(nb.next)}><span class="ff-ui">No. {nb.next.data.featured}</span>{'　'}<Display class="next-headline"><Lines text={t(nb.next.data.headline, locale)} {locale} /></Display> →</a>
+      </nav>
+    )}
+  </article>
+</Base>
+
+<style>
+  .headline { font-size: var(--fs-finding-xl); line-height: var(--lh-finding); letter-spacing: var(--ls-finding); } /* AD 2.4 */
+  .case-title { font-weight: 600; font-size: var(--fs-sub); } /* AD 4.6：作品標題黑體 600 */
+  .lede { font-size: var(--fs-lede); line-height: var(--lh-lede); letter-spacing: var(--ls-lede); } /* spec 2.2：系統黑體 */
+  .spec { font-size: var(--fs-ui); }
+  .spec div { display: grid; grid-template-columns: max-content 1fr; column-gap: 1em; } /* 手機兩欄定義表（spec 7）；欄距暫用（Q-19） */
+  .spec dt { color: var(--ink-3); font-size: var(--fs-label); }
+  .spec dd { margin: 0; }
+  .label { font-family: var(--font-zh-sans); font-weight: 600; font-size: var(--fs-ui); color: var(--ink-2); } /* AD 4.6：小節標籤 黑體 600 15px ink-2 */
+  .next-headline { font-size: var(--fs-finding); } /* AD 4.6：明體 B 40px */
+  .next-work a { text-decoration: none; }
+  .next-work a:hover .next-headline { text-decoration: underline 2px; }
+
+  /* 左右對齊只用在案例頁 T 欄的中文段落（spec §4）；手機靠左（AD 2.7 第 7 點） */
+  @media (min-width: 768px) {
+    :global(:root:lang(zh)) .body p, :global(:root:lang(zh)) p.body { text-align: justify; }
+  }
+
+  /* 平板：取消旁注欄，標籤在內文上方，內文 第 1–6 欄（AD 4.1） */
+  @media (min-width: 768px) {
+    .part { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+    .part > .label, .part > :global(figure) { grid-column: 1 / -1; }
+    .part > .body { grid-column: 1 / 7; }
+  }
+  /* 桌面：小節標籤放旁注欄（c1–2），內文 T 欄（c3–8），圖從 c3 起（AD 4.6） */
+  @media (min-width: 1200px) {
+    .part > .label { grid-column: 1 / 3; }
+    .part > .body { grid-column: 3 / 9; }
+    .part > :global(figure) { grid-column: 3 / -1; }
+    .next-work > .body { grid-column: 3 / -1; }
+    .spec { grid-row: 2 / span 3; }
+  }
+</style>
