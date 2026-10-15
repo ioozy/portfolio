@@ -34,12 +34,12 @@ const L = {
   caption: { zh: 120, en: 320 }, //      圖說
   question: { zh: 120, en: 260 }, //     以下沿用 TS 2.2
   approach: { zh: 160, en: 340 },
-  myPart: { zh: 80, en: 180 }, //        每個動作各自的上限（Q-24）
+  myPart: { zh: 20, en: 70 }, //         每個動作一條，同「決策（每條）」；20 字在手機一行內（D-A23）
   finding: { zh: 80, en: 180 },
   implication: { zh: 100, en: 220 },
   footnote: { zh: 160, en: 320 },
   long: { zh: 400, en: 900 }, //         TS 2.2 的 bi() 預設
-  workType: { zh: 11, en: 30 }, //       TS 2.2 是 10；委託人提供的「顧問案的資料整理與簡報」是 11（Q-23）
+  workType: { zh: 10, en: 30 }, //       TS 2.2
   assetType: { zh: 8, en: 24 },
   shortLabel: { zh: 8, en: 24 },
 } satisfies Record<string, Limit>;
@@ -117,6 +117,7 @@ const Evidence = z.object({
 
 /** 案例頁。字數上限就是「刻意留白」（B11、J13） */
 const Case = z.object({
+  roleSummary: bi(L.specValue), //                       規格列的「角色摘要」（spec 7）；細節在「我做的部分」（D-P05）
   origin: bi(L.specValue).optional(), //                  例：大巨蛋「起源：課程期末報告」（spec 7）
   question: bi(L.question),
   approach: bi(L.approach),

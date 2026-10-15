@@ -19,6 +19,7 @@ const sep = locale === 'zh' ? '、' : ', '; // AD 2.7 第 2 點：工具清單�
 const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : `${localePath(locale, '/')}#w-${w.id}`);
 ---
 <section id="tools" class="tools grid" aria-labelledby="tools-h">
+  {/* 標題只給報讀器：這一區以索引小標開場（AD 4.3；D-A17） */}
   <h2 id="tools-h" class="vh">{u.tools.heading}</h2>
   <div class="z-main" data-toolkit>
     {groups.map((g) => (

@@ -1,12 +1,13 @@
 ---
 /**
  * 大巨蛋 180 筆交易點圖的 SVG 本體（spec 8.2）。首頁靜態版與案例頁互動版共用同一份幾何。
- * 只輸出計算後的 x、y 與期別（class）；不送出日期、id、價格。
- * 兩層：底層 180 個空心點；上層 180 個實心點，由外層的 CSS 決定哪一期顯示（SVG 不能用 CSS 改疊放順序）。
+ * 只輸出計算後的位置與期別（class）；不送出日期、id、價格。
+ * 不設 viewBox：位置寫百分比（各寬度幾何相同），點徑、字級、線寬寫 px（不隨圖縮放）（D-A20）。
+ * 兩層點：底層 180 個空心點；上層 180 個實心點，由外層的 CSS 決定哪一期顯示。
  */
 import type { Layout } from '~/lib/dome';
-import { pointAt, GEOMETRY } from '~/lib/dome';
 import { km, meters } from '~/i18n/format';
+import { lines } from '~/lib/text';
 import { ui } from '~/i18n/ui';
 import type { Locale } from '~/i18n/locale';
 
@@ -18,61 +19,66 @@ interface Props {
 }
 const { layout: L, locale, labelledby } = Astro.props;
 const u = ui[locale].dome;
-const c = L.center;
-const outer = L.rings[L.rings.length - 1].r;
-const r = GEOMETRY.dot / 2;
-const sq = GEOMETRY.centerMark;
-const ringLabels = L.rings.map((ring) => ({ ...pointAt(L, ring.r, L.labelBearing), text: ring.dashed ? u.sampling : km(ring.m) }));
+const pc = (v: number) => `${v}%`;
+const R = 3; // 點的半徑（spec 8.2：桌面點徑 6px；手機 5px 在 CSS）
+const SQ = 6; // 圓心空心方形邊長（AD 5.9 圓心記號 6px，形狀依 spec 改方形；D-A21）
+const TICK = 13; // 北方刻度長＝標籤字級，刻度與「北」同高並排（D-A21）
+const sampling = lines(u.sampling);
+const s = L.samplingLabel;
+const firstDy = s.top ? 1 : -((sampling.length - 1) * 1.2 + 0.3);
 const a11y = labelledby ? { role: 'img' as const, 'aria-labelledby': labelledby } : { 'aria-hidden': 'true' as const };
 ---
-<svg class="dome-svg" viewBox={`0 0 ${L.size} ${L.size}`} {...a11y}>
+<svg class="dome-svg" {...a11y}>
   <g class="rings">
-    {L.rings.map((ring) => <circle cx={c} cy={c} r={ring.r} class:list={['ring', { dashed: ring.dashed }]} />)}
-  </g>
-  <g class="north">
-    <line x1={c} y1={c - outer} x2={c} y2={c - outer - GEOMETRY.northTick} />
-    <text x={c} y={c - outer - GEOMETRY.northTick} text-anchor="middle">{u.north}</text>
-  </g>
-  <g class="center">
-    <rect x={c - sq / 2} y={c - sq / 2} width={sq} height={sq} />
-    <text x={c + sq} y={c} dominant-baseline="middle">{u.center}</text>
+    {L.rings.map((ring) => <circle cx="50%" cy="50%" r={pc(ring.r)} class:list={['ring', { dashed: ring.dashed }]} />)}
   </g>
   <g class="base">
-    {L.dots.map((d) => <circle cx={d.x} cy={d.y} r={r} />)}
-    {L.stacks.map((s) => <circle cx={s.x} cy={s.y} r={r} />)}
+    {L.dots.map((d) => <circle class="dot" cx={pc(d.x)} cy={pc(d.y)} r={R} />)}
+    {L.stacks.map((st) => <circle class="dot" cx={pc(st.x)} cy={pc(st.y)} r={R} />)}
   </g>
   <g class="top">
-    {L.dots.map((d) => <circle cx={d.x} cy={d.y} r={r} class={d.period} />)}
-    {L.stacks.map((s) => <circle cx={s.x} cy={s.y} r={r} class={s.periods.join(' ')} />)}
+    {L.dots.map((d) => <circle class:list={['dot', d.period]} cx={pc(d.x)} cy={pc(d.y)} r={R} />)}
+    {L.stacks.map((st) => <circle class:list={['dot', ...st.periods]} cx={pc(st.x)} cy={pc(st.y)} r={R} />)}
   </g>
-  <g class="stack-labels">
-    {L.stacks.map((s) => <text x={s.x + r * 2} y={s.y} dominant-baseline="middle">×{s.n}</text>)}
+  <g class="marks">
+    <line class="tick" x1="50%" x2="50%" y1="0" y2={TICK} />
+    <rect class="center" x="50%" y="50%" width={SQ} height={SQ} transform={`translate(${-SQ / 2} ${-SQ / 2})`} />
+    {L.extremes.map((e) => <line class="leader" x1={pc(e.x)} y1={pc(e.y)} x2={pc(e.label.x)} y2={pc(e.label.y)} />)}
   </g>
   <g class="labels">
-    {ringLabels.map((l) => <text x={l.x} y={l.y}>{l.text}</text>)}
-    {L.extremes.map((e) => (
-      <Fragment>
-        <line class="leader" x1={e.x} y1={e.y} x2={e.lx} y2={e.ly} />
-        <text x={e.lx} y={e.ly}>{e.kind === 'nearest' ? u.nearest(meters(e.dist_m)) : u.farthest(meters(e.dist_m))}</text>
-      </Fragment>
+    <text x="50%" y="0" dx="0.5em" dy="1em">{u.north}</text>
+    <text x="50%" y="50%" dx="0.75em" dy="0.35em">{u.center}</text>
+    {L.rings.filter((ring) => ring.label).map((ring) => (
+      <text x={pc(ring.label!.x)} y={pc(ring.label!.y)} dy={`${ring.label!.dy}em`} text-anchor={ring.label!.anchor}>{km(ring.m)}</text>
     ))}
+    <text x={pc(s.x)} y={pc(s.y)} text-anchor={s.anchor}>
+      {sampling.map((line, i) => <tspan x={pc(s.x)} dy={`${i === 0 ? firstDy : 1.2}em`}>{line}</tspan>)}
+    </text>
+    {L.extremes.map((e) => (
+      <text x={pc(e.label.x)} y={pc(e.label.y)} dy={`${e.label.dy}em`} text-anchor={e.label.anchor}>
+        {e.kind === 'nearest' ? u.nearest(meters(e.dist_m)) : u.farthest(meters(e.dist_m))}
+      </text>
+    ))}
+    {L.stacks.map((st) => <text x={pc(st.x)} y={pc(st.y)} dx="0.5em" dy="0.35em">×{st.n}</text>)}
   </g>
 </svg>
 
 <style>
-  .dome-svg { display: block; width: 100%; height: auto; overflow: visible; } /* overflow：外圈標籤的邊距待決定（Q-08） */
-  .ring, .north line, .leader { fill: none; stroke: var(--ink-4); stroke-width: 1px; vector-effect: non-scaling-stroke; } /* spec 8.2、AD 5.9：1px ink-4 */
+  .dome-svg { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; overflow: visible; }
+  .ring, .tick, .leader { fill: none; stroke: var(--ink-4); stroke-width: 1px; } /* spec 8.2、AD 5.9：1px ink-4 */
   .ring.dashed { stroke-dasharray: 4 2; } /* AD 5.9：4px 線、2px 空 */
-  .center rect { fill: none; stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; } /* spec 8.2：空心方形 */
-  .base circle { fill: none; stroke: var(--ink-4); stroke-width: 1px; vector-effect: non-scaling-stroke; } /* AD 5.9 */
-  .top circle {
-    fill: var(--place); stroke: var(--paper); stroke-width: .6; /* spec 8.2：加紙色描邊；寬度沿用 TS 4.1 的 0.6 單位 */
+  .center { fill: none; stroke: var(--ink); stroke-width: 1px; } /* spec 8.2：空心方形 */
+  .base .dot { fill: none; stroke: var(--ink-4); stroke-width: 1px; } /* AD 5.9 */
+  .top .dot {
+    fill: var(--place); stroke: var(--paper); stroke-width: .6px; /* spec 8.2：紙色描邊；寬度沿用 TS 4.1 */
     opacity: 0; transition: opacity var(--dur-state) var(--ease-out); /* spec 8.2：切換時填色用 --dur-state */
   }
   text { font-family: var(--font-ui); font-size: 13px; fill: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; } /* AD 6.1 */
+  /* 手機點徑 5px（spec 8.2、AD 5.9）。不支援 CSS r 的瀏覽器維持 6px */
+  @media (max-width: 767px) { .dot { r: 2.5px; } }
   @media (forced-colors: active) {
-    .ring, .north line, .leader, .center rect, .base circle { stroke: CanvasText; }
-    .top circle { fill: CanvasText; stroke: Canvas; }
+    .ring, .tick, .leader, .center, .base .dot { stroke: CanvasText; }
+    .top .dot { fill: CanvasText; stroke: Canvas; }
     text { fill: CanvasText; }
   }
 </style>

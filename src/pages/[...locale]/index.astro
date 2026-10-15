@@ -15,6 +15,7 @@ import { nowItems } from '~/lib/now';
 import { LOCALES, paramOf, t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { plain } from '~/lib/text';
+import { month } from '~/i18n/format';
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale: paramOf(locale) }, props: { locale } }));
@@ -24,8 +25,13 @@ const { locale } = Astro.props as { locale: Locale };
 const g = await graph();
 const p = g.profile;
 const u = ui[locale];
+// <title> 與 description（D-A31）：都由資料組成。標題＝名字＋尋找的職位；描述＝og 圖的三項（spec 5.4：主張句＋職位＋可到職）
+const seeking = p.status.kind === 'seeking' ? t(p.status.seeking, locale) : '';
+const title = locale === 'zh' ? `${t(p.name, locale)}｜${seeking}` : `${t(p.name, locale)} — ${seeking}`;
+const available = p.status.kind === 'seeking' ? u.now.availableValue(month(p.status.availableFrom, locale)) : '';
+const description = [plain(t(p.claim, locale)), seeking, available].filter(Boolean).join(locale === 'zh' ? '。' : '. ');
 ---
-<Base {locale} path="/" title={t(p.name, locale)} description={plain(t(p.claim, locale))}>
+<Base {locale} path="/" {title} {description}>
   <Cover {locale} name={p.name} claim={p.claim} now={nowItems(p, g.roles, g.asOf, locale)} leads={g.featured.filter((w) => w.data.cover)} />
 
   <section id="work" class="works grid" aria-labelledby="work-h">
@@ -43,9 +49,9 @@ const u = ui[locale];
 
 <style>
   .works { margin-top: calc(var(--gap-work) * var(--row)); } /* AD 4.3 */
-  .cards > :global(* + *) { margin-top: calc(2 * var(--row)); } /* 卡片之間的距離暫用（Q-10） */
-  @media (min-width: 1200px) {
-    .cards { display: grid; grid-template-columns: subgrid; }
-    .cards > :global(*) { grid-column: 1 / -1; }
+  .cards > :global(* + *) { margin-top: var(--gap-card); } /* D-A24 */
+  .works h2 { margin: 0 0 var(--gap-group); }
+  @media (min-width: 768px) {
+    .cards { display: grid; grid-template-columns: subgrid; align-items: start; }
   }
 </style>

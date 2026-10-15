@@ -16,7 +16,7 @@
 - id: acsea
   org: { zh: ACSEA }
   title: { zh: 臺灣節策展見習 }
-  type: internship # 待確認：「見習」屬於四類中的哪一類（Q-04）
+  type: extracurricular # 委託人 2026-10-15：海外經驗，參加教育部青年署「青年百億」計劃海外翱翔組（D-C02）
   period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07–09
   stratum: acsea
 - id: utrecht

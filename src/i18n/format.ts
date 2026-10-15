@@ -20,7 +20,7 @@ export function monthRange(start: string, end: string, l: Locale): string {
 
 /**
  * 'YYYY-MM-DD' → 2026.10.15。
- * 英文頁的完整日期格式規格沒有寫（Q-21），先和中文相同。
+ * 英文頁的完整日期也寫成 2026.10.15（委託人 2026-10-15，D-C06）。
  */
 export function date(iso: string, _l: Locale): string {
   return iso.replaceAll('-', '.');

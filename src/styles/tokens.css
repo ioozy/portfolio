@@ -1,6 +1,6 @@
 /*
  * Design tokens：全站唯一來源（spec §2、D2）。每個值在同一行註明出處（N11）。
- * 「待決定 Q-xx」的項目規格沒有給值，見 docs/pending.md；決定後只改這裡。
+ * 規格沒有給、事後判定的值，出處寫決策編號（D-xxx，見 docs/decisions.md）。
  */
 
 :root {
@@ -26,13 +26,14 @@
   --ease-out: cubic-bezier(.2, .7, .2, 1);   /* 全站唯一（P-11；AD 3.1） */
 
   /* ── 字體（spec 3.1） ── */
-  --font-zh-display: "GenRyuMin2 TW", serif;  /* spec 3.1 源流明體 2 TW B；退路「系統明體」的字體堆疊待決定 Q-13 */
+  /* spec 3.1 源流明體 2 TW B；其後是退路的系統明體（D-A25）：先放同底本的思源宋體，再放各平台內建明體 */
+  --font-zh-display: "GenRyuMin2 TW", "Source Han Serif TC", "Noto Serif CJK TC", "Songti TC", "PMingLiU", serif;
   --font-zh-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;  /* spec 3.1 */
   --font-latin-serif: "Source Serif 4";  /* spec 3.1：英文標題、英文內文、大數字 */
   --font-latin-sans: "Source Sans 3";    /* spec 3.1：標籤、表格、圖表、UI 的西文與數字 */
   --font-display: var(--font-latin-serif), var(--font-zh-display);  /* AD 2.6 第 1 點：西文在前、中文在後 */
   --font-ui: var(--font-latin-sans), var(--font-zh-sans);           /* AD 2.6 第 1 點 */
-  --font-body: var(--font-zh-sans);  /* 中文頁內文裡的西文用哪個字體待決定 Q-07 */
+  --font-body: var(--font-latin-sans), var(--font-zh-sans);  /* D-A19：中文內文裡的西文用 Source Sans 3 */
   --weight-display: 700;             /* spec 3.1：源流明體只有 B（700） */
 
   /* ── 字級（AD 2.4，中文頁；英文頁在下方覆寫） ── */
@@ -49,9 +50,9 @@
   --fs-ui:    15px;  /* AD 2.4：導覽、按鈕、規格表數值 */
   --fs-small: 14px;  /* AD 2.4：圖說、表格、註腳 */
   --fs-label: 13px;  /* AD 2.4：中文的下限 */
-  /* 封面導讀（spec 2.2、P-07）：角色 18–22px、數字 15–17px；clamp 寫法由 AD 補，待決定 Q-06
-     --fs-lead-role: ;
-     --fs-lead-num: ; */
+  /* 封面導讀（spec 2.2、P-07）：角色 18–22px、數字 15–17px；照 AD 2.4 的換算（375 取最小、1440 取最大）（D-A18） */
+  --fs-lead-role: clamp(18px, .38vw + 16.6px, 22px);
+  --fs-lead-num:  clamp(15px, .19vw + 14.3px, 17px);
 
   /* ── 行高與字距（AD 2.5，中文） ── */
   --lh-claim: 1.25;    --ls-claim: -0.01em;   /* AD 2.5 */
@@ -68,6 +69,13 @@
   --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;  --sp-5: 24px;   /* AD 4.2 */
   --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;  --sp-9: 96px;  --sp-10: 144px; /* AD 4.2 */
   --row: calc(1.75 * var(--fs-body));  /* AD 4.2：1 行＝1.75 × 內文字級 */
+
+  /* ── 元件內的間距（D-A24）：同組近、換組遠（research L6、原則 4）；水平方向以「字」為單位（AD 4.1） ── */
+  --gap-text: 1em;      /* 欄名與值、同組項目之間：一個全形字 */
+  --gap-icon: .5em;     /* 色點、圖樣與文字之間：半個字 */
+  --gap-tight: calc(.5 * var(--row));  /* 同一組裡的上下（例：圖與圖說、發現句與作品標題） */
+  --gap-group: var(--row);             /* 同一張卡、同一節裡換組 */
+  --gap-card: calc(2 * var(--row));    /* 卡片與卡片；區塊之間是 3–6 行（AD 4.3） */
 
   /* ── 線（AD 6.1、AD 7 第 6 點） ── */
   --stroke-aux: .75px;   /* AD 6.1：輔助線、格線 */
@@ -93,8 +101,8 @@
     --cols: 8;       /* AD 4.1 */
     --gutter: 20px;  /* AD 4.1 */
     --margin: 32px;  /* AD 4.1 */
-    --header-h: 64px; /* AD 4.4：頂列 64px，不固定 */
-    /* AD 4.3 只有桌面與手機兩欄；平板暫用桌面欄，待決定 Q-12 */
+    --header-h: 64px; /* AD 4.4：頂列 64px；spec 6.1 桌面、平板同樣不固定（D-A22） */
+    /* 平板沿用桌面欄（D-A22）：平板保留桌面的區塊結構（AD 4.4 平板），手機欄只配手機的結構 */
     --gap-work: 4;  --gap-experience: 6;  --gap-index: 3;  --gap-tools: 4;  --gap-footer: 6;
   }
 }

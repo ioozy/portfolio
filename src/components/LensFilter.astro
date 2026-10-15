@@ -43,7 +43,7 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
 <style>
   /* AD 5.5：兩行（名稱＋件數／副標）；選取時 2px 墨色底線、前面實心色點；高度 ≥44px；色點旁一定附文字 */
   .lens-buttons button {
-    display: grid; grid-template-columns: auto 1fr; column-gap: .5em; align-items: baseline; /* 欄距暫用（Q-19） */
+    display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-icon); align-items: baseline; /* D-A24 */
     min-height: 44px; font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: start;
   }
   .key { width: 8px; height: 8px; }
