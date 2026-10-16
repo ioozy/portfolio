@@ -1,6 +1,6 @@
 ---
 /**
- * <head>：canonical、三組 hreflang（x-default＝英文）、og、JSON-LD Person（spec 5.4；TS 3.3）。
+ * <head>：canonical、三組 hreflang（x-default＝英文）、og、JSON-LD Person（spec 5.4；TS 3.3）、字型標籤（FontLinks）。
  * og 圖（P-15：本機 npm run og 產生並寫出雜湊）還沒做，所以先不輸出 og:image。
  */
 import { localePath, hreflang, ogLocale, other, type Locale } from '~/i18n/locale';
@@ -8,6 +8,7 @@ import { PRODUCTION, STRICT } from '~/lib/env';
 import site from '../../site.config';
 import { existsSync, readFileSync } from 'node:fs';
 import type { Meta } from '~/lib/seo';
+import FontLinks from './FontLinks.astro';
 
 interface Props {
   locale: Locale;
@@ -55,6 +56,7 @@ const jsonLd = JSON.stringify({
   </Fragment>
 )}
 <meta name="twitter:card" content="summary_large_image" />
+<FontLinks {locale} />
 <meta property="og:locale" content={ogLocale[locale]} />
 <meta property="og:locale:alternate" content={ogLocale[other(locale)]} />
 {!STRICT && <meta name="robots" content="noindex" />}

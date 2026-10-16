@@ -3,9 +3,11 @@
  * 404（spec 6.9；AD 5.11）：「404」＋「查無此地號」，只有一行。下方連到首頁、履歷 PDF、5 件作品。
  * 中英並列在同一頁（TS 3.1）。
  */
+import '~/styles/fonts.css';
 import '~/styles/tokens.css';
 import '~/styles/base.css';
 import Display from '~/components/Display.astro';
+import FontLinks from '~/components/FontLinks.astro';
 import WorkNo from '~/components/WorkNo.astro';
 import { graph } from '~/lib/graph';
 import { ui } from '~/i18n/ui';
@@ -20,6 +22,7 @@ const g = await graph();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>404｜{g.profile.name.zh}</title>
+    <FontLinks />
   </head>
   <body>
     <main class="wrap">

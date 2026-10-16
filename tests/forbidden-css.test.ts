@@ -16,7 +16,8 @@ const styleOf = (f: string) => {
   if (f.endsWith('.astro')) return [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
   return '';
 };
-const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+// @font-face 是宣告「有這個字面」（例如真斜體的檔），不是套用；套用斜體的規則仍會被抓到
+const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/g, '');
 
 const RULES: [RegExp, string][] = [
   [/border-radius\s*:(?!\s*0\s*[;}])/, '圓角（spec 2.6：全站 0）'],
@@ -47,6 +48,12 @@ test('transition 只用 spec §11 的時長 token', () => {
     }
   }
   assert.deepEqual(hits, []);
+});
+
+test('套用斜體的規則仍會被抓到；@font-face 裡宣告斜體字面不算', () => {
+  const rule = RULES.find(([, why]) => why.startsWith('斜體'))![0];
+  assert.ok(rule.test(strip('.a { font-style: italic; }')));
+  assert.ok(!rule.test(strip('@font-face { font-family: "X"; font-style: italic; src: url(x.woff2); }')));
 });
 
 test('瀏覽器端沒有 .animate(', () => {

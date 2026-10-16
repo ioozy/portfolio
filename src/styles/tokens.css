@@ -52,12 +52,12 @@
   --ease-out: cubic-bezier(.2, .7, .2, 1);  /* 〔功能〕起步快：點擊後第一幀就有變化（P-11）；全站唯一一條 */
 
   /* ── 字體 ── */
-  --font-zh-display: "GenRyuMin2 TW", "Source Han Serif TC", "Noto Serif CJK TC", "Noto Serif TC", "Songti TC", "PMingLiU", serif; /* 〔功能〕源流明體 B；退路依序是同底本的思源宋體（兩種字族名）、Google Fonts 的 Noto Serif TC、macOS 宋體-繁、Windows 新細明體（Q-13） */
+  --font-zh-display: "GenRyuMin2 TW", "GenRyuMin2 TW fallback", "Source Han Serif TC", "Noto Serif CJK TC", "Noto Serif TC", "Songti TC", "PMingLiU", serif; /* 〔功能〕源流明體 B；"GenRyuMin2 TW fallback"＝本機明體套上源流明體的上下度量（build 時由 integrations/cjk-subset.ts 產生），字型載入前後的行內位置不跳；退路依序是同底本的思源宋體（兩種字族名）、Google Fonts 的 Noto Serif TC、macOS 宋體-繁、Windows 新細明體（Q-13） */
   --font-zh-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; /* 〔功能〕內文用系統字、不下載（共識 P5、P4 效能）：Apple、Windows、本機裝的思源黑體；Android 落到最後的 sans-serif */
-  --font-latin-serif: "Source Serif 4";  /* 〔功能〕源流明體的底本思源宋體，西文取自 Source Serif：明體行內的西文和中文同源（AD 2.1） */
-  --font-latin-sans:  "Source Sans 3";   /* 〔功能〕Source Serif 的配套無襯線（Adobe 把 Source Serif 設計成 Source Sans 的配對）；有 tnum、lnum；資訊層一套西文，跨平台一致（R-02；Q-07 樣張驗證中） */
-  --font-latin-serif-zh: "Source Serif 4 ZH"; /* 〔功能〕中文頁字面：unicode-range 排除 U+2014、U+2026、U+00B7、U+2018–201D，這些標點改用中文字型，維持全形置中（AD 2.6 第 1 點；字族名由 CDev 定） */
-  --font-latin-sans-zh:  "Source Sans 3 ZH";  /* 〔功能〕同上 */
+  --font-latin-serif: var(--font-latin-serif-zh);  /* 〔功能〕中文頁所有西文都用中文頁字面（Q-07 附第 4 點）：元件直接用 --font-latin-serif（署名英文、封面數字、email、「No.」）時也一樣；不然中文頁會多載一份英文頁的 Serif（33 KB），而且這些元件裡的標點也不會落到中文字型。英文頁在下面覆寫成完整字面 */
+  --font-latin-sans:  var(--font-latin-sans-zh);   /* 〔功能〕同上：中文頁的 Source Sans 3 只有中文頁字面一份（AD 2.8：不增加字型預算） */
+  --font-latin-serif-zh: "Source Serif 4 ZH", "Source Serif 4 ZH fallback"; /* 〔功能〕中文頁字面：unicode-range 排除 U+2014、U+2026、U+00B7、U+2018–201D，這些標點改用中文字型，維持全形置中（AD 2.6 第 1 點；字族名由 CDev 定） */
+  --font-latin-sans-zh:  "Source Sans 3 ZH", "Source Sans 3 ZH fallback";  /* 〔功能〕同上 */
   --font-display: var(--font-latin-serif-zh), var(--font-zh-display);  /* 〔功能〕西文在前、中文在後（AD 2.6 第 1 點） */
   --font-ui:      var(--font-latin-sans-zh), var(--font-zh-sans);      /* 〔功能〕同上；標籤、表格、圖表、UI */
   --font-body:    var(--font-latin-sans-zh), var(--font-zh-sans);      /* 〔功能〕中文頁內文的西文與數字（Q-07） */
@@ -169,6 +169,8 @@
 
 /* 英文頁（AD 2.4、2.5 的英文欄；R-08 逐行補出處） */
 :root:lang(en) {
+  --font-latin-serif: "Source Serif 4", "Source Serif 4 fallback";  /* 〔功能〕源流明體的底本思源宋體，西文取自 Source Serif：明體行內的西文和中文同源（AD 2.1）；英文頁用完整字面（不排除標點） */
+  --font-latin-sans:  "Source Sans 3", "Source Sans 3 fallback";   /* 〔功能〕Source Serif 的配套無襯線（Adobe 把 Source Serif 設計成 Source Sans 的配對）；資訊層一套西文，跨平台一致（R-02）；英文頁用完整字面 */
   --font-display: var(--font-latin-serif), var(--font-zh-display);  /* 〔功能〕英文頁用完整字面（不排除標點）；中文名字仍用明體 */
   --font-ui:      var(--font-latin-sans), var(--font-zh-sans);      /* 〔功能〕同上 */
   --font-body:    var(--font-latin-serif), var(--font-zh-sans);     /* 〔功能〕英文內文用 Source Serif 4 的 Text 光學尺寸（AD 2.1） */
