@@ -6,16 +6,23 @@
 import { localePath, hreflang, ogLocale, other, type Locale } from '~/i18n/locale';
 import { PRODUCTION, STRICT } from '~/lib/env';
 import site from '../../site.config';
+import { existsSync, readFileSync } from 'node:fs';
+import type { Meta } from '~/lib/seo';
 
 interface Props {
   locale: Locale;
   path: string;
-  title: string;
-  description: string;
+  meta: Meta;
   isCase?: boolean;
   person: { name: { zh: string; en?: string }; linkedin: string };
 }
-const { locale, path, title, description, isCase = false, person } = Astro.props;
+const { locale, path, meta, isCase = false, person } = Astro.props;
+const { title, description } = meta;
+// og 圖（P-15）：npm run og 產生的圖與雜湊寫在 public/og/manifest.json；og: 'static' 時全站用同一張。還沒產生時不輸出 og:image
+const manifestFile = 'public/og/manifest.json';
+const manifest: Record<string, string> = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : {};
+const ogPath = site.og === 'static' ? `/og/${locale}/default.png` : meta.ogPath;
+const ogImage = manifest[ogPath] ? new URL(`${ogPath}?v=${manifest[ogPath]}`, Astro.site).href : undefined;
 const abs = (l: Locale) => new URL(localePath(l, path), Astro.site).href;
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -39,6 +46,15 @@ const jsonLd = JSON.stringify({
 <meta property="og:url" content={abs(locale)} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
+{ogImage && (
+  <Fragment>
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={meta.ogAlt} />
+  </Fragment>
+)}
+<meta name="twitter:card" content="summary_large_image" />
 <meta property="og:locale" content={ogLocale[locale]} />
 <meta property="og:locale:alternate" content={ogLocale[other(locale)]} />
 {!STRICT && <meta name="robots" content="noindex" />}

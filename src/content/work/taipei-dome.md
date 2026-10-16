@@ -2,8 +2,8 @@
 # 大巨蛋（spec 7、9.3）。一律寫「共同作者」，不寫作者順序（D-C01）。
 # 論文仍在期刊版權期間：只放完整引用、她自己的話寫的摘要、她自己重繪的圖（CLAUDE.md）。
 kind: project
-title: { zh: 臺北大巨蛋與周邊房價, en: The Taipei Dome and Nearby Housing Prices } # TS 2.3 範例
-headline: { zh: 停工期成交價｜比復工後低約一成, en: Halt-era sales｜about 10% below post-restart prices } # TS 2.3；英文依 D-P06 和中文同樣寫「約一成」
+title: { zh: 臺北大巨蛋與周邊房價, en: The Taipei Dome and nearby housing prices } # TS 2.3 範例
+headline: { zh: 停工期成交價｜比復工後低約一成, en: Construction-halt prices ran about 10% below post-restart levels } # 英文：R-10（AD 40-G2），64 字元；「about」＝中文的「約」，不用「~」；不加斷行標記，交給 text-wrap: balance
 dek: { zh: 待補：導言 }
 period: { start: 2025-02, end: 2025-12, verified: false } # TS 2.3 範例值，待查證（spec 9.3）
 context: research
@@ -13,7 +13,7 @@ team: { size: 5, note: { zh: 5 人研究團隊（含指導教授）, en: 5-perso
 belongsTo: dome-research
 tools: [re-cleaning, hedonic-regression, geocoding, excel]
 metrics:
-  - { value: "180", unit: { zh: 筆 }, label: { zh: 實價登錄樣本 }, scope: team } # AD 4.4；scope 待確認
+  - { value: "180", unit: { zh: 筆 }, label: { zh: 交易樣本, en: Sales sample }, scope: team, verified: true, source: "src/data/dome/transactions.json（build 時檢查總數 180 與各期筆數）" } # AD 4.4；筆數有資料檔檢查；scope 待委託人確認（問題 5），先標團隊
 cover:
   figure: { zh: 1 篇, en: 1 paper } # spec 9.3
   role: { zh: 期刊論文共同作者, en: Journal paper co-author }
@@ -22,10 +22,13 @@ featured: 1
 page: true
 plate:
   type: dome-dots
-  caption: { zh: 待補：首頁靜態版的簡短圖說 }
+  caption: # R-12：方法事實（A6、A7），不是她的文案
+    zh: 臺北大巨蛋周邊 180 筆住宅交易的位置，依直線距離與方位繪製；無底圖，位置近似。點＝樣本位置，不代表價格。
+    en: Locations of 180 home sales around the Taipei Dome, plotted by straight-line distance and bearing; no base map, positions approximate. Dots mark sample locations, not prices.
 locations:
   - { name: { zh: 臺北市信義區, en: "Xinyi, Taipei" }, city: Taipei, country: TW, precision: district }
 case:
+  template: research # R-11：研究模板
   roleSummary: { zh: 共同作者, en: Co-author } # D-P05：三個動作已寫在「我做的部分」，規格列不重複
   origin: { zh: 課程期末報告 } # spec 7：「起源：課程期末報告」
   question: { zh: 待補：問題 }

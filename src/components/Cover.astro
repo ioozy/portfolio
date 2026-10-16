@@ -22,6 +22,7 @@ const { locale, name, claim, now, leads } = Astro.props;
 
 /** 「1 篇」→ 數字「1」＋單位「篇」（單位比數字細，AD 5.3） */
 function split(fig: string): [string, string] {
+  if (/^[A-Z][a-z]{2} \d{4}–[A-Z][a-z]{2} \d{4}$/.test(fig)) return [fig, '']; // 英文期間「Jul 2025–Jun 2026」整段是數字（R-07）
   const m = fig.match(/^([\d.,–\-]+)\s*(.*)$/);
   return m ? [m[1], m[2]] : ['', fig];
 }
@@ -82,8 +83,8 @@ function split(fig: string): [string, string] {
   .leads .unit { font-weight: 400; font-size: var(--fs-label); } /* 單位比數字細（B14）；AD 5.3 的 0.42 倍會小於中文下限 13px，取 13px（D-A18） */
   .lead-role { display: block; font-weight: 600; font-size: var(--fs-lead-role); } /* 角色是該列最大的字（P-07） */
   .lead-note { display: block; font-size: var(--fs-small); color: var(--ink-2); } /* AD 5.3：14px ink-2 */
-  .lead-no { font-family: var(--font-latin-serif); font-size: 14px; } /* AD 5.3 */
-  .leads a:hover .lead-role, .leads a:focus-visible .lead-role { text-decoration: underline 2px; } /* AD 5.3 */
+  .lead-no { font-family: var(--font-latin-serif); font-size: var(--fs-small); } /* AD 5.3；R-09：14px → --fs-small */
+  .leads a:hover .lead-role, .leads a:focus-visible .lead-role { text-decoration: underline var(--underline-hover); } /* AD 5.3 */
 
   /* 手機：數字和「No. n →」同一行，角色在下一行（AD 5.3） */
   @media (max-width: 767px) {

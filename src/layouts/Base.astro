@@ -11,22 +11,22 @@ import Footer from '~/components/Footer.astro';
 import { graph } from '~/lib/graph';
 import { htmlLang, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
+import type { Meta } from '~/lib/seo';
 
 interface Props {
   locale: Locale;
   path: string;
-  title: string;
-  description: string;
+  meta: Meta;
   isCase?: boolean;
 }
-const { locale, path, title, description, isCase } = Astro.props;
+const { locale, path, meta, isCase } = Astro.props;
 const g = await graph();
 const p = g.profile;
 ---
 <!doctype html>
 <html lang={htmlLang[locale]}>
   <head>
-    <Head {locale} {path} {title} {description} {isCase} person={p} />
+    <Head {locale} {path} {meta} {isCase} person={p} />
   </head>
   <body>
     <a class="skip" href="#main">{ui[locale].skip}</a>
@@ -34,7 +34,7 @@ const p = g.profile;
     <main id="main">
       <slot />
     </main>
-    <Footer {locale} profile={p} resumeKB={g.resumeKB} year={g.asOf.slice(0, 4)} />
+    <Footer {locale} {path} profile={p} resumeKB={g.resumeKB} year={g.asOf.slice(0, 4)} />
     <script>
       import '~/scripts/lang.ts';
     </script>

@@ -37,7 +37,7 @@ const zh = {
     people: { name: 'People', sub: '使用者與受眾' },
     story: { name: 'Story', sub: '活動與展覽' },
   },
-  meta: { role: '角色', team: '團隊', period: '期間', type: '類型', lens: '視角', tools: '工具', place: '地點', origin: '起源' }, // AD 5.4、4.6
+  meta: { role: '角色', team: '團隊', period: '期間', type: '類型', lens: '視角', tools: '工具', place: '地點', origin: '起源', teamWithheld: '人數不公開' }, // AD 5.4、4.6；teamWithheld＝D-T17（研究方法審查 G1：不留白，寫明確的字）
   teamOf: (n: number) => `${n} 人`,
   context: { internship: '實習', research: '研究', coursework: '課程', extracurricular: '課外' }, // spec 6.6（P-05）
   experience: {
@@ -49,7 +49,7 @@ const zh = {
   index: {
     heading: '其他作品', // AD 4.3
     cols: { year: '年份', work: '作品', type: '類型', role: '我的角色', outcome: '成果', lens: '視角' }, // spec 6.6
-    note: '註：成果欄為公開數據；團隊作品的數字是團隊成果。', // AD 4.4（D-P07）
+    note: '註：只列公開數據；標「（團隊）」的是團隊成果。', // AD 40-G2 R-05：手機沒有欄，不提「成果欄」
   },
   tools: {
     heading: '工具',
@@ -78,6 +78,7 @@ const zh = {
     no: (n: number, total: number) => `作品 No. ${n}／${total}`, // spec 7
     prev: '上一件',
     next: '下一件',
+    figure: '主圖', // 實務模板的主圖（R-11）
     sections: {
       myPart: '我做的部分', // spec 7
       question: '問題',
@@ -90,6 +91,10 @@ const zh = {
       citation: '出處',
       evidence: '證據',
       nextWork: '下一件',
+      // 實務模板（R-11）：情境、成果；professional 另有保密說明（spec 8.4 的圖說用字）
+      situation: '情境',
+      outcomes: '成果',
+      confidential: '依保密原則不揭露客戶與案名',
     },
   },
   fig: (n: number) => `圖 ${n}`, // AD 7-3
@@ -101,19 +106,19 @@ const zh = {
     readout: (label: string, n: number, median: string) => `${label}　${n} 筆，距離中位數 ${median}`, // spec 8.2
     center: '大巨蛋',
     north: '北',
-    sampling: '抽樣範圍｜2.5 km｜（無樣本）', // spec 8.2（P-01）；「｜」是圖內換行處（D-A21）
+    sampling: '2.5 km｜抽樣範圍｜（無樣本）', // spec 8.2（P-01）；「｜」是圖內換行處；由上到下最短的在最上面，左下角的三角形下面比較寬（R-04）
     nearest: (d: string) => `最近 ${d}`,
     farthest: (d: string) => `最遠 ${d}`,
     plateLegend: (label: string, n: number, rest: number) => `● ${label} ${n} 筆　○ 其他兩期 ${rest} 筆`, // spec 8.2
     band: '距離帶',
     total: '合計',
     /** spec 8.2 圖說的要素 1–6（措辭後補），數字由 build 算出 */
-    caption: (n: number, within: number, sites: number, maxDeg: string) =>
+    caption: (n: number, within: number, maxDeg: string) =>
       [
         `臺北大巨蛋周邊 ${n} 筆住宅交易的位置，依直線距離與方位繪製，無底圖`,
         '點＝樣本位置，不代表價格',
         `抽樣範圍 2.5 km；${within} 筆在 1.25 km 內`,
-        `同址 ${sites} 處沿距離環錯開；距離為原值，方位最多偏移 ${maxDeg}°`,
+        `同址與相鄰的點沿距離環錯開；距離為原值，方位最多偏移 ${maxDeg}°`, // 第 4 點：同址與相鄰的點；N 由 build 從實際畫出的點算出，含 D-T27 的鬆開（研究方法審查、PM）
         '資料：內政部實價登錄。座標以 Google Maps API 地理編碼，直線距離以 Excel 計算；位置依門牌區間近似',
         '期別日期依樣本日期',
       ].join('。') + '。',
@@ -124,6 +129,7 @@ const zh = {
   },
   stakeholder: { crew: '組員', volunteer: '志工', stall: '攤位', shop: '店家' }, // spec 6.2、9.2
   figPending: (what: string) => `${P}：${what}（尚未實作）`,
+  soloCurated: '（獨立策展）', // 時間條：她獨立策展的那一檔（Q-11；AD 40-G2）
   notFound: {
     title: '查無此地號', // spec 6.9
     note: '這個網址沒有對應的頁面，可能是作品換了網址。', // AD 5.11
@@ -146,7 +152,7 @@ const en: typeof zh = {
     exchange: P,
     languages: P,
     updated: P,
-    availableValue: (m) => `${P}：${m}`, // spec 6.2：日期寫成「Sep 2027」
+    availableValue: (m) => `Full-time from ${m}`, // spec 6.2：日期寫成「Sep 2027」；「全職」依招募 G1 Q-20（只有日期會被讀成畢業或實習開始），Now 列、description、og 同一句
     graduation: (m) => `${P}：${m}`,
     remote: P,
   },
@@ -156,7 +162,7 @@ const en: typeof zh = {
     people: { name: 'People', sub: P },
     story: { name: 'Story', sub: P },
   },
-  meta: { role: P, team: P, period: P, type: P, lens: P, tools: P, place: P, origin: P },
+  meta: { role: P, team: P, period: P, type: P, lens: P, tools: P, place: P, origin: P, teamWithheld: P },
   teamOf: (n) => `${P}：${n}`,
   context: { internship: 'Internship', research: 'Research', coursework: 'Coursework', extracurricular: 'Extracurricular' }, // spec 6.6
   experience: {
@@ -165,7 +171,7 @@ const en: typeof zh = {
     month: 'Choose a month', // spec 6.5
     periodPending: P,
   },
-  index: { heading: P, cols: { year: P, work: P, type: P, role: P, outcome: P, lens: P }, note: P },
+  index: { heading: P, cols: { year: P, work: P, type: P, role: P, outcome: P, lens: P }, note: 'Public figures only; those marked (team) are team results.' }, // note：AD 40-G2 R-05（UX 的建議句）
   tools: {
     heading: 'Tools',
     groups: { 're-analysis': P, data: P, design: P, collab: P, marketing: P, 'ai-build': P },
@@ -186,6 +192,7 @@ const en: typeof zh = {
     no: (n, total) => `${P}：${n}/${total}`,
     prev: P,
     next: P,
+    figure: P,
     sections: {
       myPart: P,
       question: P,
@@ -198,30 +205,45 @@ const en: typeof zh = {
       citation: P,
       evidence: P,
       nextWork: P,
+      situation: P,
+      outcomes: P,
+      confidential: P,
     },
   },
   fig: (n) => `Fig. ${n}`, // AD 7-4
   table: (n) => `${P}：${n}`,
   dome: {
     legend: P,
-    byDate: P,
+    byDate: 'by sample date', // 措辭：AD 40-G2 R-10（UX 定稿）
     count: (n) => `n = ${n}`,
     readout: (label, n, median) => `${P}：${label} ${n} ${median}`,
-    center: P,
+    center: 'Dome', // F-4（UX 定稿）：圓心標籤最多 5 字元
     north: 'N', // TS 4.1：「北／N」
-    sampling: P,
-    nearest: (d) => `${P}：${d}`,
-    farthest: (d) => `${P}：${d}`,
+    sampling: '2.5 km｜radius｜(no samples)', // F-4（UX 定稿）：「｜」是圖內換行處，三行由上到下 6／6／12 字元
+    nearest: (d) => `Nearest ${d}`, // F-4：“Nearest 252 m”
+    farthest: (d) => `Far ${d}`, // F-4：“Far 1,900 m”（“Farthest” 16 字元放不下）
     plateLegend: (label, n, rest) => `${P}：${label} ${n} ${rest}`,
     band: P,
     total: P,
-    caption: () => P,
+    // 英文先照中文的意思寫（措辭由 UX 定稿，所以開頭留「待補」，正式版 build 仍會擋下）
+    caption: (n, within, maxDeg) =>
+      `${P}：` +
+      [
+        `Locations of ${n} home sales around the Taipei Dome, plotted by straight-line distance and bearing; no base map`,
+        'Dots mark sample locations, not prices',
+        `The dashed ring marks the 2.5 km sampling radius; ${within} sales within 1.25 km`, // F-4（UX 定稿）：虛線環＝2.5 km 抽樣半徑
+        `Dots at the same or neighbouring locations are spread along their distance rings; distances are unchanged, bearings shift by at most ${maxDeg}°`, // F-4：距離保持原值寫 unchanged，不寫 exact
+        'Source: Ministry of the Interior actual-price registration. Coordinates geocoded with the Google Maps API, straight-line distances computed in Excel; positions approximate to the address range',
+        'Period dates are sample dates',
+      ].join('. ') +
+      '.',
     summary: () => P,
     summaryPart: () => P,
     tableTitle: P,
   },
   stakeholder: { crew: P, volunteer: P, stall: P, shop: P },
   figPending: (what) => `${P}：${what}`,
+  soloCurated: P,
   notFound: { title: 'No such parcel', note: P, home: P }, // AD 5.11
   external: P,
   unverified: '〔unverified〕',

@@ -14,6 +14,13 @@ html {
   line-break: strict;            /* AD 2.7 第 5 點：避頭點 */
   -webkit-text-size-adjust: 100%;
 }
+/* 錨點跳轉的偏移：全站只有這一處（R-06）；不用 scroll-margin-top（會和 scroll-padding 相加，手機約 110px）。
+   手機頂列固定 48px，目標上方留「頂列高度＋半行」（AD Q-02）；平板、桌面的頂列不固定，不需要偏移 */
+@media (max-width: 767px) {
+  html { scroll-padding-top: calc(var(--header-h) + var(--gap-tight)); }
+}
+
+figure { margin: 0; } /* 瀏覽器預設有左右 40px 外距；圖的寬度由各元件決定（手機圖說只剩 255px 的問題） */
 
 body {
   margin: 0;
@@ -26,7 +33,7 @@ body {
 :root:lang(en) body { font-variant-numeric: oldstyle-nums proportional-nums; } /* AD 2.6 第 5 點：英文內文用舊式數字 */
 
 :lang(en) { hyphens: auto; }     /* AD 2.7 第 7 點：hyphens 只用在 lang="en" */
-p { text-wrap: pretty; }          /* AD 2.7 第 6 點 */
+p, dd, li { text-wrap: pretty; }   /* AD 2.7 第 6 點；dd、li 同理（定義表、清單折行時不留單字，N7） */
 h1, h2, h3 { text-wrap: balance; }
 
 ::selection { background: var(--selection-bg); color: var(--selection-fg); } /* AD 7 第 10 點 */
@@ -35,16 +42,16 @@ h1, h2, h3 { text-wrap: balance; }
 a {
   color: inherit;
   text-decoration-line: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: var(--underline);
   text-underline-position: from-font;
   transition: text-decoration-thickness var(--dur-micro) var(--ease-out);
 }
 :lang(zh) a { text-underline-position: under; }
-a:hover, a:focus-visible { text-decoration-thickness: 2px; }
+a:hover, a:focus-visible { text-decoration-thickness: var(--underline-hover); }
 a[href*="/work/"]:visited { text-decoration-color: var(--ink-3); } /* 看過的案例連結 */
 
 /* 焦點（AD 7 第 8 點；TS 7） */
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
 
 /* 字體角色：明體只能經由 <Display> 套用（TS 6.2 第 1 點） */
 .ff-display { font-family: var(--font-display); font-weight: var(--weight-display); }

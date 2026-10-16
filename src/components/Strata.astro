@@ -4,7 +4,7 @@
  * 骨架階段：先做「手機直式清單」這一版（由新到舊；類型圖樣、名稱、期間），所有寬度都用它；
  * 桌面的一層一列 SVG（列高 44px、地表線、類型圖樣、年月尺規）還沒實作（strata 模組）。
  * 讀數：一行純文字，預設停在 2025.08；只有各層本身是連結。
- * 題詞：只在桌面的中文頁直排，用源流明體 B；平板、手機、英文頁一律橫排。
+ * 題詞：只在桌面的中文頁直排，用源流明體 B；平板、手機、英文頁一律橫排。DOM 順序：題詞、區塊名、讀數、清單（R-01）。
  */
 import Display from './Display.astro';
 import TypeSwatch from './TypeSwatch.astro';
@@ -27,10 +27,12 @@ const sep = locale === 'zh' ? '、' : ', ';
 ---
 <section id="experience" class="experience" aria-labelledby="experience-h">
   <div class="grid">
-    {/* 標題只給報讀器：這一區以題詞開場（AD 4.3；D-A17） */}
-    <h2 id="experience-h" class="vh">{u.experience.heading}</h2>
+    {/* DOM 順序在所有寬度一致：題詞、區塊名、讀數、清單（R-01）。<1200：題詞開場，區塊名接在讀數行首（接排標題）；≥1200：區塊名在 M 欄、題詞直排在 c10–12 */}
     <Display as="p" class="epigraph">{t(epigraph, locale)}</Display>
-    <p class="readout ff-ui">{u.experience.readout(month(defaultMonth, locale), active.length, active.map((l) => t(l.data.label, locale)).join(sep))}</p>
+    <div class="head">
+      <h2 id="experience-h">{u.experience.heading}</h2>
+      <p class="readout ff-ui">{u.experience.readout(month(defaultMonth, locale), active.length, active.map((l) => t(l.data.label, locale)).join(sep))}</p>
+    </div>
     <ol class="layers">
       {strata.layers.map((l) => (
         <li data-type={l.data.type} data-highlight={l.data.highlight ? '' : undefined}>
@@ -50,15 +52,21 @@ const sep = locale === 'zh' ? '、' : ', ';
 <style>
   .experience { margin-top: calc(var(--gap-experience) * var(--row)); background: var(--paper-2); } /* AD 4.3：出血、描圖紙底色 */
   .epigraph { font-size: var(--fs-epigraph); line-height: var(--lh-epigraph); letter-spacing: var(--ls-epigraph); }
-  .readout { font-size: var(--fs-ui); }
+  /* <1200：讀數行，行首是 h2（黑體 600、--fs-ui、--ink），空 1 字接讀數（--fs-ui、--ink-2），同一行（R-01） */
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--gap-text); }
+  .head h2 { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); }
+  .readout { margin: 0; font-size: var(--fs-ui); color: var(--ink-2); }
   .layers { list-style: none; padding: 0; }
-  .layers li { display: grid; grid-template-columns: auto 1fr auto; column-gap: var(--gap-text); align-items: baseline; min-height: 44px; } /* spec 6.5：列高 44px；D-A24 */
-  .layers .name { font-weight: 600; font-size: var(--fs-ui); } /* AD 5.6 手機：名稱黑體 600 15px */
+  .layers li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--gap-text); align-items: baseline; min-height: var(--target); } /* spec 6.5：列高 44px；D-A24 */
+  .layers .name { font-weight: 600; font-size: var(--fs-ui); text-wrap: balance; } /* AD 5.6 手機：名稱黑體 600；balance：折行時不留單字（N7、T6） */
   .layers .type, .layers .period { font-size: var(--fs-label); color: var(--ink-3); } /* AD 5.6 手機：期間 13px */
   .layers .period .span + .span::before { content: '、'; }
-  /* 題詞：只在桌面的中文頁直排（spec 6.5、P-04） */
+  /* 桌面 ≥1200：區塊名在旁注欄 M（c1–2），讀數與清單從 c3 起（c3–9），題詞在中文頁直排、放在 c10–12（spec 6.5、P-04；Q-02） */
   @media (min-width: 1200px) {
-    :global(:root:lang(zh)) .epigraph { writing-mode: vertical-rl; grid-column: 10 / -1; grid-row: 1 / span 3; }
-    .readout, .layers { grid-column: 1 / 10; }
+    .head { display: contents; }
+    .head h2 { grid-column: 1 / 3; font-size: var(--fs-sub); }
+    .readout, .layers { grid-column: 3 / 10; }
+    .epigraph { grid-column: 10 / -1; grid-row: 1 / span 3; }
+    :global(:root:lang(zh)) .epigraph { writing-mode: vertical-rl; }
   }
 </style>

@@ -5,7 +5,11 @@
 import { statSync } from 'node:fs';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { STRICT, asOf } from './env.ts';
-import { validate, layout, stats, FACTS, DomeError, type Tx } from './dome.ts';
+import { validate, layout, stats, hitsReport, FACTS, DomeError, type Tx, type LabelText } from './dome.ts';
+import { ui } from '../i18n/ui.ts';
+import { lines } from './text.ts';
+import { meters, km } from '../i18n/format.ts';
+import { LOCALES } from '../i18n/locale.ts';
 import { collectIssues, assertIntegrity } from './integrity.ts';
 import { buildStrata } from './strata.ts';
 import { pendingUiKeys } from '../i18n/ui.ts';
@@ -70,7 +74,14 @@ async function build() {
   for (const p of study.data.periods) {
     if (p.expectedN !== FACTS.n[p.id]) throw new DomeError('E-DOME-01', `study.yaml 的 ${p.id} expectedN 是 ${p.expectedN}，應為 ${FACTS.n[p.id]}`);
   }
-  const dome = { layout: layout(rows), stats: stats(rows), study: study.data };
+  // 標籤寬度取中英較寬者，兩種語言共用同一套位置（Q-09）
+  const texts: LabelText[] = LOCALES.map((l) => {
+    const u = ui[l].dome;
+    return { center: u.center, nearest: (m) => u.nearest(meters(m)), farthest: (m) => u.farthest(meters(m)), ring: km, sampling: lines(u.sampling) };
+  });
+  const dome = { layout: layout(rows, undefined, texts), stats: stats(rows), study: study.data };
+  // 每個圖寬、每個標籤壓到幾個點（R-04 的驗收）；放不下的問題由 integrity 以 E-DOME-03 回報
+  for (const line of hitsReport(dome.layout)) console.log(`[dome] ${line}`);
 
   const now = asOf();
   const strata = buildStrata(strataEntries, roles, now);
@@ -82,6 +93,7 @@ async function build() {
     profile: me.data,
     study: study.data,
     uiPending: pendingUiKeys(),
+    domeProblems: dome.layout.problems,
     today: new Date().toISOString().slice(0, 10),
   });
   assertIntegrity(issues, STRICT);

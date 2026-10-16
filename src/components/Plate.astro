@@ -7,6 +7,8 @@ import DomePlate from './figures/DomePlate.astro';
 import type { Work } from '~/lib/graph';
 import { t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
+import { countRows, eventLabel } from '~/lib/plate';
+import { STRICT } from '~/lib/env';
 
 interface Props {
   work: Work;
@@ -32,12 +34,13 @@ const lens = d.lenses[0];
 )}
 {plate.type === 'stakeholder-dots' && (
   <div class="counts ff-ui">
-    {(d.stakeholders ?? []).map((s) => {
+    {countRows(d.stakeholders ?? [], { team: u.meta.team, unverified: u.unverified, strict: STRICT }).map((s) => {
       const rows = Math.ceil(s.count / PER_ROW);
       const lead = LED.includes(s.type);
       return (
         <div class="band">
-          <span class="count-label">{u.stakeholder[s.type]}{' '}<span class="nb">{s.count}</span></span>
+          {/* 一類一組，各自標單位與件數，不加總；團隊的數字後面緊貼「（團隊）」（D-T16、D-C05） */}
+          <span class="count-label">{u.stakeholder[s.type as keyof typeof u.stakeholder]}{' '}<span class="nb">{s.count}{s.scopeMark}</span>{s.unverifiedMark}</span>
           <svg width={PER_ROW * STEP} height={rows * STEP} aria-hidden="true">
             {Array.from({ length: s.count }, (_, i) => (
               <circle class:list={['dot', { led: lead }, lens]} cx={(i % PER_ROW) * STEP + STEP / 2} cy={Math.floor(i / PER_ROW) * STEP + STEP / 2} r={DOT / 2} />
@@ -48,7 +51,12 @@ const lens = d.lenses[0];
     })}
   </div>
 )}
-{plate.type === 'timeline' && <p class="pending ff-ui">{u.figPending('時間條')}</p>}
+{plate.type === 'timeline' && (
+  <Fragment>
+    <p class="pending ff-ui">{u.figPending('時間條')}</p>
+    {plate.events.length > 0 && <ul class="type-list ff-ui">{plate.events.map((e) => <li>{eventLabel(t(e.label, locale), e.scope, u.soloCurated)}</li>)}</ul>}
+  </Fragment>
+)}
 
 <style>
   .type-list { margin: 0; padding: 0; list-style: none; }

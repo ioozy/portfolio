@@ -2,7 +2,7 @@
 - id: acsea
   order: 1
   label: { zh: ACSEA 臺灣節策展見習 }
-  type: extracurricular # D-C02
+  type: internship # D-C07
   link: curating-taiwan-canada
 - id: kpmg
   order: 2

@@ -5,6 +5,7 @@
  * 文字替代直接顯示在圖下方（摘要＋表 1），不收合；svg 用 aria-labelledby 指向摘要。
  */
 import DomeSvg from './DomeSvg.astro';
+import '~/styles/plot.css';
 import { graph } from '~/lib/graph';
 import { PERIODS } from '~/lib/dome';
 import { t, type Locale } from '~/i18n/locale';
@@ -39,11 +40,11 @@ const s = dome.stats;
   <p class="readout ff-ui">
     {periods.map((p) => <span class={p.id}>{u.dome.readout(p.label, p.n, meters(s.periods.find((x) => x.id === p.id)!.medianDist_m))}</span>)}
   </p>
-  <div class="plot">
+  <div class="plot plot-w">
     <DomeSvg layout={dome.layout} {locale} labelledby={summaryId} />
   </div>
   <figcaption class="caption">
-    <span class="no">{u.fig(figNo)}</span>{'　'}{u.dome.caption(s.total, s.within1250, dome.layout.sharedSites, String(dome.layout.maxOffsetDeg))}
+    <span class="no">{u.fig(figNo)}</span>{'　'}{u.dome.caption(s.total, s.within1250, String(dome.layout.maxOffsetDeg))}
   </figcaption>
   <p id={summaryId} class="summary">
     {u.dome.summary(periods.map((p) => u.dome.summaryPart(p.label, p.n, p.dates)), `${meters(s.minDist_m)}–${km(s.maxDist_m)}`)}
@@ -75,12 +76,12 @@ const s = dome.stats;
   .dome-interactive:has(input[value='operate']:checked) .readout .operate { display: inline; }
 
   .periods { border: 0; margin: 0; padding: 0; }
-  .periods label { display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-icon); align-items: baseline; min-height: 44px; } /* D-A24 */
-  .periods .key { width: 8px; height: 8px; } /* AD 5.4 視角點 8px */
+  .periods label { display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-icon); align-items: baseline; min-height: var(--target); } /* D-A24 */
+  .periods .key { width: var(--key-d); height: var(--key-d); } /* AD 5.4 視角點 8px */
   .periods .key circle { fill: none; stroke: var(--place); stroke-width: 1; }
   .periods label:has(input:checked) .key circle { fill: var(--place); } /* spec 8.2：前面是實心藍點 */
-  .periods label:has(input:checked) .name { border-bottom: 2px solid var(--ink); } /* spec 8.2：2px 墨色底線 */
-  .periods label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .periods label:has(input:checked) .name { border-bottom: var(--sel-rule) solid var(--ink); } /* spec 8.2：2px 墨色底線 */
+  .periods label:has(input:focus-visible) { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
   .periods .name { font-weight: 600; font-size: var(--fs-ui); } /* AD 5.9：黑體 600 15px */
   .periods .sub { grid-column: 2; font-size: var(--fs-label); color: var(--ink-2); } /* AD 5.9：13px ink-2 等寬數字 */
   .caption, .summary { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); } /* AD 7-4 */
@@ -93,18 +94,12 @@ const s = dome.stats;
   .bands tfoot tr { border-bottom: var(--rule-heavy) solid var(--ink); }
   .bands td { text-align: end; }
 
-  /* 圖寬（D-A20）：桌面 560、平板 520（AD 5.9）；手機出血到 375px（spec 8.2、P-01），更窄的手機用全寬 */
-  .plot { max-width: 560px; }
-  @media (max-width: 1199px) { .plot { max-width: 520px; } }
-  @media (max-width: 767px) {
-    .plot { width: min(100vw, 375px); max-width: none; margin-inline: calc((100% - min(100vw, 375px)) / 2); }
-  }
-
-  /* 桌面：控制項在圖的右側；手機：在圖的上方（spec 8.2）。圖 c3–9（AD 4.6） */
+  /* 圖寬在 src/styles/plot.css（首頁卡片同一條規則）。桌面：圖 c3–7（--plot-cols 欄），控制項與讀數 c9–12（中間空 c8），
+     圖說、摘要、表 1 用 T 欄 c3–8（AD 40-G2 R-04、10-AD Q-08）；手機：控制項在圖的上方（spec 8.2） */
   @media (min-width: 1200px) {
     .dome-interactive { display: grid; grid-template-columns: subgrid; grid-column: 3 / -1; }
-    .plot, .caption, .summary, .bands { grid-column: 1 / 8; }
-    .plot { grid-row: 1 / span 3; }
-    .periods, .readout { grid-column: 8 / -1; }
+    .plot { grid-column: 1 / span var(--plot-cols); grid-row: 1 / span 3; }
+    .caption, .summary, .bands { grid-column: 1 / 7; }
+    .periods, .readout { grid-column: 7 / -1; }
   }
 </style>

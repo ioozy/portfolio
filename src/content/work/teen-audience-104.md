@@ -16,12 +16,8 @@ plate: { type: type-only }
 locations:
   - { name: { zh: 待補：地點 }, city: Taipei, country: TW, precision: city } # 待確認
 case:
-  roleSummary: { zh: 待補：角色摘要 }
-  question: { zh: 待補：問題 }
-  approach: { zh: 待補：方法 }
+  # 實務模板（R-11）：我做的部分、情境、主圖、成果（選填，逐條標團隊與查證）；沒有月度數據欄位（不對外公開）
+  template: practice
   myPart: [{ zh: 待補：動作 1 }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]
-  decisions: [{ zh: 待補：決策 }]
-  findings: [{ zh: 待補：發現 }]
-  limitation: { zh: 待補：限制 }
-  next: { zh: 待補：下一步 }
+  situation: { zh: 待補：情境 } # 一段：這份工作是什麼、為哪一類對象做的；不寫客戶、案名
 ---

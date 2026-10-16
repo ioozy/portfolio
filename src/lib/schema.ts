@@ -1,0 +1,158 @@
+/**
+ * 內容 schema 裡不依賴 Astro 內容集合的部分（TS §2.2，依 spec §9.2 修改）。
+ * 放在 lib 是為了讓測試可以直接 import（`astro:content` 只能在 Astro 裡載入）；content.config.ts 從這裡組起來。
+ * 字數上限依 spec §10：中文欄位算顯示寬度（全形 1、半形 0.5），英文欄位算字元數；上限表在 limits.ts。
+ * schema 擋「形狀」；跨檔案、只在正式版才擋的規則在 integrity.ts。
+ */
+import { z } from 'astro/zod';
+import { displayWidth, charCount, PLUS } from './text.ts';
+import { L, type Limit } from './limits.ts';
+
+/* ───────── 雙語欄位 ───────── */
+export const zhText = (max: number) =>
+  z.string().trim().min(1).check((ctx) => {
+    const w = displayWidth(ctx.value);
+    if (w > max) ctx.issues.push({ code: 'custom', input: ctx.value, message: `中文 ${w} 字寬，上限 ${max}（全形 1、半形 0.5；「｜」不計）` });
+  });
+
+export const enText = (max: number, unit: Limit['enUnit'] = 'chars') =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .check((ctx) => {
+      const n = unit === 'width' ? displayWidth(ctx.value) : charCount(ctx.value);
+      if (n > max) ctx.issues.push({ code: 'custom', input: ctx.value, message: `英文 ${n} ${unit === 'width' ? '字寬' : '字元'}，上限 ${max}（「｜」算一個空格）` });
+    });
+
+/** 雙語欄位。en 可以暫缺；正式版缺 en 由 integrity 擋下（TS 2.1、M9） */
+export const bi = (max: Limit = L.long) => z.object({ zh: zhText(max.zh), en: enText(max.en, max.enUnit).optional() });
+
+/* ───────── 公開數字的查證狀態與出處（D-T16） ───────── */
+/**
+ * 每一個會公開的計數（卡片數據、Index 成果、雨山祭的各類人數與攤位數）都要寫：查證了沒有、出處是什麼。
+ * verified: false 時預覽版標〔未查證〕，正式版 build 失敗（E-INT-22）；verified: true 一定要有 source（schema 擋下）。
+ * source 只給作者看，不渲染；寫「從哪裡查到的」：公開貼文網址、結案報告名稱、個人紀錄（寫「個人紀錄」即可，不貼內容）。
+ */
+export const checkedShape = {
+  verified: z.boolean(),
+  source: z.string().trim().min(1).optional(),
+};
+export const needsSource = (v: { verified: boolean; source?: string }, ctx: z.core.$RefinementCtx) => {
+  if (v.verified && !v.source) ctx.addIssue({ code: 'custom', path: ['source'], message: 'verified: true 一定要寫 source（出處）' });
+};
+
+export const Scope = z.enum(['mine', 'team']);
+
+export const Metric = z
+  .object({
+    value: z.string().refine((v) => !PLUS.test(v) && !/[+＋]/.test(v), { error: '數字不能用「+」（spec §9.2）' }),
+    unit: bi({ zh: 4, en: 12 }).optional(), // 單位比數字細（B14），字重由 CSS 決定
+    label: bi(L.metricLabel),
+    scope: Scope, // team → 自動加上「團隊」標註（A11）
+    ...checkedShape,
+  })
+  .superRefine(needsSource);
+
+/** 計數點陣的類型（spec 9.2：列舉值由 CDev 定）。每一筆各自標單位與件數，不加總（D-T16） */
+export const Stakeholder = z
+  .object({
+    type: z.enum(['crew', 'volunteer', 'stall', 'shop']),
+    count: z.number().int().positive(),
+    scope: Scope, // 同 Metric（D-C05）
+    ...checkedShape,
+  })
+  .superRefine(needsSource);
+
+/** Index「成果」欄（spec 6.6）；team → 自動加「（團隊）」（D-C05） */
+export const Outcome = z
+  .object({ text: bi(L.outcome), scope: Scope, ...checkedShape })
+  .superRefine(needsSource);
+
+/* ───────── 案例頁（spec 7；R-11 分成兩種模板） ───────── */
+const EvidenceLink = z.object({
+  label: bi({ zh: 30, en: 80 }),
+  href: z.url(),
+  kind: z.enum(['paper', 'press', 'post', 'video', 'file']),
+});
+
+/** 兩種模板共有的欄位 */
+const caseCommon = {
+  roleSummary: bi(L.specValue).optional(), //  規格列的「角色摘要」（spec 7）。沒填就用 role；role 超過規格列上限時必填（Q-15）
+  origin: bi(L.specValue).optional(), //        例：大巨蛋「起源：課程期末報告」（spec 7）
+  myPart: z.array(bi(L.myPart)).length(3), //   我做的部分：3 個動作（spec 9.2）。兩種模板都必填：主管 2 分鐘測試要讀的就是這一節
+  evidence: z.array(EvidenceLink).default([]),
+};
+
+/**
+ * 研究／專案模板（大巨蛋這類有問題、方法、發現的作品）。字數上限就是「刻意留白」（B11、J13）。
+ * 每一節都必填：限制（A4）和決策、發現一樣是研究的誠信要件。
+ */
+export const ResearchCase = z.object({
+  template: z.literal('research'),
+  ...caseCommon,
+  question: bi(L.question),
+  approach: bi(L.approach),
+  decisions: z.array(bi(L.decision)).min(1).max(3), //   只寫結論
+  findings: z.array(bi(L.finding)).min(1).max(3),
+  implication: bi(L.implication).optional(), //          大巨蛋：對投資與開發的意涵
+  limitation: bi(L.oneLine),
+  next: bi(L.oneLine),
+  figures: z.array(z.enum(['dome-dots', 'period-effects'])).default([]), // 刪除 dome-polar、los-effects（spec 9.2）
+  footnotes: z.array(bi(L.footnote)).default([]),
+  citation: z.object({ text: z.string(), doi: z.string().optional(), url: z.url().optional() }).optional(), // A15
+});
+
+/**
+ * 實務模板（R-11，AD 40-G2；待委託人確認）：非研究類的作品（KPMG、104、雨山祭、加拿大）。
+ * 正文只有：我做的部分（必填，3 個動作）→ 情境（必填，一段）→ 主圖與圖說（讀作品的 plate）→ 成果（選填）→ 證據（選填）。
+ *   - 情境：這份工作是什麼、為哪一類對象做的；不寫客戶、案名、案情。
+ *   - 成果：只列已公開的數字，每一條要有 scope（團隊或她個人）、basis（旁邊寫出的期間、n 或出處，N17）、
+ *     verified／source（查證狀態與出處，E-INT-22）；沒有公開數字就不寫這個欄位，頁面不出這一節。
+ *   - 沒有問題、方法、決策、發現、意涵、限制、下一步：客戶案的決策與發現屬團隊的私下決策（B13、S5），104 的月度數據不對外公開。
+ *     用 strictObject：寫了這些欄位就 build 失敗，不靠作者記得。
+ */
+export const PracticeCase = z.strictObject(
+  {
+    template: z.literal('practice'),
+    ...caseCommon,
+    situation: bi(L.situation),
+    outcomes: z
+      .array(z.object({ text: bi(L.oneLine), basis: bi(L.basis), scope: Scope, ...checkedShape }).superRefine(needsSource))
+      .max(3)
+      .default([]),
+  },
+  {
+    error: (iss) =>
+      iss.code === 'unrecognized_keys'
+        ? `實務模板（template: practice）沒有「${iss.keys.join('、')}」這一節：客戶案的決策與發現屬團隊的私下決策，月度數據不對外公開（B13、S5）；要寫這一節請改用 template: research`
+        : undefined,
+  },
+);
+
+export const CaseSchema = z.discriminatedUnion('template', [ResearchCase, PracticeCase]);
+export type CaseData = z.infer<typeof CaseSchema>;
+
+/**
+ * 跨欄位規則（作品層級）：回傳 { path, message }[]，content.config.ts 的 superRefine 逐條 addIssue；測試直接呼叫。
+ * 輸入只用到 kind、role、case，所以測試不需要完整的作品檔。
+ */
+export interface CaseRuleInput {
+  kind: 'project' | 'professional';
+  role: { zh: string; en?: string };
+  case?: CaseData;
+}
+export function caseRuleIssues(w: CaseRuleInput): { path: (string | number)[]; message: string }[] {
+  const out: { path: (string | number)[]; message: string }[] = [];
+  if (!w.case) return out;
+  // professional（不寫客戶）只能用實務模板（R-11、S5）
+  if (w.kind === 'professional' && w.case.template !== 'practice')
+    out.push({ path: ['case', 'template'], message: 'professional 作品（不寫客戶）的案例頁只能用 template: practice（S5）' });
+  // 角色摘要（Q-15）：role 放得進規格列就直接用；放不進就要寫 case.roleSummary
+  if (!w.case.roleSummary) {
+    const zh = displayWidth(w.role.zh), en = w.role.en ? charCount(w.role.en) : 0;
+    if (zh > L.specValue.zh || en > L.specValue.en)
+      out.push({ path: ['case', 'roleSummary'], message: `role 是 ${zh} 字寬（英文 ${en} 字元），超過規格列上限 ${L.specValue.zh}／${L.specValue.en}；請寫 case.roleSummary` });
+  }
+  return out;
+}
