@@ -80,3 +80,19 @@ export function hyphenated(s: string): { text: string; nb: boolean }[] {
 
 /** 欄位內是否有拉丁字母（直排題詞不放拉丁字母，spec §6.5） */
 export const hasLatin = (s: string): boolean => /[A-Za-z]/.test(s);
+
+/**
+ * 提問句（故事線 N-7）：「問題」（研究）或「情境」（實務）欄位的第一句，如果它是問句（結尾是「？」或 “?”），就是她的提問句，
+ * 在案例頁單獨用明體排在欄位的第一塊。不加欄位：欄位內容＝提問句＋後面的句子。
+ * 第一句不是問句（沒有「？」、或「？」之前已經有句號）就回傳 { rest: 整段 }，版面不出提問句。
+ */
+export function splitAsk(s: string): { ask?: string; rest: string } {
+  const m = s.match(/^([\s\S]*?[？?])\s*([\s\S]*)$/);
+  if (!m) return { rest: s };
+  // 「？」之前已經有句號（。！ . ! 後接空格）＝第一句不是問句
+  if (/[。！!]|[.]\s/.test(m[1].slice(0, -1))) return { rest: s };
+  return { ask: m[1], rest: m[2] };
+}
+
+/** 句數：以句末標點「。！？」與英文 .!? 後接空白或結尾計（情境「≤2 句」用） */
+export const sentenceCount = (s: string): number => (s.trim().match(/[。！？!?]|\.(?=\s|$)/g) ?? []).length;

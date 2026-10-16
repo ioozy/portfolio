@@ -37,12 +37,17 @@ const zh = {
     people: { name: 'People', sub: '使用者與受眾' },
     story: { name: 'Story', sub: '活動與展覽' },
   },
-  meta: { role: '角色', team: '團隊', period: '期間', type: '類型', lens: '視角', tools: '工具', place: '地點', origin: '起源', teamWithheld: '人數不公開' }, // AD 5.4、4.6；teamWithheld＝D-T17（研究方法審查 G1：不留白，寫明確的字）
+  meta: { role: '角色', team: '團隊', period: '期間', type: '類型', lens: '視角', tools: '工具', place: '地點', origin: '起源', teamWithheld: '人數不公開', overlap: '同時期' }, // AD 5.4、4.6；teamWithheld＝D-T17（研究方法審查 G1：不留白，寫明確的字）
   teamOf: (n: number) => `${n} 人`,
   context: { internship: '實習', research: '研究', coursework: '課程', extracurricular: '課外' }, // spec 6.6（P-05）
   experience: {
     heading: '經歷',
-    readout: (m: string, n: number, list: string) => `${m}　同時進行 ${n} 項：${list}`, // spec 6.5
+    readout: (m: string, n: number, list: string) => `${m}　同時進行 ${n} 項：${list}`, // spec 6.5；只在已查證的項目 ≥2 時用（N-5）
+    readoutOne: (m: string, list: string) => `${m}　進行中：${list}`, // 只有一項時不說「同時」
+    readoutNone: (m: string) => `${m}　沒有進行中的項目`,
+    readoutPending: (list: string) => `（期間未查證，未計入：${list}）`, // 預覽版才有：未查證的期間不算進「同時進行」（N-5）
+    layerNo: (n: number) => `（No. ${n}）`, // 讀數指回精選作品（AD 90）；讀數是純文字，只有各層本身是連結（spec 6.5）
+    ground: '同時進行的項目數', // 地表線左側的小字（AD 5.6）
     month: '選擇月份', // spec 6.5
     periodPending: `${P}：期間`,
   },
@@ -78,7 +83,6 @@ const zh = {
     no: (n: number, total: number) => `作品 No. ${n}／${total}`, // spec 7
     prev: '上一件',
     next: '下一件',
-    figure: '主圖', // 實務模板的主圖（R-11）
     sections: {
       myPart: '我做的部分', // spec 7
       question: '問題',
@@ -127,7 +131,31 @@ const zh = {
     summaryPart: (label: string, n: number, dates: string) => `${label} ${n} 筆（${dates}）`,
     tableTitle: `${P}：表題`,
   },
+  /** 圖 2：時期效果（spec 8.3）。期別名稱、報告值、顯著性都來自 study.yaml，這裡只有圖上的固定字 */
+  effects: {
+    title: '時期效果', // 圖號後面的短標題
+    caption: '各期是相對參照期的平均差異，不代表期內走勢', // spec 8.3 研究方法審查的條件
+    reference: (_label: string) => '參照期（定義為 0）', // spec 8.3；圖上標在零線的線段旁
+    noSamples: '無樣本', // spec 8.3：兩段之間沒有樣本的空檔
+    n: (n: number) => `n = ${n}`,
+    tick: (v: number) => (v === 0 ? '0' : `−${Math.abs(v)}%`), // 縱軸只標 0、−5%、−10%、−15%（spec 8.3）
+    sigPending: `${P}：顯著性（尚未確認）`, // study.yaml 的 sig 是 tbc 時，預覽版在註腳提醒
+    ns: '不顯著', // sig: ns 的註腳用字
+    reportedAs: {
+      'coef×100': '圖上數值是論文報告的迴歸係數乘以 100，相對於參照期', // 依 study.yaml 的 reportedAs 產生（spec 8.3 數值段）
+      percent: '圖上數值是論文報告的百分比差異，相對於參照期',
+      tbc: `${P}：數值的性質（係數乘以 100 或百分比，待委託人確認）`,
+    },
+    source: '出處', // 圖旁邊附完整引用（spec 8.3）
+    summaryPart: (label: string, dates: string, n: number, value: string) => `${label} ${dates}，${n} 筆，${value}`,
+    summaryRef: (label: string, dates: string, n: number) => `${label}（參照期，定義為 0） ${dates}，${n} 筆`,
+    summary: (parts: string[]) => `${parts.join('；')}。`,
+  },
   stakeholder: { crew: '組員', volunteer: '志工', stall: '攤位', shop: '店家' }, // spec 6.2、9.2
+  plate: {
+    workTypes: '工作類型', // KPMG 三線表的表名（<caption>）：黑體 600、--fs-label、--ink-2，離表頂線 0.25 行，不編號（AD 96；R-05）
+    assetTypes: '資產類型', // 委託人提供資產類型後才加的一欄（spec 8.4）
+  },
   figPending: (what: string) => `${P}：${what}（尚未實作）`,
   soloCurated: '（獨立策展）', // 時間條：她獨立策展的那一檔（Q-11；AD 40-G2）
   notFound: {
@@ -162,12 +190,17 @@ const en: typeof zh = {
     people: { name: 'People', sub: P },
     story: { name: 'Story', sub: P },
   },
-  meta: { role: P, team: P, period: P, type: P, lens: P, tools: P, place: P, origin: P, teamWithheld: P },
+  meta: { role: P, team: P, period: P, type: P, lens: P, tools: P, place: P, origin: P, teamWithheld: P, overlap: P },
   teamOf: (n) => `${P}：${n}`,
   context: { internship: 'Internship', research: 'Research', coursework: 'Coursework', extracurricular: 'Extracurricular' }, // spec 6.6
   experience: {
     heading: 'Experience',
     readout: (m, n, list) => `${P}：${m} ${n} ${list}`,
+    readoutOne: (m, list) => `${P}：${m} ${list}`,
+    readoutNone: (m) => `${P}：${m}`,
+    readoutPending: (list) => `${P}：${list}`,
+    layerNo: (n) => ` (No. ${n})`,
+    ground: P,
     month: 'Choose a month', // spec 6.5
     periodPending: P,
   },
@@ -192,7 +225,6 @@ const en: typeof zh = {
     no: (n, total) => `${P}：${n}/${total}`,
     prev: P,
     next: P,
-    figure: P,
     sections: {
       myPart: P,
       question: P,
@@ -241,7 +273,23 @@ const en: typeof zh = {
     summaryPart: () => P,
     tableTitle: P,
   },
+  effects: {
+    title: P,
+    caption: P,
+    reference: (label) => `${label} (reference = 0)`, // F-5（UX 定稿）：“Post-restart (reference = 0)”；期別名稱照 study.yaml（N-10）
+    noSamples: P,
+    n: (n) => `n = ${n}`,
+    tick: (v) => (v === 0 ? '0' : `−${Math.abs(v)}%`),
+    sigPending: P,
+    ns: P,
+    reportedAs: { 'coef×100': P, percent: P, tbc: P },
+    source: P,
+    summaryPart: () => P,
+    summaryRef: () => P,
+    summary: () => P,
+  },
   stakeholder: { crew: P, volunteer: P, stall: P, shop: P },
+  plate: { workTypes: P, assetTypes: P },
   figPending: (what) => `${P}：${what}`,
   soloCurated: P,
   notFound: { title: 'No such parcel', note: P, home: P }, // AD 5.11

@@ -7,11 +7,12 @@
  *   warn    只警告
  * 輸出：每個問題有錯誤代碼、檔案與欄位、中文說明。代碼對照見 README。
  * 大巨蛋資料的檢查在 dome.ts（E-DOME-xx），任何模式都失敗。
- * 還沒實作：文氏圖幾何、og 雜湊、對比與禁用 CSS（後兩項在 tests/）。
+ * 還沒實作：og 雜湊、對比與禁用 CSS（後兩項在 tests/）。文氏圖的幾何檢查在 venn.ts（E-VENN-xx），由 graph.ts 餵進來。
  */
 import { existsSync } from 'node:fs';
 import type { CollectionEntry } from 'astro:content';
-import { PLUS, hasLatin, displayWidth, charCount, isLeadOf } from './text.ts';
+import { PLUS, hasLatin, displayWidth, charCount, splitAsk, normalizeLead } from './text.ts';
+import { requiredRefs } from './figures.ts';
 import { ui } from '../i18n/ui.ts';
 import { L } from './limits.ts';
 import { bannedIn } from './banned.ts';
@@ -28,17 +29,22 @@ export interface IntegrityInput {
   works: CollectionEntry<'work'>[];
   roles: CollectionEntry<'roles'>[];
   strata: CollectionEntry<'strata'>[];
+  /** tools.yaml 的工具 id（myPart.tools 要對得上，N-9） */
+  tools?: { id: string }[];
   profile: CollectionEntry<'profile'>['data'];
   study: CollectionEntry<'domeStudy'>['data'];
   uiPending: string[];
   /** 點圖標籤放不下的問題（dome.ts layout().problems） */
   domeProblems?: string[];
+  /** 文氏圖的幾何檢查（venn.ts checkVenn；E-VENN-xx） */
+  vennProblems?: { code: string; message: string }[];
   /** 今天（YYYY-MM-DD），用來算 reviewedAt 過了幾天 */
   today: string;
 }
 
-const PLACEHOLDER = /待補|TODO|TBD|\*/;
-import { AUTHOR, CAUSAL, TRADE_TERM, hyphenIssues } from './integrity-patterns.ts';
+/** 佔位：「待補」，或標著〔未查證〕的文字（PM 決定：KPMG 的位置先用保守寫法「協助」並標未查證，查證後拿掉標記） */
+const PLACEHOLDER = /待補|TODO|TBD|\*|〔未查證〕/;
+import { AUTHOR, CAUSAL, TRADE_TERM, hyphenIssues, FIRST_PERSON_ZH, FIRST_PERSON_EN, AD_DEMO_ASKS, normalizeAsk } from './integrity-patterns.ts';
 import { suspectCaps } from './proper-nouns.ts';
 
 /** 英文欄位裡的「YYYY.MM」：英文頁期間一律寫成 Jul 2025（R-07）。完整日期 YYYY.MM.DD（D-C06）不算 */
@@ -114,7 +120,7 @@ function scanContent(where: string, data: unknown, out: Issue[]) {
     const at = `${where}: ${path}`;
     if (AUTHOR.test(s)) out.push({ code: 'E-INT-11', severity: 'always', where: at, message: '出現「第一作者」或 first author；網站一律寫「共同作者」（D-C01）' });
     if (PLUS.test(s)) out.push({ code: 'E-INT-10', severity: 'always', where: at, message: `「${s}」用了「+」湊整；寫實際數字或分項計數（spec 9.2）` });
-    if (PLACEHOLDER.test(s)) out.push({ code: 'E-INT-01', severity: 'strict', where: at, message: `還是佔位：「${s}」` });
+    if (PLACEHOLDER.test(s)) out.push({ code: 'E-INT-01', severity: 'strict', where: at, message: `還是佔位或標著〔未查證〕：「${s}」` });
     if (path.endsWith('.en')) {
       if (DOT_MONTH.test(s)) out.push({ code: 'E-INT-25', severity: 'strict', where: at, message: `英文頁的期間寫成「Jul 2025–Jun 2026」，不用「2025.07」（R-07）：「${s}」` });
       if (TITLE_LIKE.test(path)) {
@@ -149,8 +155,8 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     const c = w.data.case;
     if (c?.template === 'research' && c.figures.length) {
       const body = [c.question, c.approach, ...c.findings, c.implication].filter(Boolean).map((b) => b!.zh).join('');
-      const refs = c.figures.flatMap((f) => (f === 'dome-dots' ? ['圖 1', '表 1'] : [`圖 ${c.figures.indexOf(f) + 1}`]));
-      for (const r of refs) if (!body.includes(r)) out.push({ code: 'E-INT-16', severity: 'strict', where: `${where}: case`, message: `「${r}」沒有在內文中被引用（spec 7）` });
+      // 圖號依頁面上出現的順序（圖 1、表 1 在「方法」，圖 2 在「發現」；src/lib/figures.ts）
+      for (const r of requiredRefs(c.figures)) if (!body.includes(r)) out.push({ code: 'E-INT-16', severity: 'strict', where: `${where}: case`, message: `「${r}」沒有在內文中被引用（spec 7）` });
     }
   }
 
@@ -171,12 +177,19 @@ export function collectIssues(input: IntegrityInput): Issue[] {
 
   for (const w of works) {
     const where = `src/content/work/${w.id}.md`;
-    // 角色摘要要是 role 的開頭（Q-15）：卡片與案例頁的角色不能說成兩件事
-    const rs = w.data.case?.roleSummary;
-    if (rs) for (const l of ['zh', 'en'] as const) {
-      const a = rs[l], b = w.data.role[l];
-      // 比對前先統一全形／半形的冒號與空白（Q-15）
-      if (a && b && !isLeadOf(a, b)) out.push({ code: 'E-INT-20', severity: 'strict', where: `${where}: case.roleSummary.${l}`, message: `「${a}」不是 role「${b}」的開頭` });
+    // 研究頁規格列的「角色」寫完整 role（身分＋三個動作，N-1），所以三個動作要和「我做的部分」同詞：role 裡找得到每個動作（E-INT-20）。
+    // 「待補」的 role 與動作不比；英文只在兩邊都有英文時才比
+    const c = w.data.case;
+    if (c?.template === 'research') {
+      for (const l of ['zh', 'en'] as const) {
+        const role = w.data.role[l];
+        if (!role || PLACEHOLDER.test(role)) continue;
+        for (const [i, p] of c.myPart.entries()) {
+          const a = p[l];
+          if (!a || PLACEHOLDER.test(a)) continue;
+          if (!normalizeLead(role).includes(normalizeLead(a))) out.push({ code: 'E-INT-20', severity: 'strict', where: `${where}: role.${l}`, message: `規格列的角色要寫出「我做的部分」的動作，用同樣的詞：找不到 myPart[${i}]「${a}」` });
+        }
+      }
     }
     // 程式加上的「（團隊）」也算進版位（Q-24）：卡片數據說明、Index 成果
     for (const [i, m] of w.data.metrics.entries()) if (m.scope === 'team') {
@@ -202,6 +215,54 @@ export function collectIssues(input: IntegrityInput): Issue[] {
       ...(w.data.case?.template === 'practice' ? w.data.case.outcomes.map((x, i): [string, { verified: boolean }] => [`case.outcomes[${i}]`, x]) : []),
     ];
     for (const [path, v] of counted) if (!v.verified) out.push({ code: 'E-INT-22', severity: 'strict', where: `${where}: ${path}`, message: '公開的數字還沒查證（verified: false）；查證後改 true 並寫 source（出處）' });
+  }
+
+  // ───── 故事線（95 判定的條件）─────
+  const toolIds = input.tools ? new Set(input.tools.map((t) => t.id)) : undefined;
+  const asks: { id: string; ask: string }[] = [];
+  for (const w of works) {
+    const where = `src/content/work/${w.id}.md`;
+    const c = w.data.case;
+    if (!c) continue;
+    // N-9 工具反查只列她在「我做的部分」用過的工具，每條只寫一個對應動作：
+    //   E-INT-27 myPart[].tools 的工具要存在、而且在作品的 tools 裡；E-INT-28 同一件作品同一個工具只能對應一個動作；
+    //   E-INT-31（警告）作品的 tools 有工具沒有對應到任何動作：它會出現在案例頁規格列，但首頁工具區的反查不列這件作品
+    const declared = new Set(w.data.tools.map((r) => r.id));
+    const used = new Map<string, number>();
+    c.myPart.forEach((p, i) => {
+      for (const id of p.tools) {
+        if (toolIds && !toolIds.has(id)) out.push({ code: 'E-INT-27', severity: 'strict', where: `${where}: case.myPart[${i}].tools`, message: `找不到工具「${id}」（tools.yaml）` });
+        else if (!declared.has(id)) out.push({ code: 'E-INT-27', severity: 'strict', where: `${where}: case.myPart[${i}].tools`, message: `「${id}」不在這件作品的 tools 裡；先把它加進 tools，再指定是哪個動作用到` });
+        if (used.has(id)) out.push({ code: 'E-INT-28', severity: 'strict', where: `${where}: case.myPart[${i}].tools`, message: `「${id}」已經對應 myPart[${used.get(id)}]；每個工具在一件作品裡只寫一個對應動作（N-9）` });
+        else used.set(id, i);
+      }
+    });
+    for (const id of declared) if (!used.has(id)) out.push({ code: 'E-INT-31', severity: 'warn', where: `${where}: tools`, message: `工具「${id}」沒有對應到任何「我做的部分」的動作，首頁工具區不會列這件作品` });
+
+    // N-6：團隊作品的提問句與方法段不用「我」（B13：只寫公開成果和她個人負責的部分；方法段主詞是團隊）。size: 1 才算個人作品
+    const team = w.data.team.size !== 1;
+    const ask = splitAsk((c.template === 'research' ? c.question?.zh : c.situation?.zh) ?? '').ask;
+    const askEn = splitAsk((c.template === 'research' ? c.question?.en : c.situation?.en) ?? '').ask;
+    if (team) {
+      if (ask && FIRST_PERSON_ZH.test(ask)) out.push({ code: 'E-INT-29', severity: 'strict', where: `${where}: case.${c.template === 'research' ? 'question' : 'situation'}.zh`, message: `團隊作品的提問句不用「我」（N-6、B13）：「${ask}」` });
+      if (askEn && FIRST_PERSON_EN.test(askEn)) out.push({ code: 'E-INT-29', severity: 'strict', where: `${where}: case.${c.template === 'research' ? 'question' : 'situation'}.en`, message: `團隊作品的提問句不用 I／my（N-6、B13）：“${askEn}”` });
+      if (c.template === 'research' && c.approach) {
+        if (FIRST_PERSON_ZH.test(c.approach.zh)) out.push({ code: 'E-INT-29', severity: 'strict', where: `${where}: case.approach.zh`, message: '團隊作品的方法段主詞是團隊，不用「我」；她做的部分寫在「我做的部分」（N-6）' });
+        if (c.approach.en && FIRST_PERSON_EN.test(c.approach.en)) out.push({ code: 'E-INT-29', severity: 'strict', where: `${where}: case.approach.en`, message: '團隊作品的方法段主詞是團隊，不用 I／my（N-6）' });
+      }
+    }
+    if (ask && !PLACEHOLDER.test(ask)) asks.push({ id: w.id, ask });
+  }
+  // N-7：五頁的提問句用不同的句型（開頭、結尾的措辭不重複）；AD 的示範句不進內容（提問句由她本人寫，N-10）。都只警告
+  for (const a of asks) {
+    if (AD_DEMO_ASKS.some((d) => normalizeAsk(a.ask) === normalizeAsk(d)))
+      out.push({ code: 'E-INT-30', severity: 'warn', where: `src/content/work/${a.id}.md: ask`, message: `這是 AD 的示範句，不是她本人寫的（N-7）：「${a.ask}」；確認是她自己的話再保留` });
+  }
+  for (let i = 0; i < asks.length; i++) for (let j = i + 1; j < asks.length; j++) {
+    const a = normalizeAsk(asks[i].ask), b = normalizeAsk(asks[j].ask);
+    const k = Math.min(3, a.length, b.length);
+    if (k >= 3 && (a.slice(0, k) === b.slice(0, k) || a.slice(-k) === b.slice(-k)))
+      out.push({ code: 'E-INT-30', severity: 'warn', where: `src/content/work/${asks[i].id}.md、${asks[j].id}.md: ask`, message: `兩頁的提問句開頭或結尾的措辭一樣，讀起來像同一個節奏（N-7：五頁不同句型）：「${asks[i].ask}」「${asks[j].ask}」` });
   }
 
   // 精選：從 1 起連號、不重複（B06）
@@ -248,6 +309,8 @@ export function collectIssues(input: IntegrityInput): Issue[] {
   if (study.reportedAs === 'tbc') out.push({ code: 'E-INT-12', severity: 'strict', where: 'src/data/dome/study.yaml: reportedAs', message: '數值性質（係數×100 或已換算）還沒確認' });
 
   for (const m of input.domeProblems ?? []) out.push({ code: 'E-DOME-03', severity: 'strict', where: 'src/lib/dome.ts: layout', message: m });
+  // 文氏圖：空交集不接觸、每件作品只落在它的集合、面積對應件數、數字放得進區域。畫出來會說錯的圖，graph.ts 在預覽版不畫（只留按鈕與件數）、正式版這裡擋下 build；退路：site.config.ts 的 venn: 'off'
+  for (const p of input.vennProblems ?? []) out.push({ code: p.code, severity: 'strict', where: 'src/lib/venn.ts: layout', message: p.message });
   for (const key of input.uiPending) out.push({ code: 'E-INT-17', severity: 'strict', where: `src/i18n/ui.ts: en.${key}`, message: '英文介面字串還是「待補」' });
 
   return out;

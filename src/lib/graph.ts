@@ -12,10 +12,17 @@ import { meters, km } from '../i18n/format.ts';
 import { LOCALES } from '../i18n/locale.ts';
 import { collectIssues, assertIntegrity } from './integrity.ts';
 import { buildStrata } from './strata.ts';
+import { countWorks, layoutVenn, checkVenn, reportVenn } from './venn.ts';
+import site from '../../site.config';
 import { pendingUiKeys } from '../i18n/ui.ts';
 
 export type Work = CollectionEntry<'work'>;
 export type Tool = CollectionEntry<'tools'>;
+/** 工具的一次使用：哪件作品、她用它做的那一個動作（N-9） */
+export interface ToolUse {
+  work: Work;
+  action: { zh: string; en?: string };
+}
 export const LENSES = ['place', 'people', 'story'] as const;
 export type LensId = (typeof LENSES)[number];
 
@@ -55,10 +62,15 @@ async function build() {
   const featured = works.filter((w) => w.data.featured).sort((a, b) => a.data.featured! - b.data.featured!);
   const index = works.filter((w) => !w.data.featured).sort(byIndex);
 
-  // 反向連結：tool → works；沒有作品佐證的工具自動隱藏（spec 6.7）
-  const usesByTool = new Map(tools.map((t) => [t.id, [] as Work[]]));
-  for (const w of works) for (const ref of w.data.tools) usesByTool.get(ref.id)?.push(w);
-  for (const list of usesByTool.values()) list.sort(byFeaturedThenStartDesc);
+  // 反向連結：tool → 作品與「她用它做的那一個動作」（故事線 N-9：工具區當方法索引，只列她在「我做的部分」用過的工具，每條只寫一個對應動作）。
+  // 有案例頁的作品讀 case.myPart[].tools；Index 的作品（沒有案例頁）用 role 當那一個動作。沒有作品佐證的工具自動隱藏（spec 6.7）
+  const usesByTool = new Map(tools.map((t) => [t.id, [] as ToolUse[]]));
+  for (const w of works) {
+    const c = w.data.case;
+    if (c) for (const p of c.myPart) for (const id of p.tools) usesByTool.get(id)?.push({ work: w, action: { zh: p.zh, en: p.en } });
+    else for (const ref of w.data.tools) usesByTool.get(ref.id)?.push({ work: w, action: w.data.role });
+  }
+  for (const list of usesByTool.values()) list.sort((a, b) => byFeaturedThenStartDesc(a.work, b.work));
   const hidden = tools.filter((t) => !usesByTool.get(t.id)!.length);
   if (hidden.length) console.warn(`[graph] E-INT-18 工具沒有作品佐證，已隱藏：${hidden.map((t) => t.id).join('、')}`);
   const toolGroups = GROUP_ORDER.map((group) => ({
@@ -68,6 +80,14 @@ async function build() {
 
   // 視角件數只算精選（篩選只作用在精選，spec 6.4）
   const lensCount = Object.fromEntries(LENSES.map((l) => [l, featured.filter((w) => w.data.lenses.includes(l)).length])) as Record<LensId, number>;
+
+  // 文氏圖（spec 6.4）：build 時算好幾何，面積誤差寫進 build log；零交集不接觸、每件作品只落在它的集合等檢查由 integrity 回報（E-VENN-xx）
+  const vennCounts = countWorks(featured.map((w) => ({ lenses: w.data.lenses })), LENSES);
+  const venn = layoutVenn(vennCounts, { labelText: (id) => ui.zh.lens[id as LensId].name });
+  const vennProblems = checkVenn(venn, vennCounts, featured.map((w) => ({ id: w.id, lenses: w.data.lenses })));
+  for (const line of reportVenn(venn)) console.log(`[venn] ${line}`);
+  // 畫出來會說錯的圖（零交集接觸、作品落在別的集合、面積不成比例）一律不畫：預覽版只留按鈕與件數並警告，正式版 build 失敗（E-VENN-xx）。「數字放不下」（E-VENN-04）仍畫，只警告
+  const vennDrawable = !vennProblems.some((p) => p.code !== 'E-VENN-04');
 
   // 大巨蛋：資料檢查任何模式都失敗（E-DOME-xx）
   const rows = validate(tx.map((e) => e.data as Tx));
@@ -84,16 +104,18 @@ async function build() {
   for (const line of hitsReport(dome.layout)) console.log(`[dome] ${line}`);
 
   const now = asOf();
-  const strata = buildStrata(strataEntries, roles, now);
+  const strata = buildStrata(strataEntries, roles, now, (slug) => works.find((w) => w.id === slug)?.data.featured);
 
   const issues = collectIssues({
     works,
     roles,
+    tools,
     strata: strataEntries,
     profile: me.data,
     study: study.data,
     uiPending: pendingUiKeys(),
     domeProblems: dome.layout.problems,
+    vennProblems,
     today: new Date().toISOString().slice(0, 10),
   });
   assertIntegrity(issues, STRICT);
@@ -106,6 +128,7 @@ async function build() {
     usesByTool,
     toolsById: new Map(tools.map((t) => [t.id, t])),
     lensCount,
+    venn: site.venn === 'on' && vennDrawable ? venn : undefined,
     roles,
     strata,
     dome,

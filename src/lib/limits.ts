@@ -23,7 +23,10 @@ export const L = {
   decision: { zh: 20, en: 70 }, //       「決策」不編號、不縮排（Q-24 補、L5），無縮排時 375px 一行放得下 20.5 字；回到 spec §10 的值
   oneLine: { zh: 40, en: 110 }, //       限制、下一步
   caption: { zh: 120, en: 320 }, //      圖說
-  situation: { zh: 120, en: 260 }, //    實務模板的「情境」一段（R-11）
+  situation: { zh: 120, en: 290 }, //    實務模板的「情境」：提問句（ask）＋情境句（situationRest）。120＝30＋90；290＝90＋200（故事線 N-7、N-8）
+  ask: { zh: 30, en: 90 }, //            提問句（「問題」或「情境」的第一句，N-7）。明體字檔超過 65 KB 時降到 askReduced
+  askReduced: { zh: 24, en: 72 }, //     明體 rest 檔 >65 KB 的上限（N-7：先降上限，不換字體）
+  situationRest: { zh: 90, en: 200 }, // 情境句：提問句之後的部分，≤2 句（N-8、AD 96）
   basis: { zh: 20, en: 48 }, //          成果旁邊的期間、n 或出處（N17）
   question: { zh: 120, en: 260 }, //     以下沿用 TS 2.2
   approach: { zh: 160, en: 340 },
@@ -50,3 +53,9 @@ export const STRESS_WIDTHS = [320, 375, 768, 1440] as const;
  * scripts/stress-check.mjs 與 tests/masthead.test.ts 讀這一份。
  */
 export const MASTHEAD_WIDTHS = [320, 339, 359, 360, 375, 767] as const;
+
+/** 明體 rest 檔超過這個大小（KB）時，提問句上限降到 askReduced（N-7；spec 3.2 的 65 KB 警告線） */
+export const ASK_REDUCE_ABOVE_KB = 65;
+
+/** 提問句的上限：字型檔大小未知（build 前）時用 ask；已知且超過 65 KB 就用 askReduced */
+export const askLimit = (restFontKB?: number): Limit => (restFontKB !== undefined && restFontKB > ASK_REDUCE_ABOVE_KB ? L.askReduced : L.ask);

@@ -29,14 +29,15 @@ locations:
   - { name: { zh: 臺北市信義區, en: "Xinyi, Taipei" }, city: Taipei, country: TW, precision: district }
 case:
   template: research # R-11：研究模板
-  roleSummary: { zh: 共同作者, en: Co-author } # D-P05：三個動作已寫在「我做的部分」，規格列不重複
   origin: { zh: 課程期末報告 } # spec 7：「起源：課程期末報告」
+  # 提問句（N-7）：「問題」的第一句若是問句，就是她的提問句，單獨用明體排在欄位第一塊。由她本人寫，AD 的示範句不進內容；≤30 字，點名具體地方或對象，不用「我」（團隊作品，N-6）
   question: { zh: 待補：問題 }
+  # 方法段主詞是團隊，不用「我」（N-6）；圖 1（樣本位置，不代表價格）與表 1 放在這一節，要在內文被引用
   approach: { zh: 待補：方法 }
-  myPart: # spec 7、D-C01
-    - { zh: 實價登錄清理 }
-    - { zh: 地理編碼與距離計算 }
-    - { zh: 迴歸 }
+  myPart: # spec 7、D-C01。規格列的角色寫完整 role（身分＋這三個動作，N-1），動作要和 role 同詞（E-INT-20）。tools：她做這個動作用到的工具（N-9，首頁工具區的反查讀這裡）
+    - { zh: 實價登錄清理, tools: [re-cleaning] }
+    - { zh: 地理編碼與距離計算, tools: [geocoding, excel] } # 直線距離以 Excel 計算（spec 8.2 圖說的資料出處）
+    - { zh: 迴歸, tools: [hedonic-regression] }
   decisions:
     - { zh: 待補：決策 }
   findings:
@@ -45,8 +46,7 @@ case:
   limitation: { zh: 待補：限制 }
   next: { zh: 待補：下一步 }
   figures: [dome-dots, period-effects]
-  footnotes:
-    - { zh: 待補：「計畫期」是論文用語的說明（寫法待委託人確認，spec 8.3） }
+  # 「計畫期」是論文用語的註腳在圖 2（src/data/dome/study.yaml 的 periods[plan].note），不在這裡重複
   # 已知：《土地問題研究季刊》第 96 期（2025.12），頁 62–76（spec §1）。作者照期刊原樣列出，不加粗。
   citation: { text: 待補：完整引用 }
 ---

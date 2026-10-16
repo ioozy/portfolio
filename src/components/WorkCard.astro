@@ -1,11 +1,15 @@
 ---
 /**
- * 精選作品卡（spec 6.3；AD 5.4，依 P-08 覆寫）。
- * 順序：圖 → 圖說 → 發現 → No. n＋作品標題 → 資料列（角色、團隊、期間、類型、視角）→ 數據 → 閱讀案例。
+ * 精選作品卡（spec 6.3；AD 5.4，依 P-08 覆寫；故事線 N-3）。
+ * 閱讀順序（AD 90）：發現句 → 資料圖 → 角色。DOM：頭（發現句＋「No. n 作品標題」）→ 圖與圖說 → 資料列（角色、團隊、期間 類型 視角）→ 數據 → 閱讀案例。
  * 「No.」接在作品標題前；類型只寫在資料列，不在標題旁重複（P-08、P-05；D-A26）。
+ * 資料列 3 行（N-3，AD 96）：
+ *   行 1 角色、行 2 團隊：欄名 --fs-label --ink-3、值 --fs-ui --ink，常駐（J9）；
+ *   行 3「期間　類型　視角」：欄名只給報讀器（.vh），值 --fs-ui --ink-2，放在第 2 欄，項目間空 1 字、各項不折行；類型寫字（u.context），視角＝色點加視角名。
  * 團隊成果的數據在說明後面加「（團隊）」（D-C05）。
  * 整張卡是一個 <a>；hover 只加發現句的底線；角色、團隊永遠顯示。首頁不寫「圖 n」。
  * 不符合篩選（data-dim，由 lens.ts 設定）：圖面 25%、文字 ink-3、視角點空心、位置不動，加隱藏文字（只在變淡時出現）。
+ * 手機的摺疊：只摺圖、發現句、數據、閱讀鈕；標題、角色、團隊、第 3 行留著，第 3 行末尾加「不在此視角」（N-3：不得把角色、團隊藏掉）。
  */
 import Display from './Display.astro';
 import Lines from './Lines.astro';
@@ -27,22 +31,31 @@ const { work, locale } = Astro.props;
 const d = work.data;
 const u = ui[locale];
 const n = d.featured!;
+const factsLabel = [u.meta.period, u.meta.type, u.meta.lens].join(locale === 'zh' ? '、' : ', ');
 ---
 <article class:list={['card', `card-${n}`]} id={`w-${work.id}`} data-work-card data-lenses={d.lenses.join(' ')}>
   <a class="card-link" href={localePath(locale, `/work/${work.id}/`)}>
+    <div class="card-head">
+      <Display as="h3" class:list={['headline', n === 1 ? 'xl' : '']}><Lines text={t(d.headline, locale)} {locale} /></Display>
+      <p class="title"><WorkNo {n} {locale} serif />{t(d.title, locale)}</p>
+    </div>
     <div class="card-figure">
       <div class="plate" data-plate={work.id}><Plate {work} {locale} /></div>
       {d.plate.caption && <p class="card-caption">{t(d.plate.caption, locale)}</p>}
     </div>
-    <div class="card-text">
-      <Display as="h3" class:list={['headline', n === 1 ? 'xl' : '']}><Lines text={t(d.headline, locale)} {locale} /></Display>
-      <p class="title"><WorkNo {n} {locale} serif />{t(d.title, locale)}</p>
+    <div class="card-data">
       <dl class="meta ff-ui">
-        <div><dt>{u.meta.role}</dt><dd>{t(d.role, locale)}</dd></div>
+        <div><dt>{u.meta.role}</dt><dd class="role">{t(d.role, locale)}</dd></div>
         <div><dt>{u.meta.team}</dt><dd>{teamText(d.team, locale, u.meta.teamWithheld)}</dd></div>
-        <div><dt>{u.meta.period}</dt><dd><Period period={d.period} {locale} /></dd></div>
-        <div><dt>{u.meta.type}</dt><dd>{u.context[d.context]}</dd></div>
-        <div><dt>{u.meta.lens}</dt><dd><LensMark lenses={d.lenses} {locale} /></dd></div>
+        <div class="facts">
+          <dt class="vh">{factsLabel}</dt>
+          <dd>
+            <span class="nb"><Period period={d.period} {locale} /></span>
+            <span class="nb">{u.context[d.context]}</span>
+            <span class="nb"><LensMark lenses={d.lenses} {locale} /></span>
+            <span class="dim-short" aria-hidden="true">{u.work.notInLensShort}</span>
+          </dd>
+        </div>
       </dl>
       {d.metrics.length > 0 && (
         <ul class="metrics">
@@ -55,7 +68,6 @@ const n = d.featured!;
       )}
       <span class="read ff-ui">{u.work.read}</span>
       <span class="vh dim-note">{u.work.notInLens}</span>
-      <span class="dim-short ff-ui" aria-hidden="true">{u.work.notInLensShort}</span>
     </div>
   </a>
 </article>
@@ -63,15 +75,21 @@ const n = d.featured!;
 <style>
   .card-link { display: block; text-decoration: none; }
   .card-link:hover .headline, .card-link:focus-visible .headline { text-decoration: underline var(--underline-hover); } /* AD 5.4：只有發現句加 2px 底線 */
+  .card-head { margin-bottom: var(--gap-group); } /* D-A24：發現句與標題是一組，和圖隔 1 行 */
   .card-figure { margin-bottom: var(--gap-group); } /* D-A24 */
   .card-caption { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); color: var(--ink-2); } /* AD 7-4 */
   .headline { margin: 0; font-size: var(--fs-finding); line-height: var(--lh-finding); letter-spacing: var(--ls-finding); }
   .headline.xl { font-size: var(--fs-finding-xl); } /* AD 2.4：No.1 用 XL */
   .title { margin: var(--gap-tight) 0 0; font-weight: 600; font-size: var(--fs-sub); } /* AD 5.4：作品標題黑體 600 */
-  .meta { margin: var(--gap-group) 0 0; font-size: var(--fs-ui); line-height: var(--lh-ui); }
-  .meta div { display: flex; gap: var(--gap-text); } /* D-A24 */
-  .meta dt { flex: none; color: var(--ink-3); font-size: var(--fs-label); } /* 欄名 13px ink-3（同 spec 6.2 Now 表） */
-  .meta dd { margin: 0; }
+
+  /* 資料列 3 行（N-3）：dl 是兩欄（欄名欄 max-content、欄距 --gap-text），每一行是跨兩欄的 subgrid，三行的欄名欄一樣寬 */
+  .meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--gap-text); margin: 0; font-size: var(--fs-ui); line-height: var(--lh-ui); }
+  .meta > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
+  .meta dt { color: var(--ink-3); font-size: var(--fs-label); } /* 欄名 13px ink-3（同 spec 6.2 Now 表） */
+  .meta dd { margin: 0; color: var(--ink); }
+  .meta .role { word-break: keep-all; overflow-wrap: anywhere; } /* 完整 role（身分＋動作）：只在頓號、冒號處斷行 */
+  .facts dd { grid-column: 2; display: flex; flex-wrap: wrap; column-gap: var(--gap-text); color: var(--ink-2); } /* 行 3：值放第 2 欄，項目間 1 字，各項不折行；--ink-2 */
+  .dim-short { display: none; }
   .metrics { margin: var(--gap-tight) 0 0; padding: 0; list-style: none; }
   .num { font-family: var(--font-latin-serif); font-weight: 600; font-size: var(--fs-num); font-variant-numeric: lining-nums; } /* AD 5.4 */
   .unit { font-weight: 400; font-size: var(--fs-label); } /* AD 5.4：單位比數字細 */
@@ -79,16 +97,17 @@ const n = d.featured!;
   .read { display: inline-block; margin-top: var(--gap-group); }
 
   /* 篩選淡化（spec 6.3、11）：位置不動，只改圖面不透明度與文字顏色 */
-  .plate, .card-text { transition: opacity var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out); }
+  .plate, .card-head, .card-data { transition: opacity var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out); }
   [data-dim] .plate { opacity: .25; }
-  [data-dim] .card-text, [data-dim] .card-caption { color: var(--ink-3); }
-  .dim-short { display: none; }
+  [data-dim] .card-head, [data-dim] .card-data, [data-dim] .card-caption, [data-dim] .meta dd { color: var(--ink-3); }
+  [data-dim] .dim-short { color: var(--ink-3); }
   /* 「不在目前視角」只在卡片變淡時才存在；沒有篩選時不能被報讀器念出來（U12）。display:none 讓它不進無障礙樹 */
   .dim-note { display: none; }
   [data-dim] .dim-note { display: inline; }
 
   /*
-   * 版面（D-A28）：沿用 AD 4.4 的位置，大圖在左（No.1）、大圖在右（No.2）、寬幅在上（No.3）、對開錯落（No.4–5）。
+   * 版面（D-A28）：沿用 AD 4.4 的位置，大圖在左（No.1）、大圖在右（No.2）、寬幅（No.3）、對開錯落（No.4–5）。
+   * 閱讀順序是 發現句 → 圖 → 角色（AD 90）：No.1、No.2 的頭與資料列在同一欄、圖在另一欄；No.3 的頭在寬幅圖上方、資料列在下方，視覺順序＝閱讀順序。
    * 圖的高度由各自的資料決定。卡片放在 10 欄的 .cards 裡（主欄 c3–12）。
    */
   .card { grid-column: 1 / -1; }
@@ -98,24 +117,27 @@ const n = d.featured!;
     .card.card-5 { margin-top: calc(2 * var(--row) + var(--gap-card)); } /* 平板：錯落 2 行（AD 4.4 平板） */
   }
   @media (min-width: 1200px) {
-    .card-1 .card-link, .card-2 .card-link, .card-3 .card-link { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); column-gap: var(--gutter); }
-    .card-1 .card-figure { grid-column: 1 / span var(--plot-cols); margin: 0; }  /* 圖 c3–7（5 欄，同案例頁圖 1；Q-10 附、R-04） */
-    .card-1 .card-text { grid-column: 6 / -1; }                                  /* 文 c8–12 */
-    .card-2 .card-figure { grid-column: 6 / -1; grid-row: 1; margin: 0; } /* 圖 c8–12 */
-    .card-2 .card-text { grid-column: 1 / 6; grid-row: 1; }               /* 文 c3–7 */
-    .card-3 .card-figure { grid-column: 1 / -1; }             /* 寬幅 c3–12 */
-    .card-3 .card-text { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
-    .card-3 .card-text > * { grid-column: 1 / 6; }            /* 發現與標題 c3–7 */
-    .card-3 .card-text > :is(.meta, .metrics, .read) { grid-column: 6 / -1; } /* 資料列 c8–12 */
-    .card-3 .meta { grid-row: 1 / span 3; margin: 0; }
+    .card-1 .card-link, .card-2 .card-link, .card-3 .card-link { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--gutter); align-content: start; }
+    .card-1 .card-figure { grid-column: 1 / span var(--plot-cols); grid-row: 1 / span 2; margin: 0; }  /* 圖 c3–7（5 欄，同案例頁圖 1；Q-10 附、R-04） */
+    .card-1 .card-head, .card-1 .card-data { grid-column: 6 / -1; }                                    /* 文 c8–12 */
+    .card-1 .card-head { grid-row: 1; } .card-1 .card-data { grid-row: 2; }
+    .card-2 .card-figure { grid-column: 6 / -1; grid-row: 1 / span 2; margin: 0; }                     /* 圖 c8–12 */
+    .card-2 .card-head, .card-2 .card-data { grid-column: 1 / 6; }                                     /* 文 c3–7 */
+    .card-2 .card-head { grid-row: 1; } .card-2 .card-data { grid-row: 2; }
+    .card-3 .card-link { grid-template-rows: auto auto auto; }
+    .card-3 .card-head { grid-column: 1 / 7; grid-row: 1; }                                            /* 發現與標題在寬幅圖上方 */
+    .card-3 .card-figure { grid-column: 1 / -1; grid-row: 2; }                                         /* 寬幅 c3–12 */
+    .card-3 .card-data { grid-column: 1 / 6; grid-row: 3; }                                            /* 資料列在圖下方 c3–7 */
     .card-4 { grid-column: 1 / 6; }                           /* c3–7 */
     .card-5 { grid-column: 6 / -1; }                           /* c8–12 */
     .card.card-5 { margin-top: calc(3 * var(--row) + var(--gap-card)); } /* 下移 3 行（AD 4.4） */
   }
 
-  /* 手機：不符合的卡片摺成一行（標題＋視角＋「不在此視角」），順序不變（spec 6.3） */
+  /* 手機：不符合的卡片摺起來（spec 6.3）：只摺圖、發現句、數據、閱讀鈕；標題、角色、團隊、期間 類型 視角留著，視角那一行末尾加「不在此視角」（N-3） */
   @media (max-width: 767px) {
-    [data-dim] .card-figure, [data-dim] .headline, [data-dim] .meta div:not(:last-child), [data-dim] .metrics, [data-dim] .read { display: none; }
+    [data-dim] .card-figure, [data-dim] .headline, [data-dim] .metrics, [data-dim] .read { display: none; }
+    [data-dim] .card-head { margin-bottom: var(--gap-tight); }
+    [data-dim] .title { margin-top: 0; }
     [data-dim] .dim-short { display: inline; }
   }
 </style>

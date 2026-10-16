@@ -3,8 +3,12 @@
  * 視角篩選（spec 6.4）。多選、取聯集，不可能篩出 0 件；只影響精選作品，Index 不連動。
  * - 桌面：在 M 欄，跟著作品區黏住；平板：在作品區開頭；手機：收在預設摺疊的 <details>「依視角篩選」裡。
  * - 沒有 JS：顯示全部作品與靜態文氏圖，按鈕隱藏（由 lens.ts 移除 hidden）。
- * - 文氏圖（三圓、面積對應件數、空交集不接觸）還沒實作；退路開關 venn: 'off' 就是目前的樣子。
+ * - 文氏圖（Venn.astro；三圓、面積對應件數、空交集不接觸，幾何在 src/lib/venn.ts）：≥768 在按鈕上方，不在 <details> 裡，所以沒有 JS 時仍看得到靜態圖；
+ *   <768 在摺疊的 <details> 裡、按鈕上方（P-16，寬度 ≤240px；圖本身 160px）。兩份 SVG 用 CSS 擇一顯示，都是 aria-hidden、不可點。
+ *   退路開關 venn: 'off'（site.config.ts）就不輸出文氏圖。
  */
+import Venn from './Venn.astro';
+import type { VennLayout } from '~/lib/venn';
 import { ui } from '~/i18n/ui';
 import type { Locale } from '~/i18n/locale';
 import { LENSES, type LensId } from '~/lib/graph';
@@ -13,15 +17,18 @@ interface Props {
   locale: Locale;
   counts: Record<LensId, number>;
   total: number;
+  venn?: VennLayout;
   class?: string;
 }
-const { locale, counts, total, class: cls } = Astro.props;
+const { locale, counts, total, venn, class: cls } = Astro.props;
 const u = ui[locale];
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 ---
 <div class:list={['lens-filter', cls]} data-lens-filter data-status={u.work.status} data-status-all={fill(u.work.statusAll, { total })} data-or={u.work.or}>
+  {venn && <Venn class="venn-wide" layout={venn} {locale} />}
   <details class="lens-panel" hidden data-js-only>
     <summary class="ff-ui">{u.work.filter}</summary>
+    {venn && <Venn class="venn-narrow" layout={venn} {locale} />}
     <div class="lens-buttons ff-ui" role="group" aria-label={u.work.filter}>
       {LENSES.filter((l) => counts[l] > 0).map((l) => (
         <button type="button" data-lens={l} data-name={u.lens[l].name} aria-pressed="false">
@@ -59,9 +66,15 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
   /* 平板：按鈕橫向排列（AD 4.4）；桌面在 M 欄，維持直排 */
   @media (min-width: 768px) and (max-width: 1199px) {
     .lens-buttons { display: flex; flex-wrap: wrap; column-gap: var(--gutter); } /* 組與組之間＝欄間（D-A24） */
+    .lens-filter { display: flex; align-items: flex-start; column-gap: var(--gutter); } /* 平板：圖在左、按鈕在右（AD 4.4 平板：在作品區開頭） */
+    .lens-filter :global(.venn) { flex: none; }
   }
   /* 平板以上不摺疊：lens.ts 在 ≥768 時打開 details，這裡藏起 summary */
   @media (min-width: 768px) { summary { display: none; } }
+  /* 文氏圖：<768 只顯示 details 裡的那份（展開後在按鈕上方，P-16），≥768 只顯示 details 外的那份（沒有 JS 也看得到） */
+  .lens-filter :global(.venn) { margin-bottom: var(--gap-group); } /* 圖與按鈕是兩組，隔 1 行（D-A24） */
+  @media (max-width: 767px) { .lens-filter > :global(.venn-wide) { display: none; } }
+  @media (min-width: 768px) { .lens-panel :global(.venn-narrow) { display: none; } }
   /* 桌面：M 欄，跟著作品區黏住（spec 6.4） */
   @media (min-width: 1200px) { .lens-filter { position: sticky; top: 0; align-self: start; } }
 </style>
