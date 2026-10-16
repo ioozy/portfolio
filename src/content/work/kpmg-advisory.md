@@ -7,12 +7,12 @@ workTypes: # spec §1、8.4
   - { zh: 重大交易資料彙整 }
   - { zh: 顧問案資料整理與簡報 } # 委託人 2026-10-15 刪掉「的」（D-C03）
 title: { zh: KPMG 不動產顧問兼職實習 } # 暫用 spec 6.5 的地層名稱，待確認
-headline: { zh: 待補：發現句 }
+headline: { zh: 協助估價報告書複核｜彙整重大交易〔未查證〕 } # PM 決定：KPMG 的位置先用保守寫法「協助」，並標〔未查證〕（查證她實際是「協助」還是「負責」之後再改、拿掉標記）；動詞取自 spec §1 的工作類型。正式版擋下（E-INT-01）
 dek: { zh: 待補：導言 }
 period: { start: 2025-07, end: 2026-06, verified: true }
 context: internship
 lenses: [place] # TS 10.2：先用 v1 的指派
-role: { zh: 待補：角色 }
+role: { zh: 協助複核與資料整理〔未查證〕 } # 同上（保守寫法「協助」；N-8、PM 決定）
 team:
   size: withheld # 人數不公開（D-T17）。委託人問題 4 確認前先不公開；畫面顯示「人數不公開」，團隊列仍寫她在團隊裡的身分
   note: { zh: 待補：團隊 }

@@ -62,3 +62,16 @@ export function hyphenIssues(text: string): string[] {
   }
   return out;
 }
+
+/**
+ * 團隊作品的提問句與方法段不用第一人稱（故事線 N-6；CLAUDE.md：團隊作品只寫公開成果和她個人負責的部分）。
+ * 中文：「我」。英文：I、I'm、I've、I'd、I'll、my、me、mine、myself（大小寫分明，只擋大寫的 I）。
+ */
+export const FIRST_PERSON_ZH = /我/;
+export const FIRST_PERSON_EN = /\b(?:I|I'm|I've|I'd|I'll|my|me|mine|myself)\b/;
+
+/** AD 在故事線文件裡寫的示範句：不進內容（N-7；提問句由委託人本人寫）。比對前去掉標點與空白 */
+export const AD_DEMO_ASKS = ['大巨蛋周邊的成交價，在計畫、停工、復工三段期間各差多少？'];
+
+/** 提問句比對用：去掉問號、標點與空白（全形／半形統一） */
+export const normalizeAsk = (s: string): string => s.normalize('NFKC').replace(/[\s,，、。.?？!！:：;；"'「」『』()（）]/g, '').toLowerCase();

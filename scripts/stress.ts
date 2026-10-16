@@ -1,7 +1,8 @@
 /**
  * 字數上限壓力測試的內容（M10、spec §10、Q-24）：用「最長」與「最短」兩組內容各產生一份作品檔，寫到 .stress/。
  *   max：每個欄位剛好到上限。中文用全形「國」（顯示寬度 1），英文用 'Housing market ' 重複後截斷（接近真實英文的字寬）。
- *   min：最短的真實內容。2 字的動作、只有一條的決策與發現、所有選填欄都空著（沒有 roleSummary、origin、implication、metrics、tools…）。
+ *   min：最短的真實內容。2 字的動作、只有一條的決策與發現、所有選填欄都空著（沒有 origin、implication、metrics、tools…）。
+ *   提問句（故事線 N-7）：max 的「問題」「情境」第一句是剛好 30 字寬（英文 90 字元）的問句，情境句 2 句、90 字寬（英文 200）；min 是最短的問句。
  * 用法（兩組各 build 到自己的資料夾，不覆蓋 dist）：
  *   node scripts/stress.ts
  *   STRESS=max npx astro build --outDir .stress/dist-max
@@ -32,19 +33,30 @@ const SHORT = {
   short: { zh: '清理', en: 'Cleaning' },
   line: { zh: '未設對照區', en: 'No control area' },
   sentence: { zh: '用特徵價格模型比較三個時期。', en: 'Compared three periods with a hedonic model.' },
+  ask: { zh: '各期差多少？', en: 'How much differs?' },
 };
+
+/** 提問句（N-7）：「問題」或「情境」欄位的第一句。max＝剛好 30 字寬／90 字元的問句 ＋ 後面的句子（情境句：2 句、90 字寬／200 字元） */
+const askMax = { zh: `${'國'.repeat(29)}？`, en: `${enMax(89)}?` };
+const withAsk = (mode: Mode, rest: { zh: string; en: string }) =>
+  mode === 'max' ? { zh: askMax.zh + rest.zh, en: askMax.en + ' ' + rest.en } : { zh: SHORT.ask.zh + rest.zh, en: SHORT.ask.en + ' ' + rest.en };
+/** 研究的「問題」：提問句（30）＋內文（≤90，總長 ≤ L.question） */
+const questionText = (mode: Mode) => withAsk(mode, mode === 'max' ? { zh: zhMax(L.question.zh - 30), en: enMax(L.question.en - 91) } : SHORT.sentence);
+/** 實務的「情境」：提問句（30）＋情境句（2 句，≤90 字寬／200 字元） */
+const situationText = (mode: Mode) =>
+  withAsk(mode, mode === 'max' ? { zh: `${'國'.repeat(44)}。${'國'.repeat(44)}。`, en: `${enMax(100)}. ${enMax(95)}.` } : SHORT.sentence);
 
 const pick = (mode: Mode, l: Limit, short: { zh: string; en: string }) => (mode === 'max' ? max(l) : short);
 
 function work(mode: Mode, n: number, template: 'research' | 'practice') {
   const M = (l: Limit, s: { zh: string; en: string }) => pick(mode, l, s);
   const myPart = [M(L.myPart, SHORT.one), M(L.myPart, SHORT.short), M(L.myPart, SHORT.one)];
-  const common = { myPart, ...(mode === 'max' ? { roleSummary: max(L.specValue), origin: max(L.specValue) } : {}) };
+  const common = { myPart, ...(mode === 'max' ? { origin: max(L.specValue) } : {}) };
   const kase =
     template === 'research'
       ? {
           template, ...common,
-          question: M(L.question, SHORT.sentence), approach: M(L.approach, SHORT.sentence),
+          question: questionText(mode), approach: M(L.approach, SHORT.sentence),
           decisions: mode === 'max' ? [max(L.decision), max(L.decision), max(L.decision)] : [SHORT.one],
           findings: mode === 'max' ? [max(L.finding), max(L.finding), max(L.finding)] : [SHORT.sentence],
           ...(mode === 'max' ? { implication: max(L.implication) } : {}),
@@ -52,7 +64,7 @@ function work(mode: Mode, n: number, template: 'research' | 'practice') {
         }
       : {
           template, ...common,
-          situation: M(L.situation, SHORT.sentence),
+          situation: situationText(mode),
           ...(mode === 'max' ? { outcomes: [1, 2, 3].map(() => ({ text: max(L.oneLine), basis: max(L.basis), scope: 'team', verified: true, source: 'stress' })) } : {}),
         };
   return {
@@ -75,7 +87,7 @@ for (const mode of ['max', 'min'] as const) {
   // No.1 是大巨蛋點圖；No.4、No.5 用實務模板，其餘用研究模板
   for (const n of [1, 2, 3, 4, 5]) {
     const w = work(mode, n, n >= 4 ? 'practice' : 'research');
-    write(`${mode}-${n}`, n === 1 ? { ...w, plate: { type: 'dome-dots' }, case: { ...w.case, figures: ['dome-dots'] } } : w);
+    write(`${mode}-${n}`, n === 1 ? { ...w, plate: { type: 'dome-dots' }, case: { ...w.case, figures: ['dome-dots', 'period-effects'] } } : w);
   }
   const idx = work(mode, 0, 'research');
   write(`${mode}-index`, { ...idx, featured: undefined, page: false, case: undefined, cover: undefined, outcome: { text: pick(mode, L.outcome, SHORT.label), scope: 'mine', verified: true, source: 'stress' } });

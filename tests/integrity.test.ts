@@ -99,13 +99,104 @@ test('E-INT-26：介面字串（英文）的大巨蛋區也掃：目前的字串
   }
 });
 
-/* ───────── Q-15：角色摘要必須是 role 的開頭 ───────── */
-test('E-INT-20：比對前先統一全形／半形冒號與空白', () => {
-  const w = (summary: ReturnType<typeof bi>) => work('w', { role: bi('共同作者：實價登錄清理', 'Co-author: data cleaning'), case: { template: 'research', roleSummary: summary, figures: [], myPart: [] } });
-  assert.equal(codes(run([w(bi('共同作者:', 'Co-author：'))]), 'E-INT-20').length, 0, '冒號寫法不同要通過');
-  assert.equal(codes(run([w(bi('共同作者 ：', 'Co-author'))]), 'E-INT-20').length, 0);
-  const bad = codes(run([w(bi('期刊論文共同作者', 'Journal co-author'))]), 'E-INT-20');
-  assert.equal(bad.length, 2, '不是開頭：中英各一條');
+/* ───────── N-1：研究頁規格列的角色是完整 role，三個動作要和「我做的部分」同詞 ───────── */
+test('E-INT-20：研究頁的 role 要寫出「我做的部分」的三個動作（同詞）；少一個就擋；比對前統一全形／半形冒號與空白', () => {
+  const part = (zh: string, en?: string) => ({ zh, ...(en ? { en } : {}), tools: [] });
+  const w = (role: ReturnType<typeof bi>, parts = [part('實價登錄清理'), part('地理編碼與距離計算'), part('迴歸')]) =>
+    work('w', { role, case: { template: 'research', figures: [], myPart: parts } });
+  const ok = bi('共同作者：實價登錄清理、地理編碼與距離計算、迴歸', 'Co-author: data cleaning, geocoding & distance, regression');
+  assert.equal(codes(run([w(ok)]), 'E-INT-20').length, 0);
+  assert.equal(codes(run([w(bi('共同作者 ： 實價登錄清理、地理編碼與距離計算、迴歸'))]), 'E-INT-20').length, 0, '冒號與空白寫法不同要通過');
+  // role 只寫「共同作者」：三個動作都找不到
+  const bad = codes(run([w(bi('共同作者'))]), 'E-INT-20');
+  assert.equal(bad.length, 3);
+  assert.ok(bad.every((i) => i.severity === 'strict' && /同樣的詞/.test(i.message)));
+  // 動作換了說法（「迴歸分析」≠「迴歸」之外的詞）：role 裡沒有「地理編碼與距離」整句就擋
+  assert.equal(codes(run([w(bi('共同作者：實價登錄清理、地理編碼、迴歸'))]), 'E-INT-20').length, 1);
+  // 英文：兩邊都有英文才比
+  const en = codes(run([w(bi('共同作者：實價登錄清理、地理編碼與距離計算、迴歸', 'Co-author: cleaning'), [part('實價登錄清理', 'data cleaning'), part('地理編碼與距離計算'), part('迴歸')])]), 'E-INT-20');
+  assert.equal(en.length, 1, '英文 role 沒有 data cleaning');
+  // 待補的 role 不比；實務模板不比
+  assert.equal(codes(run([w(bi('待補：角色'))]), 'E-INT-20').length, 0);
+  assert.equal(codes(run([work('p', { role: bi('協助'), case: { template: 'practice', myPart: [part('動作甲'), part('動作乙'), part('動作丙')], situation: bi('s'), outcomes: [] } })]), 'E-INT-20').length, 0);
+});
+
+/* ───────── N-9：工具與「我做的部分」的動作對應 ───────── */
+test('E-INT-27／28／31：myPart 的 tools 要存在、在作品的 tools 裡；同一工具只對應一個動作；沒對應到任何動作的工具警告', () => {
+  const part = (zh: string, tools: string[] = []) => ({ zh, tools });
+  const tools = [{ id: 'excel' }, { id: 'geocoding' }, { id: 'regression' }];
+  const w = (parts: ReturnType<typeof part>[], declared: string[]) =>
+    work('w', { tools: declared.map((id) => ({ id })), case: { template: 'research', figures: [], myPart: parts } });
+  const ok = run([w([part('甲', ['geocoding']), part('乙', ['excel']), part('丙')], ['geocoding', 'excel'])], { tools });
+  assert.deepEqual(['E-INT-27', 'E-INT-28', 'E-INT-31'].flatMap((c) => codes(ok, c)), []);
+  const unknown = codes(run([w([part('甲', ['nope']), part('乙'), part('丙')], ['nope'])], { tools }), 'E-INT-27');
+  assert.equal(unknown.length, 1);
+  assert.match(unknown[0].message, /找不到工具/);
+  const undeclared = codes(run([w([part('甲', ['excel']), part('乙'), part('丙')], [])], { tools }), 'E-INT-27');
+  assert.equal(undeclared.length, 1);
+  assert.match(undeclared[0].message, /不在這件作品的 tools/);
+  const dup = codes(run([w([part('甲', ['excel']), part('乙', ['excel']), part('丙')], ['excel'])], { tools }), 'E-INT-28');
+  assert.equal(dup.length, 1);
+  assert.equal(dup[0].severity, 'strict');
+  const unmapped = codes(run([w([part('甲'), part('乙'), part('丙')], ['excel'])], { tools }), 'E-INT-31');
+  assert.equal(unmapped.length, 1);
+  assert.equal(unmapped[0].severity, 'warn');
+});
+
+/* ───────── N-6、N-7：提問句 ───────── */
+test('E-INT-29：團隊作品的提問句與方法段不用「我」／I；個人作品（team.size 1）可以', () => {
+  const dome = (q: string, approach: string, size: number | undefined = 5, en?: { q: string; a: string }) =>
+    work('d', {
+      team: { size, note: bi('團隊') },
+      case: { template: 'research', figures: [], myPart: [], question: { zh: q, ...(en ? { en: en.q } : {}) }, approach: { zh: approach, ...(en ? { en: en.a } : {}) }, decisions: [bi('決策')], findings: [bi('發現')], limitation: bi('限'), next: bi('下') },
+    });
+  assert.equal(codes(run([dome('這個地方的成交價差多少？內文。', '團隊用迴歸比較三期。')]), 'E-INT-29').length, 0);
+  const askBad = codes(run([dome('我想知道成交價差多少？內文。', '團隊用迴歸比較三期。')]), 'E-INT-29');
+  assert.equal(askBad.length, 1);
+  assert.equal(askBad[0].severity, 'strict');
+  assert.match(askBad[0].where, /question\.zh/);
+  assert.equal(codes(run([dome('成交價差多少？', '我用迴歸比較三期。')]), 'E-INT-29').length, 1, '方法段主詞是團隊');
+  assert.equal(codes(run([dome('成交價差多少？', '團隊比較三期。', 5, { q: 'How did I price it?', a: 'The team compared.' })]), 'E-INT-29').length, 1, '英文提問句不用 I');
+  assert.equal(codes(run([dome('我想知道成交價差多少？', '我用迴歸。', 1)]), 'E-INT-29').length, 0, '個人作品可以用「我」');
+  // 沒有提問句（第一句不是問句）：不檢查提問句，只查方法段
+  assert.equal(codes(run([dome('我說明問題。', '團隊比較。')]), 'E-INT-29').length, 0);
+});
+
+test('E-INT-30：兩頁提問句的開頭或結尾措辭相同 → 警告；AD 的示範句 → 警告（提問句由她本人寫）', () => {
+  const page = (id: string, q: string) => work(id, { team: { size: 5, note: bi('團隊') }, case: { template: 'research', figures: [], myPart: [], question: bi(q), approach: bi('方法'), decisions: [bi('決策')], findings: [bi('發現')], limitation: bi('限'), next: bi('下') } });
+  const same = codes(run([page('a', '大巨蛋周邊的成交價各差多少？'), page('b', '嘉義的土地使用各差多少？')]), 'E-INT-30');
+  assert.equal(same.length, 1, '結尾「各差多少」重複');
+  assert.equal(same[0].severity, 'warn');
+  const open = codes(run([page('a', '誰在這條街上做生意？'), page('b', '誰在這場活動裡出力？')]), 'E-INT-30');
+  assert.equal(open.length, 1, '開頭「誰在這」重複');
+  assert.equal(codes(run([page('a', '誰在這條街上做生意？'), page('b', '誰會來到這個活動？')]), 'E-INT-30').length, 0, '開頭、結尾都不同就不算');
+  assert.equal(codes(run([page('a', '大巨蛋周邊的成交價，各差多少？'), page('b', '這場活動留下了什麼？')]), 'E-INT-30').length, 0);
+  const demo = codes(run([page('a', '大巨蛋周邊的成交價，在計畫、停工、復工三段期間各差多少？')]), 'E-INT-30');
+  assert.equal(demo.length, 1);
+  assert.match(demo[0].message, /AD 的示範句/);
+  // 待補：不比
+  assert.equal(codes(run([page('a', '待補：問題'), page('b', '待補：問題')]), 'E-INT-30').length, 0);
+});
+
+/* ───────── 〔未查證〕標記：PM 決定（KPMG 的位置先用「協助」並標未查證） ───────── */
+test('E-INT-01：文字標著〔未查證〕也算佔位（預覽警告、正式版擋下）', () => {
+  const issues = codes(run([work('k', { role: bi('協助複核與資料整理〔未查證〕') })]), 'E-INT-01');
+  assert.ok(issues.length >= 1 && issues.every((i) => i.severity === 'strict'));
+  assert.throws(() => assertIntegrity(issues, true), /E-INT-01/);
+  assert.doesNotThrow(() => assertIntegrity(issues, false));
+});
+
+/* ───────── E-INT-16：圖號依頁面順序 ───────── */
+test('E-INT-16：圖 1、表 1（方法）與圖 2（發現）都要在內文被引用；圖號依頁面順序，不依 figures 陣列', () => {
+  const page = (figures: string[], approach: string, finding: string) =>
+    work('d', { plate: { type: 'dome-dots' }, case: { template: 'research', figures, myPart: [], question: bi('問'), approach: bi(approach), decisions: [bi('決策')], findings: [bi(finding)], limitation: bi('限'), next: bi('下') } });
+  assert.equal(codes(run([page(['dome-dots', 'period-effects'], '樣本見圖 1、表 1。', '各期差異見圖 2。')]), 'E-INT-16').length, 0);
+  assert.equal(codes(run([page(['dome-dots', 'period-effects'], '樣本見圖 1。', '各期差異見圖 2。')]), 'E-INT-16').length, 1, '少引用表 1');
+  assert.equal(codes(run([page(['dome-dots', 'period-effects'], '樣本見圖 1、表 1。', '各期差異。')]), 'E-INT-16').length, 1, '少引用圖 2');
+  // figures 陣列的順序寫反：頁面上圖 1 還是點圖、圖 2 還是時期效果
+  assert.equal(codes(run([page(['period-effects', 'dome-dots'], '樣本見圖 1、表 1。', '各期差異見圖 2。')]), 'E-INT-16').length, 0);
+  // 只有時期效果：它是圖 1
+  assert.equal(codes(run([page(['period-effects'], '方法', '各期差異見圖 1。')]), 'E-INT-16').length, 0);
 });
 
 /* ───────── D-T16：公開數字要查證 ───────── */

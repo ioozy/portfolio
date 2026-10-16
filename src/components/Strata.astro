@@ -1,9 +1,14 @@
 ---
 /**
- * 經歷（spec 6.5）。整區出血、換 --paper-2 底（AD 4.3、5.6）。
- * 骨架階段：先做「手機直式清單」這一版（由新到舊；類型圖樣、名稱、期間），所有寬度都用它；
- * 桌面的一層一列 SVG（列高 44px、地表線、類型圖樣、年月尺規）還沒實作（strata 模組）。
- * 讀數：一行純文字，預設停在 2025.08；只有各層本身是連結。
+ * 經歷（spec 6.5；AD 5.6；G1 K08–K10）。整區出血、換 --paper-2 底（AD 4.3、5.6）。
+ * 桌面（≥768）：一層一列的地層圖。左欄是每層的標籤（名稱連結＋類型字），右欄是同一條時間軸上的 SVG：
+ *   一層一列、列高 44px（--target）、新的在上；上方是地表線（1.25px 墨色階梯線＝同時進行的項目數，左側小字標註）；
+ *   每層只在它的期間出現；只有 KPMG、大巨蛋上色（--place-wash 底＋--place 線）；4 種類型圖樣（和 TypeSwatch 同一套）；
+ *   下方是年月尺規（原生 <input type="range">，預設 2025.08，點一下定位、可拖動、鍵盤 ←→ 每次一個月）；
+ *   一行純文字讀數；只有各層本身（左欄的名稱）是連結。
+ * 手機（<768）：維持直式清單（由新到舊），每列加一條 4px 的迷你時間條，和桌面同一條軸，並畫 1px 的預設月份線（不可操作）。
+ * 全部由資料算出（src/lib/strata.ts）：只用已查證、月份精度的期間算「同時進行」（N-5）。SVG 在 build 時輸出，瀏覽器端只有 src/scripts/strata.ts（約 30 行）。
+ * 沒有 JS：靜態 SVG 停在預設月份、各層連結可用、尺規隱藏。減少動態：沒有任何 transition 或動畫，游標瞬間移動。
  * 題詞：只在桌面的中文頁直排，用源流明體 B；平板、手機、英文頁一律橫排。DOM 順序：題詞、區塊名、讀數、清單（R-01）。
  */
 import Display from './Display.astro';
@@ -11,7 +16,8 @@ import TypeSwatch from './TypeSwatch.astro';
 import { localePath, t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { month, monthRange } from '~/i18n/format';
-import type { StrataModel } from '~/lib/strata';
+import { addMonths, indexIn, monthNo, readoutLine, runsOf, segmentOf, type Layer, type StrataModel } from '~/lib/strata';
+import { STRATA } from '~/lib/sizes';
 import { STRICT } from '~/lib/env';
 
 interface Props {
@@ -22,8 +28,50 @@ interface Props {
 }
 const { locale, strata, epigraph, defaultMonth } = Astro.props;
 const u = ui[locale];
-const active = strata.activeAt(defaultMonth);
 const sep = locale === 'zh' ? '、' : ', ';
+const win = strata.window;
+const N = win.months;
+
+/* ───────── 讀數：每個月一句，build 時算好 ───────── */
+const name = (l: Layer) => t(l.data.label, locale);
+const named = (l: Layer) => name(l) + (l.no ? u.experience.layerNo(l.no) : '');
+const readoutAt = (ym: string): string => {
+  const { counted, pending } = strata.at(ym);
+  return readoutLine(
+    { many: u.experience.readout, one: u.experience.readoutOne, none: u.experience.readoutNone, pending: u.experience.readoutPending },
+    month(ym, locale), counted.map(named), STRICT ? [] : pending.map((l) => `${name(l)}${u.unverified}`), sep,
+  );
+};
+const monthsList = Array.from({ length: N }, (_, i) => addMonths(win.start, i));
+const lines = monthsList.map(readoutAt);
+const distinct = [...new Set(lines)];
+const data = { n: N, m: monthsList.map((m) => month(m, locale)), t: distinct, i: lines.map((x) => distinct.indexOf(x)) };
+const di = indexIn(win, defaultMonth); // 預設月份在時間窗裡的位置
+const defaultLine = lines[di];
+
+/* ───────── SVG 幾何：x 一律用百分比（隨欄寬），y、字級、線寬用 px（不隨圖縮放） ───────── */
+const pct = (i: number) => `${+((i / N) * 100).toFixed(3)}%`;
+const cx = (i: number) => `${+(((i + 0.5) / N) * 100).toFixed(3)}%`; // 月份的中心
+const ROW = STRATA.row;
+const top = STRATA.top;
+const rows = strata.layers.length;
+const axisY = top + rows * ROW; // 尺規線的 y；其下是 --target 高的尺規帶
+const H = axisY + ROW;
+const y0 = top - STRATA.baseInset; // 件數 0 的基線
+const maxC = Math.max(1, ...strata.counts);
+const step = Math.min(STRATA.step, Math.floor((y0 - 20) / maxC)); // 頂端 20px 留給游標的月份字
+const yOf = (c: number) => y0 - c * step;
+const runs = runsOf(strata.counts);
+// 地表線：巢狀 svg，x 用「月」當單位（viewBox 寬＝月數，preserveAspectRatio="none"），線寬用 non-scaling-stroke 維持 px
+const ground = runs.map((r, k) => `${k === 0 ? `M0 ${yOf(r.n)}` : `V${yOf(r.n)}`}H${r.i1 + 1}`).join('');
+const jan = monthsList.map((m, i) => ({ m, i })).filter(({ m }) => m.endsWith('-01'));
+// 類型圖樣（和 TypeSwatch 同一套，線距 4px）：每個用到的（類型, 上色）組合一個 <pattern>，原點對齊整數像素
+const patKey = (l: Layer) => `${l.data.type}${l.data.highlight ? '-hl' : ''}`;
+const patterns = [...new Set(strata.layers.filter((l) => l.data.type !== 'coursework').map(patKey))];
+const hasPattern = (l: Layer) => l.data.type !== 'coursework';
+const state = (l: Layer): 'none' | 'verified' | 'unverified' => (!l.spans.length ? 'none' : l.spans.some((s) => s.verified) ? 'verified' : 'unverified');
+const defaultX = cx(di);
+const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
 ---
 <section id="experience" class="experience" aria-labelledby="experience-h">
   <div class="grid">
@@ -31,23 +79,102 @@ const sep = locale === 'zh' ? '、' : ', ';
     <Display as="p" class="epigraph">{t(epigraph, locale)}</Display>
     <div class="head">
       <h2 id="experience-h">{u.experience.heading}</h2>
-      <p class="readout ff-ui">{u.experience.readout(month(defaultMonth, locale), active.length, active.map((l) => t(l.data.label, locale)).join(sep))}</p>
+      <p class="readout ff-ui" data-readout>{defaultLine}</p>
     </div>
-    <ol class="layers">
-      {strata.layers.map((l) => (
-        <li data-type={l.data.type} data-highlight={l.data.highlight ? '' : undefined}>
-          <span class="type ff-ui"><TypeSwatch type={l.data.type} highlight={l.data.highlight} />{' '}{u.context[l.data.type]}</span>
-          <span class="name">{l.link ? <a href={localePath(locale, `/work/${l.link}/`)}>{t(l.data.label, locale)}</a> : t(l.data.label, locale)}</span>
-          <span class="period ff-ui">
-            {l.spans.length
-              ? l.spans.map((s) => <span class="span"><span class="nb">{monthRange(s.start, s.end, locale)}</span>{!s.verified && !STRICT && u.unverified}</span>)
-              : u.experience.periodPending}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div class="body" data-strata-body>
+      <p class="ground-label ff-ui" aria-hidden="true">{u.experience.ground}</p>
+      <ol class="layers">
+        {strata.layers.map((l) => {
+          const st = state(l);
+          return (
+            <li data-type={l.data.type} data-highlight={l.data.highlight ? '' : undefined}>
+              {/* 桌面：左欄第二行＝類型字（Q-05）＋狀態（期間待補、未查證）；期間字在手機清單才顯示 */}
+              <span class="type ff-ui"><TypeSwatch type={l.data.type} highlight={l.data.highlight} />{' '}{u.context[l.data.type]}{(st === 'none' || (st === 'unverified' && !STRICT)) && <span class="state">{st === 'none' ? u.experience.periodPending : u.unverified}</span>}</span>
+              <span class="name">{l.link ? <a href={localePath(locale, `/work/${l.link}/`)}>{name(l)}</a> : name(l)}</span>
+              <span class="period ff-ui">
+                {l.spans.length
+                  ? l.spans.map((s) => <span class="span"><span class="nb">{monthRange(s.start, s.end, locale)}</span>{!s.verified && !STRICT && u.unverified}</span>)
+                  : u.experience.periodPending}
+              </span>
+              {/* 手機：迷你時間條，和桌面同一條軸；1px 的預設月份線（AD 90；不可操作） */}
+              <svg class="mini" height="8" aria-hidden="true" focusable="false">
+                <line class="mini-base" x1="0" x2="100%" y1="4" y2="4" />
+                {l.spans.map((s) => {
+                  const seg = segmentOf(win, s);
+                  return seg && <rect class:list={['mini-seg', { unverified: !s.verified }]} x={pct(seg.i0)} width={pct(seg.i1 - seg.i0 + 1)} y="2" height="4" />;
+                })}
+                <line class="mini-now" x1={defaultX} x2={defaultX} y1="0" y2="8" />
+              </svg>
+            </li>
+          );
+        })}
+      </ol>
+      <div class="plot" data-strata={JSON.stringify(data)}>
+        <svg class="strata-svg" width="100%" height={H} aria-hidden="true" focusable="false">
+          <defs>
+            {patterns.map((k) => {
+              const [type, hl] = k.split('-');
+              return (
+                <pattern id={`strata-${k}`} class={hl ? 'hl' : undefined} width="4" height="4" patternUnits="userSpaceOnUse">
+                  {hl && <rect class="wash" width="4" height="4" />}
+                  {(type === 'internship' || type === 'research') && <path d="M0 4L4 0M-1 1L1 -1M3 5L5 3" />}
+                  {type === 'research' && <path d="M0 0L4 4M-1 3L1 5M3 -1L5 1" />}
+                  {type === 'extracurricular' && <circle cx="2" cy="2" r=".9" />}
+                </pattern>
+              );
+            })}
+          </defs>
+          {/* 年份格線：純分隔（--line），穿過所有層 */}
+          <g class="years">
+            {jan.map(({ i }) => i > 0 && <line x1={pct(i)} x2={pct(i)} y1={top} y2={axisY} />)}
+          </g>
+          {/* 地表線：同時進行（已查證）的項目數。巢狀 svg 用月當單位，路徑只有水平與垂直段 */}
+          <svg class="ground" x="0" y="0" width="100%" height={top} viewBox={`0 0 ${N} ${top}`} preserveAspectRatio="none" overflow="visible">
+            <path d={ground} vector-effect="non-scaling-stroke" />
+          </svg>
+          <g class="levels">
+            {runs.filter((r) => r.n > 0 && r.i1 - r.i0 + 1 >= 3).map((r) => <text x={cx((r.i0 + r.i1) / 2)} y={yOf(r.n) - 5} text-anchor="middle">{r.n}</text>)}
+          </g>
+          {/* 每層：只在它的期間出現。已查證的段畫圖樣，未查證的段只畫虛線外框（預覽版；不算進地表線） */}
+          <g class="bars">
+            {strata.layers.map((l, row) =>
+              l.spans.map((s) => {
+                const seg = segmentOf(win, s);
+                if (!seg) return null;
+                const verified = s.verified;
+                return (
+                  <rect
+                    class:list={['bar', { hl: l.data.highlight, unverified: !verified, plain: !hasPattern(l) }]}
+                    x={pct(seg.i0)} width={pct(seg.i1 - seg.i0 + 1)} y={top + row * ROW + 9.5} height="25"
+                    fill={verified && hasPattern(l) ? `url(#strata-${patKey(l)})` : 'none'}
+                  />
+                );
+              }),
+            )}
+          </g>
+          {/* 年月尺規：月刻度（短）用 pattern 一次畫完；年刻度（長）與年份字另畫 */}
+          <g class="axis">
+            <defs><pattern id="strata-months" width={`${100 / N}%`} height="3" patternUnits="userSpaceOnUse"><rect width="1" height="3" /></pattern></defs>
+            <line class="axis-line" x1="0" x2="100%" y1={axisY + 0.5} y2={axisY + 0.5} />
+            <rect class="month-ticks" x="0" y={axisY + 1} width="100%" height="3" fill="url(#strata-months)" />
+            {jan.map(({ i }) => i > 0 && <line class="year-tick" x1={pct(i)} x2={pct(i)} y1={axisY + 1} y2={axisY + 8} />)}
+            {jan.map(({ m, i }) => i > 0 && <text x={pct(i)} dx="4" y={axisY + 24}>{m.slice(0, 4)}</text>)}
+          </g>
+          {/* 游標：預設停在 2025.08（1px 墨色垂直線，頂端標月份）；src/scripts/strata.ts 移動它 */}
+          <g class="cursor">
+            <line x1={defaultX} x2={defaultX} y1="16" y2={axisY + 28} />
+            <text x={defaultX} y="12" text-anchor={monthLabelAnchor}>{month(monthsList[di], locale)}</text>
+          </g>
+        </svg>
+        <input class="slider" type="range" min="0" max={N - 1} step="1" value={di} aria-label={u.experience.month} aria-valuetext={defaultLine} hidden data-js-only />
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  import '~/scripts/strata.ts';
+</script>
 
 <style>
   .experience { margin-top: calc(var(--gap-experience) * var(--row)); background: var(--paper-2); } /* AD 4.3：出血、描圖紙底色 */
@@ -57,15 +184,80 @@ const sep = locale === 'zh' ? '、' : ', ';
   .head h2 { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); }
   .readout { margin: 0; font-size: var(--fs-ui); color: var(--ink-2); }
   .layers { list-style: none; padding: 0; }
-  .layers li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--gap-text); align-items: baseline; min-height: var(--target); } /* spec 6.5：列高 44px；D-A24 */
+
+  /* ───── 手機清單（<768）：類型｜名稱｜期間，下面一條迷你時間條 ───── */
+  .layers li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--gap-text); align-items: baseline; min-height: var(--target); align-content: center; } /* spec 6.5：列高 44px；D-A24 */
   .layers .name { font-weight: 600; font-size: var(--fs-ui); text-wrap: balance; } /* AD 5.6 手機：名稱黑體 600；balance：折行時不留單字（N7、T6） */
   .layers .type, .layers .period { font-size: var(--fs-label); color: var(--ink-3); } /* AD 5.6 手機：期間 13px */
   .layers .period .span + .span::before { content: '、'; }
+  .state { display: none; }
+  .mini { grid-column: 1 / -1; width: 100%; margin-top: var(--gap-icon); overflow: visible; }
+  .mini-base { stroke: var(--line); stroke-width: var(--rule); } /* 軸：純分隔 */
+  .mini-seg { fill: var(--ink-3); } /* AD 5.6：4px 迷你時間條 */
+  .mini-seg.unverified { fill: none; stroke: var(--ink-3); stroke-width: var(--rule); stroke-dasharray: 3 2; }
+  [data-highlight] .mini-seg { fill: var(--place); } /* 只有 KPMG、大巨蛋上色（spec 6.5） */
+  [data-highlight] .mini-seg.unverified { fill: none; stroke: var(--place); }
+  .mini-now { stroke: var(--ink); stroke-width: var(--rule); } /* 1px 的預設月份線：看得到「同時」（AD 90） */
+  .ground-label, .plot { display: none; }
+  @media (forced-colors: active) { .mini-seg { fill: CanvasText; } .mini-seg.unverified { fill: none; stroke: CanvasText; } .mini-base, .mini-now { stroke: CanvasText; } }
+
+  /* ───── 桌面與平板（≥768）：地層圖 ───── */
+  @media (min-width: 768px) {
+    .body { display: grid; grid-template-columns: var(--strata-label) minmax(0, 1fr); grid-template-rows: var(--strata-top) auto var(--target); font-size: var(--fs-ui); } /* --strata-label 是 em：15 個 --fs-ui */
+    .ground-label { display: block; grid-column: 1; grid-row: 1; align-self: end; margin: 0; padding-bottom: calc(var(--fs-label) * 0.25); font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-3); } /* AD 5.6：地表線左側小字 */
+    .layers { grid-column: 1; grid-row: 2; margin: 0; }
+    .plot { display: block; grid-column: 2; grid-row: 1 / span 3; position: relative; min-width: 0; }
+    /* 左欄一列＝一層：名稱（連結）在上、類型字在下，列高 --target 不折行（名稱上限 12 字／30 字元，--strata-label 放得下） */
+    .layers li { position: relative; display: flex; flex-direction: column; justify-content: center; height: var(--target); min-height: 0; }
+    .layers .name { order: 1; font-size: var(--fs-ui); line-height: var(--lh-ui); white-space: nowrap; text-wrap: nowrap; }
+    .layers .type { order: 2; line-height: var(--lh-label); white-space: nowrap; } /* Q-05：每層左端都寫類型字，不只靠紋路 */
+    .state { display: inline; margin-inline-start: var(--gap-text); }
+    .layers .period { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 期間字只給報讀器：圖是 aria-hidden */
+    .mini { display: none; }
+  }
+  .strata-svg { display: block; overflow: visible; }
+  .strata-svg text { font-family: var(--font-ui); font-size: var(--fs-label); fill: var(--ink-3); font-variant-numeric: tabular-nums lining-nums; }
+  .years line { stroke: var(--line); stroke-width: var(--rule); } /* 年份格線：純分隔 */
+  .ground path { fill: none; stroke: var(--ink); stroke-width: var(--stroke-obj); stroke-linejoin: miter; } /* AD 5.6：1.25px 墨色階梯線 */
+  .levels text { fill: var(--ink-2); } /* 階梯上的件數，直接標註 */
+  .bar { stroke: var(--ink-3); stroke-width: var(--rule); } /* 圖樣線 --ink-3（spec 6.5）；外框同色 */
+  .bar.hl { stroke: var(--place); } /* 只有 KPMG、大巨蛋上色：--place-wash 底＋--place 線（spec 6.5） */
+  .bar.unverified { stroke-dasharray: 3 2; } /* 未查證的段只畫虛線外框，不算進地表線（N-5） */
+  pattern path { fill: none; stroke: var(--ink-3); stroke-width: var(--rule); }
+  pattern circle { fill: var(--ink-3); }
+  pattern.hl path { stroke: var(--place); }
+  pattern.hl circle { fill: var(--place); }
+  pattern .wash { fill: var(--place-wash); }
+  .axis-line { stroke: var(--ink-4); stroke-width: var(--rule); }
+  #strata-months rect { fill: var(--ink-4); }
+  .year-tick { stroke: var(--ink-4); stroke-width: var(--rule); }
+  .cursor line { stroke: var(--ink); stroke-width: var(--rule); } /* 1px 墨色垂直線（AD 5.6）；沒有跟隨游標的線（spec 6.5） */
+  .cursor text { fill: var(--ink); }
+  @media (forced-colors: active) {
+    .years line, .ground path, .bar, .axis-line, .year-tick, .cursor line { stroke: CanvasText; }
+    pattern path { stroke: CanvasText; } pattern circle { fill: CanvasText; } .strata-svg text { fill: CanvasText; }
+  }
+
+  /* 尺規：原生 range，疊在尺規帶上；軌道透明，滑塊是 --target 寬的觸控目標、畫出 2px 的墨色豎線，和游標線接成一條。
+     左右各讓出「半個月＋半個滑塊」：滑塊中心的行程剛好是 0.5/N … (N−0.5)/N，和游標線、月份格對齊 */
+  .slider {
+    position: absolute; bottom: 0; margin: 0; height: var(--target); background: transparent; touch-action: pan-y; /* spec 6.5 */
+    left: calc(100% / 120 - var(--target) / 2); width: calc(100% - 100% / 60 + var(--target));
+    -webkit-appearance: none; appearance: none; cursor: pointer;
+  }
+  .slider::-webkit-slider-runnable-track { height: var(--target); background: transparent; border: 0; }
+  .slider::-moz-range-track { height: var(--target); background: transparent; border: 0; }
+  .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--target); height: var(--target); border: 0; padding: 0 calc((var(--target) - var(--sel-rule)) / 2) calc(var(--target) - 28px); background: var(--ink); background-clip: content-box; }
+  .slider::-moz-range-thumb { box-sizing: border-box; width: var(--target); height: var(--target); border: 0; padding: 0 calc((var(--target) - var(--sel-rule)) / 2) calc(var(--target) - 28px); background: var(--ink); background-clip: content-box; }
+  .slider:focus-visible { outline: none; }
+  .slider:focus-visible::-webkit-slider-thumb { outline: var(--focus-w) solid var(--focus); outline-offset: calc(-1 * var(--focus-w)); }
+  .slider:focus-visible::-moz-range-thumb { outline: var(--focus-w) solid var(--focus); outline-offset: calc(-1 * var(--focus-w)); }
+
   /* 桌面 ≥1200：區塊名在旁注欄 M（c1–2），讀數與清單從 c3 起（c3–9），題詞在中文頁直排、放在 c10–12（spec 6.5、P-04；Q-02） */
   @media (min-width: 1200px) {
     .head { display: contents; }
     .head h2 { grid-column: 1 / 3; font-size: var(--fs-sub); }
-    .readout, .layers { grid-column: 3 / 10; }
+    .readout, .body { grid-column: 3 / 10; }
     .epigraph { grid-column: 10 / -1; grid-row: 1 / span 3; }
     :global(:root:lang(zh)) .epigraph { writing-mode: vertical-rl; }
   }
