@@ -1,24 +1,131 @@
 ---
 /**
- * 大巨蛋 圖 2：時期效果（spec 8.3，只放在案例頁，旁邊附完整引用）。還沒實作，先放圖號與待補。
- * 要點：真實時間軸的階梯圖；計畫期、停工期 --place 2px；參照期 --ink-3 虛線「參照期（定義為 0）」；
- * 零線貫穿；縱軸只標 0、−5%、−10%、−15%；不畫垂直連接線；沒有標準誤就不畫信賴區間。
+ * 大巨蛋 圖 2：時期效果（spec 8.3；AD 5.9；G1 K06；研究方法審查的條件）。只放在案例頁，旁邊附完整引用。build 時輸出的靜態 SVG，0 行 JS。
+ * 幾何在 src/lib/effects.ts（資料只讀 study.yaml 與樣本統計）；這裡只畫。
+ *   - 真實時間軸的階梯圖：三個時期各一段水平線，長度＝時期長度；計畫期、停工期 --place 2px；參照期 --ink-3 虛線，標「參照期（定義為 0）」；
+ *   - 零線貫穿全圖；縱軸只標 0、−5%、−10%、−15%；數值直接標在線段旁（論文報告值），顯著性標 *，註腳說明；
+ *   - **不畫垂直連接線**；兩段之間沒有樣本的月份標「無樣本」；每段下方標名稱與 n；日期刻度標「依樣本日期」；
+ *   - **沒有標準誤就不畫信賴區間**（effects 沒有 se 時 ci 不存在）；
+ *   - 圖說寫「各期是相對參照期的平均差異，不代表期內走勢」；正文寫「約一成」，圖上標報告值（A2）。
+ * 圖 1 與圖 2 不連動（N-6）：這張圖沒有控制項，也不讀圖 1 的 radio 狀態。
+ * 文字替代：圖下方直接顯示摘要與註腳，不收合；<svg role="img" aria-labelledby> 指向摘要。
  */
+import { graph } from '~/lib/graph';
+import { fig2Layout, type Sig } from '~/lib/effects';
+import { t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import type { Locale } from '~/i18n/locale';
+import { monthRange, signed } from '~/i18n/format';
 
 interface Props {
   locale: Locale;
   figNo: number;
+  /** 完整引用（research.citation.text）：圖旁邊附上（spec 8.3） */
+  citation?: string;
 }
-const { locale, figNo } = Astro.props;
+const { locale, figNo, citation } = Astro.props;
+const { dome } = await graph();
 const u = ui[locale];
+const e = u.effects;
+const study = dome.study;
+const f = fig2Layout({
+  periods: dome.stats.periods.map((p) => {
+    const s = study.periods.find((x) => x.id === p.id)!;
+    return { id: p.id, label: t(s.label, locale), reference: s.reference, defined: s.defined, n: p.n, firstMonth: p.firstMonth, lastMonth: p.lastMonth };
+  }),
+  effects: study.effects,
+});
+const N = f.domain.months;
+const pct = (i: number) => `${+((i / N) * 100).toFixed(3)}%`;
+const mid = (a: number, b: number) => pct((a + b + 1) / 2);
+const stars = (s: Sig) => (s === '*' || s === '**' || s === '***' ? s : '');
+const summaryId = 'effects-summary';
+const dates = (s: (typeof f.segs)[number]) => monthRange(s.first, s.last, locale);
+const summary = e.summary(f.segs.map((s) => (s.reference ? e.summaryRef(s.label, dates(s), s.n) : e.summaryPart(s.label, dates(s), s.n, `${signed(s.value)}${stars(s.sig)}`))));
+const sigUsed = f.segs.some((s) => s.sig !== 'ref');
+const sigTbc = f.segs.some((s) => s.sig === 'tbc');
+const periodNotes = study.periods.filter((p) => p.note).map((p) => `${t(p.label, locale)}：${t(p.note!, locale)}`);
+const fracNo = u.fig(figNo);
 ---
-<figure class="period-effects">
-  <figcaption><span class="no">{u.fig(figNo)}</span>{'　'}{u.figPending(locale === 'zh' ? '時期效果' : 'period effects')}</figcaption>
+<figure class="effects" data-fig="period-effects">
+  <div class="plot">
+    <svg width="100%" height={f.height} role="img" aria-labelledby={summaryId} focusable="false">
+      <g class="grid">
+        {f.yTicks.filter((k) => k.value !== 0).map((k) => <line x1="0" x2="100%" y1={k.y} y2={k.y} />)}
+      </g>
+      <g class="yaxis">
+        {f.yTicks.map((k) => <text x="-6" y={k.y + 4} text-anchor="end">{e.tick(k.value)}</text>)}
+      </g>
+      {/* 零線：貫穿全圖，1px 墨色實線（AD 5.9） */}
+      <line class="zero" x1="0" x2="100%" y1={f.zeroY} y2={f.zeroY} />
+      {/* 時期線段：只有水平線，沒有垂直連接線 */}
+      <g class="segs">
+        {f.segs.map((s) => <line class:list={['seg', s.reference ? 'ref' : 'effect']} x1={pct(s.i0)} x2={pct(s.i1 + 1)} y1={s.y} y2={s.y} />)}
+      </g>
+      {f.segs.filter((s) => s.ci).map((s) => <line class="ci" x1={mid(s.i0, s.i1)} x2={mid(s.i0, s.i1)} y1={s.ci!.lo} y2={s.ci!.hi} />)}
+      <g class="labels">
+        {f.segs.map((s) => (
+          <Fragment>
+            {s.reference
+              ? <text class="halo" x={pct(s.i1 + 1)} y={s.y - 8} text-anchor="end">{e.reference(s.label)}</text>
+              : <text class="halo value" x={mid(s.i0, s.i1)} y={s.y - 8} text-anchor="middle">{signed(s.value)}{stars(s.sig)}</text>}
+            <text class="name" x={mid(s.i0, s.i1)} y={s.y + 20} text-anchor="middle">{s.label}</text>
+            <text x={mid(s.i0, s.i1)} y={s.y + 36} text-anchor="middle">{e.n(s.n)}</text>
+          </Fragment>
+        ))}
+        {f.gaps.map((g) => <text class="halo gap" x={mid(g.i0, g.i1)} y={f.zeroY - 8} text-anchor="middle">{e.noSamples}</text>)}
+      </g>
+      {/* 日期刻度：年份刻度，標「依樣本日期」（spec 8.3） */}
+      <g class="xaxis">
+        <line class="axis-line" x1="0" x2="100%" y1={f.axisY + 0.5} y2={f.axisY + 0.5} />
+        {f.xTicks.map((k) => <line class="tick" x1={pct(k.i)} x2={pct(k.i)} y1={f.axisY + 1} y2={f.axisY + 6} />)}
+        {f.xTicks.filter((k) => k.year % 2 === 0).map((k) => <text x={pct(k.i)} y={f.axisY + 22} text-anchor="middle">{k.year}</text>)}
+        <text class="axis-title" x="100%" y={f.axisY + 40} text-anchor="end">{u.dome.byDate}</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption class="caption">
+    <span class="no">{fracNo}</span>{'　'}{e.title}{locale === 'zh' ? '：' : ': '}{e.caption}{locale === 'zh' ? '。' : '.'}
+  </figcaption>
+  <p id={summaryId} class="summary">{summary}</p>
+  <ul class="notes">
+    <li>{e.reportedAs[study.reportedAs]}</li>
+    {sigUsed && (study.sigNote ? <li>{t(study.sigNote, locale)}</li> : null)}
+    {sigUsed && sigTbc && <li>{e.sigPending}</li>}
+    {periodNotes.map((n) => <li>{n}</li>)}
+  </ul>
+  {citation && <p class="citation source"><span class="src-label">{e.source}</span>{'　'}{citation}</p>}
 </figure>
 
 <style>
-  figcaption { font-size: var(--fs-small); color: var(--ink-3); }
-  .no { font-weight: 600; color: var(--ink); }
+  .effects { max-width: 46rem; }
+  /* 左側留給縱軸的字（−15% 約 2.5em）：svg 往右縮，標籤用負 x 畫在左邊 */
+  .plot { padding-inline-start: calc(var(--fs-label) * 3); }
+  svg { display: block; overflow: visible; }
+  text { font-family: var(--font-ui); font-size: var(--fs-label); fill: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; } /* AD 6.1：圖內標籤 13px ink-2 */
+  .grid line { stroke: var(--line); stroke-width: var(--stroke-aux); } /* −5%、−10%、−15% 的格線：純分隔 */
+  .zero { stroke: var(--ink); stroke-width: var(--rule); } /* 0 的位置貫穿全圖（AD 5.9） */
+  .seg { stroke-width: var(--stroke-key); stroke-linecap: butt; } /* 線段長度＝時期長度，不加端帽 */
+  .seg.effect { stroke: var(--place); } /* spec 8.3：計畫期與停工期 --place 2px */
+  .seg.ref { stroke: var(--ink-3); stroke-dasharray: 4 3; } /* 參照期 --ink-3 虛線 */
+  .ci { stroke: var(--place); stroke-width: var(--rule); }
+  .value { fill: var(--ink); font-weight: 600; } /* 數值直接標在線段旁，不用圖例 */
+  .name { fill: var(--ink); }
+  .gap { fill: var(--ink-3); }
+  .halo { stroke: var(--paper); stroke-width: var(--label-halo); stroke-linejoin: round; paint-order: stroke; } /* 標籤蓋住格線，字讀得出來 */
+  .axis-line { stroke: var(--ink-4); stroke-width: var(--rule); }
+  .tick { stroke: var(--ink-4); stroke-width: var(--rule); }
+  .xaxis text { fill: var(--ink-3); }
+  .yaxis text { fill: var(--ink-3); }
+  .caption, .summary { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); } /* AD 7-4 */
+  .caption { margin: var(--gap-tight) 0 0; }
+  .summary { margin: var(--gap-tight) 0 0; }
+  .no { font-weight: 600; color: var(--ink); } /* AD 7-4：編號黑體 600 ink */
+  .notes { margin: var(--gap-tight) 0 0; padding: 0; list-style: none; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); }
+  .notes li + li { margin-top: calc(var(--gap-tight) / 2); }
+  .source { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); }
+  .src-label { font-weight: 600; color: var(--ink); }
+  @media (forced-colors: active) {
+    .grid line, .zero, .seg, .ci, .axis-line, .tick { stroke: CanvasText; }
+    text { fill: CanvasText; } .halo { stroke: Canvas; }
+  }
 </style>

@@ -35,7 +35,7 @@ const meta = homeMeta(locale, { name: t(p.name, locale), claim: t(p.claim, local
 
   <section id="work" class="works grid" aria-labelledby="work-h">
     <h2 id="work-h" class="z-main">{u.work.heading}</h2>
-    <LensFilter class="z-m" {locale} counts={g.lensCount} total={g.featured.length} />
+    <LensFilter class="z-m" {locale} counts={g.lensCount} total={g.featured.length} venn={g.venn} />
     <div class="cards z-main">
       {g.featured.map((work) => <WorkCard {work} {locale} />)}
     </div>

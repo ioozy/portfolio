@@ -28,9 +28,20 @@ const lens = d.lenses[0];
 ---
 {plate.type === 'dome-dots' && <DomePlate {locale} />}
 {plate.type === 'work-types' && d.kind === 'professional' && (
-  <ul class="type-list">
-    {d.workTypes.map((w) => <li>{t(w, locale)}</li>)}
-  </ul>
+  /* KPMG 的主圖是三線表（spec 8.4；AD 96）：表名是 <caption>，在表頂線上方，黑體 600、--fs-label、--ink-2、離線 0.25 行（R-05），不編號；卡片與案例頁共用。
+     資產類型（委託人提供後才有，spec §17 #2）是另外一欄，不和工作類型逐列對應，所以合併成一格 */
+  <table class="work-types ff-ui">
+    <caption>{u.plate.workTypes}</caption>
+    {d.assetTypes && <thead><tr><th scope="col">{u.plate.workTypes}</th><th scope="col">{u.plate.assetTypes}</th></tr></thead>}
+    <tbody>
+      {d.workTypes.map((w, i) => (
+        <tr>
+          <td>{t(w, locale)}</td>
+          {d.assetTypes && i === 0 && <td rowspan={d.workTypes.length}>{d.assetTypes.map((a) => t(a, locale)).join(locale === 'zh' ? '、' : ', ')}</td>}
+        </tr>
+      ))}
+    </tbody>
+  </table>
 )}
 {plate.type === 'stakeholder-dots' && (
   <div class="counts ff-ui">
@@ -60,6 +71,14 @@ const lens = d.lenses[0];
 
 <style>
   .type-list { margin: 0; padding: 0; list-style: none; }
+  /* 三線表（AD 5.7 的 booktabs 慣例）：表頂、表底 1.5px 墨線，欄名下 0.75px 墨線；表名在表頂線上方 */
+  .work-types { border-collapse: collapse; font-size: var(--fs-ui); line-height: var(--lh-ui); }
+  .work-types caption { caption-side: top; text-align: start; padding-bottom: calc(var(--row) / 4); font-weight: 600; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); } /* 表名：黑體 600、--fs-label、--ink-2、離線 0.25 行 */
+  .work-types thead tr { border-top: var(--rule-heavy) solid var(--ink); border-bottom: var(--stroke-aux) solid var(--ink); }
+  .work-types thead th { text-align: start; padding-block: calc(var(--gap-tight) / 2); padding-inline-end: var(--gutter); font-weight: 400; font-size: var(--fs-label); color: var(--ink-3); }
+  .work-types tbody { border-bottom: var(--rule-heavy) solid var(--ink); }
+  .work-types:not(:has(thead)) tbody { border-top: var(--rule-heavy) solid var(--ink); }
+  .work-types td { padding-block: calc(var(--gap-tight) / 2); padding-inline-end: var(--gutter); vertical-align: top; }
   .counts { display: flex; flex-wrap: wrap; gap: var(--gap-group) var(--gutter); }
   .band { display: grid; gap: var(--gap-icon); align-content: start; }
   .count-label { font-size: var(--fs-label); color: var(--ink-2); } /* AD 6.1：圖內標籤 13px ink-2 */

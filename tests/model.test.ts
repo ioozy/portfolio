@@ -2,6 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Metric, Stakeholder, Outcome, CaseSchema, caseRuleIssues, PracticeCase } from '../src/lib/schema.ts';
+import { L, askLimit } from '../src/lib/limits.ts';
+import { splitAsk, sentenceCount } from '../src/lib/text.ts';
 import { teamText } from '../src/lib/team.ts';
 import { countRows } from '../src/lib/plate.ts';
 import { readFileSync } from 'node:fs';
@@ -101,16 +103,80 @@ test('實務模板的成果：每條要有 scope、basis（期間、n 或出處�
   assert.ok(!PracticeCase.safeParse({ ...practice, outcomes: Array.from({ length: 4 }, () => ({ ...o, verified: false })) }).success, '最多 3 條');
 });
 
-test('跨欄位規則：professional 只能用實務模板；role 放不進規格列就要寫 roleSummary（Q-15）', () => {
+test('跨欄位規則：professional 只能用實務模板（R-11、S5）', () => {
   const researchData = CaseSchema.parse(research); // 套完預設值的資料（evidence、figures、footnotes）
   const practiceData = CaseSchema.parse(practice);
-  assert.deepEqual(caseRuleIssues({ kind: 'professional', role: bi('實習生'), case: practiceData }), []);
-  const bad = caseRuleIssues({ kind: 'professional', role: bi('實習生'), case: researchData });
+  assert.deepEqual(caseRuleIssues({ kind: 'professional', case: practiceData }), []);
+  const bad = caseRuleIssues({ kind: 'professional', case: researchData });
   assert.equal(bad.length, 1);
   assert.deepEqual(bad[0].path, ['case', 'template']);
-  const longRole = bi('共同作者：實價登錄清理、地理編碼與距離計算、迴歸', 'Co-author: data cleaning, geocoding & distance, regression');
-  assert.equal(caseRuleIssues({ kind: 'project', role: longRole, case: researchData }).length, 1, 'role 24 字寬，超過規格列的 20');
-  assert.deepEqual(caseRuleIssues({ kind: 'project', role: longRole, case: { ...researchData, roleSummary: bi('共同作者', 'Co-author') } }), []);
+});
+
+/* ───────── N-1：規格列的角色就是完整 role，沒有 roleSummary ───────── */
+test('N-1：案例頁沒有 roleSummary 欄位（規格列的角色用完整 role，上限是 §10 的角色 24／60）', () => {
+  const r = CaseSchema.safeParse({ ...research, roleSummary: bi('共同作者') });
+  // 研究模板是 z.object（不 strict）：多出來的鍵會被丟掉，不會留在資料裡
+  assert.ok(r.success && !('roleSummary' in r.data), 'roleSummary 不能留在資料裡');
+  assert.ok(!PracticeCase.safeParse({ ...practice, roleSummary: bi('x') }).success, '實務模板是 strictObject，roleSummary 會被擋下');
+  const src = readFileSync(new URL('../src/lib/schema.ts', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  assert.doesNotMatch(src, /roleSummary/);
+  assert.doesNotMatch(readFileSync(new URL('../src/layouts/Case.astro', import.meta.url), 'utf8'), /roleSummary/);
+});
+
+/* ───────── N-9：「我做的部分」的動作帶工具 ───────── */
+test('N-9：myPart 的每個動作可以帶 tools（工具 id），預設是空陣列', () => {
+  const r = CaseSchema.parse({ ...research, myPart: [{ ...bi('動作甲'), tools: ['excel'] }, bi('動作乙'), bi('動作丙')] });
+  assert.deepEqual(r.myPart.map((p) => p.tools), [['excel'], [], []]);
+});
+
+/* ───────── N-7、N-8：提問句與情境句的上限 ───────── */
+test('N-7：「問題」或「情境」的第一句若是問句，就是提問句，≤30 字寬（英文 90 字元）；超過就在 schema 擋下', () => {
+  const ask30 = '國'.repeat(29) + '？'; // 30 字寬
+  const ask31 = '國'.repeat(30) + '？';
+  const issues = (q: string) => caseRuleIssues({ kind: 'project', case: CaseSchema.parse({ ...research, question: bi(`${q}後面的內文。`) }) });
+  assert.deepEqual(issues(ask30), []);
+  const bad = issues(ask31);
+  assert.equal(bad.length, 1);
+  assert.deepEqual(bad[0].path, ['case', 'question', 'zh']);
+  assert.match(bad[0].message, /提問句 31 字寬，上限 30/);
+  // 第一句不是問句（「待補：問題」、陳述句）：沒有提問句，這條不適用
+  assert.deepEqual(caseRuleIssues({ kind: 'project', case: CaseSchema.parse({ ...research, question: bi('待補：問題') }) }), []);
+  // 英文 90 字元
+  const en = (n: number) => caseRuleIssues({ kind: 'project', case: CaseSchema.parse({ ...research, question: { zh: '待補：問題', en: `${'a'.repeat(n - 1)}?` } }) });
+  assert.deepEqual(en(90), []);
+  assert.equal(en(91).length, 1);
+});
+
+test('N-7：明體 rest 檔超過 65 KB 時，上限降到 24 字寬（英文 72）；沒有字型檔大小時用 30／90', () => {
+  assert.deepEqual(askLimit(), L.ask);
+  assert.deepEqual(askLimit(64.9), L.ask);
+  assert.deepEqual(askLimit(65), L.ask);
+  assert.deepEqual(askLimit(65.1), L.askReduced);
+  assert.equal(L.ask.zh, 30);
+  assert.equal(L.askReduced.zh, 24);
+  assert.equal(L.ask.en, 90);
+  assert.equal(L.askReduced.en, 72);
+});
+
+test('N-8：實務頁的情境句（提問句之後）≤90 字寬、≤2 句；沒有提問句時不套用', () => {
+  const sit = (rest: string) => caseRuleIssues({ kind: 'professional', case: CaseSchema.parse({ ...practice, situation: bi(`這份工作在哪裡開始？${rest}`) }) });
+  assert.deepEqual(sit('第一句。第二句。'), []);
+  const three = sit('第一句。第二句。第三句。');
+  assert.equal(three.length, 1);
+  assert.match(three[0].message, /最多 2 句/);
+  const long = sit('國'.repeat(91) + '。');
+  assert.ok(long.some((i) => /情境句.*91/.test(i.message) || /92/.test(i.message)));
+  assert.deepEqual(caseRuleIssues({ kind: 'professional', case: CaseSchema.parse({ ...practice, situation: bi('第一句。第二句。第三句。') }) }), [], '沒有提問句：情境整段只受 L.situation 限制');
+});
+
+/* ───────── N-7：splitAsk ───────── */
+test('splitAsk：第一句是問句才是提問句；日期裡的句點不算句末；問句之前已有句號就不是', () => {
+  assert.deepEqual(splitAsk('哪一段期間差多少？之後的句子。'), { ask: '哪一段期間差多少？', rest: '之後的句子。' });
+  assert.deepEqual(splitAsk('2025.07 之後差多少？其餘'), { ask: '2025.07 之後差多少？', rest: '其餘' });
+  assert.deepEqual(splitAsk('先說明。再問什麼？'), { rest: '先說明。再問什麼？' });
+  assert.deepEqual(splitAsk('待補：問題'), { rest: '待補：問題' });
+  assert.deepEqual(splitAsk('What differs? Then more.'), { ask: 'What differs?', rest: 'Then more.' });
+  assert.equal(sentenceCount('一。二！'), 2);
 });
 
 /* ───────── Q-11：時間條的獨立策展標示 ───────── */
