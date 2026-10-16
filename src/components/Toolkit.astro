@@ -3,19 +3,19 @@
  * 工具（spec 6.7；AD 5.8 外觀；TS 4.4 行為）。HTML 基底＝全部展開（<768、列印、沒有 JS 時就是這樣）。
  * ≥768 的主從式增強（APG accordion，只切換 aria-expanded 與 hidden）還沒實作（toolkit.ts）。
  * 「不動產分析」組排第一；沒有作品佐證的工具自動隱藏；不寫件數句型。案例頁的工具連回 /#tool-{id}。
+ * 方法索引（故事線 N-9）：每個工具底下只列她在「我做的部分」用過它的作品，每條寫「作品＋她用它做的那一個動作」。
  */
 import { localePath, t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import type { Work, Tool } from '~/lib/graph';
+import type { Work, Tool, ToolUse } from '~/lib/graph';
 
 interface Props {
   locale: Locale;
   groups: { group: Tool['data']['group']; tools: Tool[] }[];
-  usesByTool: Map<string, Work[]>;
+  usesByTool: Map<string, ToolUse[]>;
 }
 const { locale, groups, usesByTool } = Astro.props;
 const u = ui[locale];
-const sep = locale === 'zh' ? '、' : ', '; // AD 2.7 第 2 點：工具清單用頓號
 const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : `${localePath(locale, '/')}#w-${w.id}`);
 ---
 <section id="tools" class="tools grid" aria-labelledby="tools-h">
@@ -31,8 +31,9 @@ const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : 
             <article class="tool" id={`tool-${tool.id}`} data-tool>
               <h4 class="tool-name ff-ui"><span>{t(tool.data.name, locale)}</span><span class="leader" aria-hidden="true"></span><span class="n" aria-hidden="true">{uses.length}</span></h4>
               <ol class="tool-uses" id={`uses-${tool.id}`}>
-                {uses.map((w) => (
-                  <li><a href={href(w)}>{t(w.data.title, locale)}</a>{sep}{t(w.data.role, locale)}{sep}{u.context[w.data.context]}{sep}{w.data.period.start.slice(0, 4)}</li>
+                {/* 方法索引（故事線 N-9）：作品（連結）＋她用這個工具做的那一個動作，不重複整串角色 */}
+                {uses.map(({ work: w, action }) => (
+                  <li><a href={href(w)}>{t(w.data.title, locale)}</a>{'　'}{t(action, locale)}</li>
                 ))}
               </ol>
             </article>

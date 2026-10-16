@@ -5,7 +5,7 @@
  * schema 擋「形狀」；跨檔案、只在正式版才擋的規則在 integrity.ts。
  */
 import { z } from 'astro/zod';
-import { displayWidth, charCount, PLUS } from './text.ts';
+import { displayWidth, charCount, PLUS, splitAsk, sentenceCount } from './text.ts';
 import { L, type Limit } from './limits.ts';
 
 /* ───────── 雙語欄位 ───────── */
@@ -76,11 +76,17 @@ const EvidenceLink = z.object({
   kind: z.enum(['paper', 'press', 'post', 'video', 'file']),
 });
 
+/**
+ * 「我做的部分」的一個動作（spec 9.2：3 個；故事線 N-1、N-9）。
+ *   - zh／en：動作，動詞開頭（B13：「我」只用在她親手做的事）。研究頁規格列的「角色」寫完整 role（身分＋這三個動作），所以動作要和 role 同詞（integrity E-INT-20）。
+ *   - tools：她做這個動作用到的工具 id（tools.yaml）。首頁工具區的反查只列「她在我做的部分用過的」工具，每條只寫一個對應動作（N-9）。
+ */
+export const Part = bi(L.myPart).extend({ tools: z.array(z.string()).default([]) });
+
 /** 兩種模板共有的欄位 */
 const caseCommon = {
-  roleSummary: bi(L.specValue).optional(), //  規格列的「角色摘要」（spec 7）。沒填就用 role；role 超過規格列上限時必填（Q-15）
   origin: bi(L.specValue).optional(), //        例：大巨蛋「起源：課程期末報告」（spec 7）
-  myPart: z.array(bi(L.myPart)).length(3), //   我做的部分：3 個動作（spec 9.2）。兩種模板都必填：主管 2 分鐘測試要讀的就是這一節
+  myPart: z.array(Part).length(3), //           我做的部分：3 個動作（spec 9.2）。兩種模板都必填：主管 2 分鐘測試要讀的就是這一節
   evidence: z.array(EvidenceLink).default([]),
 };
 
@@ -139,7 +145,6 @@ export type CaseData = z.infer<typeof CaseSchema>;
  */
 export interface CaseRuleInput {
   kind: 'project' | 'professional';
-  role: { zh: string; en?: string };
   case?: CaseData;
 }
 export function caseRuleIssues(w: CaseRuleInput): { path: (string | number)[]; message: string }[] {
@@ -148,11 +153,23 @@ export function caseRuleIssues(w: CaseRuleInput): { path: (string | number)[]; m
   // professional（不寫客戶）只能用實務模板（R-11、S5）
   if (w.kind === 'professional' && w.case.template !== 'practice')
     out.push({ path: ['case', 'template'], message: 'professional 作品（不寫客戶）的案例頁只能用 template: practice（S5）' });
-  // 角色摘要（Q-15）：role 放得進規格列就直接用；放不進就要寫 case.roleSummary
-  if (!w.case.roleSummary) {
-    const zh = displayWidth(w.role.zh), en = w.role.en ? charCount(w.role.en) : 0;
-    if (zh > L.specValue.zh || en > L.specValue.en)
-      out.push({ path: ['case', 'roleSummary'], message: `role 是 ${zh} 字寬（英文 ${en} 字元），超過規格列上限 ${L.specValue.zh}／${L.specValue.en}；請寫 case.roleSummary` });
+  // 提問句（N-7）：「問題」（研究）或「情境」（實務）的第一句若是問句，就是她的提問句，上限 L.ask（30／90）；它之外的字數另有上限
+  const field = w.case.template === 'research' ? 'question' : 'situation';
+  const text = w.case.template === 'research' ? w.case.question : w.case.situation;
+  for (const l of ['zh', 'en'] as const) {
+    const v = text[l];
+    if (!v) continue;
+    const { ask, rest } = splitAsk(v);
+    if (ask) {
+      const n = l === 'zh' ? displayWidth(ask) : charCount(ask);
+      if (n > L.ask[l]) out.push({ path: ['case', field, l], message: `提問句 ${n} ${l === 'zh' ? '字寬' : '字元'}，上限 ${L.ask[l]}（N-7；明體字檔超過 65 KB 時要降到 ${L.askReduced[l]}）：「${ask}」` });
+    }
+    // 實務模板的情境句：提問句之後 ≤90／200、≤2 句（N-8）
+    if (w.case.template === 'practice' && ask) {
+      const n = l === 'zh' ? displayWidth(rest) : charCount(rest);
+      if (n > L.situationRest[l]) out.push({ path: ['case', 'situation', l], message: `情境句（提問句之後）${n}，上限 ${L.situationRest[l]}（N-8）` });
+      if (sentenceCount(rest) > 2) out.push({ path: ['case', 'situation', l], message: `情境句最多 2 句，目前 ${sentenceCount(rest)} 句（N-8）` });
+    }
   }
   return out;
 }

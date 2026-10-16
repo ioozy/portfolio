@@ -103,14 +103,19 @@ test('元件的 CSS：同一條規則裡，水洗底和 --ink-3 文字不能同�
   assert.ok(bad.test('.hl { background: var(--place-wash); color: var(--ink-3); }') && /(^|[;{\s])color:\s*var\(--ink-3\)/.test('.hl { background: var(--place-wash); color: var(--ink-3); '));
 });
 
-/* 文氏圖（還沒實作，tokens 還沒有 --wash 系列）：AD R-08 的值是 20%／選取 26%。實作時改讀 token；在那之前這裡守住「這兩個值在三色實色下 --ink 標籤 ≥ 4.6」 */
-const VENN = { wash: 0.2, washOnMax: 0.26 };
+/* 文氏圖（spec 6.4；AD R-08）：不透明度讀 tokens.css 的 --wash（平常 20%）、--wash-on（選取 26%）、--wash-off（未選 8%），不另外抄一份 */
+const opacity = (name: string): number => {
+  const m = root.match(new RegExp(`--${name}:\\s*(\\.?\\d*\\.\\d+|\\d+)\\s*;`));
+  assert.ok(m, `tokens.css 找不到 --${name}`);
+  return Number(m[1]);
+};
+const VENN = { wash: opacity('wash'), washOn: opacity('wash-on'), washOff: opacity('wash-off') };
 
-test('--ink 在三個水洗色、兩兩交集、三重交集上都 ≥ 4.6（文氏圖標籤，spec 6.4；選取深度 ≤ 26%）', () => {
+test('--ink 在三個水洗色、兩兩交集、三重交集上都 ≥ 4.6（文氏圖標籤，spec 6.4；token 的平常與選取深度）', () => {
   const paper = rgb(color('paper'));
   const ink = rgb(color('ink'));
   for (const [l, bg] of WASH) assert.ok(ratioRGB(ink, bg) >= 4.6, `--ink 在 --${l}-wash 上`);
-  for (const a of [VENN.wash, VENN.washOnMax]) {
+  for (const a of [VENN.wash, VENN.washOn]) {
     let all = paper;
     for (const l of LENS) all = layer(all, rgb(color(l)), a);
     const triple = ratioRGB(ink, all);
@@ -127,4 +132,20 @@ test('舊的選取深度（36%）會讓三重交集低於門檻：這個檢查�
   let all = paper;
   for (const l of LENS) all = layer(all, rgb(color(l)), 0.36);
   assert.ok(ratioRGB(rgb(color('ink')), all) < 4.6);
+});
+
+test('文氏圖 token：選取 26%（G2 改的，spec 舊值 36%）、平常 20%、未選 8%；選取比平常深、未選比平常淡、選取與未選差 3 倍以上', () => {
+  assert.equal(VENN.washOn, 0.26);
+  assert.equal(VENN.wash, 0.2);
+  assert.equal(VENN.washOff, 0.08);
+  assert.ok(VENN.washOff < VENN.wash && VENN.wash < VENN.washOn);
+  assert.ok(VENN.washOn / VENN.washOff >= 3, '一眼看得出哪個被選（共識 P4）');
+});
+
+test('選取深度比 36% 低的原因被守住：token 若改回 36%，上面的 4.6 檢查會失敗', () => {
+  const paper = rgb(color('paper'));
+  let all = paper;
+  for (const l of LENS) all = layer(all, rgb(color(l)), 0.36);
+  assert.ok(ratioRGB(rgb(color('ink')), all) < 4.6);
+  assert.ok(VENN.washOn < 0.36);
 });

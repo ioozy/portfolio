@@ -222,6 +222,7 @@ const domeStudy = defineCollection({
           reference: z.boolean().default(false), // 復工至營運期＝參照期
           expectedN: z.number().int(),
           defined: z.object({ start: Month, end: Month }).optional(), // 論文定義；確認前不填，顯示「依樣本日期」
+          note: bi().optional(), //               這個期別名稱的註腳（例：「計畫期」是論文用語，spec 8.3）；圖 2 的註腳列出
         }),
       )
       .length(3),
@@ -230,8 +231,10 @@ const domeStudy = defineCollection({
         period: z.enum(PERIODS),
         reported: z.number(), //                 論文報告值
         sig: z.enum(['***', '**', '*', 'ns', 'ref', 'tbc']), // 正式版出現 tbc 就 build 失敗（spec 9.2）
+        se: z.number().positive().optional(), //  標準誤；沒有就不畫信賴區間（研究方法審查，spec 8.3）
       }),
     ),
+    sigNote: bi().optional(), //                顯著性符號的註腳：哪個符號對應哪個顯著水準（論文的寫法，不自己發明）
     reportedAs: z.enum(['coef×100', 'percent', 'tbc']), // 決定註腳怎麼寫
   }),
 });

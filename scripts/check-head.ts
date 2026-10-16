@@ -9,8 +9,14 @@
  *                        E-SEO-05 <head> 裡還有「待補」或〔EN pending〕；
  *                        E-SEO-06 英文標題用了破折號、漏出斷行標記「｜」、或標點後面黏字（Q-20）；
  *                        E-DOME-04 點圖的 r 屬性和 dome.ts 的公式（dotRadii，手機尺寸）不同，或底層、上層的點數不同（A5、D2）
+ *   always（任何模式）  E-VENN-05 文氏圖不是 aria-hidden，或裡面有連結、tabindex、role（文氏圖不可點，spec 6.4）；
+ *                        E-STRATA-01 地層：尺規不是 0–59 的 range、預設值與讀數對不上、地表線不是階梯（只有水平與垂直）；
+ *                        E-FIG2-01 圖 2：有垂直連接線，或沒有標準誤卻畫了信賴區間（spec 8.3）；
+ *                        E-CSS-01 build 出來的 CSS 有 @keyframes 或 animation（N18：除 spec §11 的 transition 之外不得有動態）；
+ *                        E-JS-01 瀏覽器端 JS 合計超過 8 KB gzip（spec 12）
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { join, relative } from 'node:path';
 import { PLUS } from '../src/lib/text.ts';
 import { AUTHOR, CAUSAL } from '../src/lib/integrity-patterns.ts';
@@ -18,7 +24,7 @@ import { GEOMETRY, dotRadii } from '../src/lib/dome.ts';
 
 const SITE = 'https://chuyunchen.com'; // 與 astro.config.ts 的 site 相同
 const STRICT = process.env.VERCEL_ENV === 'production' || process.env.STRICT === '1';
-const DIST = 'dist';
+const DIST = process.env.CHECK_DIST ?? 'dist'; // tests/check-head.test.ts 用假的 dist 試這支腳本擋不擋得住
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const pages = walk(DIST).filter((f) => f.endsWith('index.html'));
 
@@ -30,6 +36,7 @@ const metas = (head: string, key: string, val: string) => [...head.matchAll(/<(m
 const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const toFile = (url: string) => join(DIST, new URL(url).pathname.replace(/\/$/, '/index.html'));
 const titles = new Map<string, string>();
+let maxJsGz = 0;
 const textOf = (html: string) => decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));
 /** 完整引用（期刊與論文題名照原樣列出）不掃因果用語 */
 const withoutCitation = (html: string) => html.replace(/<p\b[^>]*\bclass="[^"]*\bcitation\b[^"]*"[^>]*>[\s\S]*?<\/p>/g, ' ');
@@ -92,6 +99,51 @@ for (const file of pages) {
     if (badTop.length) add('E-DOME-04', 'strict', where, `${badTop.length} 個實心點的 r＝${badTop[0][2]}，公式是 ${m.top}`);
   }
 
+  // 瀏覽器端 JS（spec 12：≤8 KB gzip）：這一頁內嵌的 module script，加上 <script src> 指到的檔案
+  {
+    const bodies = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const external = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => toFile(new URL(m[1], url).href)).filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8'));
+    const gz = [...bodies, ...external].reduce((n, b) => n + gzipSync(b).length, 0);
+    maxJsGz = Math.max(maxJsGz, gz);
+    if (gz > 8 * 1024) add('E-JS-01', 'always', where, `瀏覽器端 JS 合計 ${(gz / 1024).toFixed(1)} KB gzip，超過 8 KB（spec 12）`);
+  }
+
+  // 文氏圖不可點（spec 6.4）：每一份都是 aria-hidden，裡面沒有連結、tabindex、role、按鈕
+  for (const svg of html.matchAll(/<svg\b[^>]*\bclass="[^"]*\bvenn\b[^"]*"[\s\S]*?<\/svg>/g)) {
+    const tag = svg[0].match(/^<svg\b[^>]*>/)![0];
+    if (!/aria-hidden="true"/.test(tag)) add('E-VENN-05', 'always', where, '文氏圖不是 aria-hidden');
+    if (/<a[\s>]|<button|tabindex=|role=|href=|onclick/i.test(svg[0])) add('E-VENN-05', 'always', where, '文氏圖裡有連結、按鈕、tabindex 或 role：文氏圖不可點，篩選只靠按鈕（spec 6.4）');
+  }
+
+  // 經歷地層（spec 6.5）：尺規是 0–59 的原生 range，預設值＝游標位置＝讀數；地表線只有水平與垂直
+  const plot = html.match(/<div class="plot[^"]*" data-strata="([^"]*)"/);
+  if (plot) {
+    const d = JSON.parse(decode(plot[1])) as { n: number; m: string[]; t: string[]; i: number[] };
+    const input = html.match(/<input class="slider[^"]*"[^>]*>/)?.[0] ?? '';
+    const readout = decode(html.match(/<p class="readout[^"]*"[^>]*data-readout[^>]*>([^<]*)<\/p>/)?.[1] ?? '');
+    const value = Number(attr(input, 'value'));
+    if (d.n !== 60 || d.m.length !== 60 || d.i.length !== 60) add('E-STRATA-01', 'always', where, `時間窗不是 60 個月（n=${d.n}）`);
+    if (attr(input, 'min') !== '0' || attr(input, 'max') !== '59' || attr(input, 'step') !== '1') add('E-STRATA-01', 'always', where, '尺規要是 min 0、max 59、step 1 的原生 range（一格一個月）');
+    if (!/aria-label="[^"]+"/.test(input) || /aria-live|role="status"/.test(html.match(/<section id="experience"[\s\S]*?<\/section>/)?.[0] ?? '')) add('E-STRATA-01', 'always', where, '尺規缺 aria-label，或經歷區有 live region（spec 6.5：用 aria-valuetext 報讀，沒有 live region）');
+    if (decode(attr(input, 'aria-valuetext') ?? '') !== readout || d.t[d.i[value]] !== readout) add('E-STRATA-01', 'always', where, `預設讀數對不上：valuetext「${attr(input, 'aria-valuetext')}」、讀數「${readout}」、資料「${d.t[d.i[value]]}」`);
+    const cursor = html.match(/<g class="cursor"[^>]*><line x1="([^"]+)" x2="([^"]+)"/);
+    const want = `${(((value + 0.5) / d.n) * 100).toFixed(3).replace(/\.?0+$/, '')}%`;
+    if (!cursor || cursor[1] !== want || cursor[2] !== want) add('E-STRATA-01', 'always', where, `游標線不在預設月份：${cursor?.[1]}，應為 ${want}`);
+    const path = html.match(/<svg class="ground"[^>]*>\s*<path d="([^"]*)"/)?.[1] ?? '';
+    if (!/^M[\d.]+ [\d.]+(?:[HV][\d.]+)+$/.test(path)) add('E-STRATA-01', 'always', where, `地表線不是階梯（只能有水平與垂直）：${path.slice(0, 60)}`);
+    // 只有各層本身是連結：svg 與讀數裡沒有 <a>
+    const svgHtml = html.match(/<svg class="strata-svg"[\s\S]*?<\/svg>/)?.[0] ?? '';
+    if (/<a[\s>]/.test(svgHtml) || /<a[\s>]/.test(html.match(/<p class="readout[^"]*"[^>]*data-readout[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')) add('E-STRATA-01', 'always', where, '讀數與圖裡不該有連結（spec 6.5：只有各層本身是連結）');
+  }
+
+  // 圖 2（spec 8.3）：不畫垂直連接線；沒有標準誤就不畫信賴區間
+  for (const fig of html.matchAll(/<figure class="effects"[\s\S]*?<\/figure>/g)) {
+    for (const g of fig[0].matchAll(/<g class="segs"[^>]*>([\s\S]*?)<\/g>/g))
+      for (const l of g[1].matchAll(/<line\b[^>]*>/g)) if (attr(l[0], 'y1') !== attr(l[0], 'y2')) add('E-FIG2-01', 'always', where, `圖 2 有垂直（非水平）的時期線段：${l[0]}`);
+    const hasSe = /\bse:\s*[\d.]/.test(readFileSync('src/data/dome/study.yaml', 'utf8'));
+    if (!hasSe && /class="ci"/.test(fig[0])) add('E-FIG2-01', 'always', where, '沒有標準誤（study.yaml 沒有 se）卻畫了信賴區間');
+  }
+
   // A1：因果用語。meta／og 文字（每一頁）、大巨蛋案例頁、首頁 No.1 卡片；完整引用不掃
   const caseHtml = caseArticle(html);
   const metaText = [...head.matchAll(/<title>([^<]*)<\/title>/g), ...head.matchAll(/<meta\b[^>]*\bcontent="([^"]*)"/g)].map((m) => decode(m[1])).join(' ');
@@ -112,6 +164,14 @@ for (const file of pages) {
     if (PLUS.test(text)) add('E-INT-10', 'always', where, `「${text.match(PLUS)![0]}」用了「+」湊整`);
   }
 }
+
+// build 出來的 CSS：沒有 @keyframes 與 animation（N18）；瀏覽器端 JS 合計 ≤ 8 KB gzip（spec 12）
+const assets = existsSync(join(DIST, '_astro')) ? walk(join(DIST, '_astro')) : [];
+for (const f of assets.filter((x) => x.endsWith('.css'))) {
+  const css = readFileSync(f, 'utf8');
+  if (/@keyframes|animation(-name)?\s*:/.test(css)) add('E-CSS-01', 'always', relative(DIST, f), 'CSS 裡有 @keyframes 或 animation（N18：沒有任何動畫）');
+}
+console.log(`[check-head] 瀏覽器端 JS：每頁最多 ${(maxJsGz / 1024).toFixed(2)} KB gzip（內嵌與外部 script 合計；上限 8 KB）`);
 
 const fatal = issues.filter((i) => i.sev === 'always' || STRICT);
 for (const i of issues) (fatal.includes(i) ? console.error : console.warn)(`[check-head] ${i.code} ${i.file}：${i.msg}`);

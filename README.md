@@ -13,7 +13,7 @@
 | `npm run fonts:latin` | 換西文字型檔（`fonts-src/latin/`）或改字集時才跑：重新產生 `src/fonts/*.woff2` 與 `src/styles/fonts.css`；`-- --check` 只比對不寫檔（`npm test` 也會比對） |
 | `npm run verify` | `check`、`test`、`build` 依序跑 |
 
-Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測試（最長、最短內容；320／375／768／1440 寬）見 `scripts/stress.ts` 檔頭的步驟，需要瀏覽器，不在 `verify` 裡。
+Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測試（最長、最短內容；320／375／768／1440 寬）與資料圖、故事線的版面檢查（地層列對齊與尺規、文氏圖深淺與不可點、卡片 3 行、圖 2 標籤、首屏導讀列數）見 `scripts/stress.ts` 與 `scripts/stress-check.mjs` 檔頭的步驟，需要瀏覽器（先跑 `npm run build`），不在 `verify` 裡。
 
 環境變數：
 
@@ -70,13 +70,27 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-INT-17 | 英文介面字串還是「待補」 | 改 `src/i18n/ui.ts` |
 | E-INT-18 | 工具沒有作品佐證，已自動隱藏（只警告） | 在作品的 `tools` 加上它，或不理會 |
 | E-INT-19 | 作品、所屬經歷、地層的類型不一致 | 三個檔的 `type`／`context` 一起改 |
-| E-INT-20 | 案例頁的 `roleSummary` 不是 `role` 的開頭（先統一全形／半形冒號與空白再比） | 改 `roleSummary`，或直接刪掉（`role` 放得進規格列就不用填） |
+| E-INT-20 | 研究頁的 `role`（規格列的「角色」，身分＋三個動作）沒有寫出「我做的部分」的某個動作（先統一全形／半形冒號與空白再比；`待補` 不比）。案例頁不再有單獨的角色摘要欄位（故事線 N-1） | 把動作用同樣的詞寫進 `role`，或改 `myPart` |
 | E-INT-21 | 加上程式自動補的字（「（團隊）」「（人數不公開）」）之後超過版位 | 縮短說明或團隊列，不要拿掉標記 |
 | E-INT-22 | 公開的數字還沒查證（`verified: false`） | 查證後改 `true` 並寫 `source`（出處） |
 | E-INT-23 | 大巨蛋的文字出現因果用語（跌、導致、造成、衝擊、fell、caused…；任何模式；完整引用不掃） | 改成「相關、相對於參照期」的寫法（驗收標準 A1） |
 | E-INT-24 | 英文標題中段有大寫的詞（疑似 Title Case；只警告） | 改成 sentence case；專有名詞加進 `src/lib/proper-nouns.ts` |
 | E-INT-25 | 英文欄位用「2025.07」寫期間 | 寫成 `Jul 2025`（完整日期 2026.10.15 不受影響） |
 | E-INT-26 | 大巨蛋的英文文字（作品檔、`study.yaml`、介面字串的 dome 區）寫 transaction／trade／deal，或期別名稱的連字號用錯（連字號只用在修飾名詞：Construction-halt prices；名稱本身不掃） | 交易一律寫 sales；後面沒有名詞時拆開寫 construction halt（F-5） |
+| E-INT-27 | `case.myPart[].tools` 的工具不存在，或不在作品的 `tools` 裡 | 先把工具加進 `tools`（或 `tools.yaml`），再指定是哪個動作用到 |
+| E-INT-28 | 同一件作品的同一個工具對應了兩個動作 | 每個工具只寫一個對應動作（首頁工具區每條只寫一個動作） |
+| E-INT-29 | 團隊作品的提問句或研究的方法段用了「我」／I、my | 團隊作品的提問句與方法段主詞是團隊；她做的部分寫在「我做的部分」（`team.size: 1` 的個人作品不受限） |
+| E-INT-30 | 兩頁的提問句開頭或結尾措辭相同（五頁要不同句型），或是 AD 的示範句（只警告） | 提問句由她本人寫、每句 ≤30 字；換一個句型 |
+| E-INT-31 | 作品的 `tools` 有工具沒有對應到任何「我做的部分」的動作（只警告） | 在 `myPart[].tools` 指定，或不理會（首頁工具區不會列這件作品） |
+| E-VENN-01 | 文氏圖：沒有共同作品的兩個視角畫成重疊（或離得不到 4px），或有共同作品卻沒有重疊 | 預覽版自動不畫文氏圖；確認 `lenses` 沒寫錯，否則 `site.config.ts` 的 `venn: 'off'` |
+| E-VENN-02 | 文氏圖：某件作品在圖上沒有對應的區域，或它的數字落在別的視角裡 | 同上 |
+| E-VENN-03 | 文氏圖：圓面積和件數不成比例 | 同上 |
+| E-VENN-04 | 文氏圖：某個區域太小，放不下數字（仍會畫，只警告；正式版擋下） | 同上；build log 的 `[venn]` 列出各區件數與面積誤差 |
+| E-VENN-05 | build 後檢查：文氏圖不是 `aria-hidden`、或裡面有連結／tabindex／role（任何模式） | 文氏圖不可點，篩選只靠按鈕 |
+| E-STRATA-01 | build 後檢查：地層的尺規不是 0–59 的 range、預設讀數／游標對不上、地表線不是階梯、讀數裡有連結（任何模式） | 看 `src/components/Strata.astro` 與 `src/lib/strata.ts` |
+| E-FIG2-01 | build 後檢查：圖 2 有垂直連接線，或沒有標準誤（`study.yaml` 沒有 `se`）卻畫了信賴區間（任何模式） | 圖 2 不畫垂直連接線；信賴區間只在有 `se` 時畫 |
+| E-CSS-01 | build 後檢查：CSS 有 `@keyframes` 或 `animation`（任何模式；N18） | 除 spec §11 的 transition 之外不得有動態 |
+| E-JS-01 | build 後檢查：某一頁瀏覽器端 JS 超過 8 KB gzip（任何模式；spec 12） | 看 `src/scripts/` |
 | E-SEO-01 | `<title>`、description 缺漏或重複 | 補內容；佔位標題會重複，內容補齊後就不會 |
 | E-SEO-02 | canonical 不是本頁網址 | 檢查 `astro.config.ts` 的 `site` |
 | E-SEO-03 | hreflang 缺一組或指向不存在的頁 | 檢查路由 |
@@ -93,6 +107,10 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 
 ## 骨架階段還沒做的
 
-文氏圖幾何（venn；`--wash` 系列 token 等它做的時候加回）、地層的桌面 SVG 與年月尺規、工具區的主從式增強（toolkit.ts）、og 圖（`npm run og`）、View Transitions 與 Speculation Rules、時期效果圖（圖 2）、加拿大時間條（等起訖日期）、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
+工具區的主從式增強（toolkit.ts）、og 圖（`npm run og`）、View Transitions 與 Speculation Rules、加拿大時間條（等起訖日期）、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
+
+已做（字型，2026-10-16）：源流明體 2 TW B 在 build 時依實際用字子集化（`integrations/cjk-subset.ts`），Source Serif 4、Source Sans 3 的 Latin 子集（`npm run fonts:latin`）。
+
+已做（資料圖與故事線，2026-10-16）：三圓文氏圖（`src/lib/venn.ts`、`Venn.astro`）、經歷桌面地層圖（`src/lib/strata.ts`、`Strata.astro`、`src/scripts/strata.ts`）、大巨蛋圖 2 時期效果（`src/lib/effects.ts`、`PeriodEffects.astro`）、案例頁的新順序與提問句、卡片資料列 3 行、「同時期」（`src/lib/overlap.ts`）、工具區方法索引。
 
 原始資料（含價格欄位）由委託人保管，不放進這個 repo。
