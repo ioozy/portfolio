@@ -1,0 +1,38 @@
+{
+  "_comment": "西文字型的輸入檔與出處（scripts/make-latin-fonts.ts 先核對 sha256 才處理；tests/fonts-sources.test.ts 也核對）。取得日期 2026-10-16。",
+  "latin": [
+    {
+      "file": "SourceSerif4-Roman-latin.woff2",
+      "family": "Source Serif 4",
+      "upstream": "https://github.com/adobe-fonts/source-serif",
+      "retrievedFrom": "https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,200..900 的 latin 切片",
+      "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFI2_tTDB4M7-auWDN0ahZJW1gb8tc.woff2",
+      "sha256": "f2ea9c12d2fe9bd3a9589b02ad2c0909da88f30938c91adc838c4f4098f9f9e0",
+      "axes": "wght 200–900、opsz 8–60",
+      "license": "SIL OFL 1.1（字型內的授權網址 http://scripts.sil.org/OFL）",
+      "copyright": "© 2014–2021 Adobe Systems Incorporated, with Reserved Font Name ‘Source’."
+    },
+    {
+      "file": "SourceSerif4-Italic-400-latin.woff2",
+      "family": "Source Serif 4",
+      "upstream": "https://github.com/adobe-fonts/source-serif",
+      "retrievedFrom": "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@1,8..60,400 的 latin 切片",
+      "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFH2_tTDB4M7-auWDN0ahZJW1ge6NmXq2ZbF8zBfb98SUr6aX0.woff2",
+      "sha256": "e940d556347366d68322f128c89b05a1840da4622c9872b5c2352e3a3410fe25",
+      "axes": "opsz 8–60（wght 固定 400）",
+      "license": "SIL OFL 1.1（字型內的授權網址 http://scripts.sil.org/OFL）",
+      "copyright": "© 2014–2021 Adobe Systems Incorporated, with Reserved Font Name ‘Source’."
+    },
+    {
+      "file": "SourceSans3-Roman-latin.woff2",
+      "family": "Source Sans 3",
+      "upstream": "https://github.com/adobe-fonts/source-sans",
+      "retrievedFrom": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400..600 的 latin 切片（Google 供應整個 wght 200–900 的可變檔）",
+      "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3w8aZQ.woff2",
+      "sha256": "19143dca075972bc84e3fd9eab7416dd40cc565dccb2435a044bdfabe060c7d5",
+      "axes": "wght 200–900",
+      "license": "SIL OFL 1.1（字型內的授權網址 http://scripts.sil.org/OFL）",
+      "copyright": "© 2023 Adobe, with Reserved Font Name ‘Source’."
+    }
+  ]
+}

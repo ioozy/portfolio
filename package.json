@@ -12,7 +12,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test tests/*.test.ts",
-    "verify": "npm run check && npm test && npm run build"
+    "verify": "npm run check && npm test && npm run build",
+    "fonts:latin": "node scripts/make-latin-fonts.ts"
   },
   "dependencies": {
     "astro": "7.3.8"
@@ -20,6 +21,10 @@
   "devDependencies": {
     "@astrojs/check": "0.9.10",
     "@types/node": "22.20.5",
+    "subset-font": "2.9.0",
     "typescript": "6.0.3"
+  },
+  "overrides": {
+    "harfbuzzjs": "1.6.2"
   }
 }

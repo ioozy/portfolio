@@ -10,7 +10,8 @@
 | `npm run check` | 型別、content schema、介面字串是否對齊 |
 | `npm test` | 大巨蛋資料、幾何與標籤位置、對比、tokens 同步、禁用 CSS、文字與內容模型、誠信規則（Node 內建 `node --test`） |
 | `npm run build` | 產生 `dist/`，接著跑 `scripts/check-head.ts`（每頁的 head、og、畫面文字掃描）與 `scripts/font-report.ts`（字型檔大小與預算） |
-| `npm run verify` | 以上三項依序跑 |
+| `npm run fonts:latin` | 換西文字型檔（`fonts-src/latin/`）或改字集時才跑：重新產生 `src/fonts/*.woff2` 與 `src/styles/fonts.css`；`-- --check` 只比對不寫檔（`npm test` 也會比對） |
+| `npm run verify` | `check`、`test`、`build` 依序跑 |
 
 Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測試（最長、最短內容；320／375／768／1440 寬）見 `scripts/stress.ts` 檔頭的步驟，需要瀏覽器，不在 `verify` 裡。
 
@@ -81,10 +82,17 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-SEO-03 | hreflang 缺一組或指向不存在的頁 | 檢查路由 |
 | E-SEO-04 | og 缺漏或 og 圖檔不存在 | 本機先跑 `npm run og` |
 | E-SEO-05 | `<head>` 裡還有「待補」或〔EN pending〕 | 補內容 |
+| E-FONT-01 | 中文標題字子集化後超過 80 KB（`integrations/cjk-subset.ts`；65 KB 起只警告） | 看 log 裡的字數；把太長的標題改短，或把 `site.config.ts` 的 `fonts.cjkSubset` 設成 `false`（標題改用系統明體，版面不變） |
 | E-SEO-06 | 英文標題用了破折號、漏出斷行標記「｜」、標點後黏字 | 看 `src/lib/seo.ts` 與 `src/lib/text.ts` 的 `plain()` |
+
+## 字型
+
+- 西文（Source Serif 4、Source Sans 3）：Latin 子集 woff2 在 `src/fonts/`，`@font-face` 與備用字型的度量在 `src/styles/fonts.css`（兩者都由 `npm run fonts:latin` 產生，出處與雜湊在 `fonts-src/sources.json`）。
+- 中文標題字（源流明體 2 TW B）：把完整的 `GenRyuMin2TW-B.otf`（SIL OFL 1.1）放到 `fonts-src/`，`npm run build` 會依 dist 裡實際用到的字子集化成一檔（`dist/fonts/`）。沒有這個檔時 build 會警告，標題暫時用系統明體（和 `fonts.cjkSubset: false` 同一條退路）。
+- `scripts/font-report.ts` 在 build 最後印出每個檔的大小、四種頁面的合計與預算，缺 OFL 授權檔（`fonts-src/licenses/`）也會警告。
 
 ## 骨架階段還沒做的
 
-文氏圖幾何（venn；`--wash` 系列 token 等它做的時候加回）、地層的桌面 SVG 與年月尺規、工具區的主從式增強（toolkit.ts）、中文標題字子集化（cjk-subset）與 Fonts API（需要字型檔）、og 圖（`npm run og`）、View Transitions 與 Speculation Rules、時期效果圖（圖 2）、加拿大時間條（等起訖日期）、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
+文氏圖幾何（venn；`--wash` 系列 token 等它做的時候加回）、地層的桌面 SVG 與年月尺規、工具區的主從式增強（toolkit.ts）、og 圖（`npm run og`）、View Transitions 與 Speculation Rules、時期效果圖（圖 2）、加拿大時間條（等起訖日期）、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
 
 原始資料（含價格欄位）由委託人保管，不放進這個 repo。

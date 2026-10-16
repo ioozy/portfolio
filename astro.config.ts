@@ -1,8 +1,12 @@
 import { defineConfig } from 'astro/config';
+import cjkSubset from './integrations/cjk-subset.ts';
+import site from './site.config.ts';
 
-// TS 1.6。中文標題字子集化（cjk-subset）與 Astro Fonts API 等字型檔進來後再接上（spec 3.2）。
+// TS 1.6。字型（spec 3.2）：中文標題字由 cjk-subset 在 build 時依實際用字子集化；西文字型是 scripts/make-latin-fonts.ts 事先做好的 woff2，
+// @font-face 在 src/styles/fonts.css（手寫，不用 Astro Fonts API：它把泛用字族塞進字族變數，會排在中文標題字前面，而且中文頁字面要精確的 unicode-range，R-02）。
 export default defineConfig({
   site: 'https://chuyunchen.com', // 暫定（TS 1.6）；網域待委託人確認（spec 14）
+  integrations: [cjkSubset({ enabled: site.fonts.cjkSubset })],
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   prefetch: false, // 改用 Speculation Rules（spec 11、TS 4.5）

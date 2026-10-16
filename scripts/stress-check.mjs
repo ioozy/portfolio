@@ -39,7 +39,9 @@ const orphans = () => {
   for (const el of document.querySelectorAll('h1,h2,h3,li,dd,p,.headline')) {
     if (el.closest('.vh') || getComputedStyle(el).writingMode.startsWith('vertical')) continue; // 直排（桌面中文題詞）的「行」是欄，另外看
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    const rows = new Map();
+    // 同一行＝字框的垂直範圍重疊超過較矮者的一半。不用字框上緣分行：同一行裡不同字級（封面導讀的 17px 數字、13px 單位、22px 角色）的字，
+    // 上緣本來就不同，用 round(top/4) 分桶會在進位邊界把單位的單字當成另一行（真字型換掉字框度量後才出現）
+    const lines = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (n.parentElement.closest('.vh,[hidden],script,style')) continue;
       const r = document.createRange();
@@ -48,12 +50,13 @@ const orphans = () => {
         r.setStart(n, i); r.setEnd(n, i + 1);
         const b = r.getClientRects()[0];
         if (!b || !b.width) continue;
-        const k = Math.round(b.top / 4);
-        rows.set(k, (rows.get(k) ?? 0) + 1);
+        const line = lines.find((l) => Math.min(l.bottom, b.bottom) - Math.max(l.top, b.top) >= 0.5 * Math.min(l.bottom - l.top, b.height));
+        if (line) { line.n++; line.top = Math.min(line.top, b.top); line.bottom = Math.max(line.bottom, b.bottom); }
+        else lines.push({ top: b.top, bottom: b.bottom, n: 1 });
       }
     }
-    const keys = [...rows.keys()].sort((a, b) => a - b);
-    if (keys.length > 1 && rows.get(keys.at(-1)) === 1) out.push(`${el.tagName.toLowerCase()}.${el.className}「${el.textContent.trim().slice(0, 24)}」`);
+    lines.sort((a, b) => a.top - b.top);
+    if (lines.length > 1 && lines.at(-1).n === 1) out.push(`${el.tagName.toLowerCase()}.${el.className}「${el.textContent.trim().slice(0, 24)}」`);
   }
   return out;
 };
