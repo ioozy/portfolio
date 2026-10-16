@@ -8,9 +8,11 @@
 |---|---|
 | `npm run dev` | 本機預覽（http://localhost:4321） |
 | `npm run check` | 型別、content schema、介面字串是否對齊 |
-| `npm test` | 大巨蛋資料與幾何、對比、禁用 CSS、文字寬度（Node 內建 `node --test`） |
-| `npm run build` | 產生 `dist/` |
+| `npm test` | 大巨蛋資料、幾何與標籤位置、對比、tokens 同步、禁用 CSS、文字與內容模型、誠信規則（Node 內建 `node --test`） |
+| `npm run build` | 產生 `dist/`，接著跑 `scripts/check-head.ts`（每頁的 head、og、畫面文字掃描）與 `scripts/font-report.ts`（字型檔大小與預算） |
 | `npm run verify` | 以上三項依序跑 |
+
+Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測試（最長、最短內容；320／375／768／1440 寬）見 `scripts/stress.ts` 檔頭的步驟，需要瀏覽器，不在 `verify` 裡。
 
 環境變數：
 
@@ -46,6 +48,8 @@
 |---|---|---|
 | E-DOME-01 | 大巨蛋資料筆數、各期筆數、日期範圍不符（任何模式） | 資料不該變：`git checkout src/data/dome/` |
 | E-DOME-02 | 大巨蛋資料多了欄位（任何模式） | 同上；只允許 id、date、period、dist_m、bearing |
+| E-DOME-03 | 點圖標籤放不下：壓到點、出界、互壓、引線穿過點或標籤、離虛線太近，或鬆開後點還是重疊 | build log 的 `[dome]` 列出每個圖寬壓到幾個點；改標籤字串（太長）或問 AD 的版位值 |
+| E-DOME-04 | 點的 `r` 屬性和 `dome.ts` 的公式不同（build 後檢查） | 公式只在 `dome.ts` 的 `dotRadii`；改 `DomeSvg.astro` 時不要另寫數字 |
 | E-INT-01 | 還有「待補」、TODO、TBD、星號 | 補上內容 |
 | E-INT-02 | 缺英文 | 補 `en` |
 | E-INT-03 | 期間還沒查證（`verified: false`） | 查證後改成 `true` |
@@ -64,9 +68,23 @@
 | E-INT-16 | 案例頁的圖表沒有在內文中被引用 | 在內文寫「圖 1」「表 1」 |
 | E-INT-17 | 英文介面字串還是「待補」 | 改 `src/i18n/ui.ts` |
 | E-INT-18 | 工具沒有作品佐證，已自動隱藏（只警告） | 在作品的 `tools` 加上它，或不理會 |
+| E-INT-19 | 作品、所屬經歷、地層的類型不一致 | 三個檔的 `type`／`context` 一起改 |
+| E-INT-20 | 案例頁的 `roleSummary` 不是 `role` 的開頭（先統一全形／半形冒號與空白再比） | 改 `roleSummary`，或直接刪掉（`role` 放得進規格列就不用填） |
+| E-INT-21 | 加上程式自動補的字（「（團隊）」「（人數不公開）」）之後超過版位 | 縮短說明或團隊列，不要拿掉標記 |
+| E-INT-22 | 公開的數字還沒查證（`verified: false`） | 查證後改 `true` 並寫 `source`（出處） |
+| E-INT-23 | 大巨蛋的文字出現因果用語（跌、導致、造成、衝擊、fell、caused…；任何模式；完整引用不掃） | 改成「相關、相對於參照期」的寫法（驗收標準 A1） |
+| E-INT-24 | 英文標題中段有大寫的詞（疑似 Title Case；只警告） | 改成 sentence case；專有名詞加進 `src/lib/proper-nouns.ts` |
+| E-INT-25 | 英文欄位用「2025.07」寫期間 | 寫成 `Jul 2025`（完整日期 2026.10.15 不受影響） |
+| E-INT-26 | 大巨蛋的英文文字（作品檔、`study.yaml`、介面字串的 dome 區）寫 transaction／trade／deal，或期別名稱的連字號用錯（連字號只用在修飾名詞：Construction-halt prices；名稱本身不掃） | 交易一律寫 sales；後面沒有名詞時拆開寫 construction halt（F-5） |
+| E-SEO-01 | `<title>`、description 缺漏或重複 | 補內容；佔位標題會重複，內容補齊後就不會 |
+| E-SEO-02 | canonical 不是本頁網址 | 檢查 `astro.config.ts` 的 `site` |
+| E-SEO-03 | hreflang 缺一組或指向不存在的頁 | 檢查路由 |
+| E-SEO-04 | og 缺漏或 og 圖檔不存在 | 本機先跑 `npm run og` |
+| E-SEO-05 | `<head>` 裡還有「待補」或〔EN pending〕 | 補內容 |
+| E-SEO-06 | 英文標題用了破折號、漏出斷行標記「｜」、標點後黏字 | 看 `src/lib/seo.ts` 與 `src/lib/text.ts` 的 `plain()` |
 
 ## 骨架階段還沒做的
 
-文氏圖幾何（venn）、地層的桌面 SVG 與年月尺規、工具區的主從式增強（toolkit.ts）、中文標題字子集化（cjk-subset）與 Fonts API（需要字型檔）、og 圖（`npm run og`）、View Transitions 與 Speculation Rules、時期效果圖（圖 2）、加拿大時間條（等起訖日期）、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
+文氏圖幾何（venn；`--wash` 系列 token 等它做的時候加回）、地層的桌面 SVG 與年月尺規、工具區的主從式增強（toolkit.ts）、中文標題字子集化（cjk-subset）與 Fonts API（需要字型檔）、og 圖（`npm run og`）、View Transitions 與 Speculation Rules、時期效果圖（圖 2）、加拿大時間條（等起訖日期）、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
 
 原始資料（含價格欄位）由委託人保管，不放進這個 repo。

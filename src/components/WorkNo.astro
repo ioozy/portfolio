@@ -1,0 +1,22 @@
+---
+/**
+ * 「No. n」＋後面接的作品標題之間的間隔（Q-03 補）：全站所有「No. n＋作品標題」（卡片、手機選單、404、下一件）一律空 1 字
+ * （--gap-text，不用半形空格；「No. 4　104 高中生帳號經營」不會連成「No. 4104」），編號後加只給報讀器的逗號。
+ * 用法：<WorkNo n={4} {locale} />{title}。這個元件只輸出編號和間隔，標題接在後面。
+ */
+import type { Locale } from '~/i18n/locale';
+
+interface Props {
+  n: number;
+  locale: Locale;
+  /** 卡片用 Source Serif 4（AD 5.4）；其他地方沿用所在處的字體 */
+  serif?: boolean;
+}
+const { n, locale, serif = false } = Astro.props;
+---
+<span class:list={['work-no', { serif }]}>No. {n}</span><span class="vh">{locale === 'zh' ? '，' : ', '}</span>
+
+<style>
+  .work-no { margin-inline-end: var(--gap-text); white-space: nowrap; }
+  .serif { font-family: var(--font-latin-serif); }
+</style>

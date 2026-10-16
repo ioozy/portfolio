@@ -10,7 +10,7 @@ lenses: [place]
 role: { zh: 主責實價登錄章節 } # AD 5.7 草稿
 team: { note: { zh: 待補：團隊 } }
 tools: [re-cleaning, excel] # AD 4.4 工具區草稿
-outcome: { zh: 待補：成果 }
+outcome: { text: { zh: 待補：成果 }, scope: team, verified: false } # 數字確認後改 true 並寫 source
 indexOrder: 1
 locations:
   - { name: { zh: 嘉義縣朴子、民雄 }, city: Chiayi, country: TW, precision: district }

@@ -1,0 +1,70 @@
+// 手機頂列（F-1，AD 60 第 1 點）與選單（F-7、UX 複審條件）的結構檢查。
+// 實際的高度與溢出要在瀏覽器量（scripts/stress-check.mjs：320／339／359／360／375／767，中英，高 48、不溢出），這裡只檢查「規則還在」：
+// 規則被拿掉（例如又加回 flex-wrap、語言切換又放回頂列）時，不用開瀏覽器也會失敗。
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { ui } from '../src/i18n/ui.ts';
+import { MASTHEAD_WIDTHS } from '../src/lib/limits.ts';
+
+const read = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+const stripComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
+
+/** 取出 @media (...) { ... } 的內容（大括號配對） */
+function mediaBlock(css: string, query: string): string {
+  const at = css.indexOf(`@media (${query})`);
+  if (at < 0) return '';
+  const open = css.indexOf('{', at);
+  let depth = 0;
+  for (let i = open; i < css.length; i++) {
+    if (css[i] === '{') depth++;
+    else if (css[i] === '}' && --depth === 0) return css.slice(open + 1, i);
+  }
+  return '';
+}
+
+/** 回傳違反的規則（空陣列＝都在） */
+export function mastheadProblems(masthead: string, footer: string): string[] {
+  const out: string[] = [];
+  const css = stripComments(masthead.slice(masthead.indexOf('<style>')));
+  const mobile = mediaBlock(css, 'max-width: 767px');
+  if (!/\.masthead-row\s*\{[^}]*flex-wrap:\s*nowrap/.test(mobile)) out.push('<768 頂列沒有 flex-wrap: nowrap（會折成兩行，錨點標題被蓋住）');
+  if (!/\.tools-lang[^{]*\{[^}]*display:\s*none/.test(mobile)) out.push('<768 頂列的語言切換沒有收起（語言切換移進選單）');
+  if (!/\.menu-toggle\s*\{[^}]*padding-inline:\s*0[^}]*\}/.test(css) || !/\.menu-toggle\s*\{[^}]*min-width:\s*var\(--target\)/.test(css)) out.push('選單鈕要 padding-inline: 0 與 min-width: var(--target)');
+  if (!/@media \(max-width: 359px\)\s*\{[^}]*:lang\(en\)[^}]*\.pdf/.test(css)) out.push('英文 ≤359px 沒有收起「 PDF」');
+  if (!/\.site-menu\s*\{[^}]*padding:\s*0 var\(--gutter\)/.test(css)) out.push('選單內容左右沒有留 --gutter（F-7）');
+  const html = masthead.slice(0, masthead.indexOf('<style>'));
+  const close = html.indexOf('{u.menuClose}');
+  const lang = html.indexOf('class="menu-lang');
+  const sections = html.indexOf('class="menu-sections"');
+  if (!(close >= 0 && lang > close && sections > lang)) out.push('選單裡的語言切換要在關閉鈕之後、導覽連結之前（最上面）');
+  if (!/<span class="tools-lang">/.test(html)) out.push('頂列右側的語言切換要包在 .tools-lang 裡（<768 收起）');
+  if (!/<LangSwitch/.test(footer)) out.push('頁尾沒有語言切換連結（手機頂列沒有語言切換）');
+  return out;
+}
+
+test('手機頂列：<768 不折行、語言切換在選單最上面、英文 ≤359px 只顯示 Résumé、選單左右留 --gutter、頁尾有語言切換', () => {
+  assert.deepEqual(mastheadProblems(read('components/Masthead.astro'), read('components/Footer.astro')), []);
+});
+
+test('這個檢查擋得住：拿掉 nowrap、把語言切換放回頂列、拿掉選單內距或頁尾連結都會被抓到', () => {
+  const m = read('components/Masthead.astro');
+  const f = read('components/Footer.astro');
+  assert.ok(mastheadProblems(m.replace('.masthead-row { flex-wrap: nowrap; }', ''), f).some((p) => p.includes('nowrap')));
+  assert.ok(mastheadProblems(m.replace('.tools-lang, .nav-links { display: none; }', '.nav-links { display: none; }'), f).some((p) => p.includes('語言切換')));
+  assert.ok(mastheadProblems(m.replace('padding: 0 var(--gutter);', ''), f).some((p) => p.includes('--gutter')));
+  assert.ok(mastheadProblems(m, f.replace('<LangSwitch', '<span')).some((p) => p.includes('頁尾')));
+  assert.ok(mastheadProblems(m.replace('min-width: var(--target);', ''), f).some((p) => p.includes('選單鈕')));
+  // 語言切換放到導覽連結之後
+  const moved = m.replace('<p class="menu-lang ff-ui"><LangSwitch {locale} {path} /></p>\n        <ul class="menu-sections">', '<ul class="menu-sections">');
+  assert.ok(mastheadProblems(moved, f).some((p) => p.includes('最上面')));
+});
+
+test('履歷鈕的文字是「… PDF」：英文窄螢幕收起的「 PDF」才有東西可收', () => {
+  for (const l of ['zh', 'en'] as const) assert.match(ui[l].resume, /\S PDF$/);
+  assert.equal(ui.en.resume.replace(/\s*PDF$/, ''), 'Résumé');
+});
+
+test('頂列驗收寬度：320、339、359、360、375、767（AD 60 第 1 點），壓力檢查用同一份清單', () => {
+  assert.deepEqual([...MASTHEAD_WIDTHS], [320, 339, 359, 360, 375, 767]);
+});

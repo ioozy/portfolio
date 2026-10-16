@@ -3,10 +3,11 @@
  * 頁尾（spec 6.8；AD 5.10）。
  * - email 是頁尾最大的字（Source Serif 4 600，--fs-email），可以選取；是 mailto: 連結，點了開寄信程式（D-C04）。
  * - 「複製」按下後改成「已複製」2 秒；沒有 JS 時隱藏。
- * - PDF 連結寫出語言與檔案大小；有 LinkedIn。
+ * - PDF 連結寫出語言與檔案大小；有 LinkedIn；有語言切換連結（手機頂列沒有語言切換，UX 複審條件 1）。
  * - 資訊列：版本、更新日期、資料出處、©。不用「版權頁」標題，不列字體，不寫製作方式。
  * - 上緣 1.5px 墨線是全站唯一的區塊分隔線。
  */
+import LangSwitch from './LangSwitch.astro';
 import { ui } from '~/i18n/ui';
 import { date } from '~/i18n/format';
 import { t, inlineLang, type Locale } from '~/i18n/locale';
@@ -14,6 +15,8 @@ import site from '../../site.config';
 
 interface Props {
   locale: Locale;
+  /** 目前頁的路徑（不含語言前綴），語言切換連結指向同一頁的另一種語言 */
+  path: string;
   profile: {
     name: { zh: string; en?: string };
     email: string;
@@ -24,7 +27,7 @@ interface Props {
   resumeKB: { zh?: number; en?: number };
   year: string;
 }
-const { locale, profile: p, resumeKB, year } = Astro.props;
+const { locale, path, profile: p, resumeKB, year } = Astro.props;
 const u = ui[locale].footer;
 const kb = (n?: number) => (n === undefined ? '待補 KB' : `${n} KB`);
 ---
@@ -36,6 +39,7 @@ const kb = (n?: number) => (n === undefined ? '待補 KB' : `${n} KB`);
     <li><a class="ext" href={p.linkedin}>LinkedIn<span class="vh">{ui[locale].external}</span></a></li>
     <li><a href={p.resume.zh} hreflang="zh-TW" lang={inlineLang.zh}>{ui.zh.resume}（{ui.zh.footer.resumeLang}，{kb(resumeKB.zh)}）</a></li>
     <li><a href={p.resume.en} hreflang="en" lang={inlineLang.en}>{ui.en.resume} ({ui.en.footer.resumeLang}, {kb(resumeKB.en)})</a></li>
+    <li><LangSwitch {locale} {path} /></li>
   </ul>
   <dl class="colophon z-main ff-ui">
     <div><dt>{u.version}</dt><dd>{u.edition(site.edition)}</dd></div>
@@ -68,9 +72,9 @@ const kb = (n?: number) => (n === undefined ? '待補 KB' : `${n} KB`);
     border-top: var(--rule-heavy) solid var(--ink);  /* spec 6.8：全站唯一的區塊分隔線 */
   }
   .email { font-family: var(--font-latin-serif); font-weight: 600; font-size: var(--fs-email); user-select: text; } /* spec 6.8 */
-  .copy { min-height: 44px; font: inherit; font-size: var(--fs-ui); font-weight: 400; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline 1px; text-underline-position: from-font; cursor: pointer; }
+  .copy { min-height: var(--target); font: inherit; font-size: var(--fs-ui); font-weight: 400; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline var(--underline); text-underline-position: from-font; cursor: pointer; }
   .links { list-style: none; padding: 0; }
-  .links a { display: inline-flex; align-items: center; min-height: 44px; } /* AD 4.4 手機：觸控目標 ≥44px */
+  .links a { display: inline-flex; align-items: center; min-height: var(--target); } /* AD 4.4 手機：觸控目標 ≥44px */
   .colophon { font-size: var(--fs-label); color: var(--ink-2); line-height: var(--lh-label); } /* AD 5.10：13px ink-2 */
   .colophon div { display: flex; gap: var(--gap-text); } /* D-A24 */
   .colophon dd { margin: 0; }

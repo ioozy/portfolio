@@ -13,7 +13,9 @@ period: { start: 2025-07, end: 2026-06, verified: true }
 context: internship
 lenses: [place] # TS 10.2：先用 v1 的指派
 role: { zh: 待補：角色 }
-team: { note: { zh: 待補：團隊 } }
+team:
+  size: withheld # 人數不公開（D-T17）。委託人問題 4 確認前先不公開；畫面顯示「人數不公開」，團隊列仍寫她在團隊裡的身分
+  note: { zh: 待補：團隊 }
 belongsTo: kpmg
 featured: 2
 page: true
@@ -21,18 +23,14 @@ plate:
   type: work-types
   caption: { zh: 依保密原則不揭露客戶與案名 } # spec 8.4
 cover:
-  figure: { zh: 2025.07–2026.06 } # spec 6.2
+  figure: { zh: 2025.07–2026.06, en: Jul 2025–Jun 2026 } # spec 6.2；英文期間一律「Jul 2025–Jun 2026」（R-07）
   role: { zh: KPMG 不動產顧問兼職實習 }
   note: { zh: 待補：說明 }
 locations:
   - { name: { zh: 待補：城市 }, city: Taipei, country: TW, precision: city } # 待確認
 case:
-  roleSummary: { zh: 待補：角色摘要 }
-  question: { zh: 待補：問題 }
-  approach: { zh: 待補：方法 }
+  # 實務模板（R-11）：我做的部分、情境、主圖、成果（選填）、證據（選填）；沒有問題、決策、發現、限制、下一步（客戶案的決策屬團隊的私下決策，B13、S5）
+  template: practice
   myPart: [{ zh: 待補：動作 1 }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]
-  decisions: [{ zh: 待補：決策 }]
-  findings: [{ zh: 待補：發現 }]
-  limitation: { zh: 待補：限制 }
-  next: { zh: 待補：下一步 }
+  situation: { zh: 待補：情境 } # 一段：這份工作是什麼、為哪一類對象做的；不寫客戶、案名
 ---

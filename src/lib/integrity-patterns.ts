@@ -1,0 +1,64 @@
+/**
+ * integrity.ts（內容檔）與 scripts/check-head.ts（build 產物）共用的用語規則（T-18）。
+ * 規則只寫在這一個檔案；加詞、改詞要同時更新 tests/patterns.test.ts 的正反例。
+ */
+
+/**
+ * 作者用語（D-C01、F-6）：網站任何地方都不寫「第一作者」，也不用其他強調作者順序或作者角色的說法；作者順序只在完整引用裡。
+ * 涵蓋：
+ *   中文：第一／第二／第三作者（含「第N位作者」）、首位作者、主要作者、通訊作者（通信作者）
+ *   英文：first／1st／second／2nd／third／3rd／lead／primary／senior／corresponding author（含 first authorship）
+ * 不收「一作」：會誤中「同一作品」。
+ */
+export const AUTHOR = new RegExp(
+  [
+    '第[一二三]位?作者', '首位作者', '主要作者', '通[訊信]作者',
+    '(?:first|1st|second|2nd|third|3rd|lead|primary|senior|corresponding)[\\s-]*author(?:s|ship)?\\b',
+  ].join('|'),
+  'i',
+);
+
+/**
+ * 因果用語（驗收標準 A1）：大巨蛋的文字（中英）只能說「相關、相對於參照期」，不能說成因果或下跌。
+ * A1 的詞：跌、下跌、導致、造成、衝擊、fell、dropped、caused、impact of。
+ * 加了研究方法審查指出的 “discount from”（「停工造成折價」這類句型），以及英文的詞形變化（drop、cause、fall 的各形）。
+ * 掃描範圍（誰掃、掃哪裡）：
+ *   - integrity.ts：大巨蛋作品檔（plate 是 dome-dots）與 study.yaml 的雙語欄位；完整引用（citation.text）不掃
+ *   - check-head.ts：大巨蛋案例頁的畫面文字（扣掉完整引用）、首頁 No.1 卡片、每一頁的 meta／og 文字
+ */
+export const CAUSAL = new RegExp(
+  [
+    '下跌', '跌', '導致', '造成', '衝擊',
+    '\\bfell\\b', '\\bfall(?:s|ing|en)?\\b', '\\bdrop(?:s|ped|ping)?\\b', '\\bcaus(?:e|es|ed|ing)\\b',
+    'impact of', 'discount from',
+  ].join('|'),
+  'i',
+);
+
+/**
+ * 英文用詞（F-5）：只掃大巨蛋的英文文字（作品檔、study.yaml、介面字串的 dome 區）。
+ *   - 畫面上的交易一律 sales：不寫 transaction／trade／deal
+ *   - 期別名稱：Planning／Construction halt／Post-restart（名稱本身由 tests/model.test.ts 釘住）。連字號只在「修飾名詞」時用：
+ *     Construction-halt prices、post-restart levels；後面不接名詞（句尾、標點、虛詞、動詞）時拆開寫 construction halt；
+ *     名稱（label.en）本身不掃
+ */
+export const TRADE_TERM = /\b(?:transactions?|trades?|deals?)\b/i;
+
+const NOT_NOUN = new Set([
+  'a', 'an', 'the', 'and', 'or', 'but', 'nor', 'to', 'in', 'of', 'at', 'on', 'by', 'for', 'with', 'from', 'than', 'as', 'that', 'which', 'when', 'while',
+  'is', 'are', 'was', 'were', 'be', 'been', 'ran', 'rose', 'stayed', 'remained', 'show', 'shows', 'showed', 'did', 'does', 'do',
+]);
+const COMPOUND_NOUNS = /^(?:prices?|sales|levels?|period|periods|buyers?|discounts?|effects?|samples?|values?|homes?|years?)$/i;
+
+/** 回傳違規的片段（空陣列＝沒問題） */
+export function hyphenIssues(text: string): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(/\b(construction-halt|post-restart)\b[ \t]*([A-Za-z]+)?/gi)) {
+    const next = m[2]?.toLowerCase();
+    if (!next || NOT_NOUN.has(next)) out.push(`${m[1]}${next ? ` ${m[2]}` : ''}（連字號的詞後面要接名詞，否則拆開寫）`);
+  }
+  for (const m of text.matchAll(/\b(construction halt|post restart)\s+([A-Za-z]+)/gi)) {
+    if (COMPOUND_NOUNS.test(m[2])) out.push(`${m[1]} ${m[2]}（修飾名詞要用連字號：${m[1].replace(' ', '-')} ${m[2]}）`);
+  }
+  return out;
+}

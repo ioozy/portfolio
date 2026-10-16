@@ -1,151 +1,209 @@
 /*
- * Design tokens：全站唯一來源（spec §2、D2）。每個值在同一行註明出處（N11）。
- * 規格沒有給、事後判定的值，出處寫決策編號（D-xxx，見 docs/decisions.md）。
+ * Design tokens：全站唯一來源（spec §2、D2）。G2 增補版（AD，2026-10-15；R-08）。
+ *
+ * 出處規則（N11）：每個值在同一行寫一個出處類別，後面接理由或可以重算的算式。
+ *   〔資料〕         由她的資料算出來（例：大巨蛋 180 筆的分布）
+ *   〔參考案例 #n〕  research.md Part 2 的真人案例編號
+ *   〔功能〕〔無障礙〕 由功能、版面算式或無障礙門檻推導
+ *   〔她的素材〕     她做過的實體物件
+ * 括號裡的決策編號（Q-xx、R-xx、spec §x）只是追溯用，不算出處。
+ * 斷點 768／1200／1600 只能寫在 @media（CSS 不能用自訂屬性當斷點）：〔功能〕spec 2.5、K11。
+ * 對比數字：以 WCAG 2 公式算；paper-2 是全站最暗的文字底色，所以灰階以它為準，白紙上一定更高。
+ *
+ * 和現行 tokens.css 的差異（理由見 40-AD-G2.md 的 R-08）：
+ *   改值：--ink、--ink-2、--ink-3、--ink-4、--line、--people、--story、三個水洗色、--lh-lede、--lh-small、
+ *         --lh-label（併入 --lh-ui）；英文頁 --fs-claim 上限、--fs-name、行高與字距。
+ *   新增：中文頁西文字面、點圖與圖寬、清單縮排、觸控與焦點、色點與圖樣尺寸、文氏圖不透明度、底線粗細。
+ *   刪除（全站沒有用到）：--sp-1 … --sp-10、--lh-num、--ls-num、--ls-ui。
+ *   G2 實作時再刪（這個階段沒有使用者，對應的模組做的時候再從 40-AD-G2 的值加回）：--people-wash、--story-wash、--wash、--wash-on、--wash-off（文氏圖）、
+ *   --dur-morph（首頁卡片到案例圖的形變）、--dur-fuse（文氏圖）、--stroke-obj（地層地表線）、--stroke-key（圖 2 時期線段）、--dot-gap（只有 dome.ts 的錯開間距用到）。
  */
 
 :root {
-  color-scheme: light;
+  color-scheme: light;  /* 〔功能〕不做深色模式：灰階與視角色都是對白紙算的（AD 3.4 第 7 點） */
 
-  /* ── 色彩（spec 2.1【鎖定】） ── */
-  --paper:   #FFFFFF;  /* 頁面底色（創意總監 G1） */
-  --paper-2: #F2F2F0;  /* 只用在經歷區與表格 hover（創意總監 G1） */
-  --ink:   #1A1917;    /* AD 3.1 */
-  --ink-2: #47443E;    /* AD 3.1 */
-  --ink-3: #6B675E;    /* 共識值；新底色下通過門檻 */
-  --ink-4: #8C887E;    /* 只用於非文字圖形（AD 3.1） */
-  --line:  #C8C4B9;    /* 純分隔線（AD 3.1） */
-  --place:  #1F4B8E;  --people: #AE412D;  --story: #865D10;                  /* AD 3.1 */
-  --place-wash: #C9D1DA;  --people-wash: #E5CFC7;  --story-wash: #DDD4C1;    /* AD 3.1 */
-  --focus: var(--ink);  --selection-bg: var(--ink);  --selection-fg: var(--paper);  /* spec 2.1 */
+  /* ── 紙 ── */
+  --paper:   #FFFFFF;  /* 〔參考案例 #3、#14〕Joost Grootens 封存頁、Stedelijk 都是白底，紙感由細線、欄距、表格提供（research C2；K01） */
+  --paper-2: #F2F2F0;  /* 〔功能〕全站唯一的換底（經歷區出血、表格 hover；AD 4.7 第 4 點）：和白紙 1.12:1，看得出換了底；下面的灰階都以它為最暗底色計算 */
 
-  /* ── 動態（spec 2.7【鎖定】）；除了 spec §11 的表，不得有其他 transition ── */
-  --dur-micro: 120ms;  /* 連結底線粗細 */
-  --dur-state: 200ms;  /* 卡片淡化、點圖填色 */
-  --dur-morph: 320ms;  /* 只用在大巨蛋版畫 → 案例圖 1 */
-  --dur-fuse:  600ms;  /* 文氏圖深淺變化 */
-  --ease-out: cubic-bezier(.2, .7, .2, 1);   /* 全站唯一（P-11；AD 3.1） */
+  /* ── 墨：五級中性灰。兩個錨點（--ink-3＝5.0、--ink-4＝3.1，都在 paper-2 上），其餘按同一個倍數 5.0 ÷ 3.1 ＝ 1.613 等比往上、往下各推一級 ── */
+  --ink:   #292929;  /* 〔無障礙〕等比最上一級：paper-2 上 12.98（＝5.0 × 1.613²），白紙 14.55；正文、標題、主要線、互動狀態 */
+  --ink-2: #494949;  /* 〔無障礙〕等比第二級：paper-2 上 8.03（＝5.0 × 1.613），白紙 9.00；次要文字、圖說、圖內標籤（同時 ≥7，AAA） */
+  --ink-3: #676767;  /* 〔無障礙〕錨點：paper-2 上 5.05，白紙 5.66。＝共識 P5 的 #6B675E 在它當時的紙色 #F3F0E8 上的對比（4.95）；≥ CI 門檻 4.6；只給 ≥13px 的標籤 */
+  --ink-4: #898989;  /* 〔無障礙〕錨點：paper-2 上 3.12，白紙 3.50＝圖形的 CI 門檻 3.1（U1）；只用於非文字圖形 */
+  --line:  #B1B1B1;  /* 〔功能〕等比再往下一級：paper-2 上 1.91，白紙 2.14；純分隔線，比任何資料圖形（≥ --ink-4）淡一級，不會被讀成資料（N4） */
 
-  /* ── 字體（spec 3.1） ── */
-  /* spec 3.1 源流明體 2 TW B；其後是退路的系統明體（D-A25）：先放同底本的思源宋體，再放各平台內建明體 */
-  --font-zh-display: "GenRyuMin2 TW", "Source Han Serif TC", "Noto Serif CJK TC", "Songti TC", "PMingLiU", serif;
-  --font-zh-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;  /* spec 3.1 */
-  --font-latin-serif: "Source Serif 4";  /* spec 3.1：英文標題、英文內文、大數字 */
-  --font-latin-sans: "Source Sans 3";    /* spec 3.1：標籤、表格、圖表、UI 的西文與數字 */
-  --font-display: var(--font-latin-serif), var(--font-zh-display);  /* AD 2.6 第 1 點：西文在前、中文在後 */
-  --font-ui: var(--font-latin-sans), var(--font-zh-sans);           /* AD 2.6 第 1 點 */
-  --font-body: var(--font-latin-sans), var(--font-zh-sans);  /* D-A19：中文內文裡的西文用 Source Sans 3 */
-  --weight-display: 700;             /* spec 3.1：源流明體只有 B（700） */
+  /* ── 視角色：只用來編碼資料（B14、AD 3.4 第 1 點） ── */
+  --place:  #1F4B8E;  /* 〔功能〕B14 藍只給 Place；它是招牌點圖的實色，6px 實心點要和 --ink-4 空心點分得開：paper-2 上 7.63（≥7） */
+  --people: #B8432F;  /* 〔無障礙〕共識 P5 的原值：白紙 5.41、paper-2 4.83（≥4.6）。AD 3.1 為米色紙調深的 #AE412D，換白紙後不再需要 */
+  --story:  #916411;  /* 〔無障礙〕共識 P5 的 #9A6B12 在 paper-2 上只有 4.18；保留色相與飽和度（HLS），只降明度到第一個 ≥4.6 的值：paper-2 4.64、白紙 5.20 */
 
-  /* ── 字級（AD 2.4，中文頁；英文頁在下方覆寫） ── */
-  --fs-claim:      clamp(40px, 3.38vw + 27.3px, 76px);  /* AD 2.4 */
-  --fs-finding-xl: clamp(32px, 2.63vw + 22.1px, 60px);  /* AD 2.4：案例 H1、No.1 卡片的發現 */
-  --fs-finding:    clamp(26px, 1.31vw + 21px, 40px);    /* AD 2.4：No.2–5 卡片的發現、404 大標 */
-  --fs-email:      clamp(24px, 1.5vw + 18.4px, 40px);   /* AD 2.4；spec 6.8 */
-  --fs-num:        clamp(24px, .56vw + 21.9px, 30px);   /* AD 2.4：卡片數據 */
-  --fs-epigraph:   clamp(22px, .75vw + 19.2px, 30px);   /* AD 2.4；spec 2.2 改用源流明體 B */
-  --fs-name:       clamp(19px, .38vw + 17.6px, 23px);   /* AD 2.4 */
-  --fs-sub:        clamp(17px, .19vw + 16.3px, 19px);   /* AD 2.4：作品標題、案例小節標題 */
-  --fs-lede:       clamp(18px, .28vw + 16.9px, 21px);   /* AD 2.4；spec 2.2 改用系統黑體 */
-  --fs-body:       clamp(16px, .09vw + 15.65px, 17px);  /* AD 2.4 */
-  --fs-ui:    15px;  /* AD 2.4：導覽、按鈕、規格表數值 */
-  --fs-small: 14px;  /* AD 2.4：圖說、表格、註腳 */
-  --fs-label: 13px;  /* AD 2.4：中文的下限 */
-  /* 封面導讀（spec 2.2、P-07）：角色 18–22px、數字 15–17px；照 AD 2.4 的換算（375 取最小、1440 取最大）（D-A18） */
-  --fs-lead-role: clamp(18px, .38vw + 16.6px, 22px);
-  --fs-lead-num:  clamp(15px, .19vw + 14.3px, 17px);
+  /* ── 水洗色：實色以 20% 混進白紙（AD 3.4 第 4 點；原值是混進米色紙，換白紙重算） ── */
+  --place-wash:  #D2DBE8;  /* 〔功能〕20%：--ink 在上面 10.42；地層 highlight 的 --place 紋路在上面 6.12 */
 
-  /* ── 行高與字距（AD 2.5，中文） ── */
-  --lh-claim: 1.25;    --ls-claim: -0.01em;   /* AD 2.5 */
-  --lh-finding: 1.3;   --ls-finding: 0;       /* AD 2.5 */
-  --lh-epigraph: 1.9;  --ls-epigraph: .05em;  /* AD 2.5 */
-  --lh-lede: 1.8;      --ls-lede: .02em;      /* AD 2.5 */
-  --lh-body: 1.75;     --ls-body: .02em;      /* AD 2.5（B14） */
-  --lh-ui: 1.5;        --ls-ui: .02em;        /* AD 2.5 */
-  --lh-small: 1.65;    --ls-small: .04em;     /* AD 2.5：圖說、表格 */
-  --lh-label: 1.4;     --ls-label: .04em;     /* AD 2.5 */
-  --lh-num: 1;         --ls-num: 0;           /* AD 2.5 */
+  /* ── 狀態：一律用墨（B14） ── */
+  --focus: var(--ink);         /* 〔無障礙〕焦點框：白紙 14.55、paper-2 12.98（WCAG 2.4.13 要求 ≥3） */
+  --selection-bg: var(--ink);  /* 〔功能〕選取文字＝墨底紙字，互動狀態不用彩色（B14） */
+  --selection-fg: var(--paper);  /* 〔功能〕同 --selection-bg：選取文字＝墨底紙字，互動狀態不用彩色（B14）。出處沿用上一行 */
 
-  /* ── 間距（AD 4.2） ── */
-  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;  --sp-5: 24px;   /* AD 4.2 */
-  --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;  --sp-9: 96px;  --sp-10: 144px; /* AD 4.2 */
-  --row: calc(1.75 * var(--fs-body));  /* AD 4.2：1 行＝1.75 × 內文字級 */
+  /* ── 動態（spec 2.7 的值；spec §11 的表以外不得有 transition） ── */
+  --dur-micro: 120ms;  /* 〔功能〕連結底線變粗：在 0.1 秒（讀起來是即時回饋的界線）附近，又長到看得見變化 */
+  --dur-state: 200ms;  /* 〔功能〕卡片淡化、點圖換色：要看得出「哪幾張、哪幾點變了」，比即時回饋長一級，仍在 1 秒以內 */
+  --ease-out: cubic-bezier(.2, .7, .2, 1);  /* 〔功能〕起步快：點擊後第一幀就有變化（P-11）；全站唯一一條 */
 
-  /* ── 元件內的間距（D-A24）：同組近、換組遠（research L6、原則 4）；水平方向以「字」為單位（AD 4.1） ── */
-  --gap-text: 1em;      /* 欄名與值、同組項目之間：一個全形字 */
-  --gap-icon: .5em;     /* 色點、圖樣與文字之間：半個字 */
-  --gap-tight: calc(.5 * var(--row));  /* 同一組裡的上下（例：圖與圖說、發現句與作品標題） */
-  --gap-group: var(--row);             /* 同一張卡、同一節裡換組 */
-  --gap-card: calc(2 * var(--row));    /* 卡片與卡片；區塊之間是 3–6 行（AD 4.3） */
+  /* ── 字體 ── */
+  --font-zh-display: "GenRyuMin2 TW", "Source Han Serif TC", "Noto Serif CJK TC", "Noto Serif TC", "Songti TC", "PMingLiU", serif; /* 〔功能〕源流明體 B；退路依序是同底本的思源宋體（兩種字族名）、Google Fonts 的 Noto Serif TC、macOS 宋體-繁、Windows 新細明體（Q-13） */
+  --font-zh-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; /* 〔功能〕內文用系統字、不下載（共識 P5、P4 效能）：Apple、Windows、本機裝的思源黑體；Android 落到最後的 sans-serif */
+  --font-latin-serif: "Source Serif 4";  /* 〔功能〕源流明體的底本思源宋體，西文取自 Source Serif：明體行內的西文和中文同源（AD 2.1） */
+  --font-latin-sans:  "Source Sans 3";   /* 〔功能〕Source Serif 的配套無襯線（Adobe 把 Source Serif 設計成 Source Sans 的配對）；有 tnum、lnum；資訊層一套西文，跨平台一致（R-02；Q-07 樣張驗證中） */
+  --font-latin-serif-zh: "Source Serif 4 ZH"; /* 〔功能〕中文頁字面：unicode-range 排除 U+2014、U+2026、U+00B7、U+2018–201D，這些標點改用中文字型，維持全形置中（AD 2.6 第 1 點；字族名由 CDev 定） */
+  --font-latin-sans-zh:  "Source Sans 3 ZH";  /* 〔功能〕同上 */
+  --font-display: var(--font-latin-serif-zh), var(--font-zh-display);  /* 〔功能〕西文在前、中文在後（AD 2.6 第 1 點） */
+  --font-ui:      var(--font-latin-sans-zh), var(--font-zh-sans);      /* 〔功能〕同上；標籤、表格、圖表、UI */
+  --font-body:    var(--font-latin-sans-zh), var(--font-zh-sans);      /* 〔功能〕中文頁內文的西文與數字（Q-07） */
+  --weight-display: 700;  /* 〔功能〕源流明體只有 B（spec 3.1）。中文頁的 Source Serif 4 字面只宣告 600，700 的請求落在 600，不另載一檔（Q-07 附） */
+
+  /* ── 字級（中文頁；375 取最小、1440 取最大，中間線性） ── */
+  --fs-claim:      clamp(40px, 3.38vw + 27.3px, 76px);  /* 〔功能〕主張句 2 行 × 8 字（spec §10）放進 T 欄：375 寬 335 ÷ 8 ＝ 41.9 → 40；1440 寬 T 欄 637 ÷ 8 ＝ 79.6 → 76 */
+  --fs-finding-xl: clamp(32px, 2.63vw + 22.1px, 60px);  /* 〔功能〕案例 H1 每段 10 字：375 寬 335 ÷ 10 ＝ 33.5 → 32；1440 寬 T 欄 637 ÷ 10 ＝ 63.7 → 60 */
+  --fs-finding:    clamp(26px, 1.31vw + 21px, 40px);    /* 〔功能〕卡片是 h3、案例 H1 是 h1，差一級：上限 40＝案例 H1 上限 60 的 2/3，手機 26≈32 的 0.8 倍；每段 10 字放得進 5 欄文欄（1200 寬 36.7 × 10 ＝ 367 ≤ 445；1440 寬 400 ≤ 527） */
+  --fs-num:        clamp(24px, .56vw + 21.9px, 30px);   /* 〔功能〕卡片數據不大於發現大標（L2、X21）：375 時 24 < 26、1440 時 30 < 40 */
+  --fs-email:      clamp(24px, 1.5vw + 18.4px, 40px);   /* 〔功能〕頁尾最大的字（spec 6.8），一行放得下 24 字元的 email：24 × 0.55em × 24px ≈ 317 ≤ 335；桌面 28 字元 × 0.55 × 40 ≈ 616 ≤ T 欄 637 */
+  --fs-epigraph:   clamp(22px, .75vw + 19.2px, 30px);   /* 〔功能〕題詞約 24 字：手機橫排 335 ÷ 22 ≈ 15 字一行、兩行；桌面直排三行 3 × 30 × 1.9 ＝ 171px ≤ S 欄 306 */
+  --fs-name:       clamp(19px, .38vw + 17.6px, 23px);   /* 〔功能〕署名比作品標題（17–19）大一級（+2px），又不超過主張句的一半（J5：19 ≤ 20、23 ≤ 38） */
+  --fs-sub:        clamp(17px, .19vw + 16.3px, 19px);   /* 〔功能〕作品標題、首頁區塊名：內文＋1 級（手機 16 → 17、桌面 17 → 19），黑體 600 */
+  --fs-lede:       clamp(18px, .28vw + 16.9px, 21px);   /* 〔功能〕導言：作品標題＋1 級；60 字的導言在 T 欄（637 ÷ 21 ≈ 30 字一行）兩行讀完 */
+  --fs-body:       clamp(16px, .09vw + 15.65px, 17px);  /* 〔功能〕桌面 17px＝網格的 1 字，T 欄 637 ÷ 17 ≈ 37.5 字，在中文 30–40 字的閱讀行長內（AD 4.1）；手機 16px，335 ÷ 16 ≈ 21 字 */
+  --fs-ui:    15px;  /* 〔功能〕Now 表的值、導覽、按鈕、頂列（含頂列的名字）：比欄名 13 大一級、比內文 17 小一級，欄名、值、內文三層分得開（spec 6.2；R-09） */
+  --fs-small: 14px;  /* 〔功能〕要連續讀的小字（圖說、表格、註、封面導讀的說明與「No. n →」）：比單行標籤大一級 */
+  --fs-label: 13px;  /* 〔無障礙〕中文最小字級：繁中筆畫密，12px 以下在 1x 螢幕「讀」「體」這類字的筆畫會黏在一起；欄名、圖內標籤（AD 2.4；G3 1x 截圖驗證） */
+  --fs-lead-role: clamp(18px, .38vw + 16.6px, 22px);  /* 〔功能〕封面導讀角色是該列最大的字（X21、P-07）；18px 時 375 寬一行 18 字＝角色上限（Q-06） */
+  --fs-lead-num:  clamp(15px, .19vw + 14.3px, 17px);  /* 〔功能〕封面導讀數字小於角色（X21、P-07），大於單位（13px，B14 單位比數字細） */
+
+  /* ── 行高（中文頁） ── */
+  --lh-claim: 1.25;    /* 〔功能〕兩行大字讀成一句：行間白 0.25em；中文字身約佔 0.9–1em，再小兩行的字面會碰在一起 */
+  --lh-finding: 1.3;   /* 〔功能〕同上，字級較小，行間白多 0.05em */
+  --lh-epigraph: 1.9;  /* 〔功能〕直排時是行距：三個問句各一行，行與行之間空 0.9 字，看得出是三句 */
+  --lh-lede: 1.67;     /* 〔功能〕行高隨字級線性遞減：內文 17px 1.75 → 發現 40px 1.3，21px 時 1.67（英文頁同一規則：18px 1.55 → 36px 1.12，22px 時 1.45） */
+  --lh-body: 1.75;     /* 〔功能〕中文內文行高 1.75（B14、共識 P5） */
+  --lh-ui: 1.5;        /* 〔無障礙〕WCAG 1.4.12：行高 ≥1.5 */
+  --lh-small: 1.75;    /* 〔功能〕成段的小字和內文同一個行高（B14 的 1.75 適用所有中文段落）；原值 1.65 沒有出處 */
+  --lh-label: var(--lh-ui);  /* 〔無障礙〕單行標籤和 UI 相同（≥1.5）；定義表用基線對齊（Q-19），行高不影響對齊 */
+
+  /* ── 字距（中文頁） ── */
+  --ls-claim: -0.01em;  /* 〔功能〕40–76px 的明體 B 字身內已有約 0.05em 的留白，收 0.01em 讓 8 字一行讀成一個字塊；G3 在 76px 確認不黏字 */
+  --ls-finding: 0;      /* 〔功能〕沿用字型字距 */
+  --ls-epigraph: .05em; /* 〔功能〕直排時是字與字的上下距離：直排沒有橫向的字間白，加 0.05 字讓字分得開 */
+  --ls-lede: .02em;     /* 〔功能〕系統黑體 18–21px 的字身幾乎填滿 1em，加 0.02em（約 0.4px）讓相鄰字分得開 */
+  --ls-body: .02em;     /* 〔功能〕同上；也是 Q-24 字數算式的一部分（一字＝字級 × 1.02） */
+  --ls-small: .04em;    /* 〔功能〕13–14px 時字與字之間的白不到 1px，加 0.04em（約 0.55px） */
+  --ls-label: .04em;    /* 〔功能〕同上 */
+
+  /* ── 垂直間距：以「行」為單位（AD 4.2） ── */
+  --row: calc(1.75 * var(--fs-body));  /* 〔功能〕1 行＝內文行高（B14 的 1.75 × 內文字級） */
+  --gap-tight: calc(.5 * var(--row));  /* 〔功能〕同一組（圖與圖說、發現與作品標題）。四級逐級加倍（0.5／1／2／3–6 行），相鄰兩級一定分得開（research 原則 4、L6） */
+  --gap-group: var(--row);             /* 〔功能〕同一張卡、同一節裡換組 */
+  --gap-card:  calc(2 * var(--row));   /* 〔功能〕卡片與卡片之間 */
+
+  /* ── 水平間距：以「字」為單位（AD 4.1） ── */
+  --gap-text: 1em;   /* 〔功能〕欄名與值之間、「No. n」與作品標題之間一個全形字：中文定義表用全形空格分隔（spec 6.2 的寫法；Q-03 改用它） */
+  --gap-icon: .5em;  /* 〔功能〕色點、圖樣和它的字之間半個字：記號和字讀成一組，又不黏在一起 */
+  --list-indent: calc(1.5 * var(--fs-body));  /* 〔功能〕「我做的部分」的編號欄＝1.5 字＝桌面欄間；375 寬時一行 (335 − 24) ÷ 16.32 ＝ 19 字 ≥ 上限 18（Q-24） */
 
   /* ── 線（AD 6.1、AD 7 第 6 點） ── */
-  --stroke-aux: .75px;   /* AD 6.1：輔助線、格線 */
-  --stroke-obj: 1.25px;  /* AD 6.1：物件輪廓；地表線（AD 5.6） */
-  --stroke-key: 2px;     /* AD 6.1 是 2–2.5px；圖 2 用 2px（spec 8.3） */
-  --rule-heavy: 1.5px;   /* AD 7-6：三線表上下、頁尾上緣 */
-  --rule: 1px;           /* AD 7-6：封面導讀上緣、案例頁規格列 */
+  --stroke-aux: .75px;   /* 〔功能〕輔助線、格線、三線表欄名下的細線。三級線寬在 1x 螢幕畫成三種看得出的深淺：0.75 反鋸齒成淺灰、1.25 一條實線、2 粗線 */
+  --rule-heavy: 1.5px;   /* 〔功能〕三線表的表頂、表底、頁尾上緣（spec 6.8）。booktabs 粗細線約 1.6 : 1，這裡取像素畫得出的 1.5 : 0.75 */
+  --rule: 1px;           /* 〔功能〕最細的實線：封面導讀上緣、列與列之間 */
+  --underline: 1px;        /* 〔功能〕連結底線（spec §11） */
+  --underline-hover: 2px;  /* 〔功能〕hover、focus 時加粗（spec §11） */
+  --sel-rule: 2px;         /* 〔功能〕選取狀態的底線（篩選按鈕、點圖期別）＝hover 的 2px：全站只有一種強調粗細 */
+  --focus-w: 2px;          /* 〔無障礙〕WCAG 2.4.13：焦點框 ≥2px */
+  --focus-offset: 3px;     /* 〔功能〕焦點框外推 3px，不壓到字 */
 
-  /* ── 網格（spec 2.5；AD 4.1），手機 <768 ── */
-  --cols: 4;        /* AD 4.1 */
-  --gutter: 16px;   /* AD 4.1 */
-  --margin: 20px;   /* AD 4.1 */
-  --measure: 1300px; /* AD 4.1：版心最大 76.5 字 */
-  --header-h: 48px; /* spec 6.1：手機頂列固定 48px */
+  /* ── 記號與觸控 ── */
+  --target: 44px;  /* 〔無障礙〕觸控目標 ≥44 × 44（U6、WCAG 2.5.5） */
+  --key-d: 8px;    /* 〔功能〕控制項的色點（篩選按鈕、點圖期別、卡片視角）：比資料點（6px）大，讀成記號不是資料；約等於 15px Source Sans 3 的 x 高（0.486 × 15 ≈ 7.3） */
+  --swatch: 12px;  /* 〔功能〕類型圖樣方塊：4px 線距放得下 3 條線（AD 5.6、Q-05） */
 
-  /* ── 首頁各區塊的上方間距（AD 4.3，手機欄），單位是行 ── */
-  --gap-work: 3;  --gap-experience: 4;  --gap-index: 3;  --gap-tools: 3;  --gap-footer: 4;
+  /* ── 點圖（spec 8.2；Q-08、Q-09、R-04）：src/lib/dome.ts 由 tests/tokens-sync.test.ts 核對和這裡一致 ── */
+  --dot-d: 6px;     /* 〔資料〕平板、桌面點徑（墨色的外緣）：圖寬 445–527px、外框 47% 時，178 筆所在的 1.25 km 圓半徑 105–124px；180 點（含 1px 間隙）佔這個圓 18–26% 的面積，點與點分得開 */
+  --dot-d-m: 5px;   /* 〔資料〕手機點徑：320 寬時 1.25 km 圓半徑 75px，5px 點佔 37%；6px 會到 50%，點連成一片 */
+  --dot-halo: 1px;  /* 〔功能〕實心點的紙色描邊，用 paint-order: stroke 畫在填色下面，只露出外側 0.5px（半個間隙；2x 螢幕上 1 個裝置像素），把重疊的點分開（D-T27）；不算進點徑 */
+  --label-halo: 4px;   /* 〔功能〕點圖標籤的紙色描邊全寬：字緣居中，外露 2px＝字框的 padPx（R-04），所以蓋不到已過 0 點檢查的點；環線穿過數字時把線蓋住，手機讀者才讀得出「252」「1,900」（AD 60 第 2 點） */
+  --plot-frame: 47%;   /* 〔功能〕2.5 km 虛線環半徑佔圖寬：抽樣範圍三行標籤放在左下角、離圖邊 6px、離虛線 ≥2px，在 320 寬放得下的最大整數百分比（R-04）；320 寬時虛線離螢幕邊 9.6px */
+  --plot-w-m: 375px;   /* 〔功能〕手機圖寬上限＝章程 J3 的檢查寬度；更窄時等於內容寬加兩側外邊距（出血），不用 100vw（捲軸會被算進去） */
+  --plot-w-t: 520px;   /* 〔功能〕平板圖寬：和桌面 5 欄（445–527px）同一量級，跨 1200 斷點時圖不跳大小 */
+  --plot-cols: 5;      /* 〔功能〕桌面圖寬＝5 欄：No.1 卡片的文字欄也是 5 欄，10 字的發現大標放得下（Q-10 附） */
+
+  /* ── 網格：手機 <768（spec 2.5；AD 4.1） ── */
+  --cols: 4;         /* 〔功能〕spec 2.5：手機 4 欄 */
+  --gutter: 16px;    /* 〔功能〕1 字（手機內文 16px） */
+  --margin: 20px;    /* 〔功能〕375 − 2 × 20 ＝ 335，一行 21 字（AD 4.1） */
+  --measure: 1300px; /* 〔功能〕12 欄 × 85px（5 字 × 17）＋ 11 × 25.5px ＝ 1300.5（AD 4.1） */
+  --header-h: 48px;  /* 〔無障礙〕手機頂列固定：44px 觸控目標＋上下各 2px（spec 6.1） */
+
+  /* ── 首頁各區塊的上方間距（行）：手機＝桌面 × 2/3（四捨五入），手機一屏（600）約是桌面（900）的 2/3，間距佔一屏的比例不變；仍有 3 級（N15） ── */
+  --gap-work: 3;  --gap-experience: 4;  --gap-index: 2;  --gap-tools: 3;  --gap-footer: 4;  /* 〔功能〕桌面 4／6／3／4／6 × 2/3 */
 }
 
 /* 平板 768–1199（spec 2.5） */
 @media (min-width: 768px) {
   :root {
-    --cols: 8;       /* AD 4.1 */
-    --gutter: 20px;  /* AD 4.1 */
-    --margin: 32px;  /* AD 4.1 */
-    --header-h: 64px; /* AD 4.4：頂列 64px；spec 6.1 桌面、平板同樣不固定（D-A22） */
-    /* 平板沿用桌面欄（D-A22）：平板保留桌面的區塊結構（AD 4.4 平板），手機欄只配手機的結構 */
-    --gap-work: 4;  --gap-experience: 6;  --gap-index: 3;  --gap-tools: 4;  --gap-footer: 6;
+    --cols: 8;         /* 〔功能〕spec 2.5：平板 8 欄 */
+    --gutter: 20px;    /* 〔功能〕1.25 字：介於手機 1 字與桌面 1.5 字之間，欄寬（768 時 70.5px）與欄間的比例和桌面相近 */
+    --margin: 32px;    /* 〔功能〕2 字（16 × 2） */
+    --header-h: 64px;  /* 〔功能〕44px 履歷按鈕＋上下各 10px；平板與桌面不固定（spec 6.1） */
+    /* 〔功能〕平板保留桌面的區塊結構（Q-12），所以用桌面的間距。最大的 6 行留給結構改變最大的兩個邊界：進入出血換底的經歷區、進入頁尾；N15 三級（3／4／6） */
+    --gap-work: 4;  --gap-experience: 6;  --gap-index: 3;  --gap-tools: 4;  --gap-footer: 6;  /* 〔功能〕桌面的間距，理由見上一行 */
   }
 }
 
-/* 桌面 ≥1200（spec 2.5）；≥1600 只加寬外邊距（版心不再放大） */
+/* 桌面 ≥1200（spec 2.5）；≥1600 只加寬外邊距，版心不再放大 */
 @media (min-width: 1200px) {
   :root {
-    --cols: 12;                        /* AD 4.1：12 欄 × 5 字 */
-    --gutter: 25.5px;                  /* AD 4.1：1.5 字（17px） */
-    --margin: clamp(24px, 4vw, 72px);  /* AD 4.1 */
+    --cols: 12;                        /* 〔功能〕12 欄 × 5 字（AD 4.1） */
+    --gutter: 25.5px;                  /* 〔功能〕1.5 字（17 × 1.5） */
+    --margin: clamp(24px, 4vw, 72px);  /* 〔功能〕版心封頂 1300px 前，外邊距隨視窗等比（1440 時 57.6）；≥1600 時多出的寬度全給外邊距（spec 2.5） */
   }
 }
 
-/* 英文頁（AD 2.4、2.5 的英文欄） */
+/* 英文頁（AD 2.4、2.5 的英文欄；R-08 逐行補出處） */
 :root:lang(en) {
-  --font-body: var(--font-latin-serif), var(--font-zh-sans);  /* AD 2.1：英文內文 Source Serif 4 */
-  --font-display: var(--font-latin-serif), var(--font-zh-display);
-  --weight-display: 600;  /* AD 2.1：英文標題 600 */
-  --fs-claim:      clamp(30px, 3.19vw + 18px, 64px);
-  --fs-finding-xl: clamp(30px, 2.25vw + 21.5px, 54px);
-  --fs-finding:    clamp(24px, 1.13vw + 19.8px, 36px);
-  --fs-epigraph:   clamp(21px, .66vw + 18.5px, 28px);
-  --fs-name:       clamp(24px, .94vw + 20.5px, 34px);  /* AD 2.4：英文名放大（J5） */
-  --fs-sub:        clamp(18px, .19vw + 17.3px, 20px);
-  --fs-lede:       clamp(19px, .28vw + 17.9px, 22px);
-  --fs-body:       clamp(17px, .09vw + 16.65px, 18px);
-  --lh-claim: 1.06;   --ls-claim: -0.015em;
-  --lh-finding: 1.12; --ls-finding: -0.01em;
-  --lh-epigraph: 1.35; --ls-epigraph: 0;
-  --lh-lede: 1.45;    --ls-lede: 0;
-  --lh-body: 1.55;    --ls-body: 0;
-  --lh-ui: 1.4;       --ls-ui: 0;
-  --lh-small: 1.45;   --ls-small: .005em;
-  --lh-label: 1.35;   --ls-label: .01em;
-  --ls-num: -0.01em;
+  --font-display: var(--font-latin-serif), var(--font-zh-display);  /* 〔功能〕英文頁用完整字面（不排除標點）；中文名字仍用明體 */
+  --font-ui:      var(--font-latin-sans), var(--font-zh-sans);      /* 〔功能〕同上 */
+  --font-body:    var(--font-latin-serif), var(--font-zh-sans);     /* 〔功能〕英文內文用 Source Serif 4 的 Text 光學尺寸（AD 2.1） */
+  --weight-display: 600;  /* 〔功能〕英文標題用 Source Serif 4 600（AD 2.1），和中文頁明體行內的西文同一個字重（Q-07 附） */
+  --fs-claim:      clamp(30px, 2.63vw + 20.1px, 58px);  /* 〔功能〕2 行 × 22 字元（spec §10 的 44）：375 寬 335 ÷ (22 × 0.5em) ≈ 30；1440 寬 T 欄 637 ÷ 11 ≈ 58（平均字寬 0.5em，G3 用實際字型量）。原值 64 會讓 22 字元放不進一行 */
+  --fs-finding-xl: clamp(30px, 2.25vw + 21.5px, 54px);  /* 〔功能〕案例 H1 英文 64 字元在三行內：375 寬一行約 22 字元（30px）、T 欄一行約 23 字元（54px） */
+  --fs-finding:    clamp(24px, 1.13vw + 19.8px, 36px);  /* 〔功能〕卡片英文 64 字元在三行內：375 寬 335 ÷ (24 × 0.5) ≈ 28 字元一行；5 欄 527 ÷ (36 × 0.5) ≈ 29 */
+  --fs-epigraph:   clamp(21px, .66vw + 18.5px, 28px);   /* 〔功能〕英文題詞（約 70 字元）在 375 寬三行內：335 ÷ (21 × 0.5) ≈ 32 字元一行 */
+  --fs-name:       clamp(24px, .75vw + 21.2px, 32px);   /* 〔功能〕J5：英文名醒目、仍小於主張句。375 寬是主張句的 0.8 倍（24 ÷ 30）；1440 寬 32 ≤ 主張句（58）的 0.55 倍。原上限 34 沒有出處 */
+  --fs-sub:        clamp(18px, .19vw + 17.3px, 20px);   /* 〔功能〕英文內文＋1 級（17 → 18、18 → 20） */
+  --fs-lede:       clamp(19px, .28vw + 17.9px, 22px);   /* 〔功能〕英文內文＋2 級 */
+  --fs-body:       clamp(17px, .09vw + 16.65px, 18px);  /* 〔功能〕英文行長 45–75 字元：T 欄 637 ÷ (18 × 0.47em) ≈ 75、手機 335 ÷ (17 × 0.47) ≈ 42；比中文頁大 1px，因為拉丁字母的 x 高只有漢字字面的一半左右 */
+  --lh-claim: 1.06;    /* 〔功能〕兩行英文大字：拉丁字母的字面只佔約 0.7em（升部到基線），行高可以比中文低；1.06 時上一行的降部和下一行的升部不相碰 */
+  --lh-finding: 1.12;  /* 〔功能〕同上，字級較小，多 0.06em */
+  --lh-epigraph: 1.35; /* 〔功能〕三行的英文問句：介於標題（1.12）與內文（1.55）之間 */
+  --lh-lede: 1.45;     /* 〔功能〕行高隨字級線性遞減：18px 1.55 → 36px 1.12，22px 時 1.45 */
+  --lh-body: 1.55;     /* 〔無障礙〕英文內文 ≥1.5（WCAG 1.4.12） */
+  --lh-ui: 1.5;        /* 〔無障礙〕同中文頁（WCAG 1.4.12）；原值 1.4 低於 1.5 */
+  --lh-small: 1.55;    /* 〔功能〕成段的小字和英文內文同一個行高 */
+  --lh-label: var(--lh-ui);  /* 〔無障礙〕英文頁同中文頁：單行標籤和 UI 相同（≥1.5，WCAG 1.4.12）。出處沿用第 96 行 */
+  --ls-claim: 0;   /* 〔功能〕Source Serif 4 的光學尺寸已依字級調整字距（Q-07 附），不再手動收緊 */
+  --ls-finding: 0; /* 〔功能〕同上 */
+  --ls-epigraph: 0;/* 〔功能〕同上 */
+  --ls-lede: 0;    /* 〔功能〕同上 */
+  --ls-body: 0;    /* 〔功能〕同上 */
+  --ls-small: 0;   /* 〔功能〕Source Sans 3 用字型內建字距 */
+  --ls-label: 0;   /* 〔功能〕同上 */
 }
 
 /* spec 2.1：prefers-contrast: more 時 ink-3／ink-4 升為 ink-2 */
 @media (prefers-contrast: more) {
-  :root { --ink-3: var(--ink-2); --ink-4: var(--ink-2); }
+  :root { --ink-3: var(--ink-2); --ink-4: var(--ink-2); }  /* 〔無障礙〕使用者要求更高對比時，標籤與圖形都升到 8.03 以上 */
 }
 
 /* spec 2.7：減少動態時全部 0ms */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-micro: 0ms; --dur-state: 0ms; --dur-morph: 0ms; --dur-fuse: 0ms; }
+  :root { --dur-micro: 0ms; --dur-state: 0ms; }  /* 〔無障礙〕U4：動態改成瞬間切換，資訊不減少 */
 }

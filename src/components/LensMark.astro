@@ -5,14 +5,15 @@
  */
 import type { Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
+import { KEY_D, LENS_OVERLAP } from '~/lib/sizes';
 
 interface Props {
   lenses: ('place' | 'people' | 'story')[];
   locale: Locale;
 }
 const { lenses, locale } = Astro.props;
-const D = 8;
-const STEP = D - 3; // 交疊 3px
+const D = KEY_D; // --key-d（tokens-sync 核對）
+const STEP = D - LENS_OVERLAP; // 交疊 3px（AD 5.4）
 const w = D + STEP * (lenses.length - 1);
 const sep = locale === 'zh' ? '、' : ', ';
 ---

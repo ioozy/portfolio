@@ -2,10 +2,14 @@
 /**
  * 頂列（spec 6.1；AD 5.1）。桌面、平板不固定；手機固定 48px。不做書眉（P-04）。
  * 履歷 PDF 是全站唯一的按鈕外觀，連到該語言的 PDF。
- * 手機導覽：頂列寫「選單」，用 popover 開全螢幕選單，不靠 JS（spec 5.5）。
+ * 導覽只有一個 <nav>：桌面是文字連結；手機是「選單」鈕加 popover 全螢幕選單（spec 5.5），所以手機也有導覽地標（Q-16）。
+ * 手機（<768）頂列只放三樣，永遠一行、高 48px（AD 60 第 1 點）：名字、選單、履歷 PDF。名字只寫該頁語言的那一個（中文頁陳竹筠，英文頁 Chu-Yun Chen）。
+ * 語言切換移進選單最上面（320×568 不捲動就看得到）；頁尾也有一個（UX 複審條件）。≥768 語言切換仍在頂列右側。
+ * 英文頁 ≤359px 履歷鈕只顯示「Résumé」，「 PDF」留給報讀器（仍是「Résumé PDF」）。
  */
 import Display from './Display.astro';
 import LangSwitch from './LangSwitch.astro';
+import WorkNo from './WorkNo.astro';
 import { localePath, inlineLang, t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import type { Work } from '~/lib/graph';
@@ -19,6 +23,9 @@ interface Props {
 }
 const { locale, path, name, resume, featured } = Astro.props;
 const u = ui[locale];
+// 履歷鈕文字拆成「履歷／Résumé」與「 PDF」兩段：英文窄螢幕只收起後一段（視覺上；報讀器仍讀得到）
+const resumeBase = u.resume.replace(/\s*PDF$/, '');
+const resumeTail = u.resume.slice(resumeBase.length);
 const home = localePath(locale, '/');
 const sections = [
   ['work', u.nav.work],
@@ -33,69 +40,100 @@ const sections = [
       {locale === 'zh' ? (
         <Fragment><Display>{name.zh}</Display>{' '}<span class="name-en" lang={inlineLang.en}>{name.en}</span></Fragment>
       ) : (
-        <Fragment><span class="name-en">{name.en}</span>{' '}<Display lang={inlineLang.zh}>{name.zh}</Display></Fragment>
+        <Fragment><span class="name-en">{name.en}</span>{' '}<Display class="name-zh" lang={inlineLang.zh}>{name.zh}</Display></Fragment>
       )}
     </a>
     <nav class="masthead-nav ff-ui">
-      <ul>
+      <ul class="nav-links">
         {sections.map(([id, label]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
       </ul>
+      <button class="menu-toggle" type="button" popovertarget="site-menu">{u.menu}</button>
+      <div id="site-menu" class="site-menu" popover>
+        <button type="button" popovertarget="site-menu" popovertargetaction="hide" autofocus>{u.menuClose}</button>
+        <p class="menu-lang ff-ui"><LangSwitch {locale} {path} /></p>
+        <ul class="menu-sections">
+          {sections.map(([id, label]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
+        </ul>
+        <ol class="menu-works">
+          {featured.map((w) => <li><a href={localePath(locale, `/work/${w.id}/`)}><WorkNo n={w.data.featured!} {locale} />{t(w.data.title, locale)}</a></li>)}
+        </ol>
+      </div>
     </nav>
     <div class="masthead-tools ff-ui">
-      <LangSwitch {locale} {path} />
-      <a class="button" href={resume}>{u.resume}</a>
-      <button class="menu-toggle" type="button" popovertarget="site-menu">{u.menu}</button>
+      <span class="tools-lang"><LangSwitch {locale} {path} /></span>
+      <a class="button" href={resume}>{resumeBase}<span class="pdf">{resumeTail}</span></a>
     </div>
-  </div>
-  <div id="site-menu" class="site-menu ff-ui" popover>
-    <button type="button" popovertarget="site-menu" popovertargetaction="hide">{u.menuClose}</button>
-    <ul>
-      {sections.map(([id, label]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
-    </ul>
-    <ol>
-      {featured.map((w) => <li><a href={localePath(locale, `/work/${w.id}/`)}><span>No. {w.data.featured}</span>{' '}{t(w.data.title, locale)}</a></li>)}
-    </ol>
   </div>
 </header>
 
 <script>
-  // 點了選單裡的連結就關上選單（D-A30）。沒有 JS 時選單照樣能開，用「關閉」鈕關（spec 5.5）
+  // 選單開著時：（1）選單以外的畫面一律 inert，Tab 與報讀器的游標都不會跑到被蓋住的頁面（Q-16、WCAG 2.4.3）；
+  // （2）點了選單裡的連結就關上選單，不然全螢幕選單會蓋住跳轉後的畫面。
+  // 沒有 JS、或瀏覽器不支援 popover 時不做事：選單照樣能開，用「關閉」鈕關（spec 5.5）；此時焦點不會被鎖在選單裡。
   const menu = document.getElementById('site-menu');
-  menu?.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('a')) menu.hidePopover();
-  });
+  if (menu && 'hidePopover' in menu) {
+    /** 從選單往上走到 body，把路徑以外的兄弟節點都設成 inert（標準的「只留一個子樹可操作」做法） */
+    const lock = (on: boolean) => {
+      for (let node: Element = menu; node !== document.body && node.parentElement; node = node.parentElement) {
+        for (const sib of node.parentElement.children) if (sib !== node) sib.toggleAttribute('inert', on);
+      }
+    };
+    menu.addEventListener('toggle', (e) => lock((e as ToggleEvent).newState === 'open'));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a[href]') && menu.matches(':popover-open')) {
+        lock(false); // 先同步解鎖，讓接下來的錨點跳轉落在可操作的區塊上
+        menu.hidePopover();
+      }
+    });
+  }
 </script>
 
 <style>
   .masthead { background: var(--paper); }
-  .masthead-row { display: flex; align-items: center; gap: var(--gutter); min-height: var(--header-h); } /* 組與組之間＝欄間（D-A24） */
+  /* 組與組之間＝欄間（D-A24）。頂列的每一項都不折行（nowrap）。≥768 空間夠，放不下時整組換行；
+     <768 永遠一行（AD 60 第 1 點：語言切換移進選單，剩名字、選單、履歷鈕），所以頂列高度恆為 --header-h，錨點偏移才算得準 */
+  .masthead-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--gutter); min-height: var(--header-h); white-space: nowrap; }
   .masthead-nav { margin-inline-start: auto; }
   .masthead-name { text-decoration: none; }
-  .masthead-name .ff-display { font-size: 17px; }                  /* AD 5.1：陳竹筠 明體 B 17px */
-  .name-en { font-family: var(--font-latin-serif); font-weight: 600; font-size: 16px; } /* AD 5.1 */
-  .masthead-nav ul, .site-menu ul, .site-menu ol { list-style: none; margin: 0; padding: 0; }
-  .masthead-nav a { color: var(--ink-2); font-size: var(--fs-ui); text-decoration: none; } /* AD 5.1：黑體 15px ink-2 */
-  .masthead-nav a:hover, .masthead-nav a:focus-visible { text-decoration: underline; }
+  .masthead-name .ff-display { font-size: var(--fs-ui); }           /* R-09：頂列同一行同一字級（--fs-ui），名字靠字體區分 */
+  .name-en { font-family: var(--font-latin-serif); font-weight: 600; font-size: var(--fs-ui); } /* R-09 */
+  .nav-links, .menu-sections, .menu-works { list-style: none; margin: 0; padding: 0; }
+  .nav-links a { color: var(--ink-2); font-size: var(--fs-ui); text-decoration: none; } /* AD 5.1：黑體 15px ink-2 */
+  .nav-links a:hover, .nav-links a:focus-visible { text-decoration: underline; }
   .masthead-tools { display: flex; align-items: center; gap: var(--gap-text); } /* D-A24 */
 
-  /* 履歷 PDF：全站唯一的按鈕外觀（AD 5.1）：1px 墨框、直角、黑體 600 14px、高 44px；hover 反白 */
+  /* 履歷 PDF：全站唯一的按鈕外觀（AD 5.1）：1px 墨框、直角、黑體 600、高 44px；hover 反白 */
   .button {
-    display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--gap-text); /* 內距一個字（D-A24） */
-    border: 1px solid var(--ink); font-weight: 600; font-size: 14px; text-decoration: none;
+    position: relative; display: inline-flex; align-items: center; min-height: var(--target); padding-inline: var(--gap-text); /* 內距一個字（D-A24） */
+    border: var(--rule) solid var(--ink); font-weight: 600; font-size: var(--fs-ui); text-decoration: none;
   }
   .button:hover { background: var(--ink); color: var(--paper); }
 
-  .menu-toggle { min-height: 44px; font: inherit; background: none; border: 0; color: inherit; }
-  .site-menu { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; background: var(--paper); }
-  .site-menu li a { display: flex; align-items: center; min-height: 44px; } /* spec 5.5：每列 ≥44px */
+  /* AD 60 第 1 點：選單鈕沒有左右內距，至少 44px 寬（觸控目標） */
+  .menu-toggle { min-height: var(--target); min-width: var(--target); padding-inline: 0; font: inherit; background: none; border: 0; color: inherit; }
+  /* F-7：選單內容左右留 --gutter（popover 預設只有 4px 內距，內容貼邊）；選單裡的按鈕與連結文字靠同一條左緣 */
+  .site-menu { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0 var(--gutter); background: var(--paper); overflow-y: auto; }
+  .site-menu > button { min-height: var(--target); padding-inline: 0; font: inherit; color: inherit; background: none; border: 0; }
+  /* 語言切換在選單最上面（關閉鈕之下），320×568 不捲動就看得到（UX 複審條件 2）；連結本身 44px 高（LangSwitch） */
+  .menu-lang { margin: 0; font-size: var(--fs-ui); }
+  /* 每列 ≥44px（spec 5.5）。用 block 加上下內距，不用 flex：flex 會吃掉「No. 4」和標題之間的空格（No. 4104） */
+  .site-menu li a { display: block; min-height: var(--target); padding-block: calc((var(--target) - var(--lh-body) * 1em) / 2); }
 
-  /* 手機：頂列固定 48px（spec 6.1）；導覽收進選單 */
+  /* 手機：頂列固定 48px（spec 6.1）；導覽收進選單。錨點偏移在 base.css 的 html（R-06） */
   @media (max-width: 767px) {
     .masthead { position: sticky; top: 0; z-index: 1; }
-    .masthead-nav, .masthead-name .name-en { display: none; } /* AD 4.5：手機頂列是 陳竹筠、選單、語言、履歷 PDF */
+    .masthead-row { flex-wrap: nowrap; }
+    .tools-lang, .nav-links { display: none; } /* 語言切換在選單裡（AD 60 第 1 點） */
+    /* AD 4.5：手機頂列只放該頁語言的名字，另一種寫法藏起來 */
+    :global(:root:lang(zh)) .masthead-name .name-en { display: none; }
+    :global(:root:lang(en)) .masthead-name .name-zh { display: none; }
+  }
+  /* 英文頁窄螢幕：履歷鈕只顯示「Résumé」，「 PDF」視覺上收起、報讀器照讀（做法同 .vh） */
+  @media (max-width: 359px) {
+    :global(:root:lang(en)) .pdf { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   @media (min-width: 768px) {
-    .menu-toggle { display: none; }
-    .masthead-nav ul { display: flex; gap: var(--gap-text); } /* D-A24 */
+    .menu-toggle, .site-menu { display: none; }
+    .nav-links { display: flex; gap: var(--gap-text); } /* D-A24 */
   }
 </style>

@@ -44,18 +44,22 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
   /* AD 5.5：兩行（名稱＋件數／副標）；選取時 2px 墨色底線、前面實心色點；高度 ≥44px；色點旁一定附文字 */
   .lens-buttons button {
     display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-icon); align-items: baseline; /* D-A24 */
-    min-height: 44px; font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: start;
+    min-height: var(--target); font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: start;
   }
-  .key { width: 8px; height: 8px; }
+  .key { width: var(--key-d); height: var(--key-d); }
   .key circle { stroke-width: 1; fill: none; }
   .key .place { stroke: var(--place); } .key .people { stroke: var(--people); } .key .story { stroke: var(--story); }
   [aria-pressed='true'] .key .place { fill: var(--place); }
   [aria-pressed='true'] .key .people { fill: var(--people); }
   [aria-pressed='true'] .key .story { fill: var(--story); }
-  [aria-pressed='true'] .name { border-bottom: 2px solid var(--ink); }
+  [aria-pressed='true'] .name { border-bottom: var(--sel-rule) solid var(--ink); }
   .count { font-family: var(--font-latin-sans); font-variant-numeric: tabular-nums; }
   .sub { grid-column: 2; font-size: var(--fs-label); color: var(--ink-2); }
   [data-lens-reset] .name { grid-column: 2; }
+  /* 平板：按鈕橫向排列（AD 4.4）；桌面在 M 欄，維持直排 */
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .lens-buttons { display: flex; flex-wrap: wrap; column-gap: var(--gutter); } /* 組與組之間＝欄間（D-A24） */
+  }
   /* 平板以上不摺疊：lens.ts 在 ≥768 時打開 details，這裡藏起 summary */
   @media (min-width: 768px) { summary { display: none; } }
   /* 桌面：M 欄，跟著作品區黏住（spec 6.4） */

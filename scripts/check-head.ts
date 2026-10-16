@@ -1,0 +1,119 @@
+/**
+ * build 後檢查每一頁的 <head> 與畫面文字（Q-20、T-18）。`npm run build` 結束後自動執行。
+ * 輸入：dist/ 的 HTML。輸出：問題清單（錯誤代碼、檔案、說明）。
+ * 失敗：
+ *   always（任何模式）  E-INT-11 畫面文字出現「第一作者」類用語；E-INT-10 「+」湊整；
+ *                        E-INT-23 因果用語（A1）：大巨蛋案例頁（扣掉完整引用）、首頁 No.1 卡片、每一頁的 meta／og 文字
+ *   strict（正式版）    E-SEO-01 title／description 缺漏或重複；E-SEO-02 canonical 不對；
+ *                        E-SEO-03 hreflang 缺一組或指向不存在的頁；E-SEO-04 og 缺漏或 og 圖檔不存在；
+ *                        E-SEO-05 <head> 裡還有「待補」或〔EN pending〕；
+ *                        E-SEO-06 英文標題用了破折號、漏出斷行標記「｜」、或標點後面黏字（Q-20）；
+ *                        E-DOME-04 點圖的 r 屬性和 dome.ts 的公式（dotRadii，手機尺寸）不同，或底層、上層的點數不同（A5、D2）
+ */
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { PLUS } from '../src/lib/text.ts';
+import { AUTHOR, CAUSAL } from '../src/lib/integrity-patterns.ts';
+import { GEOMETRY, dotRadii } from '../src/lib/dome.ts';
+
+const SITE = 'https://chuyunchen.com'; // 與 astro.config.ts 的 site 相同
+const STRICT = process.env.VERCEL_ENV === 'production' || process.env.STRICT === '1';
+const DIST = 'dist';
+const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+const pages = walk(DIST).filter((f) => f.endsWith('index.html'));
+
+type Sev = 'always' | 'strict';
+const issues: { code: string; sev: Sev; file: string; msg: string }[] = [];
+const add = (code: string, sev: Sev, file: string, msg: string) => issues.push({ code, sev, file, msg });
+const attr = (tag: string, name: string) => tag.match(new RegExp(`${name}="([^"]*)"`))?.[1];
+const metas = (head: string, key: string, val: string) => [...head.matchAll(/<(meta|link)\b[^>]*>/g)].map((m) => m[0]).filter((t) => attr(t, key) === val);
+const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const toFile = (url: string) => join(DIST, new URL(url).pathname.replace(/\/$/, '/index.html'));
+const titles = new Map<string, string>();
+const textOf = (html: string) => decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));
+/** 完整引用（期刊與論文題名照原樣列出）不掃因果用語 */
+const withoutCitation = (html: string) => html.replace(/<p\b[^>]*\bclass="[^"]*\bcitation\b[^"]*"[^>]*>[\s\S]*?<\/p>/g, ' ');
+/** 大巨蛋案例頁：整個 <article class="case …">（含點圖的圖說與表）；首頁 No.1 卡片：<article class="card card-1 …"> */
+const caseArticle = (html: string) => html.match(/<article\b[^>]*\bclass="[^"]*\bcase\b[^"]*"[\s\S]*<\/article>/)?.[0];
+const card1 = (html: string) => html.match(/<article\b[^>]*\bclass="[^"]*\bcard-1\b[^"]*"[\s\S]*?<\/article>/)?.[0];
+
+for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  const where = relative(DIST, file);
+  const head = html.slice(0, html.indexOf('</head>'));
+  const url = `${SITE}/${where.replace(/index\.html$/, '')}`;
+
+  const t = [...head.matchAll(/<title>([^<]*)<\/title>/g)].map((m) => decode(m[1]));
+  const desc = metas(head, 'name', 'description').map((m) => attr(m, 'content') ?? '');
+  if (t.length !== 1 || !t[0].trim()) add('E-SEO-01', 'strict', where, `<title> 應該剛好一個，目前 ${t.length} 個`);
+  if (desc.length !== 1 || !desc[0].trim()) add('E-SEO-01', 'strict', where, 'description 缺漏');
+  const lang = where.startsWith('en/') ? 'en' : 'zh';
+  if (t[0] && titles.has(`${lang}|${t[0]}`)) add('E-SEO-01', 'strict', where, `<title> 和 ${titles.get(`${lang}|${t[0]}`)} 重複`);
+  if (t[0]) titles.set(`${lang}|${t[0]}`, where);
+
+  const canon = metas(head, 'rel', 'canonical').map((m) => attr(m, 'href'));
+  if (canon.length !== 1 || canon[0] !== url) add('E-SEO-02', 'strict', where, `canonical 應為 ${url}，目前 ${canon.join(', ') || '無'}`);
+
+  const alt = Object.fromEntries(metas(head, 'rel', 'alternate').map((m) => [attr(m, 'hreflang'), attr(m, 'href')]));
+  for (const h of ['zh-TW', 'en', 'x-default']) {
+    if (!alt[h]) add('E-SEO-03', 'strict', where, `缺 hreflang="${h}"`);
+    else if (!existsSync(toFile(alt[h]!))) add('E-SEO-03', 'strict', where, `hreflang="${h}" 指向不存在的頁 ${alt[h]}`);
+  }
+  if (alt['x-default'] && alt['x-default'] !== alt.en) add('E-SEO-03', 'strict', where, 'x-default 應該等於英文版（spec §1）');
+
+  const og = (p: string) => metas(head, 'property', p).map((m) => attr(m, 'content'))[0];
+  for (const p of ['og:title', 'og:description', 'og:url', 'og:locale']) if (!og(p)) add('E-SEO-04', 'strict', where, `缺 ${p}`);
+  if (og('og:url') && og('og:url') !== url) add('E-SEO-04', 'strict', where, 'og:url 和 canonical 不同');
+  const img = og('og:image');
+  if (!img) add('E-SEO-04', 'strict', where, '缺 og:image（先跑 npm run og）');
+  else if (!existsSync(toFile(img.split('?')[0]))) add('E-SEO-04', 'strict', where, `og 圖不存在：${img}`);
+
+  if (/待補|〔EN pending〕/.test(decode(head))) add('E-SEO-05', 'strict', where, '<head> 裡還有佔位文字');
+
+  // 英文標題與分享文字（Q-20）：分隔是「 | 」，不用破折號；斷行標記要換成逗號；標點後面一定有空格
+  if (lang === 'en') {
+    const shared = [['<title>', t[0] ?? ''], ['og:title', og('og:title') ?? ''], ['description', desc[0] ?? ''], ['og:description', og('og:description') ?? '']];
+    for (const [name, v] of shared) {
+      if (/[—｜]/.test(v)) add('E-SEO-06', 'strict', where, `${name} 有破折號或斷行標記：「${v}」`);
+      if (/[,:;][A-Za-z]/.test(v)) add('E-SEO-06', 'strict', where, `${name} 標點後面黏字：「${v}」`);
+    }
+  }
+
+  // 點圖：每個點的 r 屬性＝dotRadii 的手機尺寸（≥768 由 CSS r 放大）；底層、上層的點數一樣
+  for (const svg of html.matchAll(/<svg\b[^>]*\bclass="[^"]*\bdome-svg\b[^"]*"[\s\S]*?<\/svg>/g)) {
+    const m = dotRadii(GEOMETRY, 'mobile');
+    const circles = [...svg[0].matchAll(/<circle\b[^>]*\bclass="([^"]*\bdot\b[^"]*)"[^>]*\br="([^"]*)"/g)];
+    const base = circles.filter((c) => !/\b(plan|halt|operate)\b/.test(c[1]));
+    const top = circles.filter((c) => /\b(plan|halt|operate)\b/.test(c[1]));
+    if (base.length !== top.length) add('E-DOME-04', 'strict', where, `底層 ${base.length} 個點、上層 ${top.length} 個點`);
+    const badBase = base.filter((c) => Number(c[2]) !== m.base);
+    const badTop = top.filter((c) => Number(c[2]) !== m.top);
+    if (badBase.length) add('E-DOME-04', 'strict', where, `${badBase.length} 個空心點的 r＝${badBase[0][2]}，公式是 ${m.base}`);
+    if (badTop.length) add('E-DOME-04', 'strict', where, `${badTop.length} 個實心點的 r＝${badTop[0][2]}，公式是 ${m.top}`);
+  }
+
+  // A1：因果用語。meta／og 文字（每一頁）、大巨蛋案例頁、首頁 No.1 卡片；完整引用不掃
+  const caseHtml = caseArticle(html);
+  const metaText = [...head.matchAll(/<title>([^<]*)<\/title>/g), ...head.matchAll(/<meta\b[^>]*\bcontent="([^"]*)"/g)].map((m) => decode(m[1])).join(' ');
+  const scopes: [string, string][] = [['meta／og 文字', metaText]];
+  if (caseHtml && /\bdome-interactive\b/.test(caseHtml)) scopes.push(['大巨蛋案例頁', textOf(withoutCitation(caseHtml))]);
+  const c1 = card1(html);
+  if (c1 && /\bdome-static\b/.test(c1)) scopes.push(['首頁 No.1 卡片', textOf(c1)]);
+  for (const [name, text] of scopes) {
+    const hit = text.match(CAUSAL);
+    if (hit) add('E-INT-23', 'always', where, `${name}出現因果用語「${hit[0]}」；只能寫相關，並寫出參照期（A1）`);
+  }
+
+  // 畫面上看得到的文字＋head 裡會被分享出去的文字（title、description、og、alt）
+  const visible = decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));
+  const attrs = [...html.matchAll(/(?:content|alt|aria-label)="([^"]*)"/g)].map((m) => decode(m[1])).join(' ');
+  for (const text of [visible, attrs]) {
+    if (AUTHOR.test(text)) add('E-INT-11', 'always', where, `出現「${text.match(AUTHOR)![0]}」；網站一律寫「共同作者」（D-C01）`);
+    if (PLUS.test(text)) add('E-INT-10', 'always', where, `「${text.match(PLUS)![0]}」用了「+」湊整`);
+  }
+}
+
+const fatal = issues.filter((i) => i.sev === 'always' || STRICT);
+for (const i of issues) (fatal.includes(i) ? console.error : console.warn)(`[check-head] ${i.code} ${i.file}：${i.msg}`);
+console.log(`[check-head] ${pages.length} 頁；${issues.length} 項問題（${fatal.length} 項讓 build 失敗）`);
+if (fatal.length) process.exit(1);

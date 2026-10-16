@@ -1,7 +1,8 @@
 ---
 /**
  * 其他作品（spec 6.6；AD 5.7）。三線表：年份｜作品｜類型｜我的角色｜成果｜視角。
- * 不寫「表 1」、不寫件數，也不加表題（D-P07）；表的名稱由報讀器才讀得到的 h2 提供。表下加 AD 5.7 的註。
+ * 不寫「表 1」、不寫件數（D-P07）。表的名稱是 h2「其他作品」：≥768 只給報讀器（表頭看得到），<768 畫成表名，緊貼在表頂線上方（R-05）。
+ * 手機（<768）沒有欄：每筆四行＝年份、類型、視角（空 1 字）／作品／我的角色／成果（有才出現，行首寫欄名「成果」）；不用「——」「・」（R-13）。
  * 嘉義土管放第一列（indexOrder）。
  * 連結只放在「作品」那一格，不把 tr 包進連結；有案例頁的列，hover 時底色改成 --paper-2。
  */
@@ -21,7 +22,7 @@ const u = ui[locale];
 const c = u.index.cols;
 ---
 <section class="index grid" aria-labelledby="index-h">
-  <h2 id="index-h" class="vh">{u.index.heading}</h2>
+  <h2 id="index-h" class="index-name z-main">{u.index.heading}</h2>
   <table class="z-main" aria-labelledby="index-h">
     <thead class="ff-ui">
       <tr><th scope="col">{c.year}</th><th scope="col">{c.work}</th><th scope="col">{c.type}</th><th scope="col">{c.role}</th><th scope="col">{c.outcome}</th><th scope="col">{c.lens}</th></tr>
@@ -33,7 +34,7 @@ const c = u.index.cols;
           <th scope="row">{w.data.page ? <a href={localePath(locale, `/work/${w.id}/`)}>{t(w.data.title, locale)}</a> : t(w.data.title, locale)}</th>
           <td class="type"><TypeSwatch type={w.data.context} />{' '}{u.context[w.data.context]}</td>
           <td class="role">{t(w.data.role, locale)}</td>
-          <td class="outcome">{w.data.outcome && t(w.data.outcome, locale)}</td>
+          <td class="outcome">{w.data.outcome && <Fragment><span class="out-label" aria-hidden="true">{c.outcome}</span>{t(w.data.outcome.text, locale)}{w.data.outcome.scope === 'team' && `（${u.meta.team}）`}{!w.data.outcome.verified && !STRICT && u.unverified}</Fragment>}</td>
           <td class="lens ff-ui"><LensMark lenses={w.data.lenses} {locale} /></td>
         </tr>
       ))}
@@ -44,6 +45,8 @@ const c = u.index.cols;
 
 <style>
   .index { margin-top: calc(var(--gap-index) * var(--row)); } /* AD 4.3 */
+  /* ≥768：h2 只給報讀器（表頭看得到）；<768：見下方 */
+  .index-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   table { border-collapse: collapse; font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); }
   thead tr { border-top: var(--rule-heavy) solid var(--ink); border-bottom: var(--stroke-aux) solid var(--ink); } /* AD 5.7 */
   tbody { border-bottom: var(--rule-heavy) solid var(--ink); }
@@ -53,20 +56,26 @@ const c = u.index.cols;
   td, th { padding-block: 7px; } /* AD 5.7：列與列之間不畫線，只用 14px 的列距分開 */
   tr.has-page:hover { background: var(--paper-2); } /* spec 6.6 */
   .note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); color: var(--ink-3); }
+  .out-label { display: none; }
 
-  /* 手機：每列三行（年份・類型・視角／標題／角色——成果），列高 ≥44px（spec 6.6；AD 5.7） */
+  /* 手機：每筆四行（R-13）。h2 畫成表名：黑體 600、--fs-label、--ink-2，緊貼表頂 1.5px 墨線上方，間距 0.25 行（R-05） */
   @media (max-width: 767px) {
+    .index-name {
+      position: static; width: auto; height: auto; margin: 0 0 calc(var(--row) / 4); overflow: visible; clip-path: none; white-space: normal;
+      font-size: var(--fs-label); font-weight: 600; line-height: var(--lh-label); color: var(--ink-2);
+    }
     table, tbody, tr, td, th { display: block; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    tr { display: grid; grid-template-columns: auto auto 1fr; min-height: 44px; }
+    tbody { border-top: var(--rule-heavy) solid var(--ink); }
+    tr { display: grid; grid-template-columns: auto auto 1fr; column-gap: var(--gap-text); padding-block: calc(var(--gap-tight) / 2); }
     td, th { padding-block: 0; }
     .year { grid-row: 1; grid-column: 1; }
     .type { grid-row: 1; grid-column: 2; }
     .lens { grid-row: 1; grid-column: 3; }
-    .type::before, .lens::before { content: '・'; }
     tbody th { grid-row: 2; grid-column: 1 / -1; }
-    .role { grid-row: 3; grid-column: 1 / 3; }
-    .outcome { grid-row: 3; grid-column: 3; }
-    .outcome:not(:empty)::before { content: '——'; }
+    .role { grid-row: 3; grid-column: 1 / -1; }
+    .outcome { grid-row: 4; grid-column: 1 / -1; }
+    .outcome:empty { display: none; }
+    .out-label { display: inline; margin-inline-end: var(--gap-text); font-size: var(--fs-label); color: var(--ink-3); } /* 欄名 13px ink-3＋1 字＋成果 */
   }
 </style>

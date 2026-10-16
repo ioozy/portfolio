@@ -14,3 +14,8 @@ const { locale, path } = Astro.props;
 const to = other(locale);
 ---
 <a href={localePath(to, path)} hreflang={hreflang[to]} lang={inlineLang[to]} data-lang-switch>{ui[locale].langSwitch}</a>
+
+<style>
+  /* 觸控目標 ≥44px（頂列、選單、頁尾共用同一個樣式） */
+  a { display: inline-flex; align-items: center; min-height: var(--target); }
+</style>

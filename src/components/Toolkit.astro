@@ -19,8 +19,8 @@ const sep = locale === 'zh' ? '、' : ', '; // AD 2.7 第 2 點：工具清單�
 const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : `${localePath(locale, '/')}#w-${w.id}`);
 ---
 <section id="tools" class="tools grid" aria-labelledby="tools-h">
-  {/* 標題只給報讀器：這一區以索引小標開場（AD 4.3；D-A17） */}
-  <h2 id="tools-h" class="vh">{u.tools.heading}</h2>
+  {/* 區塊名看得到（Q-02）：桌面在旁注欄 M，平板、手機自成一行在內容上方 */}
+  <h2 id="tools-h" class="z-m">{u.tools.heading}</h2>
   <div class="z-main" data-toolkit>
     {groups.map((g) => (
       <div class="tool-group">
@@ -29,7 +29,7 @@ const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : 
           const uses = usesByTool.get(tool.id)!;
           return (
             <article class="tool" id={`tool-${tool.id}`} data-tool>
-              <h4 class="tool-name ff-ui"><span>{t(tool.data.name, locale)}</span><span class="leader" aria-hidden="true"></span><span class="n">{uses.length}</span></h4>
+              <h4 class="tool-name ff-ui"><span>{t(tool.data.name, locale)}</span><span class="leader" aria-hidden="true"></span><span class="n" aria-hidden="true">{uses.length}</span></h4>
               <ol class="tool-uses" id={`uses-${tool.id}`}>
                 {uses.map((w) => (
                   <li><a href={href(w)}>{t(w.data.title, locale)}</a>{sep}{t(w.data.role, locale)}{sep}{u.context[w.data.context]}{sep}{w.data.period.start.slice(0, 4)}</li>
@@ -45,9 +45,13 @@ const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : 
 
 <style>
   .tools { margin-top: calc(var(--gap-tools) * var(--row)); } /* AD 4.3 */
+  .tools h2 { margin: 0 0 var(--gap-tight); font-size: var(--fs-sub); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); } /* Q-02：黑體 600、--fs-sub */
+  .tool-group h3 { margin: 0; font-size: var(--fs-ui); font-weight: 600; color: var(--ink); } /* Q-02、R-09：組名黑體 600、--fs-ui，比 h2 小一級 */
+  @media (min-width: 1200px) { .tools h2 { margin: 0; } }
   .tool-name { display: flex; align-items: baseline; font-weight: 400; font-size: var(--fs-ui); }
   .leader { flex: 1; border-bottom: 1px dotted var(--line); } /* AD 5.8：1px 點線前導，--line */
+  /* 件數只是視覺上的點線前導尾端；aria-hidden：不然標題被念成「實價登錄資料清理2」。下面的清單本身會報讀項目數 */
   .n { font-family: var(--font-latin-sans); font-variant-numeric: tabular-nums; } /* AD 5.8 */
   .tool-uses { list-style: none; padding: 0; font-size: var(--fs-small); }
-  .tool:target .tool-name { text-decoration: underline 2px; } /* TS 4.4：沒有 JS 時用 :target 標出 */
+  .tool:target .tool-name { text-decoration: underline var(--underline-hover); } /* TS 4.4：沒有 JS 時用 :target 標出 */
 </style>

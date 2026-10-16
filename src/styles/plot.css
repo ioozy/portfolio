@@ -1,0 +1,15 @@
+/*
+ * 點圖的圖寬（Q-08、R-04；AD 40-G2）：首頁 No.1 卡片的靜態圖與案例頁的互動圖用同一條規則，所以兩頁同尺寸、形變只剩位移。
+ * 數字都在 tokens.css：--plot-w-m（手機上限 375）、--plot-w-t（平板 520）、--plot-cols（桌面 5 欄）。
+ * 手機的寬度用「內容寬加兩側外邊距」（出血），不用 100vw：100vw 會把捲軸算進去，320 寬的桌面（400% 縮放）會水平捲動。
+ * dome.ts 的 plotWidth() 用同樣的算式；tests/tokens-sync.test.ts 核對數字，tests/dome.test.ts 在這些寬度檢查標籤。
+ */
+.plot-w { width: min(100%, var(--plot-w-t)); }
+@media (max-width: 767px) {
+  .plot-w {
+    width: min(calc(100% + 2 * var(--margin)), var(--plot-w-m));
+    margin-inline: calc((100% - min(calc(100% + 2 * var(--margin)), var(--plot-w-m))) / 2);
+  }
+}
+/* 桌面：欄位本身就是 --plot-cols 欄寬（見 DomeDots、WorkCard 的格線），圖填滿欄位 */
+@media (min-width: 1200px) { .plot-w { width: 100%; } }
