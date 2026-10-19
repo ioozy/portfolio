@@ -1,5 +1,5 @@
 {
-  "_comment": "西文字型的輸入檔與出處（scripts/make-latin-fonts.ts 先核對 sha256 才處理；tests/fonts-sources.test.ts 也核對）。取得日期 2026-10-16。",
+  "_comment": "西文字型的輸入檔與出處（scripts/make-latin-fonts.ts 先核對 sha256 才處理；tests/fonts-sources.test.ts 也核對）。取得日期 2026-10-16（Source Serif 4）、2026-10-19（Libre Franklin）。",
   "latin": [
     {
       "file": "SourceSerif4-Roman-latin.woff2",
@@ -24,15 +24,15 @@
       "copyright": "© 2014–2021 Adobe Systems Incorporated, with Reserved Font Name ‘Source’."
     },
     {
-      "file": "SourceSans3-Roman-latin.woff2",
-      "family": "Source Sans 3",
-      "upstream": "https://github.com/adobe-fonts/source-sans",
-      "retrievedFrom": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400..600 的 latin 切片（Google 供應整個 wght 200–900 的可變檔）",
-      "url": "https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3w8aZQ.woff2",
-      "sha256": "19143dca075972bc84e3fd9eab7416dd40cc565dccb2435a044bdfabe060c7d5",
-      "axes": "wght 200–900",
-      "license": "SIL OFL 1.1（字型內的授權網址 http://scripts.sil.org/OFL）",
-      "copyright": "© 2023 Adobe, with Reserved Font Name ‘Source’."
+      "file": "LibreFranklin-Roman-latin.woff2",
+      "family": "Libre Franklin",
+      "upstream": "https://github.com/googlefonts/Libre-Franklin",
+      "retrievedFrom": "https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..600 的 latin 切片（Google 供應整個 wght 100–900 的可變檔；取得日期 2026-10-19，取代 Source Sans 3：字體樣張量測，委託人 Mac／iPhone，M1 大小差 3.3%／1.9% 通過）",
+      "url": "https://fonts.gstatic.com/s/librefranklin/v20/jizDREVItHgc8qDIbSTKq4XkRiUf2zc.woff2",
+      "sha256": "52e605852c72cc2df1473df1fb7f26a3a0be58e31835bc8f33f29b1918c82cbd",
+      "axes": "wght 100–900",
+      "license": "SIL OFL 1.1（字型內的授權網址 https://openfontlicense.org；全文 fonts-src/licenses/OFL-LibreFranklin.txt）",
+      "copyright": "Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin)"
     }
   ]
 }

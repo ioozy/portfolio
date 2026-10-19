@@ -60,5 +60,35 @@ const jsonLd = JSON.stringify({
 <meta property="og:locale" content={ogLocale[locale]} />
 <meta property="og:locale:alternate" content={ogLocale[other(locale)]} />
 {!STRICT && <meta name="robots" content="noindex" />}
+{/*
+  換頁動態（spec §11；tech-spec 4.5）：只有大巨蛋的版畫（首頁 No.1 卡片的點圖 ↔ 案例頁圖 1）做共享元素形變，名稱只在換頁當下、只給這一張。
+  其他換頁（別的作品、中英切換）、減少動態、找不到對應的圖（例如返回首頁時卡片不在畫面內）一律 skipTransition＝一般換頁。
+  放在 <head>、不打包：pagereveal 在第一次繪製前觸發，打包成 module 的 script 會來不及。不支援 View Transitions 的瀏覽器沒有這兩個事件，照常換頁。
+*/}
+<script is:inline>
+  (() => {
+    const slug = (u) => (new URL(u, location.href).pathname.match(/\/work\/([^/]+)\//) || [])[1];
+    const bare = (u) => new URL(u, location.href).pathname.replace(/^\/en\//, '/');
+    const card = (s) => document.querySelector('[data-morph="' + s + '"] .plot-w');
+    const hero = () => document.querySelector('[data-morph-hero] .plot-w');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    addEventListener('pageswap', (e) => {
+      const vt = e.viewTransition, to = e.activation && e.activation.entry && e.activation.entry.url;
+      if (!vt || !to) return;
+      const el = still.matches || bare(to) === bare(location.href) ? null : slug(to) ? card(slug(to)) : hero();
+      if (el) el.style.viewTransitionName = 'plate';
+      else vt.skipTransition();
+    });
+    addEventListener('pagereveal', (e) => {
+      const vt = e.viewTransition, from = navigation.activation && navigation.activation.from && navigation.activation.from.url;
+      if (!vt || !from) return;
+      const el = still.matches || bare(from) === bare(location.href) ? null : slug(location.href) ? (slug(from) ? null : hero()) : card(slug(from));
+      const r = el && el.getBoundingClientRect();
+      if (!r || r.bottom < 0 || r.top > innerHeight) return vt.skipTransition();
+      el.style.viewTransitionName = 'plate';
+      vt.finished.finally(() => (el.style.viewTransitionName = ''));
+    });
+  })();
+</script>
 <script type="application/ld+json" set:html={jsonLd} />
 {PRODUCTION && site.analytics && <script is:inline defer src="/_vercel/insights/script.js"></script>}

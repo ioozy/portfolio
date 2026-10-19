@@ -19,5 +19,6 @@ case:
   # 實務模板（R-11）：我做的部分、情境、主圖、成果（選填，逐條標團隊與查證）；沒有月度數據欄位（不對外公開）
   template: practice
   myPart: [{ zh: 待補：動作 1 }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]
-  situation: { zh: 待補：情境 } # 一段：這份工作是什麼、為哪一類對象做的；不寫客戶、案名
+  # 提問句定稿（PM、AD 105，2026-10-19）：答案是已公開的貼文主題，不需要受眾數據或月度數據。提問句之後的情境句還沒寫；不寫客戶、案名
+  situation: { zh: 104 該對還不用找工作的高中生說什麼？, en: "What should 104 Job Bank say to high school students not yet job hunting?" } # 「104 Job Bank」以官網為準
 ---

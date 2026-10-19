@@ -25,7 +25,7 @@ const periods = dome.stats.periods.map((p) => ({ ...p, label: label(p.id), dates
 const summaryId = 'dome-summary';
 const s = dome.stats;
 ---
-<figure class="dome dome-interactive">
+<figure class="dome dome-interactive" data-morph-hero>
   <fieldset class="periods ff-ui">
     <legend>{u.dome.legend}</legend>
     {periods.map((p) => (

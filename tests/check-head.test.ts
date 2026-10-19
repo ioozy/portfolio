@@ -96,3 +96,25 @@ test('E-JS-01：每頁瀏覽器端 JS 超過 8 KB gzip → 擋下（spec 12）',
   assert.ok(codesIn(r.out).has('E-JS-01'));
   assert.equal(r.code, 1);
 });
+
+test('E-STRATA-02：地層分段（data-segments）的段數或色帶對不上、同一列的兩段色帶重疊 → 擋下；對的放行（D-A55）', () => {
+  // 第 4 層（row 3）分兩段：色帶的 y＝STRATA.top 56＋3×44＋9.5＝197.5
+  const li = (n: number, spans: number, minis: number) =>
+    `<ol class="layers"><li><span class="period"><span class="span">x</span></span></li><li></li><li></li><li data-segments="${n}"><span class="period">${'<span class="span">組</span>'.repeat(spans)}</span><svg class="mini">${'<rect class="mini-seg" />'.repeat(minis)}</svg></li></ol>`;
+  const bars = (list: [number, number][]) => `<g class="bars">${list.map(([x, w]) => `<rect class="bar" x="${x}%" width="${w}%" y="197.5" height="25"></rect>`).join('')}</g>`;
+  const withSeg = (items: string, barsHtml: string) => ({ strata: items + good.strata.replace('<g class="cursor"', `${barsHtml}<g class="cursor"`) });
+  const ok = run(withSeg(li(2, 2, 2), bars([[40, 13], [65, 22]])));
+  assert.deepEqual([...codesIn(ok.out)], []);
+  assert.equal(ok.code, 0, ok.out);
+  const cases: [string, ReturnType<typeof withSeg>][] = [
+    ['手機清單少一段', withSeg(li(2, 1, 2), bars([[40, 13], [65, 22]]))],
+    ['迷你時間條少一段', withSeg(li(2, 2, 1), bars([[40, 13], [65, 22]]))],
+    ['桌面色帶比段數多', withSeg(li(2, 2, 3), bars([[40, 13], [55, 5], [65, 22]]))],
+    ['兩段色帶重疊', withSeg(li(2, 2, 2), bars([[40, 30], [65, 22]]))],
+  ];
+  for (const [name, c] of cases) {
+    const r = run(c);
+    assert.ok(codesIn(r.out).has('E-STRATA-02'), name);
+    assert.equal(r.code, 1, name);
+  }
+});

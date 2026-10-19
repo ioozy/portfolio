@@ -8,8 +8,13 @@
  *   「同時進行」只用 verified: true、月份精度的參與期間計算（地表線、讀數、作品頁的「同時期」都一樣）。
  *   任一方還沒查證就不算：預覽版把它另外列出（「期間未查證，未計入」），不放進同時進行的件數；正式版有未查證的期間根本 build 不過（E-INT-03）。
  *   還沒有角色（期間待補）的層不畫進時間軸。
+ *
+ * 升遷分段（D-A55，委託人 2026-10-16 提供雨山祭的兩段）：同一層有兩個以上的角色時，每個角色一段（Span），畫在同一列；
+ *   段首標角色（Span.role，來自 roles.yaml 的 segment）；兩段之間的空白期不畫，也不連線。
+ *   每一段各自用自己的 verified 與月份算「同時進行」：空白期那幾個月，這一層不算進件數。
  */
 import type { CollectionEntry } from 'astro:content';
+import { displayWidth } from './text.ts';
 
 type Stratum = CollectionEntry<'strata'>;
 type Role = CollectionEntry<'roles'>;
@@ -18,6 +23,8 @@ export interface Span {
   start: string;
   end: string;
   verified: boolean;
+  /** 段首標的角色短名（roles.yaml 的 segment；升遷分段才有）。沒有就不標 */
+  role?: { zh: string; en?: string };
 }
 
 export interface Layer {
@@ -59,6 +66,15 @@ export function segmentOf(w: Win, s: Span): { i0: number; i1: number } | undefin
   return { i0: Math.max(0, a), i1: Math.min(w.months - 1, b) };
 }
 
+/**
+ * 段首的角色字放不放得進這一段（地層桌面圖；字寫在色帶內，左端起，距左緣 5px）。build 時量不到字寬，所以用估計：
+ * 13px 的字，一個字寬單位（全形 1、半形 0.5）約 17.5px（Libre Franklin 的 Member 51.4px＝3 個單位，約 17.1；中文字用系統黑體，組員 28px＝2 個單位，估計偏寬、不會漏掉溢出）；左 5px、右留 3px，共 8px；
+ * 時間窗最窄時一個月約 6.8px（桌面 1200 寬，經歷區在 M 欄右邊、plot 寬 408px；768 寬是 7.98px，其餘更寬）。
+ * 放不下就不寫（讀數與手機清單仍寫得出角色）；估計是否可靠由 scripts/stress-check.mjs 在 768／1024／1200／1440 實測字有沒有超出色帶。
+ */
+export const SEG_LABEL = { pxPerWidth: 17.5, pad: 8, pxPerMonth: 6.8 } as const;
+export const segLabelFits = (months: number, text: string): boolean => displayWidth(text) * SEG_LABEL.pxPerWidth + SEG_LABEL.pad <= months * SEG_LABEL.pxPerMonth;
+
 /** 某個月該層有沒有「已查證」的段，或「未查證」的段 */
 export function stateAt(l: Layer, ym: string): 'verified' | 'unverified' | 'none' {
   const hit = l.spans.filter((s) => s.start <= ym && ym <= s.end);
@@ -79,7 +95,7 @@ export function buildStrata(strata: Stratum[], roles: Role[], asOf: string, feat
   const layers = [...strata].sort((a, b) => a.data.order - b.data.order).map((s): Layer => {
     const spans = roles
       .filter((r) => r.data.stratum?.id === s.id && r.data.period.start <= asOf) // 未來的經歷不畫進地層（TS 2.5）
-      .map((r) => ({ start: r.data.period.start, end: r.data.period.end === 'present' ? asOf : r.data.period.end, verified: r.data.period.verified }))
+      .map((r): Span => ({ start: r.data.period.start, end: r.data.period.end === 'present' ? asOf : r.data.period.end, verified: r.data.period.verified, ...(r.data.segment ? { role: r.data.segment } : {}) }))
       .sort((a, b) => a.start.localeCompare(b.start));
     const link = s.data.link?.id;
     return { id: s.id, data: s.data, spans, link, no: link ? featuredNo(link) : undefined };

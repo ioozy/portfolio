@@ -8,7 +8,8 @@
  *   2. 子集化到 LATIN_RANGES（subset-font，harfbuzz）；保留全部 OpenType 功能（tnum、lnum、onum、pnum、kern、liga…）與 name 表的版權、授權欄位。
  *   3. Source Serif 4 中文頁檔：字重軸鎖 600、保留 opsz；超過 FONT_BUDGET_KB.sourceSerifZh 就改用 opsz 最接近 20 的具名實例（靜態檔）。
  *      英文頁檔：字重軸 400–600、保留 opsz。真斜體：Text Italic 400，opsz 鎖在最接近 20 的具名實例。
- *      Source Sans 3：字重軸 400–600 一檔（取代 400、600 兩份靜態檔，合計更小，也少一次請求）。
+ *      Libre Franklin（無襯線，2026-10-19 取代 Source Sans 3：字體樣張量測，委託人 Mac／iPhone）：字重軸 400–600 一檔（輸入是 Google Fonts 的 latin 切片，wght 100–900）。
+ *      注意：Google Fonts 的 Libre Franklin 沒有 tnum／lnum／pnum 功能，預設數字是比例（不等寬）、等高；見 tests/fonts-sources.test.ts 的「已知缺口」。
  *   4. 量備用字型（Arial、Times New Roman）的度量覆寫，寫進 fonts.css；中文頁字面（"… ZH"）的 unicode-range 排除 ZH_EXCLUDED_RANGES。
  * 讀字型用 fontkitten 與 @capsizecss/unpack（都是 Astro 的相依套件；Astro 換掉它們時 tests/fonts.test.ts 會報錯）。
  */
@@ -73,7 +74,7 @@ export async function buildLatin(): Promise<Built> {
 
   const serifRoman = need('SourceSerif4-Roman-latin.woff2');
   const serifItalic = need('SourceSerif4-Italic-400-latin.woff2');
-  const sansRoman = need('SourceSans3-Roman-latin.woff2');
+  const sansRoman = need('LibreFranklin-Roman-latin.woff2');
 
   // ① Source Serif 4 中文頁：wght 鎖 600
   {
@@ -114,9 +115,9 @@ export async function buildLatin(): Promise<Built> {
     files.set('SourceSerif4-Italic-400.woff2', await make(serifItalic, { opsz: pick.value }));
     log.push(`SourceSerif4-Italic-400.woff2：具名實例 ${pick.name}（opsz ${pick.value}，靜態）${kb(files.get('SourceSerif4-Italic-400.woff2')!.length)} KB`);
   }
-  // ④ Source Sans 3：wght 400–600
-  files.set('SourceSans3-400-600.woff2', await make(sansRoman, { wght: { min: 400, max: 600 } }));
-  log.push(`SourceSans3-400-600.woff2：wght 400–600 ${kb(files.get('SourceSans3-400-600.woff2')!.length)} KB`);
+  // ④ Libre Franklin：wght 400–600
+  files.set('LibreFranklin-400-600.woff2', await make(sansRoman, { wght: { min: 400, max: 600 } }));
+  log.push(`LibreFranklin-400-600.woff2：wght 400–600 ${kb(files.get('LibreFranklin-400-600.woff2')!.length)} KB`);
 
   // 備用字型的度量：在靜態實例上量（可變軸取預設會量到 wght 200 之類，不是實際用到的字重）
   const measure = async (input: Buffer, axes: Record<string, number>): Promise<FaceMetrics> => {
@@ -136,11 +137,11 @@ export async function buildLatin(): Promise<Built> {
   // 各檔實際有字形的碼位（unicode-range 用實際的，不用申請的）
   const cmap = (name: string) => new Set(open(files.get(name)!).characterSet.filter((cp) => cp !== 0xffff)); // U+FFFF 是 cmap format 4 的結尾標記，不是字形
   const asked = new Set(expandRanges(LATIN_RANGES));
-  const sansCp = cmap('SourceSans3-400-600.woff2');
+  const sansCp = cmap('LibreFranklin-400-600.woff2');
   const serifZhCp = cmap('SourceSerif4-zh-600.woff2');
   const serifEnCp = cmap('SourceSerif4-en-400-600.woff2');
   const italicCp = cmap('SourceSerif4-Italic-400.woff2');
-  for (const [name, set] of [['SourceSans3-400-600', sansCp], ['SourceSerif4-zh-600', serifZhCp], ['SourceSerif4-en-400-600', serifEnCp], ['SourceSerif4-Italic-400', italicCp]] as const) {
+  for (const [name, set] of [['LibreFranklin-400-600', sansCp], ['SourceSerif4-zh-600', serifZhCp], ['SourceSerif4-en-400-600', serifEnCp], ['SourceSerif4-Italic-400', italicCp]] as const) {
     for (const cp of set) if (!asked.has(cp)) throw new Error(`${name} 有申請範圍外的碼位 U+${cp.toString(16)}`);
     if (![...'AZaz09'].every((c) => set.has(c.codePointAt(0)!))) throw new Error(`${name} 缺基本拉丁字母或數字`);
   }
@@ -167,19 +168,19 @@ export async function buildLatin(): Promise<Built> {
     '/*',
     ' * 西文字型的 @font-face 與備用字型的度量。由 scripts/make-latin-fonts.ts 產生，不要手改（改 src/lib/fonts.ts 的字集或換字型檔後重跑 npm run fonts:latin）。',
     ' * 字族名與堆疊的用法見 tokens.css 的 --font-latin-*；字型的取得、授權見 fonts-src/sources.json。',
-    ' *   "Source Serif 4"／"Source Sans 3"：完整字面（英文頁）。"… ZH"：中文頁字面，unicode-range 排除 U+00B7、U+2014、U+2018–201D、U+2026（AD R-02），這些標點落到中文字型。',
+    ' *   "Source Serif 4"／"Libre Franklin"：完整字面（英文頁）。"… ZH"：中文頁字面，unicode-range 排除 U+00B7、U+2014、U+2018–201D、U+2026（AD R-02），這些標點落到中文字型。',
     ' *   "… fallback"：本機 Arial／Times New Roman，用 size-adjust 與 ascent／descent／line-gap-override 對齊網頁字型的度量（capsize 算式），',
     ' *   字型載入前後的版面不跳動；unicode-range 與對應的網頁字面相同。',
     ' */',
   ].join('\n');
   const groups = [
-    ['/* Source Sans 3：wght 400–600 一檔 */', [
-      web('Source Sans 3', 'SourceSans3-400-600.woff2', '400 600', rSans),
-      web('Source Sans 3 ZH', 'SourceSans3-400-600.woff2', '400 600', rSansZh),
-      fb('Source Sans 3 fallback', FALLBACK_LOCAL.sans.normal, '400', m.sans400, S.Arial, rSans),
-      fb('Source Sans 3 fallback', FALLBACK_LOCAL.sans.bold, '600', m.sans600, S['Arial Bold'], rSans),
-      fb('Source Sans 3 ZH fallback', FALLBACK_LOCAL.sans.normal, '400', m.sans400, S.Arial, rSansZh),
-      fb('Source Sans 3 ZH fallback', FALLBACK_LOCAL.sans.bold, '600', m.sans600, S['Arial Bold'], rSansZh),
+    ['/* Libre Franklin：wght 400–600 一檔 */', [
+      web('Libre Franklin', 'LibreFranklin-400-600.woff2', '400 600', rSans),
+      web('Libre Franklin ZH', 'LibreFranklin-400-600.woff2', '400 600', rSansZh),
+      fb('Libre Franklin fallback', FALLBACK_LOCAL.sans.normal, '400', m.sans400, S.Arial, rSans),
+      fb('Libre Franklin fallback', FALLBACK_LOCAL.sans.bold, '600', m.sans600, S['Arial Bold'], rSans),
+      fb('Libre Franklin ZH fallback', FALLBACK_LOCAL.sans.normal, '400', m.sans400, S.Arial, rSansZh),
+      fb('Libre Franklin ZH fallback', FALLBACK_LOCAL.sans.bold, '600', m.sans600, S['Arial Bold'], rSansZh),
     ]],
     ['/* Source Serif 4：英文頁 wght 400–600＋opsz；中文頁只有 600（opsz 鎖定，見 make-latin-fonts.ts 的預算退路）；真斜體另一檔 */', [
       web('Source Serif 4', 'SourceSerif4-en-400-600.woff2', '400 600', rSerifEn),

@@ -40,7 +40,7 @@ const factsLabel = [u.meta.period, u.meta.type, u.meta.lens].join(locale === 'zh
       <p class="title"><WorkNo {n} {locale} serif />{t(d.title, locale)}</p>
     </div>
     <div class="card-figure">
-      <div class="plate" data-plate={work.id}><Plate {work} {locale} /></div>
+      <div class="plate" data-plate={work.id} data-morph={d.plate.type === 'dome-dots' ? work.id : undefined}><Plate {work} {locale} /></div>
       {d.plate.caption && <p class="card-caption">{t(d.plate.caption, locale)}</p>}
     </div>
     <div class="card-data">

@@ -2,7 +2,7 @@
 # 「待補」與 example.invalid 都是佔位；正式版 build 會擋下（E-INT-01、E-INT-07）。
 - id: me
   name: { zh: 陳竹筠, en: Chu-Yun Chen }
-  claim: { zh: 待補：主張句 }
+  claim: { zh: 用交易資料｜做不動產分析, en: I analyze real estate｜from sales records. } # 主張句定稿（PM、AD 105，2026-10-19）；「｜」只當斷行，英文行尾沒有逗號
   status:
     kind: seeking
     availableFrom: 2027-09 # CLAUDE.md、spec §1

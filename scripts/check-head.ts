@@ -11,6 +11,7 @@
  *                        E-DOME-04 點圖的 r 屬性和 dome.ts 的公式（dotRadii，手機尺寸）不同，或底層、上層的點數不同（A5、D2）
  *   always（任何模式）  E-VENN-05 文氏圖不是 aria-hidden，或裡面有連結、tabindex、role（文氏圖不可點，spec 6.4）；
  *                        E-STRATA-01 地層：尺規不是 0–59 的 range、預設值與讀數對不上、地表線不是階梯（只有水平與垂直）；
+ *                        E-STRATA-02 地層升遷分段（data-segments）：手機清單的段數、迷你時間條與桌面色帶的段數對不上，或同一列的色帶重疊（D-A55）；
  *                        E-FIG2-01 圖 2：有垂直連接線，或沒有標準誤卻畫了信賴區間（spec 8.3）；
  *                        E-CSS-01 build 出來的 CSS 有 @keyframes 或 animation（N18：除 spec §11 的 transition 之外不得有動態）；
  *                        E-JS-01 瀏覽器端 JS 合計超過 8 KB gzip（spec 12）
@@ -21,6 +22,7 @@ import { join, relative } from 'node:path';
 import { PLUS } from '../src/lib/text.ts';
 import { AUTHOR, CAUSAL } from '../src/lib/integrity-patterns.ts';
 import { GEOMETRY, dotRadii } from '../src/lib/dome.ts';
+import { STRATA } from '../src/lib/sizes.ts';
 
 const SITE = 'https://chuyunchen.com'; // 與 astro.config.ts 的 site 相同
 const STRICT = process.env.VERCEL_ENV === 'production' || process.env.STRICT === '1';
@@ -131,6 +133,18 @@ for (const file of pages) {
     if (!cursor || cursor[1] !== want || cursor[2] !== want) add('E-STRATA-01', 'always', where, `游標線不在預設月份：${cursor?.[1]}，應為 ${want}`);
     const path = html.match(/<svg class="ground"[^>]*>\s*<path d="([^"]*)"/)?.[1] ?? '';
     if (!/^M[\d.]+ [\d.]+(?:[HV][\d.]+)+$/.test(path)) add('E-STRATA-01', 'always', where, `地表線不是階梯（只能有水平與垂直）：${path.slice(0, 60)}`);
+    // 升遷分段（D-A55）：data-segments="n" 的層，手機清單有 n 段、桌面同一列的色帶與迷你時間條段數一致（視窗外的段兩邊都不畫），同一列的色帶不重疊
+    const layerItems = [...(html.match(/<ol class="layers[^"]*"[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? '').matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map((m) => m[0]);
+    const bars = [...(html.match(/<g class="bars"[^>]*>([\s\S]*?)<\/g>/)?.[1] ?? '').matchAll(/<rect\b[^>]*>/g)].map((m) => m[0]);
+    layerItems.forEach((li, row) => {
+      const n = Number(li.match(/\bdata-segments="(\d+)"/)?.[1] ?? 0);
+      if (!n) return;
+      const rowBars = bars.filter((b) => Number(attr(b, 'y')) === STRATA.top + row * STRATA.row + 9.5).map((b) => ({ x: parseFloat(attr(b, 'x') ?? 'NaN'), w: parseFloat(attr(b, 'width') ?? 'NaN') })).sort((a, b) => a.x - b.x);
+      const spans = (li.match(/class="span\b/g) ?? []).length;
+      const minis = (li.match(/class="mini-seg\b/g) ?? []).length;
+      if (spans !== n || minis !== rowBars.length || rowBars.length > n) add('E-STRATA-02', 'always', where, `第 ${row + 1} 層分 ${n} 段，但手機清單有 ${spans} 段、迷你時間條 ${minis} 段、桌面色帶 ${rowBars.length} 段（D-A55）`);
+      for (let k = 1; k < rowBars.length; k++) if (!(rowBars[k - 1].x + rowBars[k - 1].w <= rowBars[k].x + 1e-6)) add('E-STRATA-02', 'always', where, `第 ${row + 1} 層同一列的兩段色帶重疊（D-A55）`);
+    });
     // 只有各層本身是連結：svg 與讀數裡沒有 <a>
     const svgHtml = html.match(/<svg class="strata-svg"[\s\S]*?<\/svg>/)?.[0] ?? '';
     if (/<a[\s>]/.test(svgHtml) || /<a[\s>]/.test(html.match(/<p class="readout[^"]*"[^>]*data-readout[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')) add('E-STRATA-01', 'always', where, '讀數與圖裡不該有連結（spec 6.5：只有各層本身是連結）');
