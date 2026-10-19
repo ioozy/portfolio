@@ -23,10 +23,11 @@
   link: yushan-2025
 - id: job104
   order: 5
-  label: { zh: 104（大使 → 領頭羊） }
+  label: { zh: "104", en: 104 Job Bank } # 三段（大使、領頭羊、合作夥伴）畫成同一列，段首標角色（D-A55）；不再把升遷寫在層名。英文名 104 Job Bank（委託人 2026-10-19）
   type: internship # D-C02
   link: teen-audience-104
 - id: campus
   order: 6
-  label: { zh: 校內社團與活動 } # 含 GDSC（spec 6.5）
+  label: { zh: 課外活動與社團 } # 委託人 2026-10-19 建議用「課外活動與社團」集中呈現；層名連到首頁內同名的小區塊（Campus.astro），不新增路由（D-C09 之外的新決定見 D-C17）
   type: extracurricular
+  anchor: campus

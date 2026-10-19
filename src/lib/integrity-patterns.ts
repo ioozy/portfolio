@@ -78,3 +78,24 @@ export const AD_DEMO_ASKS = ['大巨蛋周邊的成交價，在計畫、停工�
 
 /** 提問句比對用：去掉問號、標點與空白（全形／半形統一） */
 export const normalizeAsk = (s: string): string => s.normalize('NFKC').replace(/[\s,，、。.?？!！:：;；"'「」『』()（）]/g, '').toLowerCase();
+
+
+/**
+ * 論文的精確係數（委託人 2026-10-19，D-C11）：網站任何地方（正文、圖說、註腳、圖上、alt、meta）都不寫 study.yaml 裡的報告值，
+ * 只寫「約一成」。回傳能抓到「報告值（取到小數第 2 位、第 1 位）」的 regex；前後不能是數字或小數點，所以 2.5 km、12.3 不會誤中。沒有可比的值回傳 undefined。
+ * integrity.ts（內容檔）與 scripts/check-head.ts（build 產物）共用。
+ */
+export function coefficientPattern(values: number[]): RegExp | undefined {
+  const toks = new Set<string>();
+  for (const v of values) {
+    const a = Math.abs(v);
+    if (!a) continue;
+    toks.add(a.toFixed(2));
+    toks.add(a.toFixed(1));
+  }
+  if (!toks.size) return undefined;
+  return new RegExp(`(?<![\\d.])(?:${[...toks].map((t) => t.replace('.', '\\.')).join('|')})(?![\\d])`);
+}
+
+/** 公開 email 的網域是學校信箱（D-C15）：暫用，上線前要換成長期用的個人信箱（S8） */
+export const SCHOOL_MAIL = /@(?:[a-z0-9-]+\.)*nccu\.edu\.tw$/i;

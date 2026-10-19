@@ -52,8 +52,9 @@ const Plate = z.discriminatedUnion('type', [
     type: z.literal('timeline'), //                                   加拿大：77 天時間條
     start: z.iso.date(),
     end: z.iso.date(),
-    // scope：這一檔是她獨立策展（mine）還是團隊的（team）。用顏色標出獨立策展的那一檔時，標籤文字一定要同時寫明（Q-11，A11）
-    events: z.array(z.object({ label: bi(L.shortLabel), start: z.iso.date(), end: z.iso.date(), scope: Scope })).default([]),
+    // scope：這一檔是她獨立策展（mine）還是團隊的（team）。用顏色標出獨立策展的那一檔時，標籤文字一定要同時寫明（Q-11，A11）。
+    // 不寫 scope＝這一檔的歸屬不在圖上標：委託人只確定「兩檔中有一檔」是她獨立策展，不確定是哪一個城市（2026-10-19），所以兩檔都不標，由情境與圖說說明
+    events: z.array(z.object({ label: bi(L.shortLabel), start: z.iso.date(), end: z.iso.date(), scope: Scope.optional() })).default([]),
     ...caption,
   }),
   z.object({ type: z.literal('type-only'), ...caption }), //         純排版
@@ -139,6 +140,7 @@ const strata = defineCollection({
     type: Context, //                          類型圖樣（spec 6.5：4 種，對應 4 個類型）
     highlight: z.boolean().default(false), //  只有 kpmg、dome（spec 9.2）
     link: reference('work').optional(),
+    anchor: z.string().regex(/^[a-z][a-z0-9-]*$/).optional(), // 沒有作品頁的層（校內社團）：層名連到首頁內的這個區塊（#anchor）。link 與 anchor 不同時寫
   }),
 });
 
@@ -180,17 +182,17 @@ const Status = z.discriminatedUnion('kind', [
 const profile = defineCollection({
   loader: file('./src/data/profile.yaml'), // 只有一筆：id = me
   schema: z.object({
-    name: bi({ zh: 6, en: 30 }),
+    name: bi({ zh: 6, en: 30 }), //            英文署名 Chu-Yun (Rita) Chen（D-C13）
+    nameShort: bi({ zh: 6, en: 20 }).optional(), // 手機頂列放不下全名時用的短名（英文頁 <768：Rita Chen）；JSON-LD 的 alternateName 也用它
     claim: bi(L.claim), //                     主張句（首屏最大的字）
     status: Status,
     graduation: Month,
-    languages: bi(L.specValue), //             進 Now 輸出（spec 9.2）
+    languages: bi(L.languages), //             進 Now 輸出（spec 9.2）；兩句話的保守寫法，上限比其他規格值寬（D-C12）
     epigraph: bi(), //                         經歷題詞：她的提問（spec 6.5）；直排時不放拉丁字母
     reviewedAt: z.iso.date(), //               「更新於」：她確認內容的日期，不是 build 日期
     boreholeDefault: Month, //                 地層預設月份（spec 6.5：2025.08）
-    email: z.email(), //                       長期用的個人信箱，不可以是學校信箱
+    email: z.email(), //                       長期用的個人信箱。暫用學校信箱（D-C15）：預覽版警告、正式版 build 失敗（E-INT-07，S8）
     linkedin: z.url(),
-    resume: z.object({ zh: z.string(), en: z.string(), updated: z.iso.date() }), // public/ 內的路徑
     showColophon: z.literal(false).default(false), // 固定 false（spec 9.2）
   }),
 });
@@ -231,13 +233,27 @@ const domeStudy = defineCollection({
       z.object({
         period: z.enum(PERIODS),
         reported: z.number(), //                 論文報告值
-        sig: z.enum(['***', '**', '*', 'ns', 'ref', 'tbc']), // 正式版出現 tbc 就 build 失敗（spec 9.2）
+        sig: z.enum(['***', '**', '*', 'ns', 'ref', 'tbc', 'none']), // 正式版出現 tbc 就 build 失敗（spec 9.2）。none＝網站不放顯著性（D-C11，委託人 2026-10-19）
+        approx: bi({ zh: 8, en: 16 }).optional(), // 圖上標在線段旁的文字（只寫「約一成」，D-C11）；參照期不寫
         se: z.number().positive().optional(), //  標準誤；沒有就不畫信賴區間（研究方法審查，spec 8.3）
       }),
     ),
     sigNote: bi().optional(), //                顯著性符號的註腳：哪個符號對應哪個顯著水準（論文的寫法，不自己發明）
-    reportedAs: z.enum(['coef×100', 'percent', 'tbc']), // 決定註腳怎麼寫
+    reportedAs: z.enum(['hidden', 'tbc']), // 決定註腳怎麼寫；hidden＝網站不寫精確數字（D-C11）
   }),
 });
 
-export const collections = { work, roles, strata, tools, profile, domeTx, domeStudy };
+/* ───────── 索取履歷表單（D-C16） ───────── */
+const FormOption = z.object({ value: z.string().min(1), en: z.string().min(1) }); // value＝Google 表單上的選項文字（逐字一致，中文頁也顯示它）；en＝英文頁顯示的字
+const Entry = z.string().regex(/^(\d*)$/, 'entry 編號只有數字（Google 表單「預先填入的連結」裡 entry.後面的數字）'); // 空字串＝還沒填
+const FormField = z.object({ entry: Entry, required: z.boolean(), label: bi({ zh: 12, en: 40 }), options: z.array(FormOption).optional() });
+const resumeForm = defineCollection({
+  loader: file('./src/data/resume-form.yaml'), // 只有一筆：id = form
+  schema: z.object({
+    formId: z.string().regex(/^[A-Za-z0-9_-]*$/, 'formId 只有英數、底線與連字號（網址 /forms/d/e/ 後面那一段）'), // 空字串＝網站自己的表單不輸出（有 fallbackUrl 就顯示連結按鈕，沒有就只顯示「表單準備中」）
+    fallbackUrl: z.union([z.literal(''), z.url()]), //  Google 表單的公開連結：formId 為空時的替代，formId 有值時當備援
+    fields: z.object({ name: FormField, org: FormField, identity: FormField, purpose: FormField, interest: FormField, email: FormField, language: FormField }),
+  }),
+});
+
+export const collections = { work, roles, strata, tools, profile, domeTx, domeStudy, resumeForm };

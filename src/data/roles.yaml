@@ -1,11 +1,12 @@
 # 經歷（地層與 Now 列的資料來源）。
-# 只放期間有依據的角色；104、校內社團的角色等委託人提供起訖月份後再加（docs/pending.md）。
+# 委託人 2026-10-19 提供的事實已併入：大巨蛋研究期間、104 三段、GDSC 與 AIESEC、交換起訖（皆已查證）。
 # title 要和 LinkedIn、履歷逐字一致（A13），目前是規格裡的寫法，待委託人確認。
-# 升遷分段（D-A55）：同一層（stratum）有兩個以上的角色時，各寫一筆，並各寫 segment（段首標的角色短名）；
-#   地層把它們畫成同一列的兩段，兩段之間的空白期不畫。同一層只要有一段寫了 segment，每一段都要寫，而且段與段不能重疊（integrity E-INT-32）。
+# 升遷分段（D-A55）：同一層有兩個以上的角色時，各寫一筆，並各寫 segment（段首標的角色短名）；
+#   地層把它們畫成同一列的幾段，兩段之間的空白期不畫。同一層只要有一段寫了 segment，每一段都要寫，而且段與段不能重疊（integrity E-INT-32）。
+#   交接月（前一段的結束月＝下一段的開始月，例：104 校園大使 → 領頭羊都是 2024.01）不算重疊：地層把交接月畫給後一段（src/lib/strata.ts）。
 - id: kpmg
   org: { zh: KPMG, en: KPMG }
-  title: { zh: 不動產顧問兼職實習 }
+  title: { zh: 不動產顧問兼職實習 } # 職缺原名「KPMG 不動產顧問-實習生」（委託人 2026-10-19）；她是兼職實習，這裡沿用規格的寫法，待對 LinkedIn（A13）
   type: internship
   period: { start: 2025-07, end: 2026-06, verified: true } # CLAUDE.md、spec §1
   stratum: kpmg
@@ -24,21 +25,63 @@
   type: extracurricular
   period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆；和另一位組長共同擔任活動組 PM 與企劃
   stratum: yushan
+# 大巨蛋研究（委託人 2026-10-19）：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10
 - id: dome-research
   org: { zh: 待補：研究單位 }
   title: { zh: 共同作者 } # D-C01
   type: research
-  period: { start: 2025-02, end: 2025-12, verified: false } # TS 2.3 範例值，待查證
+  period: { start: 2025-04, end: 2025-10, verified: true }
   stratum: dome
+# 104（委託人 2026-10-19）：校園大使 2023.01–2024.01；大使領頭羊 2024.01–2026.07；2026.07 起至今轉為社群合作夥伴（接案性質，進行中）。
+# 三段都屬同一層 job104；交接月（2024.01、2026.07）畫給後一段。第三段是接案，不是實習，但顯示類型只有四種（P-05），層的類型維持實習（D-C02、D-C07），待委託人／AD 確認要不要另列。
+# segment 的英文暫用，待委託人確認（c-11）。英文機構名 104 Job Bank（委託人 2026-10-19）。
+- id: job104-ambassador
+  org: { zh: "104", en: 104 Job Bank }
+  title: { zh: 校園大使 }
+  segment: { zh: 大使, en: Ambassador }
+  type: internship
+  period: { start: 2023-01, end: 2024-01, verified: true }
+  stratum: job104
+- id: job104-lead
+  org: { zh: "104", en: 104 Job Bank }
+  title: { zh: 大使領頭羊 }
+  segment: { zh: 領頭羊, en: Lead }
+  type: internship
+  period: { start: 2024-01, end: 2026-07, verified: true }
+  stratum: job104
+- id: job104-partner
+  org: { zh: "104", en: 104 Job Bank }
+  title: { zh: 社群合作夥伴 } # 接案性質，進行中
+  segment: { zh: 合作夥伴, en: Partner }
+  type: internship
+  period: { start: 2026-07, end: present, verified: true }
+  stratum: job104
 - id: acsea
   org: { zh: ACSEA }
   title: { zh: 臺灣節策展見習 }
   type: internship # D-C07（取代 D-C02 的 ACSEA 部分）
-  period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07–09
+  period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07.01–2026.09.15，共 77 天（委託人 2026-10-19）
   stratum: acsea
+# 校內社團與活動（委託人 2026-10-19）：GDSC 2023.09–2024.06、AIESEC 2022.09–2023.01，期間皆已查證。
+# 其他社團與活動（包種茶節、地政之夜、經濟營、宿營、ITlab）還沒有期間，先不放。
+# 地層分兩段（segment 寫社團名）；首頁的「課外活動與社團」區塊（Campus.astro）列出這一層所有角色。
+- id: campus-gdsc
+  org: { zh: GDSC, en: GDSC }
+  title: { zh: 行銷, en: Marketing } # 取自 AD 的草稿「GDSC NCCU 行銷」，委託人說角色正確；LinkedIn 的寫法待確認（A13）
+  segment: { zh: GDSC, en: GDSC }
+  type: extracurricular
+  period: { start: 2023-09, end: 2024-06, verified: true }
+  stratum: campus
+- id: campus-aiesec
+  org: { zh: AIESEC, en: AIESEC }
+  title: { zh: "待補：角色" } # repo 內沒有 AIESEC 的角色名稱；委託人說「角色正確」，但沒有給字
+  segment: { zh: AIESEC, en: AIESEC }
+  type: extracurricular
+  period: { start: 2022-09, end: 2023-01, verified: true }
+  stratum: campus
 - id: utrecht
   org: { zh: 烏特勒支大學, en: Utrecht University }
   title: { zh: 交換學生 }
   type: exchange # 不進地層，只出現在 Now 列（TS 2.5）
   term: { zh: 2027 春 } # spec 6.2
-  period: { start: 2027-02, end: 2027-07, verified: false } # 待查證：交換起訖月份（只用來決定 Now 列何時不再顯示）
+  period: { start: 2027-02, end: 2027-07, verified: true } # 委託人 2026-10-19：交換 2027.02–07（只用來決定 Now 列何時不再顯示）

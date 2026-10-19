@@ -122,7 +122,7 @@ const toolLink = (id: string) => (g.usesByTool.get(id)?.length ? `${localePath(l
         <section class="part">
           <h2 class="label">{s.findings}</h2>
           <div class="body z-t">{research.findings.map((x) => <p>{t(x, locale)}</p>)}</div>
-          {hasEffects && <PeriodEffects {locale} figNo={fig.fig['period-effects']!} citation={research.citation?.text} />}
+          {hasEffects && <PeriodEffects {locale} figNo={fig.fig["period-effects"]!} citation={research.citation?.text} citationUrl={research.citation?.url} />}
         </section>
 
         <!-- 10–12 -->
@@ -135,7 +135,7 @@ const toolLink = (id: string) => (g.usesByTool.get(id)?.length ? `${localePath(l
           <section class="part">
             <h2 class="label">{s.citation}</h2>
             <div class="body z-t">
-              {research.citation && <p class="citation">{research.citation.text}</p>}
+              {research.citation && <p class="citation">{research.citation.text}{research.citation.url && <Fragment>{'　'}<a class="ext" href={research.citation.url}>{u.effects.journalPage}<span class="vh">{u.external}</span></a></Fragment>}</p>}
               {research.footnotes.length > 0 && <ol class="footnotes">{research.footnotes.map((f) => <li>{t(f, locale)}</li>)}</ol>}
             </div>
           </section>

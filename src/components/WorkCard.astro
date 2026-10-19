@@ -59,11 +59,18 @@ const factsLabel = [u.meta.period, u.meta.type, u.meta.lens].join(locale === 'zh
       </dl>
       {d.metrics.length > 0 && (
         <ul class="metrics">
-          {d.metrics.map((m) => (
-            <li>
-              <span class="num">{m.value}</span>{m.unit && <span class="unit">{t(m.unit, locale)}</span>}{'　'}<span class="label ff-ui">{t(m.label, locale)}{m.scope === 'team' && <Fragment>（{u.meta.team}）</Fragment>}{!m.verified && !STRICT && <span class="unverified">{u.unverified}</span>}</span>
-            </li>
-          ))}
+          {d.metrics.map((m) => {
+            const value = locale === 'en' && m.valueEn ? m.valueEn : m.value; // 數字帶中文字時英文頁用 valueEn
+            const flag = !m.verified && !STRICT && <span class="unverified">{u.unverified}</span>;
+            // scope: data＝樣本說明（D-C11）：說明在前、數字在後，不標「（團隊）」；其餘：數字、單位在前，說明在後，團隊成果緊貼「（團隊）」（D-C05）
+            return m.scope === 'data' ? (
+              <li><span class="label ff-ui">{t(m.label, locale)}</span>{'　'}<span class="num">{value}</span>{m.unit && <span class="unit">{t(m.unit, locale)}</span>}{flag}</li>
+            ) : (
+              <li>
+                <span class="num">{value}</span>{m.unit && <span class="unit">{t(m.unit, locale)}</span>}{'　'}<span class="label ff-ui">{t(m.label, locale)}{m.scope === 'team' && <Fragment>（{u.meta.team}）</Fragment>}{flag}</span>
+              </li>
+            );
+          })}
         </ul>
       )}
       <span class="read ff-ui">{u.work.read}</span>

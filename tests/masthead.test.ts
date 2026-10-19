@@ -31,7 +31,8 @@ export function mastheadProblems(masthead: string, footer: string): string[] {
   if (!/\.masthead-row\s*\{[^}]*flex-wrap:\s*nowrap/.test(mobile)) out.push('<768 頂列沒有 flex-wrap: nowrap（會折成兩行，錨點標題被蓋住）');
   if (!/\.tools-lang[^{]*\{[^}]*display:\s*none/.test(mobile)) out.push('<768 頂列的語言切換沒有收起（語言切換移進選單）');
   if (!/\.menu-toggle\s*\{[^}]*padding-inline:\s*0[^}]*\}/.test(css) || !/\.menu-toggle\s*\{[^}]*min-width:\s*var\(--target\)/.test(css)) out.push('選單鈕要 padding-inline: 0 與 min-width: var(--target)');
-  if (!/@media \(max-width: 359px\)\s*\{[^}]*:lang\(en\)[^}]*\.pdf/.test(css)) out.push('英文 ≤359px 沒有收起「 PDF」');
+  if (!/@media \(max-width: 359px\)\s*\{[^}]*:lang\(en\)[^}]*\.pdf/.test(css)) out.push('英文 ≤359px 沒有收起「 request」');
+  if (!/:lang\(en\)\) \.masthead-name \.name-short \{ display: inline; \}/.test(mobile) || !/\.name-short ~ \.name-full \{ display: none; \}/.test(mobile)) out.push('<768 英文頁頂列沒有改用短名（D-C13：Chu-Yun (Rita) Chen 放不下 320 寬）');
   if (!/\.site-menu\s*\{[^}]*padding:\s*0 var\(--gutter\)/.test(css)) out.push('選單內容左右沒有留 --gutter（F-7）');
   const html = masthead.slice(0, masthead.indexOf('<style>'));
   const close = html.indexOf('{u.menuClose}');
@@ -60,9 +61,13 @@ test('這個檢查擋得住：拿掉 nowrap、把語言切換放回頂列、拿�
   assert.ok(mastheadProblems(moved, f).some((p) => p.includes('最上面')));
 });
 
-test('履歷鈕的文字是「… PDF」：英文窄螢幕收起的「 PDF」才有東西可收', () => {
-  for (const l of ['zh', 'en'] as const) assert.match(ui[l].resume, /\S PDF$/);
-  assert.equal(ui.en.resume.replace(/\s*PDF$/, ''), 'Résumé');
+test('索取履歷鈕（D-C10）：中文「索取履歷」整個留著；英文「Résumé request」，窄螢幕收起的「 request」才有東西可收；沒有 PDF 字樣', () => {
+  assert.equal(ui.zh.resume, '索取履歷');
+  assert.equal(ui.zh.resumeTail, '');
+  assert.equal(ui.en.resume, 'Résumé request');
+  assert.equal(ui.en.resumeTail, ' request');
+  assert.equal(ui.en.resume.slice(0, ui.en.resume.length - ui.en.resumeTail.length), 'Résumé');
+  for (const l of ['zh', 'en'] as const) assert.doesNotMatch(ui[l].resume, /PDF/);
 });
 
 test('頂列驗收寬度：320、339、359、360、375、767（AD 60 第 1 點），壓力檢查用同一份清單', () => {

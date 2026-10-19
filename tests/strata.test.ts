@@ -41,7 +41,7 @@ test('段：含頭尾的月份位置；超出時間窗的部分裁掉；完全�
 test('buildStrata：由新到舊（order）；期間只取該層的角色；未來的角色不畫；present 以 asOf 計；沒有角色的層沒有段', () => {
   const m = buildStrata(layers, [...roles, role('future', 'campus', '2027-01', '2027-06'), role('now', 'campus', '2026-01', 'present' as never)], '2026-10', (slug) => ({ canada: 5, 'kpmg-advisory': 2, 'taipei-dome': 1 })[slug]);
   assert.deepEqual(m.layers.map((l) => l.id), ['acsea', 'kpmg', 'dome', 'campus']);
-  assert.deepEqual(m.layers[3].spans, [{ start: '2026-01', end: '2026-10', verified: true }], 'present＝asOf；2027 的角色不畫');
+  assert.deepEqual(m.layers[3].spans, [{ start: '2026-01', end: '2026-10', present: true, verified: true }], 'present＝asOf（並標 present，手機清單寫「現在」）；2027 的角色不畫');
   assert.deepEqual(m.layers.map((l) => l.no), [5, 2, 1, undefined], '連到精選作品的層帶編號，讀數指回 No. n');
   const empty = buildStrata(layers, [], '2026-10');
   assert.ok(empty.layers.every((l) => l.spans.length === 0));

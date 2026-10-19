@@ -7,11 +7,11 @@
     - { id: plan, label: { zh: 計畫期, en: Planning }, expectedN: 45, note: { zh: "待補：「計畫期」是論文用語的說明（寫法待委託人確認，spec 8.3）" } }
     - { id: halt, label: { zh: 停工期, en: Construction halt }, expectedN: 63 }
     - { id: operate, label: { zh: 復工至營運期, en: Post-restart }, reference: true, expectedN: 72 }
-  # 論文報告值（TS 2.2）。性質（係數×100 或已換算）與顯著性待委託人確認（spec §17 #3）
+  # 線段的位置（TS 2.2）：只用來決定圖 2 裡線段的高低，不輸出成文字（委託人 2026-10-19，D-C11：網站不寫論文的精確係數，
+  # 正文、圖說、註腳、圖上一律只寫「約一成」；標準誤與顯著水準不放，圖 2 不畫顯著性記號，也不畫信賴區間）。
+  # approx＝標在線段旁、念在文字摘要裡的字；sig: none＝不標顯著性（參照期 ref）。
   effects:
-    - { period: plan, reported: -10.23, sig: tbc }
-    - { period: halt, reported: -11.43, sig: tbc }
+    - { period: plan, reported: -10.23, sig: none, approx: { zh: 低約一成, en: about 10% lower } }
+    - { period: halt, reported: -11.43, sig: none, approx: { zh: 低約一成, en: about 10% lower } }
     - { period: operate, reported: 0, sig: ref }
-  # effects 沒有 se（標準誤）就不畫信賴區間（spec 8.3）；論文有報告標準誤時，在各筆加 se
-  sigNote: { zh: "待補：顯著性符號的註腳（各符號對應的顯著水準，照論文寫）" }
-  reportedAs: tbc
+  reportedAs: hidden

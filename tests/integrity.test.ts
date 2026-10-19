@@ -264,8 +264,10 @@ test('E-INT-32：同一層的角色有的寫了 segment、有的沒寫，或兩�
   assert.equal(missing.length, 1);
   assert.match(missing[0].where, /roles\.yaml: b\.segment/);
   assert.equal(missing[0].severity, 'strict');
-  const overlap = run32([role('a', '2023-02', '2024-06', '組員'), role('b', '2024-06', '2025-06', '組長')]);
-  assert.equal(overlap.length, 1, '2024-06 同時是兩段的月份');
+  // 交接月（前一段的結束月＝下一段的開始月，例：104 校園大使 2023.01–2024.01 → 領頭羊 2024.01–）放行；結束月晚於下一段的開始月才是重疊
+  assert.equal(run32([role('a', '2023-01', '2024-01', '大使'), role('b', '2024-01', '2026-07', '領頭羊'), role('c', '2026-07', 'present', '合作夥伴')]).length, 0, '104 的真實寫法：交接月相同');
+  const overlap = run32([role('a', '2023-02', '2024-07', '組員'), role('b', '2024-06', '2025-06', '組長')]);
+  assert.equal(overlap.length, 1, '2024-06、2024-07 同時是兩段的月份');
   assert.match(overlap[0].message, /重疊/);
   assert.equal(run32([role('a', '2023-02', 'present', '組員'), role('b', '2024-06', '2025-06', '組長')]).length, 1, '前一段到現在，後一段不可能再開始');
   // 預覽版只警告、正式版擋下

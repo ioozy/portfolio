@@ -1,4 +1,4 @@
-# Chu-Yun Chen — portfolio
+# Chu-Yun (Rita) Chen — portfolio
 
 陳竹筠的中英雙語作品集（Astro 7.3.8，純靜態，部署到 Vercel）。設計與內容規則見 `CLAUDE.md` 與 `docs/spec.md`；骨架階段的判定見 `docs/decisions.md`，還要提供的內容見 `docs/pending.md`。
 
@@ -26,13 +26,15 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | 要改的東西 | 檔案 |
 |---|---|
 | 作品（一件一個檔，中英寫在同一個 frontmatter） | `src/content/work/*.md` |
-| Now 列、主張句、email、履歷 | `src/data/profile.yaml` |
+| Now 列、主張句、email、LinkedIn、語言列 | `src/data/profile.yaml` |
+| 索取履歷的表單（Google 表單 ID、欄位編號、選項文字） | `src/data/resume-form.yaml`（見下面「索取履歷表單」） |
 | 經歷（期間）／地層（層） | `src/data/roles.yaml`／`src/data/strata.yaml` |
 | 工具 | `src/data/tools.yaml` |
 | 大巨蛋期別與論文報告值 | `src/data/dome/study.yaml` |
 | 介面字串 | `src/i18n/ui.ts` |
 | 色彩、字級、間距 | `src/styles/tokens.css`（唯一來源） |
-| 退路開關 | `site.config.ts` |
+| 退路開關、索取履歷的外部表單網址（`resumeRequestUrl`，目前留空） | `site.config.ts` |
+| 網域 | `astro.config.ts` 的 `site`（目前 `https://ritachen.vercel.app`；名稱被占用時依序改 `rita-chen`、`ioozy`，同步改 `scripts/check-head.ts` 的 `SITE`） |
 
 **YAML 的兩個坑**
 
@@ -57,12 +59,12 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-INT-04 | 缺團隊人數 | 填 `team.size` |
 | E-INT-05 | 封面導讀不是剛好 3 件、不是 No. 1–3 | 調整 `cover` |
 | E-INT-06 | `featured` 沒有從 1 起連號 | 調整 `featured` |
-| E-INT-07 | email、LinkedIn 還是佔位 | 改 `profile.yaml` |
-| E-INT-08 | 找不到履歷 PDF | 放進 `public/files/` |
+| E-INT-07 | email、LinkedIn 還是佔位；或 email 的網域是學校信箱（`nccu.edu.tw`，暫用，預覽版只警告）：「上線前請換成長期個人信箱（S8）」 | 改 `profile.yaml` |
+| E-INT-08 | 索取履歷還沒有出口：`resume-form.yaml` 的 `formId`、`fallbackUrl` 與 `site.config.ts` 的 `resumeRequestUrl` 都是空字串（履歷 PDF 不公開放在網頁上，D-C10）。只有 `fallbackUrl`（`formId` 還空著）時只警告 | 填 `resume-form.yaml`（見下面） |
 | E-INT-09 | `reviewedAt` 超過 120 天（警告）／180 天（正式版失敗） | 確認內容後更新日期 |
 | E-INT-10 | 用「+」湊整（任何模式） | 寫實際數字或分項計數 |
 | E-INT-11 | 出現「第一作者」／first author（任何模式） | 一律寫「共同作者」 |
-| E-INT-12 | 論文顯著性或數值性質還是 `tbc` | 改 `study.yaml` |
+| E-INT-12 | 論文效果的 `sig` 或 `reportedAs` 還是 `tbc` | 改 `study.yaml`（`sig: none`、`reportedAs: hidden`＝網站不放顯著性與精確數字，D-C11） |
 | E-INT-13 | 地層超過 8 層，或 highlight 不是只有 kpmg、dome | 改 `strata.yaml` |
 | E-INT-14 | 中文題詞裡有拉丁字母（桌面直排） | 改寫題詞 |
 | E-INT-15 | 文案禁用詞（research 附錄 A） | 改寫 |
@@ -83,6 +85,10 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-INT-30 | 兩頁的提問句開頭或結尾措辭相同（五頁要不同句型），或是 AD 的舊示範句（只警告） | 提問句用定稿（AD 105）、每句 ≤30 字；換一個句型 |
 | E-INT-31 | 作品的 `tools` 有工具沒有對應到任何「我做的部分」的動作（只警告） | 在 `myPart[].tools` 指定，或不理會（首頁工具區不會列這件作品） |
 | E-INT-32 | 地層升遷分段：同一層的角色有的寫了 `segment`（段首標的角色）、有的沒寫，或兩段的期間重疊（D-A55） | 同一層每一筆角色都寫 `segment`；改 `roles.yaml` 的起訖月份，讓兩段不重疊 |
+| E-INT-33 | 網站出現論文的精確係數（`study.yaml` 的 `reported`），或 `study.yaml` 有 `se`（標準誤）、`sig` 寫了 `*`／`ns`（任何模式；也掃 build 出來的畫面文字；D-C11） | 正文、圖說、註腳一律只寫「約一成」；標準誤、顯著水準不放 |
+| E-FORM-01 | `resume-form.yaml` 的 `formId` 有值，但必填欄位的 `entry` 是空的（任何模式）；選填欄位的 `entry` 空著只警告 | 到 Google 表單「取得預先填入的連結」找 `entry.` 後面的數字，填進對應欄位 |
+| E-FORM-02 | build 後檢查：索取履歷表單的結構不對（`action` 不是 docs.google.com 的 formResponse、不是 POST、欄位名稱不是 `entry.數字`、缺隱藏 iframe、欄位沒有 label；任何模式） | 看 `src/components/ResumeRequest.astro` |
+| E-RESUME-01 | build 後檢查：頁面上有 `.pdf` 連結（履歷 PDF 不公開放在網頁上，D-C10；任何模式） | 拿掉連結，改用「索取履歷」 |
 | E-VENN-01 | 文氏圖：沒有共同作品的兩個視角畫成重疊（或離得不到 4px），或有共同作品卻沒有重疊 | 預覽版自動不畫文氏圖；確認 `lenses` 沒寫錯，否則 `site.config.ts` 的 `venn: 'off'` |
 | E-VENN-02 | 文氏圖：某件作品在圖上沒有對應的區域，或它的數字落在別的視角裡 | 同上 |
 | E-VENN-03 | 文氏圖：圓面積和件數不成比例 | 同上 |
@@ -101,6 +107,17 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-FONT-01 | 中文標題字子集化後超過 80 KB（`integrations/cjk-subset.ts`；65 KB 起只警告） | 看 log 裡的字數；把太長的標題改短，或把 `site.config.ts` 的 `fonts.cjkSubset` 設成 `false`（標題改用系統明體，版面不變） |
 | E-SEO-06 | 英文標題用了破折號、漏出斷行標記「｜」、標點後黏字 | 看 `src/lib/seo.ts` 與 `src/lib/text.ts` 的 `plain()` |
 
+## 索取履歷表單（給委託人）
+
+履歷 PDF 不公開放在網頁上（D-C10）。頂列與頁尾的「索取履歷」按鈕連到首頁的「索取履歷」區塊；那是網站自己的表單（不嵌入 iframe），背後送到你的 Google 表單（D-C16）。
+
+- 目前 `resume-form.yaml` 的 `formId` 是空字串，所以首頁只顯示「填寫索取表單（Google 表單）」按鈕，連到 `fallbackUrl`（你的 Google 表單公開連結）。
+- 要啟用網站自己的表單：在 `src/data/resume-form.yaml` 填 `formId`（表單網址 `https://docs.google.com/forms/d/e/` 後面、`/viewform` 前面那一段），再填每個欄位的 `entry` 編號（Google 表單右上角「⋮ → 取得預先填入的連結」，每一題各填一個值，按「取得連結」，網址裡的 `entry.1234567890` 取後面的數字，加引號）。`formId` 填了、必填欄位的 `entry` 卻是空的，build 會失敗（E-FORM-01）。
+- `options` 的 `value` 要和 Google 表單上的選項文字逐字一致（`en` 只給英文頁顯示，不會送出）。Google 表單的「其他」請設成一般選項，不要用「其他：＿＿」那種可以填字的選項。
+- **改了 Google 表單的題目或選項後，要重新取得「預先填入的連結」，更新 resume-form.yaml 的 entry 編號，否則送出的資料會缺欄位。**
+- 想改成直接連到外部表單：把網址填進 `site.config.ts` 的 `resumeRequestUrl`，頂列與頁尾的按鈕就改連到那個網址。
+- 安全：`astro.config.ts` 的 CSP 與 `vercel.json` 只放行 `form-action 'self' https://docs.google.com` 與 `frame-src https://docs.google.com`，其他來源不放寬。
+
 ## 字型
 
 - 西文（Source Serif 4、Libre Franklin；無襯線西文 2026-10-19 由 Source Sans 3 換成 Libre Franklin，字體樣張量測，委託人 Mac／iPhone）：Latin 子集 woff2 在 `src/fonts/`，`@font-face` 與備用字型的度量在 `src/styles/fonts.css`（兩者都由 `npm run fonts:latin` 產生，出處與雜湊在 `fonts-src/sources.json`）。
@@ -109,9 +126,11 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 
 ## 骨架階段還沒做的
 
-工具區的主從式增強（toolkit.ts）、og 圖（`npm run og`）、View Transitions 與 Speculation Rules、加拿大時間條（等起訖日期）、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
+工具區的主從式增強（toolkit.ts）、og 圖（`npm run og`）、Speculation Rules、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
 
 已做（字型，2026-10-16）：源流明體 2 TW B 在 build 時依實際用字子集化（`integrations/cjk-subset.ts`），Source Serif 4、Source Sans 3 的 Latin 子集（`npm run fonts:latin`）。2026-10-19：無襯線西文換成 Libre Franklin 400–600（Google Fonts 的 latin 切片，授權 `fonts-src/licenses/OFL-LibreFranklin.txt`）；它沒有 tnum（見 `tests/fonts-sources.test.ts` 的已知缺口），Windows 還沒量，G3 實機確認。
+
+已做（2026-10-19，委託人回覆）：事實更新（大巨蛋期間與引用、104 三段、校內社團、加拿大 77 天時間條、語言列…）、索取履歷表單與 CSP、英文署名 Chu-Yun (Rita) Chen、網域 ritachen.vercel.app、公開 email 暫用學校信箱（上線前換）。決策見 `docs/decisions.md` 的「委託人回覆（2026-10-19）」。
 
 已做（資料圖與故事線，2026-10-16）：三圓文氏圖（`src/lib/venn.ts`、`Venn.astro`）、經歷桌面地層圖（`src/lib/strata.ts`、`Strata.astro`、`src/scripts/strata.ts`）、大巨蛋圖 2 時期效果（`src/lib/effects.ts`、`PeriodEffects.astro`）、案例頁的新順序與提問句、卡片資料列 3 行、「同時期」（`src/lib/overlap.ts`）、工具區方法索引。
 

@@ -3,26 +3,28 @@
  * 大巨蛋 圖 2：時期效果（spec 8.3；AD 5.9；G1 K06；研究方法審查的條件）。只放在案例頁，旁邊附完整引用。build 時輸出的靜態 SVG，0 行 JS。
  * 幾何在 src/lib/effects.ts（資料只讀 study.yaml 與樣本統計）；這裡只畫。
  *   - 真實時間軸的階梯圖：三個時期各一段水平線，長度＝時期長度；計畫期、停工期 --place 2px；參照期 --ink-3 虛線，標「參照期（定義為 0）」；
- *   - 零線貫穿全圖；縱軸只標 0、−5%、−10%、−15%；數值直接標在線段旁（論文報告值），顯著性標 *，註腳說明；
+ *   - 零線貫穿全圖；縱軸只標 0、−5%、−10%、−15%；線段旁只標「約一成」（委託人 2026-10-19，D-C11：不標論文的精確係數，也不畫顯著性記號、不放標準誤）；
  *   - **不畫垂直連接線**；兩段之間沒有樣本的月份標「無樣本」；每段下方標名稱與 n；日期刻度標「依樣本日期」；
  *   - **沒有標準誤就不畫信賴區間**（effects 沒有 se 時 ci 不存在）；
- *   - 圖說寫「各期是相對參照期的平均差異，不代表期內走勢」；正文寫「約一成」，圖上標報告值（A2）。
+ *   - 圖說寫「各期是相對參照期的平均差異，不代表期內走勢」；正文、圖說、註腳、圖上一律只寫「約一成」。
  * 圖 1 與圖 2 不連動（N-6）：這張圖沒有控制項，也不讀圖 1 的 radio 狀態。
  * 文字替代：圖下方直接顯示摘要與註腳，不收合；<svg role="img" aria-labelledby> 指向摘要。
  */
 import { graph } from '~/lib/graph';
-import { fig2Layout, type Sig } from '~/lib/effects';
+import { fig2Layout } from '~/lib/effects';
 import { t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import { monthRange, signed } from '~/i18n/format';
+import { monthRange } from '~/i18n/format';
 
 interface Props {
   locale: Locale;
   figNo: number;
   /** 完整引用（research.citation.text）：圖旁邊附上（spec 8.3） */
   citation?: string;
+  /** 期刊頁面連結（research.citation.url）：接在完整引用後面 */
+  citationUrl?: string;
 }
-const { locale, figNo, citation } = Astro.props;
+const { locale, figNo, citation, citationUrl } = Astro.props;
 const { dome } = await graph();
 const u = ui[locale];
 const e = u.effects;
@@ -32,17 +34,14 @@ const f = fig2Layout({
     const s = study.periods.find((x) => x.id === p.id)!;
     return { id: p.id, label: t(s.label, locale), reference: s.reference, defined: s.defined, n: p.n, firstMonth: p.firstMonth, lastMonth: p.lastMonth };
   }),
-  effects: study.effects,
+  effects: study.effects.map((e) => ({ ...e, approx: e.approx ? t(e.approx, locale) : undefined })),
 });
 const N = f.domain.months;
 const pct = (i: number) => `${+((i / N) * 100).toFixed(3)}%`;
 const mid = (a: number, b: number) => pct((a + b + 1) / 2);
-const stars = (s: Sig) => (s === '*' || s === '**' || s === '***' ? s : '');
 const summaryId = 'effects-summary';
 const dates = (s: (typeof f.segs)[number]) => monthRange(s.first, s.last, locale);
-const summary = e.summary(f.segs.map((s) => (s.reference ? e.summaryRef(s.label, dates(s), s.n) : e.summaryPart(s.label, dates(s), s.n, `${signed(s.value)}${stars(s.sig)}`))));
-const sigUsed = f.segs.some((s) => s.sig !== 'ref');
-const sigTbc = f.segs.some((s) => s.sig === 'tbc');
+const summary = e.summary(f.segs.map((s) => (s.reference ? e.summaryRef(s.label, dates(s), s.n) : e.summaryPart(s.label, dates(s), s.n, s.approx ?? ''))));
 const periodNotes = study.periods.filter((p) => p.note).map((p) => `${t(p.label, locale)}：${t(p.note!, locale)}`);
 const fracNo = u.fig(figNo);
 ---
@@ -67,7 +66,7 @@ const fracNo = u.fig(figNo);
           <Fragment>
             {s.reference
               ? <text class="halo" x={pct(s.i1 + 1)} y={s.y - 8} text-anchor="end">{e.reference(s.label)}</text>
-              : <text class="halo value" x={mid(s.i0, s.i1)} y={s.y - 8} text-anchor="middle">{signed(s.value)}{stars(s.sig)}</text>}
+              : s.approx && <text class="halo value" x={mid(s.i0, s.i1)} y={s.y - 8} text-anchor="middle">{s.approx}</text>}
             <text class="name" x={mid(s.i0, s.i1)} y={s.y + 20} text-anchor="middle">{s.label}</text>
             <text x={mid(s.i0, s.i1)} y={s.y + 36} text-anchor="middle">{e.n(s.n)}</text>
           </Fragment>
@@ -89,11 +88,9 @@ const fracNo = u.fig(figNo);
   <p id={summaryId} class="summary">{summary}</p>
   <ul class="notes">
     <li>{e.reportedAs[study.reportedAs]}</li>
-    {sigUsed && (study.sigNote ? <li>{t(study.sigNote, locale)}</li> : null)}
-    {sigUsed && sigTbc && <li>{e.sigPending}</li>}
     {periodNotes.map((n) => <li>{n}</li>)}
   </ul>
-  {citation && <p class="citation source"><span class="src-label">{e.source}</span>{'　'}{citation}</p>}
+  {citation && <p class="citation source"><span class="src-label">{e.source}</span>{'　'}{citation}{citationUrl && <Fragment>{'　'}<a class="ext" href={citationUrl}>{e.journalPage}<span class="vh">{u.external}</span></a></Fragment>}</p>}
 </figure>
 
 <style>

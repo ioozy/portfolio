@@ -1,20 +1,23 @@
 # Now 列、首屏、聯絡方式（M3、M4）。身分改變時只改這裡，不改版型。
 # 「待補」與 example.invalid 都是佔位；正式版 build 會擋下（E-INT-01、E-INT-07）。
 - id: me
-  name: { zh: 陳竹筠, en: Chu-Yun Chen }
+  name: { zh: 陳竹筠, en: "Chu-Yun (Rita) Chen" } # 英文署名（委託人 2026-10-19，D-C13）；中文不變
+  nameShort: { zh: 陳竹筠, en: Rita Chen } # 英文頁手機頂列（<768）放不下全名時用；JSON-LD 的 alternateName 也用它
   claim: { zh: 用交易資料｜做不動產分析, en: I analyze real estate｜from sales records. } # 主張句定稿（PM、AD 105，2026-10-19）；「｜」只當斷行，英文行尾沒有逗號
   status:
     kind: seeking
     availableFrom: 2027-09 # CLAUDE.md、spec §1
     seeking: { zh: 不動產估價／顧問／研究 Analyst } # spec §1
   graduation: 2027-07 # spec §1
-  languages: { zh: 待補：語言 }
+  # 語言列（委託人 2026-10-19，D-C12）：保守寫法，不放 TOEIC 分數。第一句是 ACSEA 實習（77 天）的事實，第二句是自評程度
+  languages:
+    zh: 在溫哥華以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強）
+    en: "77 days working bilingually in Vancouver; English: professional working proficiency (stronger in reading and listening)"
   epigraph: { zh: 待補：題詞（她的提問） }
-  reviewedAt: "2026-10-15" # 待確認：這是她確認內容的日期
+  reviewedAt: "2026-10-19" # 委託人 2026-10-19 逐項回覆事實的日期
   boreholeDefault: 2025-08 # spec 6.5
-  email: pending@example.invalid # 待補：長期用的個人信箱（不可以是學校信箱）
-  linkedin: https://example.invalid/linkedin # 待補
-  resume:
-    zh: /files/chu-yun-chen-resume-zh.pdf # 公開版：沒有電話、身分證、地址（spec 14）
-    en: /files/chu-yun-chen-resume-en.pdf
-    updated: "2026-10-15" # 待補：放入 PDF 後改成 PDF 的日期
+  # 公開 email（委託人 2026-10-19，D-C15）：暫時用學校信箱，她之後會換成長期用的個人信箱。
+  # 網域是 g.nccu.edu.tw 時，預覽版只警告、正式版 build 失敗（E-INT-07，S8）：上線前一定要換。
+  email: student@g.nccu.edu.tw
+  linkedin: https://www.linkedin.com/in/chu-yun-chen-22774725b/ # 委託人 2026-10-19
+  # 履歷 PDF 不公開放在網頁上（D-C10）：頂列與頁尾的按鈕是「索取履歷」，連到首頁的表單區塊（site.config.ts 的 resumeRequestUrl 留空；表單資料在 src/data/resume-form.yaml）

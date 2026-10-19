@@ -9,7 +9,7 @@
  *   任一方還沒查證就不算：預覽版把它另外列出（「期間未查證，未計入」），不放進同時進行的件數；正式版有未查證的期間根本 build 不過（E-INT-03）。
  *   還沒有角色（期間待補）的層不畫進時間軸。
  *
- * 升遷分段（D-A55，委託人 2026-10-16 提供雨山祭的兩段）：同一層有兩個以上的角色時，每個角色一段（Span），畫在同一列；
+ * 升遷分段（D-A55，委託人 2026-10-16 提供雨山祭的兩段；2026-10-19 加 104 的三段、校內社團的兩段）：同一層有兩個以上的角色時，每個角色一段（Span），畫在同一列；
  *   段首標角色（Span.role，來自 roles.yaml 的 segment）；兩段之間的空白期不畫，也不連線。
  *   每一段各自用自己的 verified 與月份算「同時進行」：空白期那幾個月，這一層不算進件數。
  */
@@ -21,7 +21,15 @@ type Role = CollectionEntry<'roles'>;
 
 export interface Span {
   start: string;
+  /** 期間的結束月（資料原值；進行中的段＝asOf） */
   end: string;
+  /** 進行中（roles.yaml 的 end: present）：手機清單與報讀器寫「現在」，不寫 asOf 那個月 */
+  present?: boolean;
+  /**
+   * 畫色帶時用的結束月，只在「交接月」出現：前一段的結束月＝下一段的開始月（例：104 校園大使 2023.01–2024.01、領頭羊 2024.01–2026.07）時，
+   * 交接月畫給後一段，前一段的色帶畫到交接月的前一個月，兩段相接、不重疊。期間文字、讀數、同時進行的判斷仍用 start／end 原值
+   */
+  drawEnd?: string;
   verified: boolean;
   /** 段首標的角色短名（roles.yaml 的 segment；升遷分段才有）。沒有就不標 */
   role?: { zh: string; en?: string };
@@ -58,10 +66,10 @@ export const windowOf = (asOf: string, months = WINDOW_MONTHS): Win => ({ start:
 /** 月份在時間窗裡的位置 0..months−1；超出時間窗就夾到兩端 */
 export const indexIn = (w: Win, ym: string): number => Math.min(w.months - 1, Math.max(0, monthNo(ym) - monthNo(w.start)));
 
-/** 一段期間在時間窗裡佔哪幾個月（含頭尾，0 起算）；完全在窗外回傳 undefined */
+/** 一段期間在時間窗裡佔哪幾個月（含頭尾，0 起算）；完全在窗外回傳 undefined。畫色帶用 drawEnd（交接月畫給後一段） */
 export function segmentOf(w: Win, s: Span): { i0: number; i1: number } | undefined {
   const a = monthNo(s.start) - monthNo(w.start);
-  const b = monthNo(s.end) - monthNo(w.start);
+  const b = monthNo(s.drawEnd ?? s.end) - monthNo(w.start);
   if (b < 0 || a > w.months - 1) return undefined;
   return { i0: Math.max(0, a), i1: Math.min(w.months - 1, b) };
 }
@@ -95,8 +103,13 @@ export function buildStrata(strata: Stratum[], roles: Role[], asOf: string, feat
   const layers = [...strata].sort((a, b) => a.data.order - b.data.order).map((s): Layer => {
     const spans = roles
       .filter((r) => r.data.stratum?.id === s.id && r.data.period.start <= asOf) // 未來的經歷不畫進地層（TS 2.5）
-      .map((r): Span => ({ start: r.data.period.start, end: r.data.period.end === 'present' ? asOf : r.data.period.end, verified: r.data.period.verified, ...(r.data.segment ? { role: r.data.segment } : {}) }))
+      .map((r): Span => ({ start: r.data.period.start, end: r.data.period.end === 'present' ? asOf : r.data.period.end, ...(r.data.period.end === 'present' ? { present: true } : {}), verified: r.data.period.verified, ...(r.data.segment ? { role: r.data.segment } : {}) }))
       .sort((a, b) => a.start.localeCompare(b.start));
+    // 交接月：前一段的結束月不早於下一段的開始月（integrity E-INT-32 只放行「相等」）時，色帶畫到交接月的前一個月
+    spans.forEach((sp, k) => {
+      const next = spans[k + 1];
+      if (next && sp.end >= next.start) sp.drawEnd = addMonths(next.start, -1);
+    });
     const link = s.data.link?.id;
     return { id: s.id, data: s.data, spans, link, no: link ? featuredNo(link) : undefined };
   });

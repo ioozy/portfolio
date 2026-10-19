@@ -1,11 +1,12 @@
 ---
 /**
  * 頂列（spec 6.1；AD 5.1）。桌面、平板不固定；手機固定 48px。不做書眉（P-04）。
- * 履歷 PDF 是全站唯一的按鈕外觀，連到該語言的 PDF。
+ * 「索取履歷」是全站唯一的按鈕外觀，連到首頁的索取履歷區塊（D-C10、D-C16；履歷 PDF 不公開放在網頁上）。
  * 導覽只有一個 <nav>：桌面是文字連結；手機是「選單」鈕加 popover 全螢幕選單（spec 5.5），所以手機也有導覽地標（Q-16）。
- * 手機（<768）頂列只放三樣，永遠一行、高 48px（AD 60 第 1 點）：名字、選單、履歷 PDF。名字只寫該頁語言的那一個（中文頁陳竹筠，英文頁 Chu-Yun Chen）。
+ * 手機（<768）頂列只放三樣，永遠一行、高 48px（AD 60 第 1 點）：名字、選單、索取履歷。名字只寫該頁語言的那一個（中文頁陳竹筠，英文頁 Rita Chen）。
+ * 英文署名是 Chu-Yun (Rita) Chen（D-C13）：≥768 頂列寫全名；<768 放不下（320 寬要一行），英文頁改用短名 Rita Chen（profile 的 nameShort），全名在封面署名、頁尾、<title>。
  * 語言切換移進選單最上面（320×568 不捲動就看得到）；頁尾也有一個（UX 複審條件）。≥768 語言切換仍在頂列右側。
- * 英文頁 ≤359px 履歷鈕只顯示「Résumé」，「 PDF」留給報讀器（仍是「Résumé PDF」）。
+ * 英文頁 ≤359px 履歷鈕只顯示「Résumé」，「 request」留給報讀器（仍是「Résumé request」）。
  */
 import Display from './Display.astro';
 import LangSwitch from './LangSwitch.astro';
@@ -18,14 +19,16 @@ interface Props {
   locale: Locale;
   path: string;
   name: { zh: string; en?: string };
-  resume: string;
+  /** 手機英文頂列用的短名（profile.nameShort） */
+  nameShort?: { zh: string; en?: string };
+  resume: { href: string; external: boolean };
   featured: Work[];
 }
-const { locale, path, name, resume, featured } = Astro.props;
+const { locale, path, name, nameShort, resume, featured } = Astro.props;
 const u = ui[locale];
-// 履歷鈕文字拆成「履歷／Résumé」與「 PDF」兩段：英文窄螢幕只收起後一段（視覺上；報讀器仍讀得到）
-const resumeBase = u.resume.replace(/\s*PDF$/, '');
-const resumeTail = u.resume.slice(resumeBase.length);
+// 履歷鈕文字拆成「索取履歷／Résumé」與「 request」兩段：英文窄螢幕只收起後一段（視覺上；報讀器仍讀得到）
+const resumeTail = u.resumeTail;
+const resumeBase = u.resume.slice(0, u.resume.length - resumeTail.length);
 const home = localePath(locale, '/');
 const sections = [
   ['work', u.nav.work],
@@ -40,7 +43,7 @@ const sections = [
       {locale === 'zh' ? (
         <Fragment><Display>{name.zh}</Display>{' '}<span class="name-en" lang={inlineLang.en}>{name.en}</span></Fragment>
       ) : (
-        <Fragment><span class="name-en">{name.en}</span>{' '}<Display class="name-zh" lang={inlineLang.zh}>{name.zh}</Display></Fragment>
+        <Fragment><span class="name-en">{nameShort?.en && <span class="name-short">{nameShort.en}</span>}<span class="name-full">{name.en}</span></span>{' '}<Display class="name-zh" lang={inlineLang.zh}>{name.zh}</Display></Fragment>
       )}
     </a>
     <nav class="masthead-nav ff-ui">
@@ -61,7 +64,7 @@ const sections = [
     </nav>
     <div class="masthead-tools ff-ui">
       <span class="tools-lang"><LangSwitch {locale} {path} /></span>
-      <a class="button" href={resume}>{resumeBase}<span class="pdf">{resumeTail}</span></a>
+      <a class="button" href={resume.href}><span>{resumeBase}<span class="pdf">{resumeTail}</span></span>{resume.external && <span class="vh">{u.external}</span>}</a>
     </div>
   </div>
 </header>
@@ -102,7 +105,7 @@ const sections = [
   .nav-links a:hover, .nav-links a:focus-visible { text-decoration: underline; }
   .masthead-tools { display: flex; align-items: center; gap: var(--gap-text); } /* D-A24 */
 
-  /* 履歷 PDF：全站唯一的按鈕外觀（AD 5.1）：1px 墨框、直角、黑體 600、高 44px；hover 反白 */
+  /* 索取履歷：全站唯一的按鈕外觀（AD 5.1）：1px 墨框、直角、黑體 600、高 44px；hover 反白 */
   .button {
     position: relative; display: inline-flex; align-items: center; min-height: var(--target); padding-inline: var(--gap-text); /* 內距一個字（D-A24） */
     border: var(--rule) solid var(--ink); font-weight: 600; font-size: var(--fs-ui); text-decoration: none;
@@ -127,8 +130,12 @@ const sections = [
     /* AD 4.5：手機頂列只放該頁語言的名字，另一種寫法藏起來 */
     :global(:root:lang(zh)) .masthead-name .name-en { display: none; }
     :global(:root:lang(en)) .masthead-name .name-zh { display: none; }
+    /* D-C13：英文頁手機頂列用短名 Rita Chen（有 nameShort 才換；320 寬名字＋選單＋履歷鈕要一行）。全名還在封面署名、頁尾、<title> */
+    :global(:root:lang(en)) .masthead-name .name-short { display: inline; }
+    :global(:root:lang(en)) .masthead-name .name-short ~ .name-full { display: none; }
   }
-  /* 英文頁窄螢幕：履歷鈕只顯示「Résumé」，「 PDF」視覺上收起、報讀器照讀（做法同 .vh） */
+  .name-short { display: none; }
+  /* 英文頁窄螢幕：履歷鈕只顯示「Résumé」，「 request」視覺上收起、報讀器照讀（做法同 .vh） */
   @media (max-width: 359px) {
     :global(:root:lang(en)) .pdf { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }

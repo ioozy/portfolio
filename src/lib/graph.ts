@@ -2,7 +2,6 @@
  * 反向連結與所有衍生資料，只在這裡算一次（TS 2.4、spec 9.1）。頁面只讀結果。
  * 新增一個作品檔，Index、視角件數、工具反向連結、案例頁的上下件都會自動更新。
  */
-import { statSync } from 'node:fs';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { STRICT, asOf } from './env.ts';
 import { validate, layout, stats, hitsReport, FACTS, DomeError, type Tx, type LabelText } from './dome.ts';
@@ -35,29 +34,23 @@ const byIndex = (a: Work, b: Work) =>
 const byFeaturedThenStartDesc = (a: Work, b: Work) =>
   (a.data.featured ?? Infinity) - (b.data.featured ?? Infinity) || byStartDesc(a, b);
 
-function fileKB(publicPath: string): number | undefined {
-  try {
-    return Math.round(statSync(`public${publicPath}`).size / 1024);
-  } catch {
-    return undefined;
-  }
-}
-
 let memo: ReturnType<typeof build> | undefined;
 export const graph = () => (memo ??= build());
 
 async function build() {
   const works = (await getCollection('work')).filter((w) => !(STRICT && w.data.draft));
-  const [tools, roles, strataEntries, me, study, tx] = await Promise.all([
+  const [tools, roles, strataEntries, me, study, tx, form] = await Promise.all([
     getCollection('tools'),
     getCollection('roles'),
     getCollection('strata'),
     getEntry('profile', 'me'),
     getEntry('domeStudy', 'study'),
     getCollection('domeTx'),
+    getEntry('resumeForm', 'form'),
   ]);
   if (!me) throw new Error('src/data/profile.yaml 需要一筆 id: me');
   if (!study) throw new Error('src/data/dome/study.yaml 需要一筆 id: study');
+  if (!form) throw new Error('src/data/resume-form.yaml 需要一筆 id: form');
 
   const featured = works.filter((w) => w.data.featured).sort((a, b) => a.data.featured! - b.data.featured!);
   const index = works.filter((w) => !w.data.featured).sort(byIndex);
@@ -116,6 +109,8 @@ async function build() {
     uiPending: pendingUiKeys(),
     domeProblems: dome.layout.problems,
     vennProblems,
+    resumeForm: form.data,
+    resumeRequestUrl: site.resumeRequestUrl,
     today: new Date().toISOString().slice(0, 10),
   });
   assertIntegrity(issues, STRICT);
@@ -134,7 +129,7 @@ async function build() {
     dome,
     profile: me.data,
     asOf: now,
-    resumeKB: { zh: fileKB(me.data.resume.zh), en: fileKB(me.data.resume.en) },
+    resumeForm: form.data,
     issues,
   };
 }

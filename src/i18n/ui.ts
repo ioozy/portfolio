@@ -3,6 +3,7 @@
  * 來源寫在行尾。規格沒有寫的英文字串一律寫「待補」，正式版由 integrity 擋下（E-INT-UI）。
  */
 const P = '待補';
+const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const zh = {
   skip: '跳到主要內容', // TS 7
@@ -10,7 +11,8 @@ const zh = {
   langSwitch: 'English', // spec 5.3：中文頁顯示「English」
   menu: '選單', // spec 5.5
   menuClose: `${P}：關閉選單`, // 規格沒寫
-  resume: '履歷 PDF', // AD 5.1
+  resume: '索取履歷', // 履歷 PDF 不公開放在網頁上（D-C10）：按鈕連到首頁的「索取履歷」區塊（D-C16）
+  resumeTail: '', // 手機英文頁窄螢幕時視覺上收起的尾段（中文整個按鈕都留著）
   now: {
     available: '可到職', // AD 5.2
     role: '職位',
@@ -48,6 +50,7 @@ const zh = {
     readoutPending: (list: string) => `（期間未查證，未計入：${list}）`, // 預覽版才有：未查證的期間不算進「同時進行」（N-5）
     layerNo: (n: number) => `（No. ${n}）`, // 讀數指回精選作品（AD 90）；讀數是純文字，只有各層本身是連結（spec 6.5）
     ground: '同時進行的項目數', // 地表線左側的小字（AD 5.6）
+    present: '現在', // 進行中的段：手機清單寫「2026.07–現在」（104 社群合作夥伴）
     month: '選擇月份', // spec 6.5
     periodPending: `${P}：期間`,
   },
@@ -55,6 +58,29 @@ const zh = {
     heading: '其他作品', // AD 4.3
     cols: { year: '年份', work: '作品', type: '類型', role: '我的角色', outcome: '成果', lens: '視角' }, // spec 6.6
     note: '註：只列公開數據；標「（團隊）」的是團隊成果。', // AD 40-G2 R-05：手機沒有欄，不提「成果欄」
+  },
+  /** 首頁的「課外活動與社團」小區塊（委託人 2026-10-19 建議；Campus.astro）：地層「課外活動與社團」一層連到這裡 */
+  campus: {
+    heading: '課外活動與社團',
+    cols: { org: '組織', role: '角色', period: '期間' },
+  },
+  /**
+   * 首頁的「索取履歷」區塊（D-C10、D-C16）：履歷 PDF 不公開放在網頁上，頂列與頁尾的按鈕連到這裡。網站自己的表單，背後送到委託人的 Google 表單。
+   * errors 的 {label} 由 src/scripts/resume-form.ts 換成欄位名稱（字串，不是函式：要能放進 data 屬性）。文案是團隊代寫稿，她上線前簽核（D-C09）。
+   */
+  resumeRequest: {
+    heading: '索取履歷',
+    intro: '履歷不公開放在網頁上。請填寫表單，我會在 1–3 個工作天內寄送履歷。',
+    privacy: '填寫的資料只用來寄送履歷。',
+    preparing: '表單準備中。',
+    fallback: '填寫索取表單（Google 表單）', // formId 還沒有時的主按鈕；有了之後放在表單下方當備援（fallbackUrl）
+    fallbackLead: '送出有問題時：',
+    required: '必填',
+    optional: '選填',
+    submit: '送出',
+    sending: '送出中',
+    sent: '已收到，我會在 1–3 個工作天內寄送履歷。',
+    errors: { text: '請填寫「{label}」', choose: '請選擇「{label}」', email: '請填寫有效的 email，例如 name@example.com' },
   },
   tools: {
     heading: '工具',
@@ -71,7 +97,6 @@ const zh = {
     heading: '聯絡',
     copy: '複製', // spec 6.8
     copied: '已複製',
-    resumeLang: '中文',
     mailLabel: (email: string) => `寄信到 ${email}`,
     version: '版本', // spec 6.8
     updated: '更新日期',
@@ -131,7 +156,10 @@ const zh = {
     summaryPart: (label: string, n: number, dates: string) => `${label} ${n} 筆（${dates}）`,
     tableTitle: `${P}：表題`,
   },
-  /** 圖 2：時期效果（spec 8.3）。期別名稱、報告值、顯著性都來自 study.yaml，這裡只有圖上的固定字 */
+  /**
+   * 圖 2：時期效果（spec 8.3）。期別名稱與線段位置來自 study.yaml，這裡只有圖上的固定字。
+   * 委託人 2026-10-19（D-C11）：網站不寫論文的精確係數，也不放標準誤與顯著水準；正文、圖說、註腳一律只寫「約一成」。
+   */
   effects: {
     title: '時期效果', // 圖號後面的短標題
     caption: '各期是相對參照期的平均差異，不代表期內走勢', // spec 8.3 研究方法審查的條件
@@ -139,25 +167,31 @@ const zh = {
     noSamples: '無樣本', // spec 8.3：兩段之間沒有樣本的空檔
     n: (n: number) => `n = ${n}`,
     tick: (v: number) => (v === 0 ? '0' : `−${Math.abs(v)}%`), // 縱軸只標 0、−5%、−10%、−15%（spec 8.3）
-    sigPending: `${P}：顯著性（尚未確認）`, // study.yaml 的 sig 是 tbc 時，預覽版在註腳提醒
-    ns: '不顯著', // sig: ns 的註腳用字
     reportedAs: {
-      'coef×100': '圖上數值是論文報告的迴歸係數乘以 100，相對於參照期', // 依 study.yaml 的 reportedAs 產生（spec 8.3 數值段）
-      percent: '圖上數值是論文報告的百分比差異，相對於參照期',
-      tbc: `${P}：數值的性質（係數乘以 100 或百分比，待委託人確認）`,
+      hidden: '線段位置依論文的估計值繪製，各期只標「約一成」；精確數值與顯著性不在這裡列出，完整結果見出處', // D-C11
+      tbc: `${P}：數值怎麼標（待委託人確認）`,
     },
     source: '出處', // 圖旁邊附完整引用（spec 8.3）
-    summaryPart: (label: string, dates: string, n: number, value: string) => `${label} ${dates}，${n} 筆，${value}`,
+    journalPage: '期刊頁面', // 完整引用後面的外部連結（委託人 2026-10-19）
+    summaryPart: (label: string, dates: string, n: number, approx: string) => `${label} ${dates}，${n} 筆，比參照期${approx}`,
     summaryRef: (label: string, dates: string, n: number) => `${label}（參照期，定義為 0） ${dates}，${n} 筆`,
     summary: (parts: string[]) => `${parts.join('；')}。`,
   },
-  stakeholder: { crew: '組員', volunteer: '志工', stall: '攤位', shop: '店家' }, // spec 6.2、9.2
+  stakeholder: { crew: '組員', stall: '市集攤位', shop: '一番賞店家' }, // spec 6.2、9.2；委託人 2026-10-19：攤位 74 是「市集」、店家 29 是「一番賞」，兩個是各自獨立的活動；志工不寫
   plate: {
     workTypes: '工作類型', // KPMG 三線表的表名（<caption>）：黑體 600、--fs-label、--ink-2，離表頂線 0.25 行，不編號（AD 96；R-05）
     assetTypes: '資產類型', // 委託人提供資產類型後才加的一欄（spec 8.4）
   },
   figPending: (what: string) => `${P}：${what}（尚未實作）`,
-  soloCurated: '（獨立策展）', // 時間條：她獨立策展的那一檔（Q-11；AD 40-G2）
+  soloCurated: '（獨立策展）', // 時間條：她獨立策展的那一檔（Q-11；AD 40-G2）。目前不用：委託人不確定是哪一個城市，兩檔都不標
+  /** 加拿大 77 天時間條（D-A29／D-A46 的畫法）：月界刻度的字、起訖日、天數 */
+  timeline: {
+    days: (n: number) => `${n} 天`,
+    month: (m: number) => `${m} 月`, // 月界刻度：7 月、8 月、9 月
+    day: (m: number, d: number) => `${m}/${d}`, // 起訖日與展覽日期：7/1、9/15
+    range: (m: number, a: number, b: number) => `${m}/${a}–${b}`, // 8/28–30
+    alt: (days: number, from: string, to: string, events: string) => `${days} 天的時間條，${from} 到 ${to}；${events}`,
+  },
   notFound: {
     title: '查無此地號', // spec 6.9
     note: '這個網址沒有對應的頁面，可能是作品換了網址。', // AD 5.11
@@ -173,7 +207,8 @@ const en: typeof zh = {
   langSwitch: '中文', // spec 5.3
   menu: P,
   menuClose: P,
-  resume: 'Résumé PDF', // AD 4.4
+  resume: 'Résumé request', // D-C10：履歷 PDF 不公開；按鈕連到首頁的「索取履歷」區塊。窄螢幕（≤359px）視覺上只留 “Résumé”，“ request” 留給報讀器（做法同原本的 “ PDF”）
+  resumeTail: ' request',
   now: {
     available: P,
     role: P,
@@ -201,8 +236,27 @@ const en: typeof zh = {
     readoutPending: (list) => `${P}：${list}`,
     layerNo: (n) => ` (No. ${n})`,
     ground: P,
+    present: 'present',
     month: 'Choose a month', // spec 6.5
     periodPending: P,
+  },
+  campus: {
+    heading: 'Clubs and activities',
+    cols: { org: 'Organization', role: 'Role', period: 'Period' },
+  },
+  resumeRequest: {
+    heading: 'Request my résumé',
+    intro: 'My résumé is not posted on this site. Fill in the form and I will send it within 1–3 working days.',
+    privacy: 'What you enter is used only to send the résumé.',
+    preparing: 'The form is being set up.',
+    fallback: 'Fill in the request form (Google Form)',
+    fallbackLead: 'If sending does not work: ',
+    required: 'required',
+    optional: 'optional',
+    submit: 'Send',
+    sending: 'Sending',
+    sent: 'Received. I will send my résumé within 1–3 working days.',
+    errors: { text: 'Please fill in “{label}”', choose: 'Please choose “{label}”', email: 'Please enter a valid email, for example name@example.com' },
   },
   index: { heading: P, cols: { year: P, work: P, type: P, role: P, outcome: P, lens: P }, note: 'Public figures only; those marked (team) are team results.' }, // note：AD 40-G2 R-05（UX 的建議句）
   tools: {
@@ -213,7 +267,6 @@ const en: typeof zh = {
     heading: 'Contact',
     copy: P,
     copied: P,
-    resumeLang: 'English', // AD 4.4
     mailLabel: (email) => `${P}：${email}`,
     version: P,
     updated: P,
@@ -280,18 +333,24 @@ const en: typeof zh = {
     noSamples: P,
     n: (n) => `n = ${n}`,
     tick: (v) => (v === 0 ? '0' : `−${Math.abs(v)}%`),
-    sigPending: P,
-    ns: P,
-    reportedAs: { 'coef×100': P, percent: P, tbc: P },
+    reportedAs: { hidden: P, tbc: P },
     source: P,
-    summaryPart: () => P,
-    summaryRef: () => P,
-    summary: () => P,
+    journalPage: 'Journal page',
+    summaryPart: (label, dates, n, approx) => `${label} ${dates}, n = ${n}, ${approx} than the reference period`,
+    summaryRef: (label, dates, n) => `${label} (reference = 0) ${dates}, n = ${n}`,
+    summary: (parts) => `${parts.join('; ')}.`,
   },
-  stakeholder: { crew: P, volunteer: P, stall: P, shop: P },
+  stakeholder: { crew: 'Team members', stall: 'Market stalls', shop: 'Ichiban Kuji shops' },
   plate: { workTypes: P, assetTypes: P },
   figPending: (what) => `${P}：${what}`,
-  soloCurated: P,
+  soloCurated: ' (solo curator)',
+  timeline: {
+    days: (n) => `${n} days`,
+    month: (m) => MON[m],
+    day: (m, d) => `${MON[m]} ${d}`,
+    range: (m, a, b) => `${MON[m]} ${a}–${b}`,
+    alt: (days, from, to, events) => `${days}-day timeline, ${from} to ${to}; ${events}`,
+  },
   notFound: { title: 'No such parcel', note: P, home: P }, // AD 5.11
   external: P,
   unverified: '〔unverified〕',
@@ -300,13 +359,22 @@ const en: typeof zh = {
 export const ui = { zh, en };
 export type Ui = typeof zh;
 
+/** 函式型字串用範例引數展開；引數型別不符（例：要陣列的）丟錯時當作沒有佔位 */
+function callWithSamples(fn: (...a: unknown[]) => unknown): string {
+  try {
+    return String(fn(1, 1, '1'));
+  } catch {
+    return '';
+  }
+}
+
 /** 找出還寫著「待補」的字串（給 integrity 用） */
 export function pendingUiKeys(dict: object = en, prefix = ''): string[] {
   const out: string[] = [];
   for (const [k, v] of Object.entries(dict)) {
     const key = prefix ? `${prefix}.${k}` : k;
     if (typeof v === 'string' && v.includes(P)) out.push(key);
-    else if (typeof v === 'function' && String((v as (...a: unknown[]) => unknown)(1, 1, '1')).includes(P)) out.push(key);
+    else if (typeof v === 'function' && callWithSamples(v as (...a: unknown[]) => unknown).includes(P)) out.push(key);
     else if (v && typeof v === 'object') out.push(...pendingUiKeys(v, key));
   }
   return out;

@@ -1,6 +1,6 @@
 ---
 /**
- * 404（spec 6.9；AD 5.11）：「404」＋「查無此地號」，只有一行。下方連到首頁、履歷 PDF、5 件作品。
+ * 404（spec 6.9；AD 5.11）：「404」＋「查無此地號」，只有一行。下方連到首頁、索取履歷、5 件作品。
  * 中英並列在同一頁（TS 3.1）。
  */
 import '~/styles/fonts.css';
@@ -12,6 +12,7 @@ import WorkNo from '~/components/WorkNo.astro';
 import { graph } from '~/lib/graph';
 import { ui } from '~/i18n/ui';
 import { localePath, t, LOCALES, htmlLang, inlineLang } from '~/i18n/locale';
+import { resumeLink } from '~/lib/resume';
 
 const g = await graph();
 ---
@@ -34,7 +35,7 @@ const g = await graph();
           <p>{ui[l].notFound.note}</p>
           <ul>
             <li><a href={localePath(l, '/')}>{ui[l].notFound.home}</a></li>
-            <li><a href={g.profile.resume[l]}>{ui[l].resume}</a></li>
+            <li><a href={resumeLink(l).href}>{ui[l].resume}</a></li>
             {g.featured.map((w) => <li><a href={localePath(l, `/work/${w.id}/`)}><WorkNo n={w.data.featured!} locale={l} />{t(w.data.title, l)}</a></li>)}
           </ul>
         </section>

@@ -22,7 +22,7 @@
 ## 1. 結論先講
 
 - build 期自訂的程式碼約 **1,500 行**，分在 7 個模組；另有約 **340 行**測試（Node 內建的 `node --test`，不必裝測試框架）。瀏覽器端的 JS 約 **190 行**。
-- 她**平常不會碰到這些模組**。日常維護（新增作品、改 Now 列、換履歷）只動 `src/content/` 和 `src/data/` 裡的 YAML／Markdown（M1、S7）。
+- 她**平常不會碰到這些模組**。日常維護（新增作品、改 Now 列、更新索取履歷表單）只動 `src/content/` 和 `src/data/` 裡的 YAML／Markdown（M1、S7）。
 - 這 7 個模組裡，4 個有**退路開關**：壞掉時改 `site.config.ts` 裡的一個值，網站就能照常上線，只是少一點精緻度，**資料永遠不會錯**。另外 3 個（integrity、dome、privacy-scan）是誠信與隱私的防線，**刻意不給關閉開關**。
 - 每個錯誤都有代碼（例如 `E-VENN-02`），訊息用中文，並寫出檔案與欄位。README 有一張「錯誤代碼 → 怎麼處理」的表。她遇到錯誤時的標準動作是：把代碼與訊息貼給 Claude Code，並說「照 README 的 E-XXX 處理」。
 
@@ -51,7 +51,7 @@
 |---|---|---|---|
 | 每次新增作品 | 新增一個 `.md`；需要的話在 `tools.yaml` 加工具 | integrity（擋錯）、venn、strata 自動重算 | 30 分鐘內（S7） |
 | 每季或身分改變時 | 改 `profile.yaml` 的 `status`、`reviewedAt` | integrity（超過 120 天會警告） | 5 分鐘 |
-| 換履歷 | 覆蓋 `public/files/` 的 PDF，改 `resume.updated` | integrity（檔案存在、大小） | 5 分鐘 |
+| 索取履歷表單 | 履歷 PDF 不公開放在網頁上（D-C10）。拿到 Google 表單後改 `src/data/resume-form.yaml` 的 `formId` 與各欄位 `entry`；改了表單的題目或選項要重新取得「預先填入的連結」並更新 `entry`（README 有步驟） | integrity（E-INT-08、E-FORM-01）、check-head（E-FORM-02、E-RESUME-01） | 10 分鐘 |
 | 每年一次 | `npx @astrojs/upgrade`，把套件升到新版；跑 `npm run verify` | 全部；最可能出問題的是 og（原生模組）與 cjk-subset（WASM） | 1–2 小時；卡住時先開退路開關上線 |
 | 每兩年一次 | Vercel 的 Node 版本換到新的 LTS | og、sharp | 30 分鐘 |
 

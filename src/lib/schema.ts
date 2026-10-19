@@ -44,20 +44,28 @@ export const needsSource = (v: { verified: boolean; source?: string }, ctx: z.co
 
 export const Scope = z.enum(['mine', 'team']);
 
+/**
+ * 卡片數據的歸屬。mine／team 同 Scope；data＝樣本說明（例：大巨蛋「樣本：實價登錄 180 筆」，D-C11），
+ * 它說的是資料來源與筆數，不是誰的成果，所以不標「（團隊）」，卡片上把說明放在數字前面。
+ */
+export const MetricScope = z.enum(['mine', 'team', 'data']);
+
 export const Metric = z
   .object({
     value: z.string().refine((v) => !PLUS.test(v) && !/[+＋]/.test(v), { error: '數字不能用「+」（spec §9.2）' }),
+    // 數字帶中文字（例：「約 2 → 3.2」，單位「萬」）時，英文頁用 valueEn（例：「about 20K → 32K」）；純數字兩種語言共用 value。沒寫 valueEn 的中文數字由 integrity 擋下（E-INT-02）
+    valueEn: z.string().refine((v) => !PLUS.test(v) && !/[+＋]/.test(v), { error: '數字不能用「+」（spec §9.2）' }).optional(),
     unit: bi({ zh: 4, en: 12 }).optional(), // 單位比數字細（B14），字重由 CSS 決定
     label: bi(L.metricLabel),
-    scope: Scope, // team → 自動加上「團隊」標註（A11）
+    scope: MetricScope, // team → 自動加上「團隊」標註（A11）
     ...checkedShape,
   })
   .superRefine(needsSource);
 
-/** 計數點陣的類型（spec 9.2：列舉值由 CDev 定）。每一筆各自標單位與件數，不加總（D-T16） */
+/** 計數點陣的類型（spec 9.2：列舉值由 CDev 定）。每一筆各自標單位與件數，不加總（D-T16）。志工只有活動當天，不寫（委託人 2026-10-19） */
 export const Stakeholder = z
   .object({
-    type: z.enum(['crew', 'volunteer', 'stall', 'shop']),
+    type: z.enum(['crew', 'stall', 'shop']),
     count: z.number().int().positive(),
     scope: Scope, // 同 Metric（D-C05）
     ...checkedShape,

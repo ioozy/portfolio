@@ -7,8 +7,9 @@
  *   下方是年月尺規（原生 <input type="range">，預設 2025.08，點一下定位、可拖動、鍵盤 ←→ 每次一個月）；
  *   一行純文字讀數；只有各層本身（左欄的名稱）是連結。
  * 手機（<768）：維持直式清單（由新到舊），每列加一條 4px 的迷你時間條，和桌面同一條軸，並畫 1px 的預設月份線（不可操作）。
- * 升遷分段（D-A55）：同一層有兩個以上的角色時畫成同一列的兩段，段首標角色（桌面：色帶內左端的字；手機：期間前面的角色字，一段一行）；
- *   兩段之間的空白期不畫、不連線。段與角色名由 roles.yaml 的 segment 提供（src/lib/strata.ts 的 Span.role）。
+ * 升遷分段（D-A55）：同一層有兩個以上的角色時畫成同一列的幾段（雨山祭 2 段、104 3 段、校內社團 2 段），段首標角色（桌面：色帶內左端的字；手機：期間前面的角色字，一段一行）；
+ *   兩段之間的空白期不畫、不連線；交接月（前一段結束月＝下一段開始月）畫給後一段，兩段相接。進行中的段手機清單寫「現在」。段與角色名由 roles.yaml 的 segment 提供（src/lib/strata.ts 的 Span.role）。
+ * 沒有作品頁的層（校內社團）：層名連到首頁內的區塊（strata.yaml 的 anchor，Campus.astro）。
  * 全部由資料算出（src/lib/strata.ts）：只用已查證、月份精度的期間算「同時進行」（N-5）。SVG 在 build 時輸出，瀏覽器端只有 src/scripts/strata.ts（約 30 行）。
  * 沒有 JS：靜態 SVG 停在預設月份、各層連結可用、尺規隱藏。減少動態：沒有任何 transition 或動畫，游標瞬間移動。
  * 題詞：只在桌面的中文頁直排，用源流明體 B；平板、手機、英文頁一律橫排。DOM 順序：題詞、區塊名、讀數、清單（R-01）。
@@ -92,13 +93,13 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
             <li data-type={l.data.type} data-highlight={l.data.highlight ? '' : undefined} data-segments={l.spans.length > 1 ? l.spans.length : undefined}>
               {/* 桌面：左欄第二行＝類型字（Q-05）＋狀態（期間待補、未查證）；期間字在手機清單才顯示 */}
               <span class="type ff-ui"><TypeSwatch type={l.data.type} highlight={l.data.highlight} />{' '}{u.context[l.data.type]}{(st === 'none' || (st === 'unverified' && !STRICT)) && <span class="state">{st === 'none' ? u.experience.periodPending : u.unverified}</span>}</span>
-              <span class="name">{l.link ? <a href={localePath(locale, `/work/${l.link}/`)}>{name(l)}</a> : name(l)}</span>
+              <span class="name">{l.link ? <a href={localePath(locale, `/work/${l.link}/`)}>{name(l)}</a> : l.data.anchor ? <a href={`#${l.data.anchor}`}>{name(l)}</a> : name(l)}</span>
               <span class="period ff-ui">
                 {l.spans.length
                   ? l.spans.map((s, k) => (
                       <Fragment>
                         {k > 0 && <span class="sep">{sep}</span>}
-                        <span class="span">{s.role && <span class="seg-role">{t(s.role, locale)}{' '}</span>}<span class="nb">{monthRange(s.start, s.end, locale)}</span>{!s.verified && !STRICT && u.unverified}</span>
+                        <span class="span">{s.role && <span class="seg-role">{t(s.role, locale)}{' '}</span>}<span class="nb">{s.present ? `${month(s.start, locale)}–${u.experience.present}` : monthRange(s.start, s.end, locale)}</span>{!s.verified && !STRICT && u.unverified}</span>
                       </Fragment>
                     ))
                   : u.experience.periodPending}
@@ -140,7 +141,10 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
             <path d={ground} vector-effect="non-scaling-stroke" />
           </svg>
           <g class="levels">
-            {runs.filter((r) => r.n > 0 && r.i1 - r.i0 + 1 >= 3).map((r) => <text x={cx((r.i0 + r.i1) / 2)} y={yOf(r.n) - 5} text-anchor="middle">{r.n}</text>)}
+            {/* 件數直接標在階梯上（線上方、居中）；離預設游標的月份字太近（<4 個月）時，改標在線下方、靠這一段的最後一個月，不壓到游標頂端的月份字 */}
+            {runs.filter((r) => r.n > 0 && r.i1 - r.i0 + 1 >= 3).map((r) => (Math.abs((r.i0 + r.i1) / 2 - di) < 4
+              ? <text x={cx(r.i1)} y={yOf(r.n) + 14} text-anchor="middle">{r.n}</text>
+              : <text x={cx((r.i0 + r.i1) / 2)} y={yOf(r.n) - 5} text-anchor="middle">{r.n}</text>))}
           </g>
           {/* 每層：只在它的期間出現。已查證的段畫圖樣，未查證的段只畫虛線外框（預覽版；不算進地表線） */}
           <g class="bars">
