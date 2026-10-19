@@ -244,7 +244,7 @@ const domeStudy = defineCollection({
 });
 
 /* ───────── 索取履歷表單（D-C16） ───────── */
-const FormOption = z.object({ value: z.string().min(1), en: z.string().min(1) }); // value＝Google 表單上的選項文字（逐字一致，中文頁也顯示它）；en＝英文頁顯示的字
+const FormOption = z.object({ value: z.string().min(1), zh: z.string().min(1).optional(), en: z.string().min(1) }); // value＝Google 表單上的選項文字（逐字一致，會送出）；zh＝中文頁顯示的字（省略時顯示 value）；en＝英文頁顯示的字
 const Entry = z.string().regex(/^(\d*)$/, 'entry 編號只有數字（Google 表單「預先填入的連結」裡 entry.後面的數字）'); // 空字串＝還沒填
 const FormField = z.object({ entry: Entry, required: z.boolean(), label: bi({ zh: 12, en: 40 }), options: z.array(FormOption).optional() });
 const resumeForm = defineCollection({

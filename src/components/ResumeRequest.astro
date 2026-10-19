@@ -25,7 +25,7 @@ const action = `https://docs.google.com/forms/d/e/${f.formId}/formResponse`;
 const F = f.fields;
 // 選填欄位沒有 entry 編號就不輸出（輸出了也送不出去；integrity 會警告）
 const shown = (x: { entry: string }) => Boolean(x.entry);
-const choice = (o: { value: string; en: string }) => (locale === 'zh' ? o.value : o.en);
+const choice = (o: { value: string; zh?: string; en: string }) => (locale === 'zh' ? (o.zh ?? o.value) : o.en);
 const SINK = 'resume-sink';
 ---
 <section id={RESUME_ANCHOR} class="request grid" aria-labelledby="request-h">
