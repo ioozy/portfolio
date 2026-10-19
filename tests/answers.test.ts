@@ -310,16 +310,18 @@ const asInput = (formId: string, over: Record<string, Partial<{ entry: string; r
   fields: Object.fromEntries(fieldNames.map((k) => [k, { entry: '', required: k !== 'interest', label: bi(k), ...over[k] }])),
 });
 
-test('resume-form.yaml：formId 與所有 entry 目前是空字串；fallbackUrl 是她的 Google 表單；七個欄位、必填與選填、選項文字', () => {
-  assert.match(form, /^  formId: ""$/m);
+test('resume-form.yaml：formId 與七個 entry 取自她的「預先填入的連結」；fallbackUrl 是她的 Google 表單；七個欄位、必填與選填、選項文字（Google 表單上中英並列）', () => {
+  assert.match(form, /^  formId: "1FAIpQLSfBJPSsbyTMWjQev6hyolMwHdjwEKAqYN1a0dhUv7AulOItgQ"$/m);
   assert.match(form, /^  fallbackUrl: "https:\/\/forms\.gle\/RoLTmoUbCw3KXqW99"$/m);
-  assert.equal([...form.matchAll(/^      entry: ""$/gm)].length, 7);
+  assert.deepEqual([...form.matchAll(/^      entry: "(\d+)"$/gm)].map((m) => m[1]), ['906868234', '2028351724', '244053649', '1015631021', '2137724748', '1076602884', '2078495698']);
   for (const k of fieldNames) assert.match(form, new RegExp(`^    ${k}:$`, 'm'));
   assert.deepEqual([...form.matchAll(/^      required: (\w+)$/gm)].map((m) => m[1]), ['true', 'true', 'true', 'true', 'false', 'true', 'true'], '稱呼、公司或單位、身分、索取目的、email、履歷語言必填；想了解的職缺或方向選填');
   const opts = (key: string) => [...form.match(new RegExp(`^    ${key}:[\\s\\S]*?(?=^    \\w+:$|(?![\\s\\S]))`, 'm'))![0].matchAll(/- \{ value: (.*?), en: /g)].map((m) => m[1]);
-  assert.deepEqual(opts('identity'), ['人資／招募', '用人主管', '同業', '學校或研究單位', '其他']);
-  assert.deepEqual(opts('purpose'), ['職缺評估', '實習或專案合作', '業界交流', '其他']);
-  assert.deepEqual(opts('language'), ['中文', 'English', '兩者皆要']);
+  // value＝Google 表單上的原文（會送出）；預先填入的連結裡第一個選項的原文是「人資／招募 HR / recruiting」「職缺評估 Evaluating for an opening」「中文 Chinese」
+  const sent = (key: string) => opts(key).map((v) => v.replace(/, zh: .*$/, ''));
+  assert.deepEqual(sent('identity'), ['人資／招募 HR / recruiting', '用人主管 Hiring manager', '同業 Industry peer', '學校或研究單位 School or research institute', '其他 Other']);
+  assert.deepEqual(sent('purpose'), ['職缺評估 Evaluating for an opening', '實習或專案合作 Internship or project collaboration', '業界交流 Industry exchange', '其他 Other']);
+  assert.deepEqual(sent('language'), ['中文 Chinese', 'English', '兩者皆要 Both']);
   assert.match(form, /label: \{ zh: 稱呼,/);
   assert.match(form, /label: \{ zh: 公司或單位,/);
   assert.match(form, /label: \{ zh: 想了解的職缺或方向,/);
