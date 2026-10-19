@@ -69,10 +69,10 @@ export function checkBudget(files: FontFileInfo[]): { level: 'error' | 'warn'; m
 export type PageKind = 'homeZh' | 'homeEn' | 'caseZh' | 'caseEn';
 const CJK_FILE = /genryu|ryumin/i;
 const USES: Record<PageKind, RegExp[]> = {
-  homeZh: [CJK_FILE, /source[-_ ]?serif.*-zh-/i, /source[-_ ]?sans/i],
-  homeEn: [CJK_FILE, /source[-_ ]?serif.*-en-/i, /source[-_ ]?sans/i], // 英文頁的署名仍有中文名（Display），所以也載入中文標題字
-  caseZh: [CJK_FILE, /source[-_ ]?serif.*-zh-/i, /source[-_ ]?sans/i, /italic/i], // 案例頁多一份真斜體（西文刊名、展名）
-  caseEn: [CJK_FILE, /source[-_ ]?serif.*-en-/i, /source[-_ ]?sans/i, /italic/i],
+  homeZh: [CJK_FILE, /source[-_ ]?serif.*-zh-/i, /libre[-_ ]?franklin/i],
+  homeEn: [CJK_FILE, /source[-_ ]?serif.*-en-/i, /libre[-_ ]?franklin/i], // 英文頁的署名仍有中文名（Display），所以也載入中文標題字
+  caseZh: [CJK_FILE, /source[-_ ]?serif.*-zh-/i, /libre[-_ ]?franklin/i, /italic/i], // 案例頁多一份真斜體（西文刊名、展名）
+  caseEn: [CJK_FILE, /source[-_ ]?serif.*-en-/i, /libre[-_ ]?franklin/i, /italic/i],
 };
 export const PAGE_KIND_LABEL: Record<PageKind, string> = { homeZh: '中文首頁', homeEn: '英文首頁', caseZh: '中文案例頁', caseEn: '英文案例頁' };
 

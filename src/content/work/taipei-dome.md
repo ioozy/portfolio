@@ -30,8 +30,9 @@ locations:
 case:
   template: research # R-11：研究模板
   origin: { zh: 課程期末報告 } # spec 7：「起源：課程期末報告」
-  # 提問句（N-7）：「問題」的第一句若是問句，就是她的提問句，單獨用明體排在欄位第一塊。由她本人寫，AD 的示範句不進內容；≤30 字，點名具體地方或對象，不用「我」（團隊作品，N-6）
-  question: { zh: 待補：問題 }
+  # 提問句（N-7）：「問題」的第一句若是問句，就是提問句，單獨用明體排在欄位第一塊；≤30 字，點名具體地方或對象，不用「我」（團隊作品，N-6）。
+  # 定稿（PM、AD 105，2026-10-19；委託人 2026-10-16 授權團隊代寫）。期別用「復工至營運期」（N-10），第二句接結果；沒有因果詞。
+  question: { zh: 大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。, en: "How did construction-halt prices near the Taipei Dome compare with post-restart levels? After controlling for property characteristics, construction-halt prices ran about 10% lower, and planning-period prices did too." }
   # 方法段主詞是團隊，不用「我」（N-6）；圖 1（樣本位置，不代表價格）與表 1 放在這一節，要在內文被引用
   approach: { zh: 待補：方法 }
   myPart: # spec 7、D-C01。規格列的角色寫完整 role（身分＋這三個動作，N-1），動作要和 role 同詞（E-INT-20）。tools：她做這個動作用到的工具（N-9，首頁工具區的反查讀這裡）

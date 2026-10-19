@@ -1,0 +1,12 @@
+/*
+ * 換頁動態（spec §11、tech-spec 4.5）：原生跨文件 View Transitions，不用 <ClientRouter />，不支援的瀏覽器就是一般換頁。
+ * 唯一的共享元素是大巨蛋的版畫：首頁 No.1 卡片的點圖 → 案例頁圖 1（反向亦同），用 --dur-morph、--ease-out。
+ *   - 沒有整頁淡入淡出：root 的轉場時長是 0，兩頁瞬間換；
+ *   - 其他換頁（別的作品、中英切換）由 Head.astro 的 inline script 取消轉場，所以和一般換頁一樣；
+ *   - 減少動態：navigation: none，完全不做轉場。
+ * 這裡只設時長與曲線（animation-duration、animation-timing-function），沒有 @keyframes，也不用 animation 簡寫（N18、E-CSS-01）。
+ */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: 0s; }
+::view-transition-group(plate) { animation-duration: var(--dur-morph); animation-timing-function: var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

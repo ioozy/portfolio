@@ -70,7 +70,7 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-INT-17 | 英文介面字串還是「待補」 | 改 `src/i18n/ui.ts` |
 | E-INT-18 | 工具沒有作品佐證，已自動隱藏（只警告） | 在作品的 `tools` 加上它，或不理會 |
 | E-INT-19 | 作品、所屬經歷、地層的類型不一致 | 三個檔的 `type`／`context` 一起改 |
-| E-INT-20 | 研究頁的 `role`（規格列的「角色」，身分＋三個動作）沒有寫出「我做的部分」的某個動作（先統一全形／半形冒號與空白再比；`待補` 不比）。案例頁不再有單獨的角色摘要欄位（故事線 N-1） | 把動作用同樣的詞寫進 `role`，或改 `myPart` |
+| E-INT-20 | 研究頁的 `role`（規格列的「角色」，身分＋三個動作）沒有寫出「我做的部分」的某個動作（先統一全形／半形冒號與空白再比；`待補` 不比；實務頁程式不比，雨山祭由 `tests/facts.test.ts` 比）。案例頁不再有單獨的角色摘要欄位（故事線 N-1） | 把動作用同樣的詞寫進 `role`，或改 `myPart` |
 | E-INT-21 | 加上程式自動補的字（「（團隊）」「（人數不公開）」）之後超過版位 | 縮短說明或團隊列，不要拿掉標記 |
 | E-INT-22 | 公開的數字還沒查證（`verified: false`） | 查證後改 `true` 並寫 `source`（出處） |
 | E-INT-23 | 大巨蛋的文字出現因果用語（跌、導致、造成、衝擊、fell、caused…；任何模式；完整引用不掃） | 改成「相關、相對於參照期」的寫法（驗收標準 A1） |
@@ -80,14 +80,16 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-INT-27 | `case.myPart[].tools` 的工具不存在，或不在作品的 `tools` 裡 | 先把工具加進 `tools`（或 `tools.yaml`），再指定是哪個動作用到 |
 | E-INT-28 | 同一件作品的同一個工具對應了兩個動作 | 每個工具只寫一個對應動作（首頁工具區每條只寫一個動作） |
 | E-INT-29 | 團隊作品的提問句或研究的方法段用了「我」／I、my | 團隊作品的提問句與方法段主詞是團隊；她做的部分寫在「我做的部分」（`team.size: 1` 的個人作品不受限） |
-| E-INT-30 | 兩頁的提問句開頭或結尾措辭相同（五頁要不同句型），或是 AD 的示範句（只警告） | 提問句由她本人寫、每句 ≤30 字；換一個句型 |
+| E-INT-30 | 兩頁的提問句開頭或結尾措辭相同（五頁要不同句型），或是 AD 的舊示範句（只警告） | 提問句用定稿（AD 105）、每句 ≤30 字；換一個句型 |
 | E-INT-31 | 作品的 `tools` 有工具沒有對應到任何「我做的部分」的動作（只警告） | 在 `myPart[].tools` 指定，或不理會（首頁工具區不會列這件作品） |
+| E-INT-32 | 地層升遷分段：同一層的角色有的寫了 `segment`（段首標的角色）、有的沒寫，或兩段的期間重疊（D-A55） | 同一層每一筆角色都寫 `segment`；改 `roles.yaml` 的起訖月份，讓兩段不重疊 |
 | E-VENN-01 | 文氏圖：沒有共同作品的兩個視角畫成重疊（或離得不到 4px），或有共同作品卻沒有重疊 | 預覽版自動不畫文氏圖；確認 `lenses` 沒寫錯，否則 `site.config.ts` 的 `venn: 'off'` |
 | E-VENN-02 | 文氏圖：某件作品在圖上沒有對應的區域，或它的數字落在別的視角裡 | 同上 |
 | E-VENN-03 | 文氏圖：圓面積和件數不成比例 | 同上 |
 | E-VENN-04 | 文氏圖：某個區域太小，放不下數字（仍會畫，只警告；正式版擋下） | 同上；build log 的 `[venn]` 列出各區件數與面積誤差 |
 | E-VENN-05 | build 後檢查：文氏圖不是 `aria-hidden`、或裡面有連結／tabindex／role（任何模式） | 文氏圖不可點，篩選只靠按鈕 |
 | E-STRATA-01 | build 後檢查：地層的尺規不是 0–59 的 range、預設讀數／游標對不上、地表線不是階梯、讀數裡有連結（任何模式） | 看 `src/components/Strata.astro` 與 `src/lib/strata.ts` |
+| E-STRATA-02 | build 後檢查：地層分段（`data-segments`）的色帶數、手機清單的段數、迷你時間條的段數對不上，或同一列的兩段色帶重疊（任何模式） | 看 `src/components/Strata.astro` 與 `src/lib/strata.ts` |
 | E-FIG2-01 | build 後檢查：圖 2 有垂直連接線，或沒有標準誤（`study.yaml` 沒有 `se`）卻畫了信賴區間（任何模式） | 圖 2 不畫垂直連接線；信賴區間只在有 `se` 時畫 |
 | E-CSS-01 | build 後檢查：CSS 有 `@keyframes` 或 `animation`（任何模式；N18） | 除 spec §11 的 transition 之外不得有動態 |
 | E-JS-01 | build 後檢查：某一頁瀏覽器端 JS 超過 8 KB gzip（任何模式；spec 12） | 看 `src/scripts/` |
@@ -101,7 +103,7 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 
 ## 字型
 
-- 西文（Source Serif 4、Source Sans 3）：Latin 子集 woff2 在 `src/fonts/`，`@font-face` 與備用字型的度量在 `src/styles/fonts.css`（兩者都由 `npm run fonts:latin` 產生，出處與雜湊在 `fonts-src/sources.json`）。
+- 西文（Source Serif 4、Libre Franklin；無襯線西文 2026-10-19 由 Source Sans 3 換成 Libre Franklin，字體樣張量測，委託人 Mac／iPhone）：Latin 子集 woff2 在 `src/fonts/`，`@font-face` 與備用字型的度量在 `src/styles/fonts.css`（兩者都由 `npm run fonts:latin` 產生，出處與雜湊在 `fonts-src/sources.json`）。
 - 中文標題字（源流明體 2 TW B）：把完整的 `GenRyuMin2TW-B.otf`（SIL OFL 1.1）放到 `fonts-src/`，`npm run build` 會依 dist 裡實際用到的字子集化成一檔（`dist/fonts/`）。沒有這個檔時 build 會警告，標題暫時用系統明體（和 `fonts.cjkSubset: false` 同一條退路）。
 - `scripts/font-report.ts` 在 build 最後印出每個檔的大小、四種頁面的合計與預算，缺 OFL 授權檔（`fonts-src/licenses/`）也會警告。
 
@@ -109,7 +111,7 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 
 工具區的主從式增強（toolkit.ts）、og 圖（`npm run og`）、View Transitions 與 Speculation Rules、加拿大時間條（等起訖日期）、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
 
-已做（字型，2026-10-16）：源流明體 2 TW B 在 build 時依實際用字子集化（`integrations/cjk-subset.ts`），Source Serif 4、Source Sans 3 的 Latin 子集（`npm run fonts:latin`）。
+已做（字型，2026-10-16）：源流明體 2 TW B 在 build 時依實際用字子集化（`integrations/cjk-subset.ts`），Source Serif 4、Source Sans 3 的 Latin 子集（`npm run fonts:latin`）。2026-10-19：無襯線西文換成 Libre Franklin 400–600（Google Fonts 的 latin 切片，授權 `fonts-src/licenses/OFL-LibreFranklin.txt`）；它沒有 tnum（見 `tests/fonts-sources.test.ts` 的已知缺口），Windows 還沒量，G3 實機確認。
 
 已做（資料圖與故事線，2026-10-16）：三圓文氏圖（`src/lib/venn.ts`、`Venn.astro`）、經歷桌面地層圖（`src/lib/strata.ts`、`Strata.astro`、`src/scripts/strata.ts`）、大巨蛋圖 2 時期效果（`src/lib/effects.ts`、`PeriodEffects.astro`）、案例頁的新順序與提問句、卡片資料列 3 行、「同時期」（`src/lib/overlap.ts`）、工具區方法索引。
 

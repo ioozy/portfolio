@@ -42,7 +42,7 @@ export interface IntegrityInput {
   today: string;
 }
 
-/** 佔位：「待補」，或標著〔未查證〕的文字（PM 決定：KPMG 的位置先用保守寫法「協助」並標未查證，查證後拿掉標記） */
+/** 佔位：「待補」，或標著〔未查證〕的文字（內容欄位裡手寫的未查證標記，正式版擋下；KPMG 的「協助」已確認、標記已拿掉，這條規則留著給之後的事實問題用） */
 const PLACEHOLDER = /待補|TODO|TBD|\*|〔未查證〕/;
 import { AUTHOR, CAUSAL, TRADE_TERM, hyphenIssues, FIRST_PERSON_ZH, FIRST_PERSON_EN, AD_DEMO_ASKS, normalizeAsk } from './integrity-patterns.ts';
 import { suspectCaps } from './proper-nouns.ts';
@@ -171,6 +171,16 @@ export function collectIssues(input: IntegrityInput): Issue[] {
   for (const st of strata) {
     for (const r of roles.filter((x) => x.data.stratum?.id === st.id))
       if (r.data.type !== st.data.type) out.push({ code: 'E-INT-19', severity: 'strict', where: `src/data/strata.yaml: ${st.id}.type`, message: `地層是 ${st.data.type}，經歷 ${r.id} 是 ${r.data.type}` });
+    // 升遷分段（D-A55）：同一層只要有一段寫了 segment（段首標的角色），每一段都要寫；段與段不能重疊（畫成同一列的兩段，重疊會畫成一團）
+    const segs = roles.filter((x) => x.data.stratum?.id === st.id).sort((a, b) => a.data.period.start.localeCompare(b.data.period.start));
+    if (segs.some((r) => r.data.segment)) {
+      for (const r of segs) if (!r.data.segment) out.push({ code: 'E-INT-32', severity: 'strict', where: `src/data/roles.yaml: ${r.id}.segment`, message: `地層 ${st.id} 已分段（同一層的其他角色有 segment），這一段也要寫 segment（段首標的角色，D-A55）` });
+      for (let i = 1; i < segs.length; i++) {
+        const before = segs[i - 1];
+        if (before.data.period.end === 'present' || before.data.period.end >= segs[i].data.period.start)
+          out.push({ code: 'E-INT-32', severity: 'strict', where: `src/data/roles.yaml: ${segs[i].id}.period`, message: `地層 ${st.id} 的兩段重疊：${before.id}（到 ${before.data.period.end}）與 ${segs[i].id}（從 ${segs[i].data.period.start}）；同一列的分段不能重疊（D-A55）` });
+      }
+    }
     const lw = st.data.link && works.find((w) => w.id === st.data.link!.id);
     if (lw && lw.data.context !== st.data.type) out.push({ code: 'E-INT-19', severity: 'strict', where: `src/data/strata.yaml: ${st.id}.type`, message: `地層是 ${st.data.type}，連到的作品 ${lw.id} 是 ${lw.data.context}` });
   }
@@ -253,10 +263,10 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     }
     if (ask && !PLACEHOLDER.test(ask)) asks.push({ id: w.id, ask });
   }
-  // N-7：五頁的提問句用不同的句型（開頭、結尾的措辭不重複）；AD 的示範句不進內容（提問句由她本人寫，N-10）。都只警告
+  // N-7：五頁的提問句用不同的句型（開頭、結尾的措辭不重複）；AD 的舊示範句已由 105 定稿取代，不再使用（提問句改由團隊代寫定稿，委託人 2026-10-16 授權）。都只警告
   for (const a of asks) {
     if (AD_DEMO_ASKS.some((d) => normalizeAsk(a.ask) === normalizeAsk(d)))
-      out.push({ code: 'E-INT-30', severity: 'warn', where: `src/content/work/${a.id}.md: ask`, message: `這是 AD 的示範句，不是她本人寫的（N-7）：「${a.ask}」；確認是她自己的話再保留` });
+      out.push({ code: 'E-INT-30', severity: 'warn', where: `src/content/work/${a.id}.md: ask`, message: `這是 AD 的舊示範句（已由 105 的定稿取代，N-7）：「${a.ask}」；請改用定稿` });
   }
   for (let i = 0; i < asks.length; i++) for (let j = i + 1; j < asks.length; j++) {
     const a = normalizeAsk(asks[i].ask), b = normalizeAsk(asks[j].ask);

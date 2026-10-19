@@ -211,7 +211,7 @@ const toolLink = (id: string) => (g.usesByTool.get(id)?.length ? `${localePath(l
   .ask:last-child { margin-bottom: 0; }
   .situation-text { font-size: var(--fs-lede); line-height: var(--lh-lede); letter-spacing: var(--ls-lede); } /* 情境句：--fs-lede、--lh-lede（AD 96） */
   /* 「我做的部分」編號（AD 60 第 3 點）：編號靠欄左緣，文字從 --list-indent 起（欄寬是 tokens.css 唯一來源，limits 測試讀同一個值）；
-     編號 Source Sans 3 600、ink-2、無句點；用 counter 畫而不用 ::marker（::marker 沒有備用字，數字會畫成 Times 粗體）。
+     編號 Libre Franklin 600、ink-2、無句點；用 counter 畫而不用 ::marker（::marker 沒有備用字，數字會畫成 Times 粗體）。
      list-style: none 會讓 Safari 拿掉清單語意，所以 <ol> 明寫 role="list" */
   ol.body { list-style: none; padding: 0; counter-reset: n; }
   ol.body li { display: grid; grid-template-columns: var(--list-indent) 1fr; align-items: baseline; }

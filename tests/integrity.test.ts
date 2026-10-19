@@ -162,7 +162,7 @@ test('E-INT-29：團隊作品的提問句與方法段不用「我」／I；個�
   assert.equal(codes(run([dome('我說明問題。', '團隊比較。')]), 'E-INT-29').length, 0);
 });
 
-test('E-INT-30：兩頁提問句的開頭或結尾措辭相同 → 警告；AD 的示範句 → 警告（提問句由她本人寫）', () => {
+test('E-INT-30：兩頁提問句的開頭或結尾措辭相同 → 警告；AD 的舊示範句 → 警告（已由 105 定稿取代）；定稿不被擋', () => {
   const page = (id: string, q: string) => work(id, { team: { size: 5, note: bi('團隊') }, case: { template: 'research', figures: [], myPart: [], question: bi(q), approach: bi('方法'), decisions: [bi('決策')], findings: [bi('發現')], limitation: bi('限'), next: bi('下') } });
   const same = codes(run([page('a', '大巨蛋周邊的成交價各差多少？'), page('b', '嘉義的土地使用各差多少？')]), 'E-INT-30');
   assert.equal(same.length, 1, '結尾「各差多少」重複');
@@ -173,7 +173,10 @@ test('E-INT-30：兩頁提問句的開頭或結尾措辭相同 → 警告；AD �
   assert.equal(codes(run([page('a', '大巨蛋周邊的成交價，各差多少？'), page('b', '這場活動留下了什麼？')]), 'E-INT-30').length, 0);
   const demo = codes(run([page('a', '大巨蛋周邊的成交價，在計畫、停工、復工三段期間各差多少？')]), 'E-INT-30');
   assert.equal(demo.length, 1);
-  assert.match(demo[0].message, /AD 的示範句/);
+  assert.match(demo[0].message, /舊示範句/);
+  // 105 的定稿（委託人 2026-10-16 授權團隊代寫）：五頁的提問句放在一起，E-INT-30 一條都不報
+  const finals = ['大巨蛋周邊的停工期成交價，和復工至營運期差多少？', '雨山祭活動組招商時，攤商與店家要看到什麼？', '104 該對還不用找工作的高中生說什麼？', '臺灣節的兩檔展覽，寫給誰看？'];
+  assert.deepEqual(codes(run(finals.map((q, i) => page(`p${i}`, q))), 'E-INT-30'), []);
   // 待補：不比
   assert.equal(codes(run([page('a', '待補：問題'), page('b', '待補：問題')]), 'E-INT-30').length, 0);
 });
@@ -243,6 +246,31 @@ test('E-INT-24：英文標題中段的大寫詞（不在專有名詞清單）→
   assert.equal(warn.length, 1);
   assert.equal(warn[0].severity, 'warn');
   assert.equal(codes(run([work('w', { title: bi('標題', 'The Taipei Dome and nearby housing prices') })]), 'E-INT-24').length, 0);
+});
+
+/* ───────── E-INT-32：地層升遷分段（D-A55） ───────── */
+test('E-INT-32：同一層的角色有的寫了 segment、有的沒寫，或兩段期間重疊 → strict；兩段都寫、不重疊、只有一段、完全沒寫都放行', () => {
+  const role = (id: string, start: string, end: string, segment?: string) =>
+    ({ id, data: { org: bi('o'), title: bi('t'), type: 'extracurricular', period: { start, end, verified: true }, stratum: { id: 'yushan' }, ...(segment ? { segment: bi(segment) } : {}) } });
+  const strata = [{ id: 'yushan', data: { order: 1, label: bi('雨山祭'), type: 'extracurricular', highlight: false } }];
+  const run32 = (roles: ReturnType<typeof role>[]) => codes(run([], { roles, strata }), 'E-INT-32');
+  // 放行
+  assert.equal(run32([role('a', '2023-02', '2023-09', '組員'), role('b', '2024-06', '2025-06', '組長')]).length, 0, '雨山祭的真實寫法');
+  assert.equal(run32([role('a', '2023-02', '2023-09', '組員'), role('b', '2023-10', '2025-06', '組長')]).length, 0, '緊接著（沒有空白期）也可以');
+  assert.equal(run32([role('a', '2023-02', '2023-09'), role('b', '2024-06', '2025-06')]).length, 0, '沒有分段（都沒寫 segment）：不檢查');
+  assert.equal(run32([role('a', '2023-02', '2023-09', '組員')]).length, 0, '只有一段');
+  // 擋下
+  const missing = run32([role('a', '2023-02', '2023-09', '組員'), role('b', '2024-06', '2025-06')]);
+  assert.equal(missing.length, 1);
+  assert.match(missing[0].where, /roles\.yaml: b\.segment/);
+  assert.equal(missing[0].severity, 'strict');
+  const overlap = run32([role('a', '2023-02', '2024-06', '組員'), role('b', '2024-06', '2025-06', '組長')]);
+  assert.equal(overlap.length, 1, '2024-06 同時是兩段的月份');
+  assert.match(overlap[0].message, /重疊/);
+  assert.equal(run32([role('a', '2023-02', 'present', '組員'), role('b', '2024-06', '2025-06', '組長')]).length, 1, '前一段到現在，後一段不可能再開始');
+  // 預覽版只警告、正式版擋下
+  assert.doesNotThrow(() => assertIntegrity(missing, false));
+  assert.throws(() => assertIntegrity(missing, true), /E-INT-32/);
 });
 
 /* ───────── E-INT-19：類型一致 ───────── */

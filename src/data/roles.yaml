@@ -1,12 +1,29 @@
 # 經歷（地層與 Now 列的資料來源）。
-# 只放期間有依據的角色；雨山祭、104、校內社團的角色等委託人提供起訖月份後再加（docs/pending.md）。
+# 只放期間有依據的角色；104、校內社團的角色等委託人提供起訖月份後再加（docs/pending.md）。
 # title 要和 LinkedIn、履歷逐字一致（A13），目前是規格裡的寫法，待委託人確認。
+# 升遷分段（D-A55）：同一層（stratum）有兩個以上的角色時，各寫一筆，並各寫 segment（段首標的角色短名）；
+#   地層把它們畫成同一列的兩段，兩段之間的空白期不畫。同一層只要有一段寫了 segment，每一段都要寫，而且段與段不能重疊（integrity E-INT-32）。
 - id: kpmg
   org: { zh: KPMG, en: KPMG }
   title: { zh: 不動產顧問兼職實習 }
   type: internship
   period: { start: 2025-07, end: 2026-06, verified: true } # CLAUDE.md、spec §1
   stratum: kpmg
+# 雨山祭（委託人 2026-10-16）：第一屆活動組員 2023.02–2023.09；第二屆活動組長 2024.06–2025.06。兩屆之間的 2023.10–2024.05 不畫。
+- id: yushan-member
+  org: { zh: 雨山祭 }
+  title: { zh: 活動組員 } # LinkedIn 的寫法待委託人確認（A13）
+  segment: { zh: 組員, en: Member } # 英文暫用，待委託人確認（c-11）
+  type: extracurricular
+  period: { start: 2023-02, end: 2023-09, verified: true } # 委託人 2026-10-16：第一屆
+  stratum: yushan
+- id: yushan-lead
+  org: { zh: 雨山祭 }
+  title: { zh: 活動組長 } # LinkedIn 的寫法待委託人確認（A13）
+  segment: { zh: 組長, en: Lead } # 英文暫用，待委託人確認（c-11）
+  type: extracurricular
+  period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆；和另一位組長共同擔任活動組 PM 與企劃
+  stratum: yushan
 - id: dome-research
   org: { zh: 待補：研究單位 }
   title: { zh: 共同作者 } # D-C01

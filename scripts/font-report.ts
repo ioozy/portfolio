@@ -24,7 +24,7 @@ interface FontLike {
 const arg = process.argv[2];
 const dirs = arg ? [arg] : ['src/fonts', 'dist/fonts'];
 const NEEDED = [
-  'src/fonts：npm run fonts:latin 的輸出（Source Serif 4 中文頁／英文頁／真斜體，Source Sans 3，Latin 子集 woff2）',
+  'src/fonts：npm run fonts:latin 的輸出（Source Serif 4 中文頁／英文頁／真斜體，Libre Franklin，Latin 子集 woff2）',
   'fonts-src/GenRyuMin2TW-B.otf：源流明體 2 TW B 完整字型檔（SIL OFL 1.1），build 時依實際用字子集化成 dist/fonts 的一檔',
 ];
 const found = dirs.filter((d) => existsSync(d));
@@ -58,7 +58,7 @@ if (!files.some((f) => /genryu|ryumin/i.test(f.file))) console.log('[font-report
 // OFL 授權檔（CLAUDE.md／任務要求：授權檔和字型一起放進 repo）。缺檔只警告
 const LICENSES = [
   ['OFL-SourceSerif4.txt', /source[-_ ]?serif/i],
-  ['OFL-SourceSans3.txt', /source[-_ ]?sans/i],
+  ['OFL-LibreFranklin.txt', /libre[-_ ]?franklin/i],
   ['OFL-GenRyuMin2.txt', /genryu|ryumin/i],
 ] as const;
 const licenseProblems = LICENSES.filter(([lic, re]) => files.some((f) => re.test(f.file)) && !existsSync(join('fonts-src/licenses', lic))).map(([lic]) => ({

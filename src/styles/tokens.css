@@ -16,8 +16,8 @@
  *   新增：中文頁西文字面、點圖與圖寬、清單縮排、觸控與焦點、色點與圖樣尺寸、文氏圖不透明度、底線粗細。
  *   刪除（全站沒有用到）：--sp-1 … --sp-10、--lh-num、--ls-num、--ls-ui。
  *   G2 實作時再刪（這個階段沒有使用者，對應的模組做的時候再從 40-AD-G2 的值加回）：--people-wash、--story-wash（文氏圖用實色加 --wash 不透明度，不用這兩個）、
- *   --dur-morph（首頁卡片到案例圖的形變）、--dot-gap（只有 dome.ts 的錯開間距用到）。
- *   已加回（資料圖：文氏圖、地層、圖 2）：--wash、--wash-on、--wash-off、--dur-fuse、--stroke-obj、--stroke-key（值照 40-AD-G2）。
+ *   --dot-gap（只有 dome.ts 的錯開間距用到）。
+ *   已加回（資料圖：文氏圖、地層、圖 2）：--wash、--wash-on、--wash-off、--dur-fuse、--dur-morph（版畫形變）、--stroke-obj、--stroke-key（值照 40-AD-G2）。
  *   新增（故事線 N-7、地層版面）：--fs-question、--lh-question、--strata-top、--strata-label。
  */
 
@@ -54,6 +54,7 @@
   /* ── 動態（spec 2.7 的值；spec §11 的表以外不得有 transition） ── */
   --dur-micro: 120ms;  /* 〔功能〕連結底線變粗：在 0.1 秒（讀起來是即時回饋的界線）附近，又長到看得見變化 */
   --dur-state: 200ms;  /* 〔功能〕卡片淡化、點圖換色：要看得出「哪幾張、哪幾點變了」，比即時回饋長一級，仍在 1 秒以內 */
+  --dur-morph: 320ms;  /* 〔功能〕只給大巨蛋版畫 → 案例圖 1 的形變（spec 2.7、§11）：比卡片淡化長一級，位置與尺寸的變化要看得出「是同一張圖」，又短於 --dur-fuse，不拖慢換頁 */
   --dur-fuse:  600ms;  /* 〔功能〕文氏圖深淺：共識 P4「切換時融合約 600ms」；全站最慢，只給集合運算這一個狀態（spec 2.7、§11） */
   --ease-out: cubic-bezier(.2, .7, .2, 1);  /* 〔功能〕起步快：點擊後第一幀就有變化（P-11）；全站唯一一條 */
 
@@ -61,9 +62,9 @@
   --font-zh-display: "GenRyuMin2 TW", "GenRyuMin2 TW fallback", "Source Han Serif TC", "Noto Serif CJK TC", "Noto Serif TC", "Songti TC", "PMingLiU", serif; /* 〔功能〕源流明體 B；"GenRyuMin2 TW fallback"＝本機明體套上源流明體的上下度量（build 時由 integrations/cjk-subset.ts 產生），字型載入前後的行內位置不跳；退路依序是同底本的思源宋體（兩種字族名）、Google Fonts 的 Noto Serif TC、macOS 宋體-繁、Windows 新細明體（Q-13） */
   --font-zh-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif; /* 〔功能〕內文用系統字、不下載（共識 P5、P4 效能）：Apple、Windows、本機裝的思源黑體；Android 落到最後的 sans-serif */
   --font-latin-serif: var(--font-latin-serif-zh);  /* 〔功能〕中文頁所有西文都用中文頁字面（Q-07 附第 4 點）：元件直接用 --font-latin-serif（署名英文、封面數字、email、「No.」）時也一樣；不然中文頁會多載一份英文頁的 Serif（33 KB），而且這些元件裡的標點也不會落到中文字型。英文頁在下面覆寫成完整字面 */
-  --font-latin-sans:  var(--font-latin-sans-zh);   /* 〔功能〕同上：中文頁的 Source Sans 3 只有中文頁字面一份（AD 2.8：不增加字型預算） */
+  --font-latin-sans:  var(--font-latin-sans-zh);   /* 〔功能〕同上：中文頁的 Libre Franklin 只有中文頁字面一份（AD 2.8：不增加字型預算） */
   --font-latin-serif-zh: "Source Serif 4 ZH", "Source Serif 4 ZH fallback"; /* 〔功能〕中文頁字面：unicode-range 排除 U+2014、U+2026、U+00B7、U+2018–201D，這些標點改用中文字型，維持全形置中（AD 2.6 第 1 點；字族名由 CDev 定） */
-  --font-latin-sans-zh:  "Source Sans 3 ZH", "Source Sans 3 ZH fallback";  /* 〔功能〕同上 */
+  --font-latin-sans-zh:  "Libre Franklin ZH", "Libre Franklin ZH fallback";  /* 〔功能〕中文頁字面（同上）。無襯線西文由 Source Sans 3 換成 Libre Franklin（400–600）。出處：字體樣張量測，委託人 Mac／iPhone，2026-10-19；M1 大小差 Source Sans 3 為 8.2%／9.4%（門檻 5.5%）不通過，Libre Franklin 3.3%／1.9% 通過；規則「A 不通過、B 通過就改用 B」。Windows 沒有量到，G3 實機確認；Google Fonts 版沒有 tnum，數字是比例等高 */
   --font-display: var(--font-latin-serif-zh), var(--font-zh-display);  /* 〔功能〕西文在前、中文在後（AD 2.6 第 1 點） */
   --font-ui:      var(--font-latin-sans-zh), var(--font-zh-sans);      /* 〔功能〕同上；標籤、表格、圖表、UI */
   --font-body:    var(--font-latin-sans-zh), var(--font-zh-sans);      /* 〔功能〕中文頁內文的西文與數字（Q-07） */
@@ -132,7 +133,7 @@
 
   /* ── 記號與觸控 ── */
   --target: 44px;  /* 〔無障礙〕觸控目標 ≥44 × 44（U6、WCAG 2.5.5） */
-  --key-d: 8px;    /* 〔功能〕控制項的色點（篩選按鈕、點圖期別、卡片視角）：比資料點（6px）大，讀成記號不是資料；約等於 15px Source Sans 3 的 x 高（0.486 × 15 ≈ 7.3） */
+  --key-d: 8px;    /* 〔功能〕控制項的色點（篩選按鈕、點圖期別、卡片視角）：比資料點（6px）大，讀成記號不是資料；約等於 15px Libre Franklin 的 x 高（0.530 × 15 ≈ 8.0） */
   --swatch: 12px;  /* 〔功能〕類型圖樣方塊：4px 線距放得下 3 條線（AD 5.6、Q-05） */
 
   /* ── 點圖（spec 8.2；Q-08、Q-09、R-04）：src/lib/dome.ts 由 tests/tokens-sync.test.ts 核對和這裡一致 ── */
@@ -184,7 +185,7 @@
 /* 英文頁（AD 2.4、2.5 的英文欄；R-08 逐行補出處） */
 :root:lang(en) {
   --font-latin-serif: "Source Serif 4", "Source Serif 4 fallback";  /* 〔功能〕源流明體的底本思源宋體，西文取自 Source Serif：明體行內的西文和中文同源（AD 2.1）；英文頁用完整字面（不排除標點） */
-  --font-latin-sans:  "Source Sans 3", "Source Sans 3 fallback";   /* 〔功能〕Source Serif 的配套無襯線（Adobe 把 Source Serif 設計成 Source Sans 的配對）；資訊層一套西文，跨平台一致（R-02）；英文頁用完整字面 */
+  --font-latin-sans:  "Libre Franklin", "Libre Franklin fallback";   /* 〔功能〕出處：字體樣張量測，委託人 Mac／iPhone，2026-10-19；M1 大小差 Source Sans 3 為 8.2%／9.4%（門檻 5.5%）不通過，Libre Franklin 3.3%／1.9% 通過；規則「A 不通過、B 通過就改用 B」；資訊層一套西文，跨平台一致（R-02）；英文頁用完整字面 */
   --font-display: var(--font-latin-serif), var(--font-zh-display);  /* 〔功能〕英文頁用完整字面（不排除標點）；中文名字仍用明體 */
   --font-ui:      var(--font-latin-sans), var(--font-zh-sans);      /* 〔功能〕同上 */
   --font-body:    var(--font-latin-serif), var(--font-zh-sans);     /* 〔功能〕英文內文用 Source Serif 4 的 Text 光學尺寸（AD 2.1） */
@@ -210,7 +211,7 @@
   --ls-epigraph: 0;/* 〔功能〕同上 */
   --ls-lede: 0;    /* 〔功能〕同上 */
   --ls-body: 0;    /* 〔功能〕同上 */
-  --ls-small: 0;   /* 〔功能〕Source Sans 3 用字型內建字距 */
+  --ls-small: 0;   /* 〔功能〕Libre Franklin 用字型內建字距 */
   --ls-label: 0;   /* 〔功能〕同上 */
 }
 
@@ -221,5 +222,5 @@
 
 /* spec 2.7：減少動態時全部 0ms */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-micro: 0ms; --dur-state: 0ms; --dur-fuse: 0ms; }  /* 〔無障礙〕U4：動態改成瞬間切換，資訊不減少 */
+  :root { --dur-micro: 0ms; --dur-state: 0ms; --dur-morph: 0ms; --dur-fuse: 0ms; }  /* 〔無障礙〕U4：動態改成瞬間切換，資訊不減少 */
 }

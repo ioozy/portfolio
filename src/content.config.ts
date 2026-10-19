@@ -150,6 +150,7 @@ const roles = defineCollection({
     // 4 個顯示類型，另外保留 education、exchange 兩個不顯示的值給 Now 列（spec 9.2）
     type: z.enum(['internship', 'research', 'coursework', 'extracurricular', 'education', 'exchange']),
     term: bi({ zh: 8, en: 20 }).optional(), // 交換的學期寫法，例：2027 春（spec 6.2）
+    segment: bi(L.segment).optional(), //     地層同一層分段時，段首標的角色短名（升遷：雨山祭 組員 → 組長；D-A55）。同一層只要有一段寫了，每一段都要寫（integrity E-INT-32）
     period: Period,
     stratum: reference('strata').optional(),
     location: Place.optional(),

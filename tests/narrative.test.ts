@@ -76,15 +76,32 @@ test('N-7：提問句的 token 與位置：--fs-question＝--fs-epigraph、--lh-
   assert.doesNotMatch(css, /\.ask \{[^}]*font-family/);
 });
 
-test('N-7：提問句由委託人本人寫：內容檔一律「待補」，沒有任何一頁有 AD 的示範句或自己發明的問句', () => {
+test('N-7：提問句是 PM 定稿（AD 105，委託人 2026-10-16 授權團隊代寫）：五頁照定稿放進內容檔；KPMG 是陳述句；不是 AD 的舊示範句；中英都放', () => {
+  const FINAL: Record<string, { zh: RegExp; en: RegExp }> = {
+    'taipei-dome.md': { zh: /^大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。$/, en: /^How did construction-halt prices near the Taipei Dome compare with post-restart levels\? After controlling for property characteristics, construction-halt prices ran about 10% lower, and planning-period prices did too\.$/ },
+    'kpmg-advisory.md': { zh: /^兼職實習期間，跟著正職同事協助三類工作。$/, en: /^As a part-time intern, I assisted full-time colleagues with three types of work\.$/ },
+    'yushan-2025.md': { zh: /^雨山祭活動組招商時，攤商與店家要看到什麼？$/, en: /^When the events team recruited vendors, what did stalls and shops need to see\?$/ },
+    'teen-audience-104.md': { zh: /^104 該對還不用找工作的高中生說什麼？$/, en: /^What should 104 Job Bank say to high school students not yet job hunting\?$/ },
+    'curating-taiwan-canada.md': { zh: /^臺灣節的兩檔展覽，寫給誰看？$/, en: /^Who were the two TAIWANfest exhibitions written for\?$/ },
+  };
   for (const f of readdirSync('src/content/work').filter((x) => x.endsWith('.md'))) {
     const text = read(join('src/content/work', f));
-    const m = text.match(/^\s+(question|situation):\s*\{\s*zh:\s*(.*?)\s*\}\s*(#.*)?$/m);
     if (!/^case:/m.test(text)) continue; // Index 的作品沒有案例頁，沒有提問句
-    assert.ok(m, `${f} 有 question 或 situation`);
-    assert.match(m![2], /^待補/, `${f} 的 ${m![1]} 要留「待補」（提問句由她本人寫）`);
-    assert.doesNotMatch(text, /大巨蛋周邊的成交價，在計畫、停工、復工三段期間各差多少/, `${f}：AD 的示範句不進內容`);
+    const m = text.match(/^\s+(question|situation):\s*\{\s*zh:\s*(.*?),\s*en:\s*"?(.*?)"?\s*\}\s*(#.*)?$/m);
+    assert.ok(m, `${f} 有 question 或 situation（中英都放）`);
+    assert.match(m![2], FINAL[f].zh, `${f} 的中文要照定稿`);
+    assert.match(m![3], FINAL[f].en, `${f} 的英文要照定稿`);
+    assert.doesNotMatch(text, /大巨蛋周邊的成交價，在計畫、停工、復工三段期間各差多少/, `${f}：AD 的舊示範句已由定稿取代`);
   }
+  // KPMG 是陳述句（沒有「？」）：不排明體提問句；其餘四頁的第一句是問句
+  assert.doesNotMatch(read('src/content/work/kpmg-advisory.md').match(/situation: \{ zh: ([^,]*)/)![1], /？/);
+});
+
+test('主張句是 PM 定稿（AD 105）：中「用交易資料｜做不動產分析」、英 “I analyze real estate｜from sales records.”（英文行尾沒有逗號，「｜」只當斷行）', () => {
+  const p = read('src/data/profile.yaml');
+  assert.match(p, /claim: \{ zh: 用交易資料｜做不動產分析, en: I analyze real estate｜from sales records\. \}/);
+  const en = p.match(/en: (I analyze[^}]*?) \}/)![1];
+  assert.doesNotMatch(en.split('｜')[0], /[,，]\s*$/, '英文第一行行尾沒有逗號');
 });
 
 test('N-1：規格列的角色是完整 role；大巨蛋的 role 寫出三個動作，動作和「我做的部分」同詞', () => {
@@ -167,10 +184,11 @@ test('主線只給編輯用、不印出：主線的句子不在 src/ 的任何�
   assert.ok(read('docs/maintenance.md').includes(MAIN), 'docs/maintenance.md 要有主線（編輯用）');
 });
 
-test('KPMG 的位置用保守寫法「協助」並標〔未查證〕（PM 決定）：角色與 H1 都是；標記讓正式版擋下', () => {
+test('KPMG 的位置是「協助」（委託人 2026-10-16 確認：協助的實習生，跟正職同事學習）：角色與 H1 都是，已拿掉〔未查證〕；手寫〔未查證〕標記讓正式版擋下的規則仍在', () => {
   const k = read('src/content/work/kpmg-advisory.md');
-  assert.match(k, /^role: \{ zh: 協助[^}]*〔未查證〕 \}/m);
-  assert.match(k, /^headline: \{ zh: 協助[^}]*〔未查證〕 \}/m);
+  assert.match(k, /^role: \{ zh: 協助[^}]*\}/m);
+  assert.match(k, /^headline: \{ zh: 協助[^}]*\}/m);
+  assert.doesNotMatch(k.replace(/#.*$/gm, ''), /〔未查證〕/, '角色與 H1 都不再標〔未查證〕（註解裡的說明不算）');
   assert.doesNotMatch(k, /^role: \{ zh: [^}]*負責/m);
   assert.match(read('src/lib/integrity.ts'), /const PLACEHOLDER = \/待補\|TODO\|TBD\|\\\*\|〔未查證〕\//);
 });

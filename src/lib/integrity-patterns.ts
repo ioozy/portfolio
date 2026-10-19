@@ -70,7 +70,10 @@ export function hyphenIssues(text: string): string[] {
 export const FIRST_PERSON_ZH = /我/;
 export const FIRST_PERSON_EN = /\b(?:I|I'm|I've|I'd|I'll|my|me|mine|myself)\b/;
 
-/** AD 在故事線文件裡寫的示範句：不進內容（N-7；提問句由委託人本人寫）。比對前去掉標點與空白 */
+/**
+ * AD 在故事線文件（90）裡舉的舊示範句：已由 105 的定稿取代，不再使用（E-INT-30，只警告）。
+ * 提問句原本規定「由委託人本人寫」；委託人 2026-10-16 授權團隊代寫，PM 在 2026-10-19 定稿（AD 105），所以定稿不算示範句、不被擋。比對前去掉標點與空白
+ */
 export const AD_DEMO_ASKS = ['大巨蛋周邊的成交價，在計畫、停工、復工三段期間各差多少？'];
 
 /** 提問句比對用：去掉問號、標點與空白（全形／半形統一） */

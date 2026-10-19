@@ -2,14 +2,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildStrata, windowOf, indexIn, segmentOf, runsOf, readoutLine, stateAt, addMonths, WINDOW_MONTHS, type ReadoutTexts } from '../src/lib/strata.ts';
+import { buildStrata, windowOf, indexIn, segmentOf, runsOf, readoutLine, stateAt, addMonths, segLabelFits, SEG_LABEL, WINDOW_MONTHS, type ReadoutTexts } from '../src/lib/strata.ts';
 
 type Strat = Parameters<typeof buildStrata>[0][number];
 type Role = Parameters<typeof buildStrata>[1][number];
 const strat = (id: string, order: number, over: Record<string, unknown> = {}) =>
   ({ id, data: { order, label: { zh: id }, type: 'internship', highlight: false, ...over } }) as unknown as Strat;
-const role = (id: string, stratum: string, start: string, end: string, verified = true) =>
-  ({ id, data: { period: { start, end, verified }, stratum: { id: stratum } } }) as unknown as Role;
+const role = (id: string, stratum: string, start: string, end: string, verified = true, segment?: { zh: string; en?: string }) =>
+  ({ id, data: { period: { start, end, verified }, stratum: { id: stratum }, ...(segment ? { segment } : {}) } }) as unknown as Role;
 
 const layers = [strat('acsea', 1, { link: { id: 'canada' } }), strat('kpmg', 2, { highlight: true, link: { id: 'kpmg-advisory' } }), strat('dome', 3, { type: 'research', highlight: true, link: { id: 'taipei-dome' } }), strat('campus', 4)];
 const roles = [
@@ -153,4 +153,61 @@ test('手機維持清單（<768 不顯示 SVG 與尺規），並有迷你時間�
   assert.match(comp, /<svg class="mini" height="8"/);
   assert.match(comp, /class="mini-now"/);
   assert.match(style, /\.mini-now \{[^}]*stroke-width:\s*var\(--rule\)/);
+});
+
+/* ───────── 升遷分段（D-A55）：同一層兩段，段首標角色，兩段之間的空白期不畫 ───────── */
+const promo = [role('m', 'campus', '2023-02', '2023-09', true, { zh: '組員', en: 'Member' }), role('l', 'campus', '2024-06', '2025-06', true, { zh: '組長', en: 'Lead' })];
+
+test('升遷分段：同一層的兩個角色是同一層的兩段（依開始月份排序），各帶段首角色；沒有 segment 的角色不帶 role', () => {
+  const m = buildStrata(layers, [...promo, ...roles], '2026-10');
+  const campus = m.layers.find((l) => l.id === 'campus')!;
+  assert.deepEqual(campus.spans, [
+    { start: '2023-02', end: '2023-09', verified: true, role: { zh: '組員', en: 'Member' } },
+    { start: '2024-06', end: '2025-06', verified: true, role: { zh: '組長', en: 'Lead' } },
+  ]);
+  assert.equal(m.layers.find((l) => l.id === 'kpmg')!.spans[0].role, undefined, '單一角色的層不標段首');
+  const reversed = buildStrata(layers, [promo[1], promo[0]], '2026-10').layers.find((l) => l.id === 'campus')!;
+  assert.deepEqual(reversed.spans.map((s) => s.role!.zh), ['組員', '組長'], '資料檔的順序不影響');
+});
+
+test('升遷分段：空白期不畫、不算同時進行；兩段各自用自己的 verified（只有一段未查證時，只有那一段是虛線、不計入）', () => {
+  const m = buildStrata(layers, promo, '2026-10');
+  const campus = m.layers.find((l) => l.id === 'campus')!;
+  const w = m.window;
+  const [a, b] = campus.spans.map((s) => segmentOf(w, s)!);
+  assert.ok(b.i0 - a.i1 > 1, '兩段之間至少隔一個月');
+  assert.equal(stateAt(campus, '2024-01'), 'none');
+  assert.equal(m.counts[indexIn(w, '2024-01')], 0);
+  assert.equal(m.counts[indexIn(w, '2023-05')], 1);
+  assert.equal(m.counts[indexIn(w, '2024-09')], 1);
+  const half = buildStrata(layers, [promo[0], role('l', 'campus', '2024-06', '2025-06', false, { zh: '組長' })], '2026-10');
+  const c2 = half.layers.find((l) => l.id === 'campus')!;
+  assert.equal(stateAt(c2, '2023-05'), 'verified');
+  assert.equal(stateAt(c2, '2024-09'), 'unverified');
+  assert.deepEqual(half.at('2024-09').pending.map((l) => l.id), ['campus']);
+});
+
+test('段首角色放得進才寫：以估計寬度比對（組員 8 個月放得下；太短的段不寫；英文 Member 比 組員 寬，窄版面不寫）', () => {
+  assert.ok(segLabelFits(8, '組員'));
+  assert.ok(segLabelFits(13, '組長'));
+  assert.ok(!segLabelFits(2, '組員'), '2 個月的段放不下兩個字');
+  assert.ok(!segLabelFits(8, 'Member'), '桌面 1200 寬時 8 個月約 54px，Libre Franklin 的 Member 約 51px 加左右 8px 放不下：不寫，不讓字超出色帶');
+  assert.ok(segLabelFits(10, 'Member') && segLabelFits(13, 'Lead'));
+  assert.ok(!segLabelFits(5, 'Member'));
+  // 估計的月寬不高於實測最窄的版面（1200 寬：408px／60＝6.8px；768 寬 479px／60＝7.98px）
+  assert.ok(SEG_LABEL.pxPerMonth <= 408 / 60 + 1e-9);
+});
+
+test('元件：段首角色畫在色帶內（--paper-2 描邊的字，不畫連線）；手機清單一段一行、角色在日期前；分段的層帶 data-segments', () => {
+  assert.match(comp, /<g class="seg-labels">/);
+  assert.match(comp, /segLabelFits\(seg\.i1 - seg\.i0 \+ 1, label\)/);
+  assert.match(comp, /data-segments=\{l\.spans\.length > 1 \? l\.spans\.length : undefined\}/);
+  assert.match(comp, /<span class="seg-role">\{t\(s\.role, locale\)\}/);
+  assert.match(style, /\.seg-labels text \{[^}]*stroke:\s*var\(--paper-2\)/);
+  assert.match(style, /\.layers \.period \.span \{ display: block; \}/, '手機：一段一行');
+  assert.match(style, /@media \(min-width: 768px\)[\s\S]*?\.layers \.period \.sep \{ display: inline; \}/, '桌面（只給報讀器）：兩段之間有頓號');
+  // 兩段之間不畫連線：svg 裡畫東西的只有 bars（每段一個 rect）、seg-labels（字），沒有為分段另外畫的 line／path
+  const svg = strip(comp).match(/<svg class="strata-svg"[\s\S]*?<\/svg>\s*<input/)![0];
+  const labels = svg.match(/<g class="seg-labels">[\s\S]*?<\/g>/)![0];
+  assert.doesNotMatch(labels, /<line|<path|<rect/);
 });

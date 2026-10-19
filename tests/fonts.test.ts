@@ -28,7 +28,7 @@ test('距離相同時取較小的 opsz', () => {
 });
 
 test('預算：中文頁 Source Serif 4 超過 25 KB、中文標題字超過 80 KB（65 起警告）、合計超過 140 KB 都會被抓到', () => {
-  assert.deepEqual(checkBudget([{ file: 'SourceSerif4-zh-600.woff2', kb: 24 }, { file: 'SourceSans3-400.woff2', kb: 20 }]), []);
+  assert.deepEqual(checkBudget([{ file: 'SourceSerif4-zh-600.woff2', kb: 24 }, { file: 'LibreFranklin-400.woff2', kb: 20 }]), []);
   const serif = checkBudget([{ file: 'SourceSerif4-zh-600.woff2', kb: 31 }]);
   assert.equal(serif.length, 1);
   assert.equal(serif[0].level, 'error');
@@ -74,10 +74,10 @@ test('各頁載入的字型：中文頁用 zh 檔、英文頁用 en 檔、案例
     { file: 'SourceSerif4-zh-600.woff2', kb: 20 },
     { file: 'SourceSerif4-en-400-600.woff2', kb: 33 },
     { file: 'SourceSerif4-Italic-400.woff2', kb: 19 },
-    { file: 'SourceSans3-400-600.woff2', kb: 23 },
+    { file: 'LibreFranklin-400-600.woff2', kb: 23 },
   ];
-  assert.deepEqual(pageFonts(files, 'homeZh').map((f) => f.file), ['GenRyuMin2TW-B.abcd1234.woff2', 'SourceSerif4-zh-600.woff2', 'SourceSans3-400-600.woff2']);
-  assert.deepEqual(pageFonts(files, 'homeEn').map((f) => f.file), ['GenRyuMin2TW-B.abcd1234.woff2', 'SourceSerif4-en-400-600.woff2', 'SourceSans3-400-600.woff2']);
+  assert.deepEqual(pageFonts(files, 'homeZh').map((f) => f.file), ['GenRyuMin2TW-B.abcd1234.woff2', 'SourceSerif4-zh-600.woff2', 'LibreFranklin-400-600.woff2']);
+  assert.deepEqual(pageFonts(files, 'homeEn').map((f) => f.file), ['GenRyuMin2TW-B.abcd1234.woff2', 'SourceSerif4-en-400-600.woff2', 'LibreFranklin-400-600.woff2']);
   const { totals, problems } = checkPageTotals(files);
   assert.deepEqual(totals, { homeZh: 83, homeEn: 96, caseZh: 102, caseEn: 115 });
   assert.deepEqual(problems, []);

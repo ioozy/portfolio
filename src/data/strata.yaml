@@ -18,7 +18,7 @@
   link: taipei-dome
 - id: yushan
   order: 4
-  label: { zh: 雨山祭（組員 → 組長） }
+  label: { zh: 雨山祭 } # 升遷（組員 → 組長）不寫在層名：roles.yaml 的 yushan-member、yushan-lead 各一段，地層畫成同一列的兩段，段首標角色（D-A55）
   type: extracurricular
   link: yushan-2025
 - id: job104

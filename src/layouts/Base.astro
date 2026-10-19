@@ -1,11 +1,12 @@
 ---
 /**
  * 全站外框：head、跳到主要內容、頂列、main、頁尾（TS 7：地標 header／nav／main／footer）。
- * View Transitions 的 inline script 與 Speculation Rules（spec 11）還沒接上。
+ * 換頁動態：src/styles/motion.css（View Transitions）與 Head.astro 的 inline script（只讓大巨蛋版畫形變）。Speculation Rules（spec 11）還沒接上。
  */
 import '~/styles/fonts.css';
 import '~/styles/tokens.css';
 import '~/styles/base.css';
+import '~/styles/motion.css';
 import Head from '~/components/Head.astro';
 import Masthead from '~/components/Masthead.astro';
 import Footer from '~/components/Footer.astro';

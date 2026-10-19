@@ -22,5 +22,6 @@ case:
   # 團隊作品用實務模板（R-11，AD 40-G2）：決策容易寫到團隊的私下決定，所以沒有決策、發現這些節
   template: practice
   myPart: [{ zh: 待補：動作 1 }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]
-  situation: { zh: 待補：情境 }
+  # 提問句定稿（PM、AD 105，2026-10-19）：只用到兩檔展覽與臺灣節，不寫獨立策展、不寫封街。提問句之後的情境句還沒寫
+  situation: { zh: 臺灣節的兩檔展覽，寫給誰看？, en: "Who were the two TAIWANfest exhibitions written for?" }
 ---
