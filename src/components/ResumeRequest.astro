@@ -1,0 +1,133 @@
+---
+/**
+ * 首頁的「索取履歷」區塊（D-C10、D-C16）。履歷 PDF 不公開放在網頁上；頂列與頁尾的「索取履歷」按鈕都連到這裡（#resume-request）。
+ * 網站自己的原生表單（用現有 tokens），背後送到委託人的 Google 表單：POST https://docs.google.com/forms/d/e/{formId}/formResponse，欄位 name="entry.xxx"。
+ * 資料全在 src/data/resume-form.yaml（formId、entry 編號、選項文字；選項文字要和 Google 表單逐字一致）。
+ *   - 沒有 JS：照樣可以送出（原生驗證；送到 Google 的確認頁）。有 JS（src/scripts/resume-form.ts）：自己驗證、送到隱藏 iframe、頁面上顯示「已收到，我會在 1–3 個工作天內寄送履歷」。
+ *   - formId 是空字串：網站自己的表單整個不輸出。有 fallbackUrl 就顯示「填寫索取表單（Google 表單）」按鈕（新分頁、rel="noopener"）；兩者都沒有就只顯示「表單準備中」。
+ *   - formId 有值：表單下方仍放 fallbackUrl 的連結當備援。
+ *   - 表單無障礙：每個欄位有 <label>／<legend>，必填寫成字（「必填」），不只靠星號或顏色；錯誤訊息在欄位下面、欄位標 aria-invalid；觸控目標 ≥44px。
+ *   - CSP：astro.config.ts 與 vercel.json 只放行 form-action 與 frame-src 的 docs.google.com。
+ */
+import { graph } from '~/lib/graph';
+import { t, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+import { RESUME_ANCHOR } from '~/lib/resume';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { resumeForm: f } = await graph();
+const u = ui[locale].resumeRequest;
+const ready = Boolean(f.formId);
+const action = `https://docs.google.com/forms/d/e/${f.formId}/formResponse`;
+const F = f.fields;
+// 選填欄位沒有 entry 編號就不輸出（輸出了也送不出去；integrity 會警告）
+const shown = (x: { entry: string }) => Boolean(x.entry);
+const choice = (o: { value: string; en: string }) => (locale === 'zh' ? o.value : o.en);
+const SINK = 'resume-sink';
+---
+<section id={RESUME_ANCHOR} class="request grid" aria-labelledby="request-h">
+  <h2 id="request-h" class="z-m">{u.heading}</h2>
+  <div class="body z-t">
+    <p class="intro">{u.intro}</p>
+    {ready ? (
+      <Fragment>
+        <form
+          class="form" method="POST" action={action} data-resume-form data-sink={SINK}
+          data-err-text={u.errors.text} data-err-choose={u.errors.choose} data-err-email={u.errors.email} data-sending={u.sending} data-sent={u.sent}
+        >
+          {([['name', 'name'], ['org', 'organization']] as const).map(([key, ac]) => {
+            const x = F[key];
+            return (
+              <div class="field" data-field data-kind="text" data-required={String(x.required)} data-label={t(x.label, locale)}>
+                <label for={`rf-${key}`}>{t(x.label, locale)}<span class="mark">{x.required ? u.required : u.optional}</span></label>
+                <input id={`rf-${key}`} name={`entry.${x.entry}`} type="text" required={x.required} autocomplete={ac} aria-describedby={`rf-${key}-e`} />
+                <p class="err" id={`rf-${key}-e`} data-error hidden></p>
+              </div>
+            );
+          })}
+          {(['identity', 'purpose'] as const).map((key) => {
+            const x = F[key];
+            return (
+              <fieldset class="field" data-field data-kind="choice" data-required={String(x.required)} data-label={t(x.label, locale)} aria-describedby={`rf-${key}-e`}>
+                <legend>{t(x.label, locale)}<span class="mark">{x.required ? u.required : u.optional}</span></legend>
+                {x.options!.map((o) => (
+                  <label class="opt"><input type="radio" name={`entry.${x.entry}`} value={o.value} required={x.required} /><span>{choice(o)}</span></label>
+                ))}
+                <p class="err" id={`rf-${key}-e`} data-error hidden></p>
+              </fieldset>
+            );
+          })}
+          {shown(F.interest) && (
+            <div class="field" data-field data-kind="text" data-required={String(F.interest.required)} data-label={t(F.interest.label, locale)}>
+              <label for="rf-interest">{t(F.interest.label, locale)}<span class="mark">{F.interest.required ? u.required : u.optional}</span></label>
+              <textarea id="rf-interest" name={`entry.${F.interest.entry}`} rows="3" required={F.interest.required} aria-describedby="rf-interest-e"></textarea>
+              <p class="err" id="rf-interest-e" data-error hidden></p>
+            </div>
+          )}
+          <div class="field" data-field data-kind="email" data-required={String(F.email.required)} data-label={t(F.email.label, locale)}>
+            <label for="rf-email">{t(F.email.label, locale)}<span class="mark">{F.email.required ? u.required : u.optional}</span></label>
+            <input id="rf-email" name={`entry.${F.email.entry}`} type="email" required={F.email.required} autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="rf-email-e" />
+            <p class="err" id="rf-email-e" data-error hidden></p>
+          </div>
+          <fieldset class="field" data-field data-kind="choice" data-required={String(F.language.required)} data-label={t(F.language.label, locale)} aria-describedby="rf-language-e">
+            <legend>{t(F.language.label, locale)}<span class="mark">{F.language.required ? u.required : u.optional}</span></legend>
+            {F.language.options!.map((o) => (
+              <label class="opt"><input type="radio" name={`entry.${F.language.entry}`} value={o.value} required={F.language.required} /><span>{choice(o)}</span></label>
+            ))}
+            <p class="err" id="rf-language-e" data-error hidden></p>
+          </fieldset>
+          <p class="privacy">{u.privacy}</p>
+          <button class="btn" type="submit">{u.submit}</button>
+        </form>
+        <iframe name={SINK} title="" hidden tabindex="-1" aria-hidden="true"></iframe>
+        <p class="sent" role="status" data-resume-sent hidden></p>
+        {f.fallbackUrl && <p class="fallback">{u.fallbackLead}<a class="ext" href={f.fallbackUrl} target="_blank" rel="noopener">{u.fallback}<span class="vh">{ui[locale].external}</span></a></p>}
+      </Fragment>
+    ) : f.fallbackUrl ? (
+      <p><a class="btn" href={f.fallbackUrl} target="_blank" rel="noopener">{u.fallback}<span class="vh">{ui[locale].external}</span></a></p>
+    ) : (
+      <p class="preparing">{u.preparing}</p>
+    )}
+  </div>
+</section>
+
+<script>
+  import '~/scripts/resume-form.ts';
+</script>
+
+<style>
+  .request { margin-top: calc(var(--gap-tools) * var(--row)); } /* 和工具區同一級（AD 4.3） */
+  .request h2 { margin: 0 0 var(--gap-tight); font-size: var(--fs-sub); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); } /* Q-02：黑體 600、--fs-sub，同其他區塊名 */
+  @media (min-width: 1200px) { .request h2 { margin: 0; } }
+  .intro { margin-top: 0; }
+  .form { display: grid; gap: var(--gap-group); max-width: 28rem; }
+  .form[hidden] { display: none; } /* 送出後腳本把表單收起來；display: grid 會蓋過瀏覽器預設的 [hidden] */
+  .field { margin: 0; padding: 0; border: 0; min-width: 0; }
+  label, legend { display: block; padding: 0; font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); }
+  .mark { margin-inline-start: var(--gap-icon); font-size: var(--fs-label); font-weight: 400; color: var(--ink-3); } /* 「必填」「選填」寫成字，不靠星號或顏色 */
+  input[type='text'], input[type='email'], textarea {
+    box-sizing: border-box; display: block; width: 100%; min-height: var(--target); margin-top: var(--gap-icon); padding: calc(var(--gap-tight) / 2) var(--gap-text);
+    border: var(--rule) solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: var(--fs-ui); line-height: var(--lh-ui);
+  }
+  textarea { resize: vertical; }
+  /* 錯誤：除了訊息文字，欄位框線加粗到 --stroke-key，不只靠顏色 */
+  input[aria-invalid='true'], textarea[aria-invalid='true'] { border-width: var(--stroke-key); }
+  .opt { display: flex; align-items: center; gap: var(--gap-text); min-height: var(--target); font-weight: 400; cursor: pointer; } /* 整列都是觸控目標 */
+  .opt input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+  .err { margin: var(--gap-icon) 0 0; padding-inline-start: var(--gap-text); border-inline-start: var(--stroke-key) solid var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink); }
+  .privacy { margin: 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-3); }
+  /* 按鈕外觀同頂列的「索取履歷」（全站唯一的按鈕外觀，AD 5.1）：1px 墨框、直角、黑體 600、高 44px；hover 反白 */
+  .btn {
+    display: inline-flex; align-items: center; justify-self: start; min-height: var(--target); padding-inline: var(--gap-text);
+    border: var(--rule) solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-ui); font-weight: 600; text-decoration: none; cursor: pointer;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn:disabled { color: var(--ink-3); border-color: var(--ink-3); background: transparent; cursor: default; }
+  .sent { margin: 0; font-weight: 600; }
+  .fallback { margin: var(--gap-group) 0 0; font-size: var(--fs-small); color: var(--ink-2); }
+  .preparing { color: var(--ink-3); }
+  @media (forced-colors: active) { input[type='text'], input[type='email'], textarea, .btn { border-color: CanvasText; } .err { border-color: CanvasText; } }
+</style>

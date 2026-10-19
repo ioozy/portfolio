@@ -15,7 +15,7 @@ interface Props {
   path: string;
   meta: Meta;
   isCase?: boolean;
-  person: { name: { zh: string; en?: string }; linkedin: string };
+  person: { name: { zh: string; en?: string }; nameShort?: { zh: string; en?: string }; linkedin: string };
 }
 const { locale, path, meta, isCase = false, person } = Astro.props;
 const { title, description } = meta;
@@ -29,7 +29,8 @@ const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: person.name.en ?? person.name.zh,
-  alternateName: person.name.zh,
+  // 英文署名 Chu-Yun (Rita) Chen（D-C13）；別名：Rita Chen、陳竹筠
+  alternateName: [...new Set([person.nameShort?.en, person.name.zh].filter((x): x is string => Boolean(x)))],
   url: abs('en'),
   // 不放電話、地址（spec 5.4）；LinkedIn 還是佔位時不輸出
   ...(person.linkedin.includes('example.invalid') ? {} : { sameAs: [person.linkedin] }),

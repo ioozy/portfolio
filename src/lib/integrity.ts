@@ -9,7 +9,6 @@
  * 大巨蛋資料的檢查在 dome.ts（E-DOME-xx），任何模式都失敗。
  * 還沒實作：og 雜湊、對比與禁用 CSS（後兩項在 tests/）。文氏圖的幾何檢查在 venn.ts（E-VENN-xx），由 graph.ts 餵進來。
  */
-import { existsSync } from 'node:fs';
 import type { CollectionEntry } from 'astro:content';
 import { PLUS, hasLatin, displayWidth, charCount, splitAsk, normalizeLead } from './text.ts';
 import { requiredRefs } from './figures.ts';
@@ -38,13 +37,45 @@ export interface IntegrityInput {
   domeProblems?: string[];
   /** 文氏圖的幾何檢查（venn.ts checkVenn；E-VENN-xx） */
   vennProblems?: { code: string; message: string }[];
+  /** 索取履歷表單（src/data/resume-form.yaml，D-C16）；沒傳就不檢查 */
+  resumeForm?: ResumeFormInput;
+  /** site.config.ts 的 resumeRequestUrl（D-C10）；沒傳當作空字串 */
+  resumeRequestUrl?: string;
   /** 今天（YYYY-MM-DD），用來算 reviewedAt 過了幾天 */
   today: string;
 }
 
+/** 表單檢查只用到的形狀（schema 在 content.config.ts） */
+export interface ResumeFormInput {
+  formId: string;
+  fallbackUrl?: string;
+  fields: Record<string, { entry: string; required: boolean; label: { zh: string }; options?: { value: string }[] }>;
+}
+
+/** E-FORM-01：formId 有值，但必填欄位的 entry 還是空的，Google 表單會收到缺欄位的資料（always）；選填欄位的 entry 空著只警告。回傳給 collectIssues 與測試共用 */
+export function formIssues(f: ResumeFormInput): Issue[] {
+  const out: Issue[] = [];
+  if (!f.formId) return out;
+  for (const [key, field] of Object.entries(f.fields)) {
+    if (!field.entry) {
+      out.push({
+        code: 'E-FORM-01',
+        severity: field.required ? 'always' : 'warn',
+        where: `src/data/resume-form.yaml: fields.${key}.entry`,
+        message: `formId 已填，但「${field.label.zh}」${field.required ? '（必填）' : '（選填）'}的 entry 編號是空的：送出的資料會缺這一欄。到 Google 表單「取得預先填入的連結」找 entry.後面的數字`,
+      });
+    }
+    if (field.options) {
+      const values = field.options.map((o) => o.value);
+      if (new Set(values).size !== values.length) out.push({ code: 'E-FORM-01', severity: 'always', where: `src/data/resume-form.yaml: fields.${key}.options`, message: '選項文字重複' });
+    }
+  }
+  return out;
+}
+
 /** 佔位：「待補」，或標著〔未查證〕的文字（內容欄位裡手寫的未查證標記，正式版擋下；KPMG 的「協助」已確認、標記已拿掉，這條規則留著給之後的事實問題用） */
 const PLACEHOLDER = /待補|TODO|TBD|\*|〔未查證〕/;
-import { AUTHOR, CAUSAL, TRADE_TERM, hyphenIssues, FIRST_PERSON_ZH, FIRST_PERSON_EN, AD_DEMO_ASKS, normalizeAsk } from './integrity-patterns.ts';
+import { AUTHOR, CAUSAL, TRADE_TERM, hyphenIssues, FIRST_PERSON_ZH, FIRST_PERSON_EN, AD_DEMO_ASKS, normalizeAsk, coefficientPattern, SCHOOL_MAIL } from './integrity-patterns.ts';
 import { suspectCaps } from './proper-nouns.ts';
 
 /** 英文欄位裡的「YYYY.MM」：英文頁期間一律寫成 Jul 2025（R-07）。完整日期 YYYY.MM.DD（D-C06）不算 */
@@ -136,6 +167,21 @@ function scanContent(where: string, data: unknown, out: Issue[]) {
   }
 }
 
+/** D-C11：全站不寫論文的精確係數。掃所有作品檔與 study.yaml 的文字（完整引用不掃）；build 產物另由 check-head 掃 */
+function scanCoefficients(works: IntegrityInput['works'], study: IntegrityInput['study'], out: Issue[]) {
+  const re = coefficientPattern(study.effects.map((e) => e.reported));
+  if (!re) return;
+  const scan = (where: string, data: unknown) => {
+    for (const [path, s] of texts(data)) {
+      if (path.endsWith('citation.text')) continue;
+      const hit = s.match(re);
+      if (hit) out.push({ code: 'E-INT-33', severity: 'always', where: `${where}: ${path}`, message: `網站不寫論文的精確係數「${hit[0]}」（D-C11）；正文、圖說、註腳一律只寫「約一成」` });
+    }
+  };
+  for (const w of works) scan(`src/content/work/${w.id}.md`, w.data);
+  scan('src/data/dome/study.yaml', { ...study, effects: [] });
+}
+
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
 export function collectIssues(input: IntegrityInput): Issue[] {
@@ -177,8 +223,9 @@ export function collectIssues(input: IntegrityInput): Issue[] {
       for (const r of segs) if (!r.data.segment) out.push({ code: 'E-INT-32', severity: 'strict', where: `src/data/roles.yaml: ${r.id}.segment`, message: `地層 ${st.id} 已分段（同一層的其他角色有 segment），這一段也要寫 segment（段首標的角色，D-A55）` });
       for (let i = 1; i < segs.length; i++) {
         const before = segs[i - 1];
-        if (before.data.period.end === 'present' || before.data.period.end >= segs[i].data.period.start)
-          out.push({ code: 'E-INT-32', severity: 'strict', where: `src/data/roles.yaml: ${segs[i].id}.period`, message: `地層 ${st.id} 的兩段重疊：${before.id}（到 ${before.data.period.end}）與 ${segs[i].id}（從 ${segs[i].data.period.start}）；同一列的分段不能重疊（D-A55）` });
+        // 交接月（前一段的結束月＝下一段的開始月）可以：地層把交接月畫給後一段。結束月晚於下一段的開始月、或前一段還在進行中，才是重疊
+        if (before.data.period.end === 'present' || before.data.period.end > segs[i].data.period.start)
+          out.push({ code: 'E-INT-32', severity: 'strict', where: `src/data/roles.yaml: ${segs[i].id}.period`, message: `地層 ${st.id} 的兩段重疊：${before.id}（到 ${before.data.period.end}）與 ${segs[i].id}（從 ${segs[i].data.period.start}）；同一列的分段不能重疊，只有交接月（前一段的結束月＝下一段的開始月）可以相同（D-A55）` });
       }
     }
     const lw = st.data.link && works.find((w) => w.id === st.data.link!.id);
@@ -201,6 +248,8 @@ export function collectIssues(input: IntegrityInput): Issue[] {
         }
       }
     }
+    // 數字帶中文字（例：「約 2 → 3.2」）時，英文頁要有 valueEn（M9）
+    for (const [i, m] of w.data.metrics.entries()) if (/[\u3400-\u9fff]/.test(m.value) && !m.valueEn) out.push({ code: 'E-INT-02', severity: 'strict', where: `${where}: metrics[${i}].valueEn`, message: '數字裡有中文字，缺英文頁用的 valueEn（M9）' });
     // 程式加上的「（團隊）」也算進版位（Q-24）：卡片數據說明、Index 成果
     for (const [i, m] of w.data.metrics.entries()) if (m.scope === 'team') {
       const zw = displayWidth(m.label.zh) + 4;
@@ -300,23 +349,33 @@ export function collectIssues(input: IntegrityInput): Issue[] {
   for (const [k, v] of [['email', profile.email], ['linkedin', profile.linkedin]] as const) {
     if (v.includes('example.invalid')) out.push({ code: 'E-INT-07', severity: 'strict', where: `src/data/profile.yaml: ${k}`, message: '還是佔位' });
   }
+  // 公開 email 暫用學校信箱（委託人 2026-10-19，D-C15）：預覽版只警告，正式版擋下（S8）
+  if (SCHOOL_MAIL.test(profile.email)) out.push({ code: 'E-INT-07', severity: 'strict', where: 'src/data/profile.yaml: email', message: '上線前請換成長期個人信箱（S8）' });
   if (hasLatin(profile.epigraph.zh)) out.push({ code: 'E-INT-14', severity: 'strict', where: 'src/data/profile.yaml: epigraph.zh', message: '中文題詞在桌面直排，裡面不放拉丁字母（spec 6.5）' });
   const age = daysBetween(profile.reviewedAt, input.today);
   if (age > 180) out.push({ code: 'E-INT-09', severity: 'strict', where: 'src/data/profile.yaml: reviewedAt', message: `${age} 天沒有確認內容（超過 180 天）` });
   else if (age > 120) out.push({ code: 'E-INT-09', severity: 'warn', where: 'src/data/profile.yaml: reviewedAt', message: `${age} 天沒有確認內容（超過 120 天）` });
-  for (const l of ['zh', 'en'] as const) {
-    if (!existsSync(`public${profile.resume[l]}`)) out.push({ code: 'E-INT-08', severity: 'strict', where: `src/data/profile.yaml: resume.${l}`, message: `找不到 public${profile.resume[l]}` });
+  // 履歷不公開放 PDF（D-C10）：「索取履歷」的出口要設好。表單（formId）和外部表單網址（resumeRequestUrl）都沒有時，按鈕只會指到「表單準備中」
+  if (input.resumeForm) {
+    if (!input.resumeForm.formId && !input.resumeForm.fallbackUrl && !input.resumeRequestUrl) out.push({ code: 'E-INT-08', severity: 'strict', where: 'src/data/resume-form.yaml: formId', message: '索取履歷表單還沒設定（formId、fallbackUrl、resumeRequestUrl 都是空字串）：頁面只顯示「表單準備中」' });
+    else if (!input.resumeForm.formId) out.push({ code: 'E-INT-08', severity: 'warn', where: 'src/data/resume-form.yaml: formId', message: 'formId 還是空字串：索取履歷區塊目前只有連到 Google 表單的按鈕（fallbackUrl），沒有網站自己的表單' });
+    out.push(...formIssues(input.resumeForm));
   }
 
-  // 大巨蛋研究：顯著性與數值性質要確認（spec 9.2、§17 #3）
+  // 大巨蛋研究：顯著性與數值性質要確認（spec 9.2、§17 #3）。委託人 2026-10-19（D-C11）：網站不寫精確係數、標準誤、顯著性
   scanContent('src/data/dome/study.yaml', study, out);
+  scanCoefficients(works, study, out);
+  for (const [i, e] of study.effects.entries()) {
+    if (e.se !== undefined) out.push({ code: 'E-INT-33', severity: 'always', where: `src/data/dome/study.yaml: effects[${i}].se`, message: '網站不放標準誤（D-C11）：拿掉 se' });
+    if (e.sig === '*' || e.sig === '**' || e.sig === '***' || e.sig === 'ns') out.push({ code: 'E-INT-33', severity: 'always', where: `src/data/dome/study.yaml: effects[${i}].sig`, message: '網站不放顯著水準（D-C11）：sig 寫 none（參照期寫 ref）' });
+  }
   scanCausal('src/data/dome/study.yaml', study, out);
   scanTerms('src/data/dome/study.yaml', study, out);
   for (const [path, str] of domeUiStrings()) scanTermsIn(`src/i18n/ui.ts: ${path}`, `${path}.en`, str, out);
   study.effects.forEach((e, i) => {
     if (e.sig === 'tbc') out.push({ code: 'E-INT-12', severity: 'strict', where: `src/data/dome/study.yaml: effects[${i}].sig`, message: `${e.period} 的顯著性還沒確認（tbc）` });
   });
-  if (study.reportedAs === 'tbc') out.push({ code: 'E-INT-12', severity: 'strict', where: 'src/data/dome/study.yaml: reportedAs', message: '數值性質（係數×100 或已換算）還沒確認' });
+  if (study.reportedAs === 'tbc') out.push({ code: 'E-INT-12', severity: 'strict', where: 'src/data/dome/study.yaml: reportedAs', message: '圖 2 數值怎麼標還沒確認（hidden＝不標精確數字，D-C11）' });
 
   for (const m of input.domeProblems ?? []) out.push({ code: 'E-DOME-03', severity: 'strict', where: 'src/lib/dome.ts: layout', message: m });
   // 文氏圖：空交集不接觸、每件作品只落在它的集合、面積對應件數、數字放得進區域。畫出來會說錯的圖，graph.ts 在預覽版不畫（只留按鈕與件數）、正式版這裡擋下 build；退路：site.config.ts 的 venn: 'off'

@@ -14,6 +14,7 @@ export const L = {
   coverRole: { zh: 20, en: 40 },
   coverNote: { zh: 16, en: 44 },
   specValue: { zh: 20, en: 48 }, //      規格表每一項的值
+  languages: { zh: 40, en: 120 }, //     Now 列「語言」：兩句話的保守寫法（D-C12：在溫哥華以中英雙語工作 77 天；英文：專業工作程度），比 specValue 寬，欄內折行；上限是待 AD 確認的實作值
   metricLabel: { zh: 8, en: 22 }, //     卡片數據說明
   role: { zh: 24, en: 60 },
   team: { zh: 20, en: 48 },

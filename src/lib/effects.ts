@@ -2,7 +2,7 @@
  * 大巨蛋 圖 2：時期效果（spec 8.3；AD 5.9；G1 K06、研究方法審查的條件）。純函式，不依賴 Astro；元件（PeriodEffects.astro）與測試共用。
  * 資料只讀 src/data/dome/study.yaml（期別、論文報告值、顯著性）與 transactions 的統計（各期的樣本日期範圍與 n）。
  *
- * 圖形：真實時間軸的階梯圖。三個時期各畫成一段水平線，線段長度＝時期長度（月），高度＝論文報告值；
+ * 圖形：真實時間軸的階梯圖。三個時期各畫成一段水平線，線段長度＝時期長度（月），高度＝論文報告值（只用來決定位置，不輸出成數字：委託人 2026-10-19，D-C11；圖上只標「約一成」，不畫顯著性記號，沒有標準誤）；
  *   - 參照期的值定義為 0，畫在零線上；零線貫穿全圖；縱軸只標 0、−5%、−10%、−15%（報告值的範圍超出時往下延伸）；
  *   - **不畫垂直連接線**：相鄰兩段之間沒有任何垂直的線（這是這個模組的契約，tests/effects.test.ts 驗證）；
  *   - 兩段之間沒有樣本的月份標「無樣本」，照實留白；
@@ -30,11 +30,12 @@ export const FIG2 = {
   z: 1.96,
 } as const;
 
-export type Sig = '***' | '**' | '*' | 'ns' | 'ref' | 'tbc';
+export type Sig = '***' | '**' | '*' | 'ns' | 'ref' | 'tbc' | 'none';
 
 export interface Fig2Input {
   periods: { id: PeriodId; label: string; reference: boolean; defined?: { start: string; end: string }; n: number; firstMonth: string; lastMonth: string }[];
-  effects: { period: PeriodId; reported: number; sig: Sig; se?: number }[];
+  /** reported＝繪圖用的位置（論文估計值），不輸出成文字（D-C11）；approx＝標在線段旁、念在摘要裡的文字（只寫「約一成」） */
+  effects: { period: PeriodId; reported: number; sig: Sig; se?: number; approx?: string }[];
 }
 
 export interface Fig2Seg {
@@ -52,6 +53,8 @@ export interface Fig2Seg {
   n: number;
   value: number;
   sig: Sig;
+  /** 標在線段旁的文字（例：「低約一成」）。沒有就不標；網站不標精確數字（D-C11） */
+  approx?: string;
   /** 線段的 y px */
   y: number;
   /** 信賴區間（y px）。只有 effects 有 se 才存在 */
@@ -98,7 +101,7 @@ export function fig2Layout(x: Fig2Input): Fig2 {
       const value = p.reference ? 0 : e.reported;
       const seg: Fig2Seg = {
         id: p.id, label: p.label, reference: p.reference, i0: idx(a, startNo), i1: idx(b, startNo), first: a, last: b, defined: Boolean(p.defined),
-        n: p.n, value, sig: e.sig, y: yOf(value),
+        n: p.n, value, sig: e.sig, y: yOf(value), ...(!p.reference && e.approx ? { approx: e.approx } : {}),
       };
       // 沒有標準誤就不畫信賴區間（研究方法審查）
       if (!p.reference && typeof e.se === 'number') seg.ci = { lo: yOf(value + FIG2.z * e.se), hi: yOf(value - FIG2.z * e.se) };

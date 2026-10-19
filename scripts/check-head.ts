@@ -14,21 +14,26 @@
  *                        E-STRATA-02 地層升遷分段（data-segments）：手機清單的段數、迷你時間條與桌面色帶的段數對不上，或同一列的色帶重疊（D-A55）；
  *                        E-FIG2-01 圖 2：有垂直連接線，或沒有標準誤卻畫了信賴區間（spec 8.3）；
  *                        E-CSS-01 build 出來的 CSS 有 @keyframes 或 animation（N18：除 spec §11 的 transition 之外不得有動態）；
+ *                        E-RESUME-01 頁面上有 .pdf 連結（履歷 PDF 不公開放在網頁上，D-C10）；
+ *                        E-INT-33 畫面文字、alt、meta 出現論文的精確係數（study.yaml 的報告值，D-C11：只寫「約一成」）；
+ *                        E-FORM-02 索取履歷表單（D-C16）的結構：action 只能是 docs.google.com 的 formResponse、method POST、欄位名稱 entry.數字、有隱藏的接收 iframe、每個輸入欄都有 <label>；
  *                        E-JS-01 瀏覽器端 JS 合計超過 8 KB gzip（spec 12）
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join, relative } from 'node:path';
 import { PLUS } from '../src/lib/text.ts';
-import { AUTHOR, CAUSAL } from '../src/lib/integrity-patterns.ts';
+import { AUTHOR, CAUSAL, coefficientPattern } from '../src/lib/integrity-patterns.ts';
 import { GEOMETRY, dotRadii } from '../src/lib/dome.ts';
 import { STRATA } from '../src/lib/sizes.ts';
 
-const SITE = 'https://chuyunchen.com'; // 與 astro.config.ts 的 site 相同
+const SITE = 'https://ritachen.vercel.app'; // 與 astro.config.ts 的 site 相同（D-C14）
 const STRICT = process.env.VERCEL_ENV === 'production' || process.env.STRICT === '1';
 const DIST = process.env.CHECK_DIST ?? 'dist'; // tests/check-head.test.ts 用假的 dist 試這支腳本擋不擋得住
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const pages = walk(DIST).filter((f) => f.endsWith('index.html'));
+// D-C11：study.yaml 的報告值（只用來畫圖 2 的位置）不能出現在畫面文字裡
+const COEFF = coefficientPattern([...(existsSync('src/data/dome/study.yaml') ? readFileSync('src/data/dome/study.yaml', 'utf8') : '').matchAll(/\breported:\s*(-?[\d.]+)/g)].map((m) => Number(m[1])));
 
 type Sev = 'always' | 'strict';
 const issues: { code: string; sev: Sev; file: string; msg: string }[] = [];
@@ -110,6 +115,28 @@ for (const file of pages) {
     if (gz > 8 * 1024) add('E-JS-01', 'always', where, `瀏覽器端 JS 合計 ${(gz / 1024).toFixed(1)} KB gzip，超過 8 KB（spec 12）`);
   }
 
+  // 履歷 PDF 不公開（D-C10）：頁面上沒有任何 .pdf 連結
+  for (const m of html.matchAll(/\bhref="([^"]*\.pdf(?:[?#][^"]*)?)"/gi)) add('E-RESUME-01', 'always', where, `有 PDF 連結 ${m[1]}：履歷 PDF 不公開放在網頁上，改用「索取履歷」（D-C10）`);
+
+  // 索取履歷表單（D-C16）：只送到 docs.google.com 的 formResponse；欄位名稱 entry.數字；有隱藏的接收 iframe；每個輸入欄都有 label
+  for (const f of html.matchAll(/<form\b[^>]*\bdata-resume-form\b[^>]*>([\s\S]*?)<\/form>/g)) {
+    const tag = f[0].match(/^<form\b[^>]*>/)![0];
+    const action = attr(tag, 'action') ?? '';
+    if (!/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse$/.test(action)) add('E-FORM-02', 'always', where, `表單的 action 只能是 docs.google.com 的 formResponse：${action}`);
+    if (!/^post$/i.test(attr(tag, 'method') ?? '')) add('E-FORM-02', 'always', where, '表單的 method 要是 POST');
+    const names = [...f[1].matchAll(/<(?:input|textarea)\b[^>]*\bname="([^"]*)"/g)].map((m) => m[1]);
+    if (!names.length || names.some((n) => !/^entry\.\d+$/.test(n))) add('E-FORM-02', 'always', where, `欄位名稱要是 entry.數字（Google 表單的欄位編號）：${names.join('、')}`);
+    const sink = attr(tag, 'data-sink');
+    if (!sink || !new RegExp(`<iframe\\b[^>]*\\bname="${sink}"[^>]*\\bhidden`).test(html)) add('E-FORM-02', 'always', where, '缺隱藏的接收 iframe（送出後留在頁面上）');
+    for (const i of f[1].matchAll(/<(?:input|textarea)\b[^>]*>/g)) {
+      const type = attr(i[0], 'type') ?? 'text';
+      const id = attr(i[0], 'id');
+      const wrapped = type === 'radio'; // 單選框包在 <label class="opt"> 裡
+      if (!wrapped && !(id && new RegExp(`<label\\b[^>]*\\bfor="${id}"`).test(f[1]))) add('E-FORM-02', 'always', where, `輸入欄 ${id ?? i[0].slice(0, 40)} 沒有 <label for>`);
+    }
+    if (!/<legend\b/.test(f[1])) add('E-FORM-02', 'always', where, '單選題要用 <fieldset><legend>');
+  }
+
   // 文氏圖不可點（spec 6.4）：每一份都是 aria-hidden，裡面沒有連結、tabindex、role、按鈕
   for (const svg of html.matchAll(/<svg\b[^>]*\bclass="[^"]*\bvenn\b[^"]*"[\s\S]*?<\/svg>/g)) {
     const tag = svg[0].match(/^<svg\b[^>]*>/)![0];
@@ -176,6 +203,7 @@ for (const file of pages) {
   for (const text of [visible, attrs]) {
     if (AUTHOR.test(text)) add('E-INT-11', 'always', where, `出現「${text.match(AUTHOR)![0]}」；網站一律寫「共同作者」（D-C01）`);
     if (PLUS.test(text)) add('E-INT-10', 'always', where, `「${text.match(PLUS)![0]}」用了「+」湊整`);
+    if (COEFF?.test(text)) add('E-INT-33', 'always', where, `畫面文字出現論文的精確係數「${text.match(COEFF)![0]}」：網站只寫「約一成」（D-C11）`);
   }
 }
 

@@ -1,11 +1,12 @@
 ---
 # 大巨蛋（spec 7、9.3）。一律寫「共同作者」，不寫作者順序（D-C01）。
 # 論文仍在期刊版權期間：只放完整引用、她自己的話寫的摘要、她自己重繪的圖（CLAUDE.md）。
+# 論文的精確係數、標準誤、顯著水準不寫在網站上（D-C11）：正文、圖說、註腳一律只寫「約一成」。
 kind: project
 title: { zh: 臺北大巨蛋與周邊房價, en: The Taipei Dome and nearby housing prices } # TS 2.3 範例
 headline: { zh: 停工期成交價｜比復工後低約一成, en: Construction-halt prices ran about 10% below post-restart levels } # 英文：R-10（AD 40-G2），64 字元；「about」＝中文的「約」，不用「~」；不加斷行標記，交給 text-wrap: balance
 dek: { zh: 待補：導言 }
-period: { start: 2025-02, end: 2025-12, verified: false } # TS 2.3 範例值，待查證（spec 9.3）
+period: { start: 2025-04, end: 2025-10, verified: true } # 委託人 2026-10-19：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10（論文刊登是 2025.12，不是她的參與期間）
 context: research
 lenses: [place]
 role: { zh: 共同作者：實價登錄清理、地理編碼與距離計算、迴歸, en: "Co-author: data cleaning, geocoding & distance, regression" } # spec 7、9.3
@@ -13,7 +14,8 @@ team: { size: 5, note: { zh: 5 人研究團隊（含指導教授）, en: 5-perso
 belongsTo: dome-research
 tools: [re-cleaning, hedonic-regression, geocoding, excel]
 metrics:
-  - { value: "180", unit: { zh: 筆 }, label: { zh: 交易樣本, en: Sales sample }, scope: team, verified: true, source: "src/data/dome/transactions.json（build 時檢查總數 180 與各期筆數）" } # AD 4.4；筆數有資料檔檢查；scope 待委託人確認（問題 5），先標團隊
+  # 委託人 2026-10-19（D-C11 同日）：「180 筆」只是從實價登錄平台抓來的樣本數，寫成樣本說明、不標「（團隊）」→ scope: data（卡片上說明在前：「樣本：實價登錄 180 筆」）
+  - { value: "180", unit: { zh: 筆, en: sales }, label: { zh: "樣本：實價登錄", en: "Sample: price registry" }, scope: data, verified: true, source: "src/data/dome/transactions.json（build 時檢查總數 180 與各期筆數）；來源：實價登錄平台（委託人 2026-10-19）" }
 cover:
   figure: { zh: 1 篇, en: 1 paper } # spec 9.3
   role: { zh: 期刊論文共同作者, en: Journal paper co-author }
@@ -48,6 +50,8 @@ case:
   next: { zh: 待補：下一步 }
   figures: [dome-dots, period-effects]
   # 「計畫期」是論文用語的註腳在圖 2（src/data/dome/study.yaml 的 periods[plan].note），不在這裡重複
-  # 已知：《土地問題研究季刊》第 96 期（2025.12），頁 62–76（spec §1）。作者照期刊原樣列出，不加粗。
-  citation: { text: 待補：完整引用 }
+  # 完整引用（委託人 2026-10-19）：作者照期刊順序、原樣列出，不加粗；全站其他地方只寫「共同作者」（D-C01）。url＝期刊頁面，接在引用後面
+  citation:
+    text: 陳竹筠、蔡雅璦、顏培真、蘇沛恩、林左裕，〈臺北大巨蛋對周邊房價的影響〉，《土地問題研究季刊》第 96 期（2025.12），頁 62–76。
+    url: https://lawdata.com.tw/tw/detail.aspx?no=548518
 ---
