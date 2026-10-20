@@ -169,7 +169,7 @@ const zh = {
         `抽樣範圍 2.5 km；${within} 筆在 1.25 km 內`,
         `樣本集中在距大巨蛋 ${lo}–${hi} km`, // 範圍由 transactions.json 算出（DomeDots.astro；tests/dome.test.ts 守住）
         `同址與相鄰的點沿距離環錯開；距離為原值，方位最多偏移 ${maxDeg}°`, // 第 4 點：同址與相鄰的點；N 由 build 從實際畫出的點算出，含 D-T27 的鬆開（研究方法審查、PM）
-        '資料：內政部實價登錄。座標以 Google Maps API 地理編碼，直線距離以 Excel 計算；位置依門牌區間近似',
+        '資料：內政部實價登錄。座標以 Google Maps API 地理編碼，直線距離以 Haversine 公式計算；位置依門牌區間近似', // D-C46：照論文（原本寫 Excel 不對）
         '期別日期依樣本日期',
       ].join('。') + '。',
     /** 文字替代：各期 n、日期範圍、252 m–1.9 km（spec 8.2） */
@@ -375,7 +375,7 @@ const en: typeof zh = {
         `The dashed ring marks the 2.5 km sampling radius; ${within} sales within 1.25 km`, // F-4（UX 定稿）：虛線環＝2.5 km 抽樣半徑
         `Most sales lie ${lo}–${hi} km from the Dome`, // 審查 HM#6：範圍由 transactions.json 算出
         `Dots at the same or neighbouring locations are spread along their distance rings; distances are unchanged, bearings shift by at most ${maxDeg}°`, // F-4：距離保持原值寫 unchanged，不寫 exact
-        "Source: Taiwan's actual-price registration (實價登錄), Ministry of the Interior. Coordinates geocoded with the Google Maps API, straight-line distances computed in Excel; positions approximate to the address range", // 術語統一，首次出現附中文（審查 IA#15）
+        "Source: Taiwan's actual-price registration (實價登錄), Ministry of the Interior. Coordinates geocoded with the Google Maps API, straight-line distances computed with the Haversine formula; positions approximate to the address range", // 術語統一，首次出現附中文（審查 IA#15）
         'Period dates are sample dates',
       ].join('. ') +
       '.',

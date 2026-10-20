@@ -9,7 +9,7 @@ title: { zh: 臺北大巨蛋與周邊房價, en: The Taipei Dome and nearby hous
 headline: { zh: 臺北大巨蛋對周邊房價的影響, en: The Impact of the Taipei Dome on Surrounding Housing Prices } # 英文是團隊翻譯的譯名（委託人 2026-10-19），不是期刊官方英文題名；對應 citation.titleEn
 headlineMark: { zh: 周邊房價, en: Surrounding Housing Prices } # 中文頁螢光筆畫在「周邊房價」（ab2）；英文頁用草寫（Ballet）標出對應的詞
 short: { zh: 大巨蛋, en: Taipei Dome } # 首頁作品區資料夾下的短名（ab2）
-dek: { zh: 待補：導言 }
+dek: { zh: "以 180 筆實價登錄住宅交易，比較大巨蛋計畫期、停工期與復工至營運期的成交價。", en: "180 home sales near the Taipei Dome, compared across its planning, construction-halt and post-restart periods." } # D-C46：依論文內容代寫（委託人 2026-10-20 提供刊登版），上線前請她簽核（D-C09）
 period: { start: 2025-04, end: 2025-10, verified: true } # 委託人 2026-10-19：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10（論文刊登是 2025.12，不是她的參與期間）
 context: research
 lenses: [place]
@@ -41,18 +41,23 @@ case:
   # 定稿（PM、AD 105，2026-10-19；委託人 2026-10-16 授權團隊代寫）。期別用「復工至營運期」（N-10），第二句接結果；沒有因果詞。
   question: { zh: 大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。, en: "How did construction-halt prices near the Taipei Dome compare with post-restart levels? After controlling for property characteristics, construction-halt prices ran about a tenth lower, and planning-period prices did too." }
   # 方法段主詞是團隊，不用「我」（N-6）；圖 1（樣本位置，不代表價格）與表 1 放在這一節，要在內文被引用
-  approach: { zh: 待補：方法 }
+  # D-C46：依刊登版論文的研究方法用自己的話寫（不抄原文、不放係數表與敘述統計表）；資料來源寫在圖 1 圖說，英文這裡不重複
+  approach: { zh: "研究團隊從實價登錄取出大巨蛋 2.5 km 內、2012.08–2025.03 的 180 筆住宅交易，分布在信義、松山、大安三區（圖 1、表 1）。以總價取對數為依變數建立特徵價格模型，控制面積、屋齡、房廳衛數、車位、行政區、到大巨蛋與最近捷運站的直線距離，以及鄰近路口的道路服務水準；三個時期以虛擬變數比較，參照期是復工至營運期。", en: "The team took 180 home sales within 2.5 km of the Dome (Aug 2012–Mar 2025) in Xinyi, Songshan and Da'an (Fig. 1, Table 1). A hedonic model on log total price controls for area, age, rooms, parking, district, distance to the Dome and the nearest MRT station, and intersection level of service; post-restart is the reference period." }
   myPart: # spec 7、D-C01。規格列的角色寫完整 role（身分＋這三個動作，N-1），動作要和 role 同詞（E-INT-20；英文不分大小寫）。tools：她做這個動作用到的工具（N-9，首頁工具區的反查讀這裡）
     - { zh: 實價登錄清理, en: Data cleaning, tools: [re-cleaning] }
-    - { zh: 地理編碼與距離計算, en: Geocoding & distance, tools: [geocoding, excel] } # 直線距離以 Excel 計算（spec 8.2 圖說的資料出處）
-    - { zh: 迴歸, en: Regression, tools: [hedonic-regression] }
+    - { zh: 地理編碼與距離計算, en: Geocoding & distance, tools: [geocoding] } # 論文：Google Maps Geocoding API 轉座標、Places API 確認位置、Haversine 公式算直線距離（JavaScript）；不是 Excel（D-C46）
+    - { zh: 迴歸, en: Regression, tools: [hedonic-regression, excel] } # 論文：以 Excel 做多元線性迴歸（D-C46）
+  # D-C46：決策＝研究團隊在論文裡公開的分析設定；發現、限制、意涵、下一步依論文改寫。不寫係數、顯著水準（D-C11），只寫「約一成」；沒有因果詞（A1）
   decisions:
-    - { zh: 待補：決策 }
+    - { zh: "以實價登錄上路、停工令、重發建照切分三期", en: "Periods split at registration launch, halt order and new permit" }
+    - { zh: "依變數用總價取對數", en: "Used log total price as the dependent variable" }
+    - { zh: "服務水準 A 級只有 1 筆，與 B 級合併", en: "Merged level-of-service grade A (one sale) into grade B" }
   findings:
-    - { zh: 待補：發現 }
-  implication: { zh: 待補：對投資與開發的意涵 }
-  limitation: { zh: 待補：限制 }
-  next: { zh: 待補：下一步 }
+    - { zh: "相對於復工至營運期，停工期與計畫期的成交價都低約一成（圖 2）。", en: "Against post-restart, construction-halt and planning prices were both about a tenth lower (Fig. 2)." }
+    - { zh: "三期中停工期最低，比時間更早的計畫期還低。", en: "The construction halt was the lowest of the three periods, below the earlier planning period." }
+  implication: { zh: "重大建設停擺的期間，周邊成交價可能偏低；估價或開發評估遇到建設延宕時，可以把這段期間分開看。這是相關，不是因果，不能直接拿來預測或當作投資建議。", en: "Prices near a major project may sit lower while it is stalled, so a valuation or feasibility study can treat a delay period separately. This shows an association only; it is not a forecast or investment advice." }
+  limitation: { zh: "沒有對照區，也沒有控制整體房市走勢，期別差異不能全歸給大巨蛋。", en: "No comparison area and no market-trend control, so the gaps are not all down to the Dome." } # 論文本身寫到「房價受通膨與自然增值影響應隨時間上升」，但模型沒有控制市場走勢；也沒有對照區
+  next: { zh: "加入對照區與房價指數，分開大巨蛋與整體市場的變化。", en: "Add a comparison area and a price index to separate the Dome from the wider market." }
   figures: [dome-dots, period-effects]
   # 論文刊登月份（審查 HR#8）：規格列的「參與期間」旁寫「論文刊登 2025.12」，避免把參與期間讀成研究期間；要和 citation.text 的（2025.12）一致（tests/answers.test.ts）
   published: 2025-12

@@ -2,10 +2,10 @@
 - id: study
   samplingRadius_m: 2500
   center: { lat: 25.04, lng: 121.56 } # 大巨蛋的位置（約略值，ab2 點圖視窗的技術註記 center ≈ 25.04°N 121.56°E）；不是交易座標，交易只有距離與方位
-  sampling: { zh: 待補：一句話說明抽樣範圍 2.5 km、樣本集中在 1.25 km 內 }
+  sampling: { zh: 抽樣範圍是大巨蛋 2.5 km 內；樣本集中在 1.25 km 內（178／180 筆）。, en: "Sampled within 2.5 km of the Dome; 178 of the 180 sales lie within 1.25 km." } # D-C46；筆數由 transactions.json 算（D-R14）
   periods:
     # 英文期別名稱全站一致（R-10）：Planning（註腳：論文用語，spec 8.3）、Construction halt、Post-restart（參照期）
-    - { id: plan, label: { zh: 計畫期, en: Planning }, expectedN: 45, note: { zh: "待補：「計畫期」是論文用語的說明（寫法待委託人確認，spec 8.3）" } }
+    - { id: plan, label: { zh: 計畫期, en: Planning }, expectedN: 45, note: { zh: 「計畫期」沿用論文用語：2012.08 實價登錄上路到 2015.05 停工令之前。, en: "“Planning” is the paper's term: from Aug 2012, when actual-price registration began, to the May 2015 halt order." } } # D-C46：期別界線取自論文
     - { id: halt, label: { zh: 停工期, en: Construction halt }, expectedN: 63 }
     - { id: operate, label: { zh: 復工至營運期, en: Post-restart }, reference: true, expectedN: 72 }
   # 線段的位置（TS 2.2）：只用來決定圖 2 裡線段的高低，不輸出成文字（委託人 2026-10-19，D-C11：網站不寫論文的精確係數，
