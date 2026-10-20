@@ -24,27 +24,30 @@ const u = ui[locale];
 const c = u.index.cols;
 // 沒有標題的作品整列不輸出；團隊作品的角色格前面標「團隊作品：」；未查證的期間不印年份（規則在 src/lib/index-rows.ts）
 const rows = indexRows(works, locale, { teamTagShort: u.work.teamTagShort, team: u.meta.team });
+// 每一列都空的欄不印（年份未查證、還沒有成果時）：空欄看起來像漏填，報讀器也會念「空白」。表下註講的是成果裡的數字，有成果時才印（專家審查 2026-10-20，D-R31）
+const hasYear = rows.some((r) => r.year);
+const hasOutcome = rows.some((r) => r.outcome);
 ---
 {rows.length > 0 && (
 <section class="index grid" aria-labelledby="index-h">
   <h2 id="index-h" class="index-name z-main">{u.index.heading}</h2>
   <table class="z-main" aria-labelledby="index-h">
     <thead class="ff-ui">
-      <tr><th scope="col">{c.year}</th><th scope="col">{c.work}</th><th scope="col">{c.type}</th><th scope="col">{c.role}</th><th scope="col">{c.outcome}</th></tr>
+      <tr>{hasYear && <th scope="col">{c.year}</th>}<th scope="col">{c.work}</th><th scope="col">{c.type}</th><th scope="col">{c.role}</th>{hasOutcome && <th scope="col">{c.outcome}</th>}</tr>
     </thead>
     <tbody>
       {rows.map(({ work: w, title, year, role, outcome }) => (
         <tr id={`w-${w.id}`} class:list={{ 'has-page': w.data.page }}>
-          <td class="year ff-ui">{year}</td>
+          {hasYear && <td class="year ff-ui">{year}</td>}
           <th scope="row">{w.data.page ? <a href={localePath(locale, `/work/${w.id}/`)}>{title}</a> : title}</th>
           <td class="type">{!w.data.typeLabel && <Fragment><TypeSwatch type={w.data.context} />{' '}</Fragment>}{typeName(w.data, locale, u.context)}</td>
           <td class="role">{role}</td>
-          <td class="outcome">{outcome && <Fragment><span class="out-label" aria-hidden="true">{c.outcome}</span>{outcome}</Fragment>}</td>
+          {hasOutcome && <td class="outcome">{outcome && <Fragment><span class="out-label" aria-hidden="true">{c.outcome}</span>{outcome}</Fragment>}</td>}
         </tr>
       ))}
     </tbody>
   </table>
-  <p class="note z-main">{u.index.note}</p>
+  {hasOutcome && <p class="note z-main">{u.index.note}</p>}
 </section>
 )}
 
@@ -79,7 +82,7 @@ const rows = indexRows(works, locale, { teamTagShort: u.work.teamTagShort, team:
     tbody th { grid-row: 2; grid-column: 1 / -1; }
     .role { grid-row: 3; grid-column: 1 / -1; }
     .year:empty, .role:empty { display: none; } /* 未查證的年份、待補的角色不留空位 */
-    .year:empty ~ .type { grid-column: 1; }
+    .year:empty ~ .type, tr:not(:has(.year)) .type { grid-column: 1; } /* 年份欄整欄不印時（D-R31）類型移到第一格 */
     .outcome { grid-row: 4; grid-column: 1 / -1; }
     .outcome:empty { display: none; }
     .out-label { display: inline; margin-inline-end: var(--gap-text); font-size: var(--fs-label); color: var(--ink-2); } /* 欄名 13px ink-2＋1 字＋成果 */

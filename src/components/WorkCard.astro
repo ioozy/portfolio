@@ -68,6 +68,11 @@ const hasFigure = d.plate.type === 'dome-dots'; // D-C28：首頁只保留大巨
     .card:has(.card-figure) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: 'head fig' 'data fig'; grid-template-rows: auto 1fr; align-items: start; }
     .card:not(:has(.card-figure)) { grid-template-columns: minmax(0, 5fr); }
   }
+  /* ≥1200（主欄 10 欄）：沒有圖的卡片也用 5fr／6fr 兩軌、右軌留空，文字欄和大巨蛋卡同寬、左緣與行長一致（專家審查 2026-10-20，D-R30）。
+     768–1199 維持滿版：那個寬度的 5/11 只有約 320px，角色會折很多行 */
+  @media (min-width: 1200px) {
+    .card:not(:has(.card-figure)) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: 'head .' 'data .'; }
+  }
   .card-head { grid-area: head; display: grid; gap: 10px; align-content: start; }
   .card-figure { grid-area: fig; min-width: 0; }
   .card-data { grid-area: data; display: grid; gap: 16px; align-content: start; justify-items: start; min-width: 0; }

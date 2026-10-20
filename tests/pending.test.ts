@@ -25,10 +25,14 @@ test('isPendingText／pick：待補、TODO、TBD、〔未查證〕、〔EN pendi
   assert.ok(has({ zh: 'x' }, 'zh') && !has({ zh: 'x' }, 'en'));
 });
 
-test('displayTitle：title → 角色 → 類型；整件作品的標題都待補（No. 5）時用角色當標題，不印待補', () => {
+test('displayTitle：title → 短名 → 角色 → 類型；標題待補時先用資料夾短名（D-R29），再沒有才用角色，不印待補', () => {
   const canada = { title: { zh: '待補：作品標題' }, role: { zh: '策展見習：獨立策展兩檔中的一檔', en: 'Curatorial intern: sole curator of one of two exhibitions' }, context: 'internship' };
-  assert.equal(displayTitle(canada, 'zh', CTX_ZH), '策展見習：獨立策展兩檔中的一檔');
+  assert.equal(displayTitle(canada, 'zh', CTX_ZH), '策展見習：獨立策展兩檔中的一檔', '沒有短名時用角色');
   assert.equal(displayTitle(canada, 'en', CTX_EN), 'Curatorial intern: sole curator of one of two exhibitions');
+  const withShort = { ...canada, short: { zh: '加拿大臺灣節', en: 'Canada TAIWANfest' } };
+  assert.equal(displayTitle(withShort, 'zh', CTX_ZH), '加拿大臺灣節', '有短名時先用短名（資料夾、卡片、案例頁同一個名字）');
+  assert.equal(displayTitle(withShort, 'en', CTX_EN), 'Canada TAIWANfest');
+  assert.equal(displayTitle({ ...withShort, title: { zh: '正式標題' } }, 'zh', CTX_ZH), '正式標題', 'title 補上之後用 title');
   // 連角色都沒有：用類型
   assert.equal(displayTitle({ ...canada, role: { zh: '待補：角色' } }, 'zh', CTX_ZH), '實習');
   assert.equal(displayTitle({ title: { zh: 'x' }, role: { zh: 'y' }, context: 'research' }, 'zh', CTX_ZH), 'x');
