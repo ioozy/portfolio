@@ -63,7 +63,8 @@ test('照片輸出走 Astro 內建的 image 管線（不裝新套件）：StoryS
   assert.doesNotMatch(shot, /<img\b/);
   const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
   assert.deepEqual(Object.keys(pkg.dependencies), ['astro'], '沒有新增套件');
-  assert.deepEqual(Object.keys(pkg.devDependencies).sort(), ['@astrojs/check', '@types/node', 'subset-font', 'typescript']);
+  // @resvg/resvg-js：只給 npm run og 用（tech-spec T12 與套件表；spec 5.4：網站的 build 不依賴它，tests/og.test.ts 守住）
+  assert.deepEqual(Object.keys(pkg.devDependencies).sort(), ['@astrojs/check', '@resvg/resvg-js', '@types/node', 'subset-font', 'typescript']);
 });
 
 /** repo 裡實際放著的圖檔（src、public；現在沒有照片，這個掃描是空的；之後放進來的第一張照片就由它檢查） */

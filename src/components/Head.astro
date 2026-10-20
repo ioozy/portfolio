@@ -1,7 +1,9 @@
 ---
 /**
  * <head>：canonical、三組 hreflang（x-default＝英文）、og、JSON-LD Person（spec 5.4；TS 3.3）、字型標籤（FontLinks）。
- * og 圖（P-15：本機 npm run og 產生並寫出雜湊）還沒做，所以先不輸出 og:image。
+ * og 圖（P-15、spec 5.4）：這裡用 og.ts 算出這一頁的 og SVG 與它的雜湊，和 public/og/manifest.json（npm run og 寫的）比對：
+ *   一樣＝輸出 og:image（?v＝雜湊）；缺圖或雜湊不符＝正式版 build 失敗、預覽版警告（E-SEO-06：文字、資料或版面改了，要重跑 npm run og）。
+ *   OG_EXPORT=1（npm run og 的那次 build）時把 SVG 放進 <meta name="og-svg">，給 scripts/og.ts 算成 PNG；平常的 build 不輸出這個標籤。
  */
 import { localePath, hreflang, ogLocale, other, type Locale } from '~/i18n/locale';
 import { PRODUCTION, STRICT } from '~/lib/env';
@@ -9,6 +11,8 @@ import site from '../../site.config';
 import { existsSync, readFileSync } from 'node:fs';
 import type { Meta } from '~/lib/seo';
 import FontLinks from './FontLinks.astro';
+import { ogSvg, ogHash } from '~/lib/og';
+import { ui } from '~/i18n/ui';
 
 interface Props {
   locale: Locale;
@@ -24,7 +28,22 @@ const { title, description } = meta;
 const manifestFile = 'public/og/manifest.json';
 const manifest: Record<string, string> = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : {};
 const ogPath = site.og === 'static' ? `/og/${locale}/default.png` : meta.ogPath;
-const ogImage = manifest[ogPath] ? new URL(`${ogPath}?v=${manifest[ogPath]}`, Astro.site).href : undefined;
+const OG_EXPORT = process.env.OG_EXPORT === '1';
+const hasOg = Boolean(meta.ogPath); // dev 頁（/dev/*）沒有 og 圖
+const pad2 = (n: number) => String(n).padStart(2, '0');
+// 底部署名（AD 6.5）：中文頁「陳竹筠 Chu-Yun (Rita) Chen　作品 No. 01」，英文頁「Chu-Yun (Rita) Chen | Work No. 01」（SVG 會把連續空白併成一個，英文用標題的分隔「 | 」）
+const byline = locale === 'zh' ? [person.name.zh, person.name.en].filter(Boolean).join(' ') : (person.name.en ?? person.name.zh);
+const ogFooter = meta.ogNo ? `${byline}${locale === 'zh' ? '　' : ' | '}${ui[locale].nav.work} No. ${pad2(meta.ogNo)}` : byline;
+const svg = ogSvg({ locale, lines: meta.ogLines, label: meta.ogLabel, sub: meta.ogSub, footer: ogFooter, figure: meta.ogFigure });
+const expected = ogHash(svg);
+if (hasOg && site.og !== 'static' && !OG_EXPORT && manifest[ogPath] !== expected) {
+  const why = manifest[ogPath] ? `雜湊不符（manifest ${manifest[ogPath]}，這一頁算出 ${expected}）` : '還沒有圖';
+  const msg = `[og] E-SEO-06 ${ogPath}：${why}。文字、資料或 og 版面改了：執行 npm run og 再 commit 產生的圖`;
+  if (STRICT) throw new Error(msg);
+  console.warn(msg);
+}
+const ogFile = `public${ogPath}`;
+const ogImage = hasOg && manifest[ogPath] && existsSync(ogFile) ? new URL(`${ogPath}?v=${manifest[ogPath]}`, Astro.site).href : undefined;
 const abs = (l: Locale) => new URL(localePath(l, path), Astro.site).href;
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -58,6 +77,7 @@ const jsonLd = JSON.stringify({
   </Fragment>
 )}
 <meta name="twitter:card" content="summary_large_image" />
+{OG_EXPORT && hasOg && <meta name="og-svg" data-path={ogPath} data-hash={expected} content={Buffer.from(svg).toString('base64')} />}
 <FontLinks {locale} />
 <meta property="og:locale" content={ogLocale[locale]} />
 <meta property="og:locale:alternate" content={ogLocale[other(locale)]} />

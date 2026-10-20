@@ -13,8 +13,9 @@
  *   - 案例頁的標題帶作品名：LinkedIn 動態卡多半只顯示標題與圖，發現句本身看不出是哪件作品（UX、招募 G1）。
  *     名字放最後：被截斷時卡片上的網域仍然是她的名字。
  */
-import { plain, joinSentences } from './text.ts';
+import { plain, joinSentences, lines } from './text.ts';
 import type { Locale } from '../i18n/locale.ts';
+import type { OgFigure } from './og.ts';
 
 export interface Meta {
   /** <title>，也是 og:title */
@@ -28,6 +29,14 @@ export interface Meta {
   ogAlt: string;
   /** public/ 底下的 og 圖路徑（不含 ?v=） */
   ogPath: string;
+  /** og 圖的大字，依「｜」分好行（og.ts；首頁＝主張句，案例頁＝發現句，待補時用作品標題） */
+  ogLines: string[];
+  /** og 圖：首頁大字下面的兩行（職位、可到職） */
+  ogSub?: string[];
+  /** og 圖底部的作品編號（精選作品才有） */
+  ogNo?: number;
+  /** og 圖右邊的資料圖（og-figure.ts） */
+  ogFigure?: OgFigure;
 }
 
 /** 標題分隔：中文用全形直線「｜」，英文用「 | 」 */
@@ -35,10 +44,10 @@ export const TITLE_SEP = { zh: '｜', en: ' | ' } as const;
 
 export function homeMeta(l: Locale, x: { name: string; claim: string; seeking: string; available: string }): Meta {
   const text = joinSentences([plain(x.claim, l), x.seeking, x.available], l);
-  return { title: `${x.name}${TITLE_SEP[l]}${x.seeking}`, description: text, ogText: text, ogAlt: text, ogPath: `/og/${l}/home.png` };
+  return { title: `${x.name}${TITLE_SEP[l]}${x.seeking}`, description: text, ogText: text, ogAlt: text, ogPath: `/og/${l}/home.png`, ogLines: lines(x.claim), ogSub: [x.seeking, x.available].filter(Boolean) };
 }
 
-export function caseMeta(l: Locale, x: { id: string; name: string; workTitle: string; headline?: string; dek: string }): Meta {
+export function caseMeta(l: Locale, x: { id: string; name: string; workTitle: string; headline?: string; dek: string; no?: number; figure?: OgFigure }): Meta {
   const headline = x.headline ? plain(x.headline, l) : undefined;
   const sep = TITLE_SEP[l];
   return {
@@ -48,5 +57,8 @@ export function caseMeta(l: Locale, x: { id: string; name: string; workTitle: st
     ogLabel: headline ? x.workTitle : undefined,
     ogAlt: headline ? `${headline}${sep}${x.workTitle}` : x.workTitle,
     ogPath: `/og/${l}/work/${x.id}.png`,
+    ogLines: x.headline ? lines(x.headline) : [x.workTitle],
+    ogNo: x.no,
+    ogFigure: x.figure,
   };
 }

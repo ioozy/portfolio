@@ -221,6 +221,7 @@
   - 在本機執行 `npm run og` 產生圖，同時寫出輸入的雜湊；產出的檔案 commit 進 repo。
   - build 時逐頁比對：缺圖或雜湊不符就失敗；pre-push 時先擋一次。
   - build 不依賴 resvg。
+  - **實作**（2026-10-20，D-R27）：`src/lib/og.ts` 算 SVG 與雜湊（build 與 `npm run og` 共用），`scripts/og.ts` 用 resvg 算圖；不符時 E-SEO-06。pre-push 的那一道還沒做。
 
 ### 5.5 手機導覽
 - 頂列寫「選單」；用 `popover` 開啟全螢幕選單，不靠 JS。
