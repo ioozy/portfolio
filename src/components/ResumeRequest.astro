@@ -40,7 +40,30 @@ const SINK = 'resume-sink';
           class="form" method="POST" action={action} data-resume-form data-sink={SINK}
           data-err-text={u.errors.text} data-err-choose={u.errors.choose} data-err-email={u.errors.email} data-sending={u.sending} data-sent={u.sent}
         >
-          {([['name', 'name'], ['org', 'organization']] as const).map(([key, ac]) => {
+          {/* 順序：必填三題（稱呼、Email、履歷語言）在前，選填四題在後（專家審查 2026-10-20、委託人決定 D-C37：選填照樣展開，不收合） */}
+          {([['name', 'name']] as const).map(([key, ac]) => {
+            const x = F[key];
+            return (
+              <div class="field" data-field data-kind="text" data-required={String(x.required)} data-label={t(x.label, locale)}>
+                <label for={`rf-${key}`}>{t(x.label, locale)}<span class="mark">{x.required ? u.required : u.optional}</span></label>
+                <input id={`rf-${key}`} name={`entry.${x.entry}`} type="text" required={x.required} autocomplete={ac} aria-describedby={`rf-${key}-e`} />
+                <p class="err" id={`rf-${key}-e`} data-error hidden></p>
+              </div>
+            );
+          })}
+          <div class="field" data-field data-kind="email" data-required={String(F.email.required)} data-label={t(F.email.label, locale)}>
+            <label for="rf-email">{t(F.email.label, locale)}<span class="mark">{F.email.required ? u.required : u.optional}</span></label>
+            <input id="rf-email" name={`entry.${F.email.entry}`} type="email" required={F.email.required} autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="rf-email-e" />
+            <p class="err" id="rf-email-e" data-error hidden></p>
+          </div>
+          <fieldset class="field" data-field data-kind="choice" data-required={String(F.language.required)} data-label={t(F.language.label, locale)} aria-describedby="rf-language-e">
+            <legend>{t(F.language.label, locale)}<span class="mark">{F.language.required ? u.required : u.optional}</span></legend>
+            {F.language.options!.map((o) => (
+              <label class="opt"><input type="radio" name={`entry.${F.language.entry}`} value={o.value} required={F.language.required} /><span>{choice(o)}</span></label>
+            ))}
+            <p class="err" id="rf-language-e" data-error hidden></p>
+          </fieldset>
+          {([['org', 'organization']] as const).map(([key, ac]) => {
             const x = F[key];
             return (
               <div class="field" data-field data-kind="text" data-required={String(x.required)} data-label={t(x.label, locale)}>
@@ -69,18 +92,6 @@ const SINK = 'resume-sink';
               <p class="err" id="rf-interest-e" data-error hidden></p>
             </div>
           )}
-          <div class="field" data-field data-kind="email" data-required={String(F.email.required)} data-label={t(F.email.label, locale)}>
-            <label for="rf-email">{t(F.email.label, locale)}<span class="mark">{F.email.required ? u.required : u.optional}</span></label>
-            <input id="rf-email" name={`entry.${F.email.entry}`} type="email" required={F.email.required} autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="rf-email-e" />
-            <p class="err" id="rf-email-e" data-error hidden></p>
-          </div>
-          <fieldset class="field" data-field data-kind="choice" data-required={String(F.language.required)} data-label={t(F.language.label, locale)} aria-describedby="rf-language-e">
-            <legend>{t(F.language.label, locale)}<span class="mark">{F.language.required ? u.required : u.optional}</span></legend>
-            {F.language.options!.map((o) => (
-              <label class="opt"><input type="radio" name={`entry.${F.language.entry}`} value={o.value} required={F.language.required} /><span>{choice(o)}</span></label>
-            ))}
-            <p class="err" id="rf-language-e" data-error hidden></p>
-          </fieldset>
           <p class="privacy">{u.privacy}</p>
           <button class="btn" type="submit">{u.submit}</button>
         </form>

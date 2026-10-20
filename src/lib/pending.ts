@@ -37,11 +37,13 @@ export function pick(v: BiLike | undefined | null, l: Locale): string | undefine
 export const has = (v: BiLike | undefined | null, l: Locale): boolean => pick(v, l) !== undefined;
 
 /**
- * 作品的顯示標題：title → 角色（role）→ 類型（context）→ undefined（卡片不輸出）。
+ * 作品的顯示標題：title → 資料夾短名（short）→ 角色（role）→ 類型（context）→ undefined（卡片不輸出）。
+ * short 排在 role 前面（專家審查 2026-10-20，D-R29）：short 是 title 的截短，title 待補時它是這件作品最接近的名字；
+ * 用角色當標題時，資料夾寫「加拿大臺灣節」、卡片卻寫「策展見習：……」，讀者會當成兩件作品，卡片也因此少了「我的角色」那一行。
  * contextLabel：ui[locale].context。選單、卡片、同時進行、下一件、工具反查、資料夾都用這一個函式（審查 IA#4：一件作品一個名字）。
  */
-export function displayTitle(d: { title?: BiLike; role?: BiLike; context?: string; typeLabel?: BiLike }, l: Locale, contextLabel: Record<string, string>): string | undefined {
-  return pick(d.title, l) ?? pick(d.role, l) ?? typeName(d, l, contextLabel);
+export function displayTitle(d: { title?: BiLike; short?: BiLike; role?: BiLike; context?: string; typeLabel?: BiLike }, l: Locale, contextLabel: Record<string, string>): string | undefined {
+  return pick(d.title, l) ?? pick(d.short, l) ?? pick(d.role, l) ?? typeName(d, l, contextLabel);
 }
 
 /** 類型欄的字：typeLabel（D-C31：104 寫機構名「104人力銀行」，不歸入 4 個類型）→ 類型名稱（contextLabel＝ui[locale].context）。有 typeLabel 的不畫類型圖樣 */

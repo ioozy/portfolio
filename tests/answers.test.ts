@@ -498,3 +498,12 @@ test('check-head：索取履歷表單的結構 → E-FORM-02：action 只能是 
     assert.equal(r.code, 1, name);
   }
 });
+
+test('索取履歷表單的順序：必填三題（稱呼、Email、履歷語言）在前，選填四題在後，選填不收合（D-C37）', () => {
+  const src = read('src/components/ResumeRequest.astro');
+  const at = (k: string) => { const i = src.indexOf(k); assert.ok(i >= 0, k); return i; };
+  const order = ["[['name', 'name']]", 'id="rf-email"', 'rf-language-e', "[['org', 'organization']]", "(['identity', 'purpose'] as const)", 'id="rf-interest"'];
+  for (let k = 1; k < order.length; k++) assert.ok(at(order[k - 1]) < at(order[k]), `${order[k - 1]} 要在 ${order[k]} 前面`);
+  assert.doesNotMatch(src, /<details/, '選填照樣展開');
+});
+

@@ -11,6 +11,7 @@
  * 顏色取 tokens.css 的值（resvg 不吃 CSS 變數；tests/og.test.ts 逐一核對）。
  */
 import { createHash } from 'node:crypto';
+import { breakJoiner } from './text.ts';
 
 export const OG_W = 1200;
 export const OG_H = 630;
@@ -118,9 +119,15 @@ export function wrap(text: string, maxEm: number): string[] {
 
 /**
  * 字級：從 fs0 往下每次縮 4px，取第一個放得進 maxLines 行的字級；但如果再縮 8px 以內就能少一行（例：最後一行只剩兩個字），就取少一行的那個。
+ * 手動斷行（「｜」）的每一段都放得進一行時照段落斷；有一段還得再折行時，各段先用和網頁、報讀器一樣的接法（breakJoiner：逗號）接成一句再折行，
+ * 免得「review」與「compiling」之間沒有標點、讀成一句（Gemini 第二輪 5a）。
  */
-function fit(lines: string[], fs0: number, minFs: number, maxW: number, maxLines: number): { fs: number; rows: string[] } {
-  const at = (fs: number) => ({ fs, rows: lines.flatMap((l) => wrap(l, maxW / fs)) });
+function fit(lines: string[], fs0: number, minFs: number, maxW: number, maxLines: number, locale: 'zh' | 'en'): { fs: number; rows: string[] } {
+  const joined = lines.reduce((acc, l, k) => (k === 0 ? l : acc + breakJoiner(acc, locale) + l), '');
+  const at = (fs: number) => {
+    const manual = lines.every((l) => emWidth(l) * fs <= maxW);
+    return { fs, rows: manual ? lines : wrap(joined, maxW / fs) };
+  };
   const ok = (x: { fs: number; rows: string[] }) => x.rows.length <= maxLines && x.rows.every((r) => emWidth(r) * x.fs <= maxW);
   for (let fs = fs0; fs > minFs; fs -= 4) {
     const first = at(fs);
@@ -144,6 +151,9 @@ function figureSvg(f: OgFigure, family: string): string {
   const { x, y, size } = FIG;
   const C = OG_COLORS;
   const small = (tx: number, ty: number, s: string, w = 400, fill: string = C.ink2, anchor?: 'start' | 'middle' | 'end') => text(tx, ty, s, { fs: 18, w, fill, family, anchor });
+  // 紙色描邊（同網頁的 .halo）：resvg 不吃 paint-order，先畫一份只有描邊的字墊在下面，引線穿過時字還讀得出來
+  const halo = (tx: number, ty: number, s: string, w: number, anchor?: 'start' | 'middle' | 'end') =>
+    text(tx, ty, s, { fs: 18, w, fill: C.paper, family, anchor }).replace('<text ', `<text stroke="${C.paper}" stroke-width="5" stroke-linejoin="round" `);
   if (f.type === 'dots') {
     const s = (size - 60) / 100; // 下面留 60px 給兩行圖例
     const ox = x + 20, oy = y;
@@ -190,7 +200,7 @@ function figureSvg(f: OgFigure, family: string): string {
   f.events.forEach((e, i) => {
     const ly = rows[Math.min(i, rows.length - 1)];
     out.push(`<path d="M${n(ex(e.x1))} ${n(base)}V${n(ly + 4)}" stroke="${C.foldEdge}" stroke-width="1"/>`);
-    out.push(small(ex(e.x1) - 6, ly, e.label, 700, C.ink, 'end'));
+    out.push(halo(ex(e.x1) - 6, ly, e.label, 700, 'end'), small(ex(e.x1) - 6, ly, e.label, 700, C.ink, 'end'));
   });
   f.events.forEach((e) => out.push(`<path d="M${n(ex(e.x0))} ${n(base)}H${n(ex(e.x1))}" stroke="${C.story}" stroke-width="8"/>`));
   out.push(small(x, base + 30, f.from), small(x + size, base + 30, f.to, 400, C.ink2, 'end'));
@@ -203,10 +213,10 @@ export function ogSvg(i: OgInput): string {
   const bold = i.locale === 'zh' ? 900 : 700;
   const maxW = (i.figure ? FIG.x - 48 : OG_W - PAD) - PAD;
   const extra = i.label ? 1 : i.sub?.length ?? 0;
-  const main = fit(i.lines, i.locale === 'zh' ? 64 : 58, 40, maxW, extra ? 4 : 5);
+  const main = fit(i.lines, i.locale === 'zh' ? 64 : 58, 40, maxW, extra ? 4 : 5, i.locale);
   const lh = main.fs * 1.28;
   const subFs = i.label ? 28 : 30;
-  const subRows = i.label ? fit([i.label], subFs, 22, maxW, 2).rows : (i.sub ?? []);
+  const subRows = i.label ? fit([i.label], subFs, 22, maxW, 2, i.locale).rows : (i.sub ?? []);
   const blockH = main.rows.length * lh + (subRows.length ? 28 + subRows.length * subFs * 1.45 : 0);
   let cy = TOP + Math.max(0, (BOTTOM - TOP - blockH) / 2) + main.fs * 0.92;
   const parts: string[] = [

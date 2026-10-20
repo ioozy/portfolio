@@ -41,7 +41,11 @@ locations:
 case:
   # 實務模板（R-11）：我做的部分、情境、主圖、成果（選填）、證據（選填）；沒有問題、決策、發現、限制、下一步（客戶案的決策屬團隊的私下決策，B13、S5）
   template: practice
-  myPart: [{ zh: 待補：動作 1 }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]
+  # 我做的部分（委託人 2026-10-20 確認，D-C38）：以職缺說明為本、她確認是實際做的。英文是團隊忠實翻譯（D-C09，上線前簽核）；不寫客戶、案名
+  myPart:
+    - { zh: 整理、核對估價報告書資料, en: Organized and checked valuation report data }
+    - { zh: 蒐集並整理市場趨勢研究資料, en: Gathered and organized market trend research data }
+    - { zh: 依主管交辦彙整重大交易資料, en: Compiled major transaction data as assigned by managers }
   # 情境句定稿（PM 修改，2026-10-19）：陳述句，不是問句（KPMG 能公開的只有期間與工作類型，用問句的答案就是那張三線表）。不寫客戶、案名
   # 工作類型併入「市場趨勢研究資料蒐集」之後是四類，句中的數字跟著改（2026-10-19）
   situation: { zh: 兼職實習期間，跟著正職同事協助四類工作。, en: "As a part-time intern, I assisted full-time colleagues with four types of work." }
