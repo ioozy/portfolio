@@ -28,7 +28,8 @@ locations:
 case:
   # 實務模板（R-11）：我做的部分、情境、主圖、成果（選填，逐條標團隊與查證）；沒有月度數據欄位（不對外公開）
   template: practice
-  myPart: [{ zh: 待補：動作 1 }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]
+  # 動作 1、2 取自她的青年百億成果報告（「在 104 人力銀行校園大使計畫中經營社群、產製新媒體內容」；委託人 2026-10-20 同意，D-C47）；動作 3 報告裡沒有，待補（不發明）。帳號是團隊經營的（成果標團隊）
+  myPart: [{ zh: 經營 104 高中生社群帳號, en: Ran the 104 Job Bank high school social account }, { zh: 產製新媒體內容, en: Produced new-media content }, { zh: 待補：動作 3 }]
   # 提問句定稿（PM、AD 105，2026-10-19）：答案是已公開的貼文主題，不需要受眾數據或月度數據。提問句之後的情境句還沒寫；不寫客戶、案名
   situation: { zh: 104 該對還不用找工作的高中生說什麼？, en: "What should 104 Job Bank say to high school students not yet job hunting?" } # 「104 Job Bank」以官網為準
   # 成果：總量數字，團隊經營的帳號，不寫月度數據（委託人 2026-10-19）
