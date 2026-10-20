@@ -216,7 +216,7 @@ test('加拿大作品檔（D-C41：兩檔展覽兩地都有展出）：時間條
   const f = frontmatter('curating-taiwan-canada');
   assert.match(f, /^plate:\n  type: timeline/m);
   assert.match(f, /start: "2026-07-01"\n  end: "2026-09-15"/);
-  assert.match(f, /label: \{ zh: 多倫多臺灣節, en: Toronto TAIWANfest \}, start: "2026-08-28", end: "2026-08-30" \}/);
+  assert.match(f, /label: \{ zh: 多倫多臺灣節, en: Toronto TAIWANfest \}, start: "2026-08-29", end: "2026-08-30" \}/, '照官方展覽頁（D-C45）');
   assert.match(f, /label: \{ zh: 溫哥華臺灣節, en: Vancouver TAIWANfest \}, start: "2026-09-05", end: "2026-09-07" \}/);
   assert.match(f, /Harbourfront Centre/);
   assert.match(f, /兩檔展覽都在多倫多/);
