@@ -104,9 +104,10 @@ test('螢光筆（黃色只用在這裡）：--hl 只在 .hl::before 用；進�
   assert.match(js, /io\.unobserve\(e\.target\)/, '只畫一次');
 });
 
-test('RGB 色偏只用在大字（主張句、區塊大標、案例頁 H1）：.rgb 沒有用在內文與小字', () => {
+test('RGB 色偏只用在首頁的大字（主張句、區塊大標）：.rgb 沒有用在內文與小字；案例頁 H1 不用（D-C35）', () => {
   const uses = files('src').filter((f) => f.endsWith('.astro')).flatMap((f) => [...read(f).matchAll(/class(?::list)?=\{?["'\[]([^"'\]]*)\brgb\b/g)].map((m) => `${f}：${m[1]}`));
-  assert.ok(uses.length >= 3 && uses.length <= 8, `用到 .rgb 的地方 ${uses.length} 處：${uses.join('；')}`);
+  assert.ok(uses.length >= 2 && uses.length <= 8, `用到 .rgb 的地方 ${uses.length} 處：${uses.join('；')}`);
+  assert.ok(!uses.some((u) => u.startsWith('src/layouts/Case.astro')), '案例頁 H1 不用 RGB 色偏（D-C35）');
   for (const u of uses) assert.match(u, /headline|claim|sec-zh|case-h|ff-display|finding|sec|title/, u);
 });
 

@@ -18,6 +18,7 @@ role: { zh: 活動組長：與另一位組長共同擔任活動組 PM 與企劃,
 team: { note: { zh: 雨山祭活動組, en: Yushan Fest events team }, detail: { zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" } }
 belongsTo: yushan-lead
 featured: 3
+group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true
 plate:
   type: stakeholder-dots

@@ -77,9 +77,6 @@
 
   /* ── 水洗色：實色以 20% 混進白紙（AD 3.4 第 4 點；實色換了，重算） ── */
   --place-wash:  #D7DFF0;  /* 〔功能〕20%：--ink 在上面 11.3:1、--ink-2 5.4:1；地層 highlight 的 --place 紋路（圖形）在上面 4.56:1，文字不能用視角色放在水洗底上（tests/contrast.test.ts） */
-  --wash:     .2;   /* 〔無障礙〕文氏圖平常的填色不透明度（實色以 multiply 疊色）：三色疊到三重交集時 --ink 仍 ≥4.6（tests/contrast.test.ts 逐值核對） */
-  --wash-on:  .26;  /* 〔無障礙〕選取時加深：三個都選、三重交集最暗時 --ink 仍 ≥4.6 的最大值（舊值沿用；R-08） */
-  --wash-off: .08;  /* 〔功能〕未選的集合降到 8%（spec 6.4、共識 P4）：和選取的 26% 差 3 倍以上，一眼看得出哪個被選 */
 
   /* ── 狀態 ── */
   --focus: var(--ui-deep);  /* 〔定案樣稿〕ab2 的 :focus-visible 用 --ui-deep（白底上 9.4:1；WCAG 2.4.13 要求 ≥3） */
@@ -89,7 +86,6 @@
   /* ── 動態（spec 2.7 的值；清單以外不得有 transition 或 animation） ── */
   --dur-micro: 120ms;  /* 〔功能〕連結底線變粗：在 0.1 秒（讀起來是即時回饋的界線）附近，又長到看得見變化 */
   --dur-state: 200ms;  /* 〔功能〕卡片淡化、點圖換色：要看得出「哪幾張、哪幾點變了」，比即時回饋長一級，仍在 1 秒以內 */
-  --dur-fuse:  600ms;  /* 〔功能〕文氏圖深淺：共識 P4「切換時融合約 600ms」；除了螢光筆，全站最慢，只給集合運算這一個狀態（spec 2.7、§11） */
   --dur-open:  280ms;  /* 〔定案樣稿〕case-open ②：資料夾打開成案例視窗（跨頁 View Transitions，從資料夾的位置放大），0.28 秒；取代舊的大巨蛋版畫形變（--dur-morph，D-C26） */
   --dur-swipe: 700ms;  /* 〔定案樣稿〕螢光筆由左畫到右：進入畫面一次，0.7 秒（動畫清單第 1 項） */
   --dur-fold:  180ms;  /* 〔定案樣稿〕資料夾前片往後掀、裡面的紙往上：滑過或鍵盤選到，0.18 秒（動畫清單第 2 項） */
@@ -121,7 +117,6 @@
   --fs-script:     clamp(46px, 5.4vw, 66px);    /* 〔定案樣稿〕ab2 .duo-ph .script：照片位上的簽名草寫（Ballet，≥46px） */
   --fs-lead-role:  clamp(18px, 2vw, 22px);      /* 〔定案樣稿〕ab2 .g-role：封面導讀角色是該列最大的字（X21、P-07） */
   --fs-name:       clamp(22px, 2.4vw, 26px);    /* 〔定案樣稿〕ab2 .who：封面署名 */
-  --fs-num:        clamp(24px, .56vw + 21.9px, 30px);   /* 〔功能〕卡片數據不大於發現大標（L2、X21）：375 時 24 < 30、1440 時 30 < 50 */
   --fs-email:      clamp(24px, 1.5vw + 18.4px, 40px);   /* 〔功能〕頁尾最大的字（spec 6.8），一行放得下 24 字元的 email：24 × 0.5em × 24px ≈ 288 ≤ 335；桌面 28 字元 × 0.5 × 40 ≈ 560 ≤ T 欄 637 */
   --fs-epigraph:   clamp(22px, .75vw + 19.2px, 30px);   /* 〔功能〕題詞約 24 字：手機橫排 335 ÷ 22 ≈ 15 字一行、兩行；桌面直排三行 3 × 30 × 1.9 ＝ 171px ≤ S 欄 306 */
   --fs-question:   clamp(17px, 1.8vw, 20px);    /* 〔定案樣稿〕ab2 .q p：案例頁的提問句（N-7）；30 字在 T 欄 3 行內 */
@@ -279,5 +274,5 @@
 
 /* spec 2.7：減少動態時全部 0ms */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-micro: 0ms; --dur-state: 0ms; --dur-open: 0ms; --dur-fuse: 0ms; --dur-swipe: 0ms; --dur-fold: 0ms; --dur-ring: 0ms; }  /* 〔無障礙〕U4：動態改成瞬間切換，資訊不減少；螢光筆直接畫好（base.css 的 swipe 只在 no-preference 時套用） */
+  :root { --dur-micro: 0ms; --dur-state: 0ms; --dur-open: 0ms; --dur-swipe: 0ms; --dur-fold: 0ms; --dur-ring: 0ms; }  /* 〔無障礙〕U4：動態改成瞬間切換，資訊不減少；螢光筆直接畫好（base.css 的 swipe 只在 no-preference 時套用） */
 }

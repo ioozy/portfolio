@@ -44,7 +44,7 @@ export function displayText(html: string, token = 'ff-display'): string {
   return collect(html, token);
 }
 
-/** 整個 <body> 看得到的文字，加上會被腳本寫進畫面的屬性字串（data-*、title、placeholder；lens.ts、resume-form.ts 讀這些字串），元素之間用換行隔開 */
+/** 整個 <body> 看得到的文字，加上會被腳本寫進畫面的屬性字串（data-*、title、placeholder；resume-form.ts 讀這些字串），元素之間用換行隔開 */
 export function pageText(html: string): string {
   return collect(html, undefined);
 }

@@ -30,6 +30,7 @@
   order: 5
   label: { zh: "104", en: 104 Job Bank } # 三段（大使、領頭羊、合作夥伴）畫成同一列，段首標角色（D-A55）；不再把升遷寫在層名。英文名 104 Job Bank（委託人 2026-10-19）
   type: internship # D-C02
+  typeLabel: { zh: 104人力銀行, en: 104 Job Bank } # D-C31（委託人 2026-10-20）：類型欄改寫機構名、不畫實習圖樣
   link: teen-audience-104
 - id: campus
   order: 6

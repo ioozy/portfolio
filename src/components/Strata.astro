@@ -19,7 +19,7 @@ import Display from './Display.astro';
 import TypeSwatch from './TypeSwatch.astro';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import { pick } from '~/lib/pending';
+import { pick, typeName } from '~/lib/pending';
 import { month, monthRange } from '~/i18n/format';
 import { addMonths, indexIn, monthNo, readoutLine, runsOf, segLabelFits, segmentOf, type Layer, type StrataModel } from '~/lib/strata';
 import { STRATA } from '~/lib/sizes';
@@ -71,8 +71,9 @@ const ground = runs.map((r, k) => `${k === 0 ? `M0 ${yOf(r.n)}` : `V${yOf(r.n)}`
 const jan = monthsList.map((m, i) => ({ m, i })).filter(({ m }) => m.endsWith('-01'));
 // 類型圖樣（和 TypeSwatch 同一套，線距 4px）：每個用到的（類型, 上色）組合一個 <pattern>，原點對齊整數像素
 const patKey = (l: Layer) => `${l.data.type}${l.data.highlight ? '-hl' : ''}`;
-const patterns = [...new Set(strata.layers.filter((l) => l.data.type !== 'coursework').map(patKey))];
-const hasPattern = (l: Layer) => l.data.type !== 'coursework';
+// 有 typeLabel 的層（D-C31：104）不歸入 4 個類型，不畫類型圖樣（和課程一樣只有外框）
+const hasPattern = (l: Layer) => l.data.type !== 'coursework' && !l.data.typeLabel;
+const patterns = [...new Set(strata.layers.filter(hasPattern).map(patKey))];
 const defaultX = cx(di);
 const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
 ---
@@ -91,7 +92,7 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
           return (
             <li data-type={l.data.type} data-highlight={l.data.highlight ? '' : undefined} data-segments={l.spans.length > 1 ? l.spans.length : undefined}>
               {/* 桌面：左欄第二行＝類型字（Q-05）；期間字在手機清單才顯示 */}
-              <span class="type ff-ui"><TypeSwatch type={l.data.type} highlight={l.data.highlight} />{' '}{u.context[l.data.type]}</span>
+              <span class="type ff-ui">{!l.data.typeLabel && <Fragment><TypeSwatch type={l.data.type} highlight={l.data.highlight} />{' '}</Fragment>}{typeName({ context: l.data.type, typeLabel: l.data.typeLabel }, locale, u.context)}</span>
               <span class="name">{l.link ? <a href={localePath(locale, `/work/${l.link}/`)}>{name(l)}</a> : l.data.anchor ? <a href={`#${l.data.anchor}`}>{name(l)}</a> : name(l)}</span>
               <span class="period ff-ui">
                 {l.spans.map((s, k) => (

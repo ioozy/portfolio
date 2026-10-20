@@ -1,0 +1,37 @@
+---
+/**
+ * 封面的復古對話框「索取履歷」（ab2 的 .dlg）。主要按鈕連到索取履歷區塊（D-C10、D-C16）；游標只是裝飾。
+ * Cover.astro 輸出兩份：一份在左欄（≥768 顯示），一份在導讀之後（≤767 顯示）。手機把對話框排在導讀之後（D-R02），
+ * 用 CSS order 搬位置會讓 Tab 的順序和畫面相反（先到對話框的按鈕、再回頭到導讀；WCAG 2.4.3），所以改成 DOM 裡各放一份，
+ * 每個寬度只顯示一份（另一份 display: none，不進 Tab 順序也不進無障礙樹）。id 各自不同。
+ */
+import Pixel from './Pixel.astro';
+import { ui } from '~/i18n/ui';
+import type { Locale } from '~/i18n/locale';
+
+interface Props {
+  locale: Locale;
+  /** 標題列的 id（兩份不能重複） */
+  id: string;
+  class?: string;
+  resume: { href: string; external: boolean };
+  linkedin: string;
+}
+const { locale, id, class: cls, resume, linkedin } = Astro.props;
+const u = ui[locale];
+---
+<div class:list={['dlg', cls]} role="group" aria-labelledby={id}>
+  <div class="dlg-bar"><span id={id}>{u.resumeRequest.heading}</span><span class="dlg-x" aria-hidden="true">×</span></div>
+  <div class="dlg-body"><Pixel kind="folder" class="dlg-icon" /><p>{u.resumeRequest.intro}</p></div>
+  <div class="dlg-btns">
+    <a class="b95 main" href={resume.href}>{u.resume}{resume.external && <span class="vh">{u.external}</span>}</a>
+    <a class="b95" href={linkedin}>{u.cover.linkedin}<span class="vh">{u.external}</span></a>
+    <Pixel kind="cursor" class="cursor" />
+  </div>
+</div>
+
+<style>
+  /* 復古對話框（.dlg、.b95）在 y2k.css；這裡只放游標的位置 */
+  .dlg-btns :global(.cursor) { position: absolute; width: 16px; height: 25px; pointer-events: none; right: calc(16px + 7.5em + 2px); bottom: 4px; }
+  @media (max-width: 420px) { .dlg-btns :global(.cursor) { display: none; } }
+</style>

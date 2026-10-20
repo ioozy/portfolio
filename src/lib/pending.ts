@@ -40,12 +40,16 @@ export const has = (v: BiLike | undefined | null, l: Locale): boolean => pick(v,
  * 作品的顯示標題：title → 角色（role）→ 類型（context）→ undefined（卡片不輸出）。
  * contextLabel：ui[locale].context。選單、卡片、同時進行、下一件、工具反查、資料夾都用這一個函式（審查 IA#4：一件作品一個名字）。
  */
-export function displayTitle(d: { title?: BiLike; role?: BiLike; context?: string }, l: Locale, contextLabel: Record<string, string>): string | undefined {
-  return pick(d.title, l) ?? pick(d.role, l) ?? (d.context ? contextLabel[d.context] : undefined);
+export function displayTitle(d: { title?: BiLike; role?: BiLike; context?: string; typeLabel?: BiLike }, l: Locale, contextLabel: Record<string, string>): string | undefined {
+  return pick(d.title, l) ?? pick(d.role, l) ?? typeName(d, l, contextLabel);
 }
 
+/** 類型欄的字：typeLabel（D-C31：104 寫機構名「104人力銀行」，不歸入 4 個類型）→ 類型名稱（contextLabel＝ui[locale].context）。有 typeLabel 的不畫類型圖樣 */
+export const typeName = (d: { context?: string; typeLabel?: BiLike }, l: Locale, contextLabel: Record<string, string>): string | undefined =>
+  pick(d.typeLabel, l) ?? (d.context ? contextLabel[d.context] : undefined);
+
 /** 資料夾下的短名：short → 顯示標題 */
-export const folderName = (d: { short?: BiLike; title?: BiLike; role?: BiLike; context?: string }, l: Locale, contextLabel: Record<string, string>): string | undefined =>
+export const folderName = (d: { short?: BiLike; title?: BiLike; role?: BiLike; context?: string; typeLabel?: BiLike }, l: Locale, contextLabel: Record<string, string>): string | undefined =>
   pick(d.short, l) ?? displayTitle(d, l, contextLabel);
 
 /**

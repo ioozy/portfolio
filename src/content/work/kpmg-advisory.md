@@ -27,6 +27,7 @@ team:
   note: { zh: 協助正職同事, en: Assisting full-time colleagues } # 審查 IA#8（PM 決定）：不加團隊作品印章（KPMG 是專業工作，她是協助的實習生）；畫面「協助正職同事（人數不公開）」
 belongsTo: kpmg
 featured: 2
+group: realestate # D-C29（委託人 2026-10-20）：不動產分析
 page: true
 plate:
   type: work-types

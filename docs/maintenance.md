@@ -31,7 +31,6 @@
 | 模組 | 檔案（估計行數） | 合計 | 什麼時候可能壞 | 壞掉時她要怎麼處理（一句） | 退路開關 |
 |---|---|---|---|---|---|
 | **cjk-subset**（中文標題字子集化） | `integrations/cjk-subset.ts`（160，含 T-5 的 1–2 個字重）、`src/lib/glyphs.ts`（30）、`components/Display.astro`（15） | ~205 | 字型超過預算（`E-FONT-01`）；`subset-font` 升級後不相容（`E-FONT-02`） | 超過預算時，看 log 裡的字數，把太長的標題改短；工具本身壞掉時，先把開關關掉照常上線，再請 AI 修 | `fonts.cjkSubset: false` → 標題改用系統明體，版面不變 |
-| **venn**（文氏圖幾何） | `src/lib/venn.ts`（403，實測）、`components/Venn.astro`（54） | ~460 | 新增或改了作品的視角後，幾何驗證失敗（`E-VENN-01` 空交集接觸、`-02` 作品落在別的集合、`-03` 面積不成比例、`-04` 區域太小放不下數字）。有作品同屬三個視角、或三個集合兩兩都有共同作品卻面積差很多時，三個圓可能畫不出誠實的圖 | 預覽版會自動不畫文氏圖（只留按鈕與件數）並警告；先確認視角指派沒寫錯；沒寫錯就把開關關掉上線，再把錯誤代碼交給 AI 調整 | `venn: 'off'` → 只留按鈕與件數，篩選功能照常 |
 | **strata**（地層幾何） | `src/lib/strata.ts`（125，實測）、`Strata.astro`（264，含手機清單與樣式） | ~390 | 地層超過 8 層（`E-INT-13`）；build 後檢查：尺規、讀數、游標、地表線對不上（`E-STRATA-01`） | 超過 8 層時，在 `strata.yaml` 把舊的層合併；標籤放不下時，把層名改短（名稱上限 12 字／30 字元） | `strata.mode: 'rows'`（目前只有這一種：一層一列） |
 | **dome**（點圖幾何） | `src/lib/dome.ts`（120）、`DomeDots.astro`（100）、`DomePlate.astro`（40）、`scripts/import-dome.ts`（45） | ~305 | 只有資料檔被改動時才會壞（`E-DOME-01` 筆數不是 180、各期不是 45／63／72、`-02` 出現多餘欄位） | 資料應該永遠不變：用 `git checkout src/data/dome/` 還原就好 | **不提供**（A5：絕不能用錯的資料出圖） |
 | **og**（分享預覽圖） | `src/lib/og.ts`（100）、`pages/og/[...route].png.ts`（30） | ~130 | resvg 或 sharp 的原生模組在 Vercel 換 Node 版本後載入失敗（`E-OG-01`） | 先把開關切到 static 上線，再請 AI 修，或把 Node 版本降回上一個 LTS | `og: 'static'` → 全站共用一張預設 og 圖（J11 暫時不達標，一週內要修好） |
@@ -50,9 +49,9 @@
 | 版型展示頁 | `pages/dev/[page].astro`、`lib/photos-demo.ts` | 想看五種版型長什麼樣：`npm run dev` 開 `/dev/photo-layouts` | 只在 dev 輸出；`E-DEV-01` 保證不進正式版（不要在 Vercel 設 `SHOW_DEV_PAGES`） |
 | 距離環篩選 | `components/figures/PlotWindow.astro`、`styles/plot.css`、`lib/dome.ts` 的 `RING_STEPS` | 改環的距離時改 `RING_STEPS` 與 `plot.css`（兩處同步，`tests/dome.test.ts` 核對） | 純 CSS（radio＋`:has()`），沒有 JS 可壞；不支援 `:has()` 的瀏覽器只是沒有篩選效果 |
 
-**瀏覽器端 JS**：`lens.ts`（60）、`strata.ts`（約 30，只移動游標線、換讀數）、`toolkit.ts`（50）、`lang.ts`（10）、View Transitions inline（25），合計約 190 行，每支都獨立，壞掉只影響那一個互動；沒有 JS 時，網站本來就要能用（U13）。
+**瀏覽器端 JS**：`strata.ts`（約 30，只移動游標線、換讀數）、`toolkit.ts`（50）、`lang.ts`（10）、View Transitions inline（25），合計約 130 行，每支都獨立，壞掉只影響那一個互動；沒有 JS 時，網站本來就要能用（U13）。
 
-**測試**（約 340 行，實測遠多於估計）：`venn.test.ts`（真實內容、隨機視角組合、擋得住的反例）、`strata.test.ts`、`effects.test.ts`、`narrative.test.ts`、`pending.test.ts`、`names.test.ts`、`english.test.ts`、`check-head.test.ts`（用假的 dist 試 build 後檢查）、`dome.test.ts`（60，筆數、外框、最大位移）、`integrity.test.ts`（60）、`i18n.test.ts`（60）。每次 build 前自動執行；失敗時，訊息會直接指出是哪一個組合。
+**測試**（約 340 行，實測遠多於估計）：`strata.test.ts`、`effects.test.ts`、`narrative.test.ts`、`pending.test.ts`、`names.test.ts`、`english.test.ts`、`check-head.test.ts`（用假的 dist 試 build 後檢查）、`dome.test.ts`（60，筆數、外框、最大位移）、`integrity.test.ts`（60）、`i18n.test.ts`（60）。每次 build 前自動執行；失敗時，訊息會直接指出是哪一個組合。
 
 ## 3. 三年內她實際要做的事
 
@@ -72,9 +71,9 @@
 |---|---|---|---|
 | 1 | 中文標題字只做一檔，不分首屏與其餘（目前規格已經寫明：合計 < 60 KB 就只產生一檔） | ~30 行 | 首屏字型多 50–90 KB，LCP 可能慢 0.2–0.4 s，仍在 P2 範圍內 |
 | 2 | 拿掉 pre-push hook，只在 Vercel build 時掃描 | ~5 行，少一個本機設定 | 有問題的 commit 會先進到 repo 歷史（repo 公開時風險較高，見委託人問題 #5） |
-| 3 | 文氏圖拿掉「面積自動校準」，改用固定半徑 | ~50 行 | 面積不再精確對應件數，只能說「大致對應」；A10 仍然成立，因為件數一律用文字標出 |
+| 3 | ~~文氏圖拿掉「面積自動校準」~~ | — | 已不適用：文氏圖整個拿掉（D-C29） |
 | 4 | 地層只做一層一列（等 K08 判定） | ~70 行 | 失去「頂部輪廓＝同時件數」 |
-| 5 | 文氏圖改成三圓（等 K07 判定） | ~110 行 | 必須另外加上「空交集不接觸」的檢查（約 30 行），否則違反 A10 |
+| 5 | ~~文氏圖改成三圓~~ | — | 已不適用：文氏圖整個拿掉（D-C29） |
 
 **不建議減的**：integrity、dome 的檢查、privacy-scan。它們是誠信與隱私的防線，而且是寫一次就幾乎不用再動的程式。
 

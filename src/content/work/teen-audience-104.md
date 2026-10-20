@@ -8,7 +8,8 @@ title: { zh: 104 高中生帳號經營, en: 104 Job Bank high school account man
 headline: { zh: 待補：發現句 }
 dek: { zh: 待補：導言 }
 period: { start: 2023-01, end: 2026-07, verified: true } # 校園大使＋大使領頭羊（委託人 2026-10-19）。2026.07 起的社群合作夥伴（接案）是不是同一個帳號的工作，還沒確認，所以作品期間先到 2026.07
-context: internship # D-C02
+context: internship # D-C02（資料上仍歸實習，和 roles／strata 一致，E-INT-19）
+typeLabel: { zh: 104人力銀行, en: 104 Job Bank } # D-C31（委託人 2026-10-20）：類型欄不寫「實習」，改寫機構名，不畫實習圖樣
 lenses: [people] # TS 10.2：先用 v1 的指派
 role: { zh: 校園大使、大使領頭羊, en: "Campus Ambassador, then Ambassador Lead" } # 英文暫用，待委託人確認（c-11）
 team: { note: { zh: 待補：團隊 } }
@@ -19,6 +20,7 @@ metrics: # 總量數字，團隊經營的帳號（委託人 2026-10-19）；沒�
   - { value: "349.5", valueEn: 3.495M, unit: { zh: 萬, en: reach }, label: { zh: 總觸及, en: In total }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（團隊經營帳號的總量數字） }
   - { value: "15.7", unit: { zh: "% 平均", en: "% avg." }, label: { zh: 互動率, en: Engagement }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（團隊經營帳號的總量數字） }
 featured: 4
+group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true
 plate: { type: type-only }
 locations:

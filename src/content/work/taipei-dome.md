@@ -25,6 +25,7 @@ cover:
   role: { zh: 期刊論文共同作者, en: Journal paper co-author }
   note: { zh: 土地問題研究季刊 96 期 } # spec 6.2。英文刊名要官方寫法，委託人還沒給，不自己翻：英文頁不輸出這一行（/dev/pending 列出）
 featured: 1
+group: realestate # D-C29（委託人 2026-10-20）：不動產分析
 page: true
 plate:
   type: dome-dots

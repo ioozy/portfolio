@@ -16,7 +16,7 @@
 .xh::before { left: 7px; top: 0; width: 1px; height: 15px; }
 .xh::after { top: 7px; left: 0; width: 15px; height: 1px; }
 
-/* ---------- RGB 色偏：只用在大字（主張句、區塊大標、案例頁 H1）；左洋紅、右青，各偏 --rgb-shift ---------- */
+/* ---------- RGB 色偏：只用在首頁的大字（主張句、區塊大標）；案例頁 H1 不用（D-C35）；左洋紅、右青，各偏 --rgb-shift ---------- */
 .rgb { text-shadow: calc(-1 * var(--rgb-shift)) 0 0 var(--rgb-a), var(--rgb-shift) 0 0 var(--rgb-b); }
 
 /* ---------- 螢光筆：黃色只用在這裡。壓在字下面；進入畫面時由左畫到右（只有 swipe 這一個 keyframes） ---------- */

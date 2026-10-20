@@ -35,7 +35,7 @@ import { caseMeta } from '~/lib/seo';
 import { teamText, isTeamWork, teamMark } from '~/lib/team';
 import { splitAsk } from '~/lib/text';
 import { figureNumbers } from '~/lib/figures';
-import { pick, displayTitle } from '~/lib/pending';
+import { pick, displayTitle, typeName } from '~/lib/pending';
 
 interface Props {
   locale: Locale;
@@ -130,9 +130,9 @@ const nextHeadline = nb && pick(nb.next.data.headline, locale);
           {d.featured && <span class="n">{u.case.no(d.featured, g.featured.length)}</span>}
           {nb && <Fragment><a href={workHref(nb.prev)} rel="prev">← {u.case.prev}</a><a href={workHref(nb.next)} rel="next">{nextLabel}{wraps(nb.next) ? ` No. ${pad2(nb.next.data.featured!)}` : ''} →</a></Fragment>}
         </p>
-        <p class="case-type"><span>{u.context[d.context]}</span>{isTeamWork(d) && <span class="tag">{u.work.teamTagShort}</span>}{c.origin && pick(c.origin, locale) && <span class="ff-ui">{u.meta.origin}{locale === 'zh' ? '：' : ': '}{pick(c.origin, locale)}</span>}</p>
+        <p class="case-type"><span>{typeName(d, locale, u.context)}</span>{isTeamWork(d) && <span class="tag">{u.work.teamTagShort}</span>}{c.origin && pick(c.origin, locale) && <span class="ff-ui">{u.meta.origin}{locale === 'zh' ? '：' : ': '}{pick(c.origin, locale)}</span>}</p>
         {/* 2：發現大標；待補時用作品名當 H1 */}
-        <Display as="h1" class="headline rgb"><Lines text={headline ?? title} {locale} {mark} /></Display>
+        <Display as="h1" class="headline"><Lines text={headline ?? title} {locale} {mark} /></Display>
         {sub && <p class="case-en" lang="en">{subParts ? <Fragment>{subParts[0]}<span class="acc">{subMark}</span>{subParts[1]}</Fragment> : sub}</p>}
         {/* 規格列：角色寫完整 role（身分＋三個動作，N-1；上限 24／60，用 §10 的角色上限）。資訊層，平整。待補的列整列不輸出 */}
         <dl class="spec ff-ui">

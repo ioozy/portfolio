@@ -16,6 +16,7 @@ role: { zh: 策展見習：獨立策展兩檔中的一檔, en: "Curatorial inter
 team: { size: 5, note: { zh: 青年百億同梯 5 人（兩梯次） } } # 委託人 2026-10-19：同梯錄取的青年百億共 5 人，兩梯次，她那梯 3 人；團隊欄照她給的字。「青年百億」的官方英文寫法委託人還沒給，不自己翻（審查修正 2026-10-20，PM 決定）：英文頁不輸出這一列，/dev/pending 列出
 belongsTo: acsea
 featured: 5
+group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true
 plate:
   type: timeline # 完整日期要加引號（YAML 會把沒加引號的日期讀成日期物件）

@@ -14,9 +14,8 @@
  *   7. 首屏（375×667、360×640，中英）看得到至少 2 列封面導讀（N-4）；
  *   8. 經歷地層（768／1024／1440）：每層一列、列高 44px、列的位置和 SVG 的列對齊；標籤不溢出；尺規的滑塊中心＝游標線；
  *      鍵盤 ←→ 每次一個月、讀數＝aria-valuetext；60 個月的讀數都不是空的；<768 是清單（有迷你時間條與 1px 預設月份線）；
- *   9. 文氏圖：≥768 在 details 外、<768 在展開的 details 裡（≤240px、在按鈕上方）；點按鈕只改深淺（選取 .26／未選 .08／平常 .2），不可點；
- *      手機篩選時角色、團隊不被藏掉、行 3 末尾出現「不在此視角」；
- *  10. 卡片資料列 3 行（角色、團隊、期間 類型 視角）與字級顏色（N-3）；
+ *   9.（文氏圖與視角篩選隨 D-C29 拿掉，這一項已刪）
+ *  10. 精簡作品卡（D-C28）：資料列只有「我的角色」、閱讀順序 發現句 → 圖 → 資料列、只有大巨蛋有圖；作品與資料夾分兩組（D-C29）；
  *  11. 圖 2：時期線段全是水平線、標籤彼此不重疊、不出界；
  *  12. 實務頁（最長內容）手機上「我做的部分」在兩屏內、主圖不是 h2（N-8）；研究頁規格列的角色放在第一屏（N-1）。
  * 有任何一項不過就 exit 1。寬度清單來自 src/lib/limits.ts 的 STRESS_WIDTHS、MASTHEAD_WIDTHS。
@@ -218,85 +217,26 @@ if (existsSync('dist')) {
     await close();
   }
 
-  // 9. 文氏圖：只改深淺，不可點（減少動態時瞬間切換，所以用 reducedMotion 讀 computed）
-  {
-    const { page, close } = await open('/', 1440, 900, { reducedMotion: 'reduce' });
-    const op = (id) => page.evaluate((id) => getComputedStyle(document.querySelector(`.venn-wide .set.${id}`)).fillOpacity, id);
-    const geo = () => page.evaluate(() => [...document.querySelectorAll('.venn-wide .set')].map((c) => [c.getAttribute('cx'), c.getAttribute('cy'), c.getAttribute('r')].join()).join('|'));
-    const shown = await page.evaluate(() => ({ wide: getComputedStyle(document.querySelector('.venn-wide')).display, narrow: getComputedStyle(document.querySelector('.venn-narrow')).display, w: document.querySelector('.venn-wide').getBoundingClientRect().width }));
-    if (shown.wide === 'none' || shown.narrow !== 'none') fail(`1440 應只顯示 details 外的文氏圖：${JSON.stringify(shown)}`);
-    if (shown.w > 163) fail(`文氏圖寬 ${shown.w}px，超過旁注欄（1200 寬 162.75px）`);
-    const before = await geo();
-    const base = [await op('place'), await op('people'), await op('story')];
-    if (base.some((x) => x !== '0.2')) fail(`沒有篩選時三個圓應是 0.2：${base}`);
-    await page.click('[data-lens="story"]');
-    const sel = [await op('place'), await op('people'), await op('story')];
-    if (sel.join() !== '0.08,0.08,0.26') fail(`選 Story：應是 place 0.08、people 0.08、story 0.26，目前 ${sel}`);
-    await page.click('[data-lens="place"]');
-    const two = [await op('place'), await op('people'), await op('story')];
-    if (two.join() !== '0.26,0.08,0.26') fail(`選 Story、Place：應是 0.26、0.08、0.26，目前 ${two}`);
-    if ((await geo()) !== before) fail('選取時文氏圖的形狀改變了（只能改深淺）');
-    // 不可點：點圖的中心，狀態不變
-    const box = await page.locator('.venn-wide').boundingBox();
-    const stateBefore = await page.evaluate(() => document.querySelector('[data-lens-filter]').dataset.selected);
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.click(box.x + 40, box.y + 60);
-    if ((await page.evaluate(() => document.querySelector('[data-lens-filter]').dataset.selected)) !== stateBefore) fail('點文氏圖改變了篩選（文氏圖不可點）');
-    await page.click('[data-lens-reset]');
-    if ([await op('place'), await op('people'), await op('story')].some((x) => x !== '0.2')) fail('按「全部」後三個圓應回到 0.2');
-    await close();
-  }
-  {
-    const { page, close } = await open('/', 375, 800, { reducedMotion: 'reduce' });
-    await page.click('.lens-panel summary');
-    const v = await page.evaluate(() => {
-      const n = document.querySelector('.venn-narrow').getBoundingClientRect(), b = document.querySelector('.lens-buttons button').getBoundingClientRect();
-      return { wideHidden: getComputedStyle(document.querySelector('.venn-wide')).display === 'none', w: n.width, above: n.bottom <= b.top + 0.5 };
-    });
-    if (!v.wideHidden) fail('手機不該顯示 details 外的文氏圖');
-    if (v.w > 240) fail(`手機的文氏圖寬 ${v.w}px > 240`);
-    if (!v.above) fail('手機展開後，文氏圖要在按鈕上方（P-16）');
-    await page.click('[data-lens="people"]');
-    const dim = await page.evaluate(() => [...document.querySelectorAll('[data-work-card][data-dim]')].map((c) => {
-      const shown = (sel) => { const e = c.querySelector(sel); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; };
-      return { role: shown('.meta > div:nth-child(1)'), team: shown('.meta > div:nth-child(2)'), facts: shown('.facts dd'), short: shown('.dim-short'), headline: shown('.headline'), figure: shown('.card-figure'), read: shown('.read'), title: shown('.title') };
-    }));
-    if (!dim.length) fail('選 People 後應該有變淡的卡片');
-    for (const d of dim) {
-      if (!d.role || !d.team) fail(`手機篩選時角色、團隊被藏掉了（N-3）：${JSON.stringify(d)}`);
-      if (!d.facts || !d.short) fail(`手機篩選時第 3 行或「不在此視角」沒出現：${JSON.stringify(d)}`);
-      if (d.headline || d.figure || d.read) fail(`手機篩選時發現句、圖、閱讀鈕應該摺起來：${JSON.stringify(d)}`);
-      if (!d.title) fail(`手機篩選時作品標題要留著：${JSON.stringify(d)}`);
-    }
-    await close();
-  }
-
-  // 10. 卡片資料列 3 行（N-3）
+  // 9.（文氏圖與視角篩選隨 D-C29 拿掉）
+  // 10. 精簡作品卡（D-C28）：只有一行「我的角色」；閱讀順序 發現句 → 圖（只有大巨蛋）→ 資料列；作品分兩組（D-C29）
   for (const w of [375, 1440]) {
     const { page, close } = await open('/', w, 900);
-    const cards = await page.evaluate(() => [...document.querySelectorAll('[data-work-card]')].map((c) => {
-      const rows = [...c.querySelectorAll('.meta > div')];
-      const cs = (el, p) => getComputedStyle(el)[p];
-      return {
-        n: rows.length,
-        dt: rows.map((r) => ({ vh: r.querySelector('dt').classList.contains('vh'), fs: cs(r.querySelector('dt'), 'fontSize'), color: cs(r.querySelector('dt'), 'color') })),
-        dd: rows.map((r) => ({ fs: cs(r.querySelector('dd'), 'fontSize'), color: cs(r.querySelector('dd'), 'color'), left: r.querySelector('dd').getBoundingClientRect().left })),
+    const r = await page.evaluate(() => ({
+      groups: [...document.querySelectorAll('#work .grp-h')].map((h) => h.textContent.trim()),
+      cards: [...document.querySelectorAll('[data-work-card]')].map((c) => ({
+        rows: c.querySelectorAll('.meta > div').length,
         order: [...c.querySelectorAll('.card-head, .card-figure, .card-data')].map((e) => e.className.replace('card-', '')),
-        facts: c.querySelector('.facts dd').textContent.replace(/\s+/g, ' ').trim(),
-      };
+        fig: !!c.querySelector('.card-figure'),
+      })),
+      folderGroups: [...document.querySelectorAll('.folders-win .group')].map((g) => g.querySelectorAll('li').length),
     }));
-    cards.forEach((c, i) => {
-      if (c.n !== 3) fail(`卡片 ${i + 1} 的資料列是 ${c.n} 行，應為 3（N-3）：${w}px`);
-      if (c.order.join() !== 'head,figure,data') fail(`卡片 ${i + 1} 的閱讀順序應為 發現句 → 圖 → 資料列：${c.order}`);
-      if (!c.dt[2]?.vh) fail(`卡片 ${i + 1} 第 3 行的欄名要是只給報讀器的 .vh：${w}px`);
-      for (const k of [0, 1]) {
-        if (c.dt[k].fs !== '13px' || c.dt[k].color !== 'rgb(103, 103, 103)') fail(`卡片 ${i + 1} 行 ${k + 1} 欄名應為 13px --ink-3：${c.dt[k].fs} ${c.dt[k].color}`);
-        if (c.dd[k].fs !== '15px' || c.dd[k].color !== 'rgb(41, 41, 41)') fail(`卡片 ${i + 1} 行 ${k + 1} 的值應為 15px --ink：${c.dd[k].fs} ${c.dd[k].color}`);
-      }
-      if (c.dd[2].fs !== '15px' || c.dd[2].color !== 'rgb(73, 73, 73)') fail(`卡片 ${i + 1} 第 3 行的值應為 15px --ink-2：${c.dd[2].fs} ${c.dd[2].color}`);
-      if (Math.abs(c.dd[0].left - c.dd[2].left) > 0.5 || Math.abs(c.dd[1].left - c.dd[2].left) > 0.5) fail(`卡片 ${i + 1} 三行的值沒有靠同一條左緣（欄名欄要對齊）：${c.dd.map((d) => Math.round(d.left))}`);
-      if (!/(實習|研究|課程|課外)/.test(c.facts) || !/(Place|People|Story)/.test(c.facts)) fail(`卡片 ${i + 1} 第 3 行要有類型字與視角名：「${c.facts}」`);
+    if (r.groups.length !== 2) fail(`作品應分兩組（不動產分析、溝通與企劃）：${r.groups}`);
+    if (r.folderGroups.join() !== '2,3') fail(`資料夾分組應為 2＋3：${r.folderGroups}`);
+    r.cards.forEach((c, i) => {
+      if (c.rows > 1) fail(`卡片 ${i + 1} 的資料列是 ${c.rows} 行，應只有「我的角色」（D-C28；大標退到角色時這一行不印）：${w}px`);
+      if (c.order.join() !== (c.fig ? 'head,figure,data' : 'head,data')) fail(`卡片 ${i + 1} 的閱讀順序不對：${c.order}`);
     });
+    if (r.cards.filter((c) => c.fig).length !== 1) fail(`首頁只保留大巨蛋點圖（D-C28）：${r.cards.filter((c) => c.fig).length} 張卡有圖`);
     await close();
   }
 

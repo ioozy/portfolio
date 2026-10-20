@@ -8,11 +8,13 @@
  * 資訊層（署名、主張句、Now、導讀）平整：不傾斜、不疊色；設計層圍在它的周圍與背後。英文頁：主張句是英文（斜體窄體粗體，重點詞草寫），沒有第二行英文主張句。
  * 履歷 PDF 不公開（D-C10）：對話框的文字用「索取履歷」區塊的說明，不寫「履歷 PDF：中英文兩版」（ab2 樣稿的文案，和 D-C10 衝突）。
  * 手機（≤767）的順序（審查 IA#2、HR#1，PM 決定）：名字與主張句 → Now（職位、可到職、交換、語言）→ 照片（縮小到 50% 寬、置右）→ 三條導讀 → 索取履歷對話框 → 作品。
- *   做法：≤767 時 .wall、.side 變 display: contents，封面改成直排的 flex，用 order 排；DOM 順序不變（桌面順序不動）。375×667 第一屏看得到主張句與「可到職」。
+ *   做法：≤767 時 .wall、.side 變 display: contents，封面改成直排的 flex，用 order 排（桌面順序不動）。375×667 第一屏看得到主張句與「可到職」。
+ *   Now 與照片位沒有可聚焦的元素，用 order 搬不影響 Tab 順序；對話框有兩個按鈕，所以不用 order 搬，而是 DOM 裡放兩份（左欄一份、導讀之後一份），每個寬度只顯示一份（Codex 審查：WCAG 2.4.3 焦點順序）。
  * 導讀列直接連到案例頁（和資料夾、閱讀案例一致，審查 IA#12）；封面不印「updated」（保留 Now 的「更新於」與頁尾，審查 IA#11）。
  * 待補的欄位（導讀的說明、Now 的值）整行不輸出（src/lib/pending.ts）。
  */
 import Display from './Display.astro';
+import CoverDialog from './CoverDialog.astro';
 import FolderIcon from './FolderIcon.astro';
 import Lines from './Lines.astro';
 import PhotoSlot from './PhotoSlot.astro';
@@ -78,16 +80,8 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
       <p class="en-claim" lang="en">{enClaimParts ? <Fragment>{enClaimParts[0]}<span class="acc">{claimMark!.en}</span>{enClaimParts[1]}</Fragment> : enClaim}</p>
     )}
 
-    {/* 復古對話框：索取履歷（ab2 的 .dlg）。主要按鈕連到索取履歷區塊（D-C10、D-C16）；游標只是裝飾 */}
-    <div class="dlg" role="group" aria-labelledby="dlg-t">
-      <div class="dlg-bar"><span id="dlg-t">{u.resumeRequest.heading}</span><span class="dlg-x" aria-hidden="true">×</span></div>
-      <div class="dlg-body"><Pixel kind="folder" class="dlg-icon" /><p>{u.resumeRequest.intro}</p></div>
-      <div class="dlg-btns">
-        <a class="b95 main" href={resume.href}>{u.resume}{resume.external && <span class="vh">{u.external}</span>}</a>
-        <a class="b95" href={linkedin}>{u.cover.linkedin}<span class="vh">{u.external}</span></a>
-        <Pixel kind="cursor" class="cursor" />
-      </div>
-    </div>
+    {/* 復古對話框：索取履歷。≥768 顯示這一份；手機顯示導讀之後的那一份（CoverDialog.astro：DOM 順序＝畫面順序） */}
+    <CoverDialog {locale} id="dlg-t" class="dlg-wide" {resume} {linkedin} />
   </div>
 
   <aside class="side" aria-label={u.cover.side}>
@@ -118,6 +112,8 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
       </li>
     ))}
   </ol>
+
+  <CoverDialog {locale} id="dlg-t-m" class="dlg-narrow" {resume} {linkedin} />
 </section>
 
 <style>
@@ -155,9 +151,8 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   :global(:root:lang(en)) .claim { font-style: italic; }
   :global(:root:lang(en)) .claim :global(.acc) { padding-inline: .1em; }
 
-  /* 復古對話框（.dlg、.b95）在 y2k.css；這裡只放游標的位置 */
-  .dlg-btns :global(.cursor) { position: absolute; width: 16px; height: 25px; pointer-events: none; right: calc(16px + 7.5em + 2px); bottom: 4px; }
-  @media (max-width: 420px) { .dlg-btns :global(.cursor) { display: none; } }
+  /* 復古對話框（.dlg、.b95）在 y2k.css，游標在 CoverDialog.astro。兩份對話框每個寬度只顯示一份 */
+  .cover :global(.dlg-narrow) { display: none; }
 
   /* 右欄：雙色調照片位＋Now。平板：照片在左、Now 在右；手機：疊放 */
   .side { display: grid; gap: 26px; align-content: start; }
@@ -204,6 +199,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
     .cover :global(.portrait .meta) { display: none; }
     .cover :global(.portrait .script) { font-size: calc(var(--fs-script) * 50 / 84); } /* 照片位從 84% 縮到 50%，簽名草寫照比例縮（46px → 27px，仍 ≥26px，Ballet 的下限），才不會被框裁掉 */
     .guides { order: 8; margin-top: 32px; }
-    .dlg { order: 9; margin-top: 32px; }
+    .cover :global(.dlg-wide) { display: none; }
+    .cover :global(.dlg-narrow) { display: block; order: 9; margin-top: 32px; }
   }
 </style>

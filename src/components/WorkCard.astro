@@ -1,29 +1,23 @@
 ---
 /**
- * 精選作品卡（spec 6.3；AD 5.4，依 P-08 覆寫；故事線 N-3；視覺方向定案 ab2 的作品卡）。資訊層，平整：上緣 3px 墨線，所有卡片同一個版型
- * （D-C21：有變化的設計集中在展示區＝資料夾區與照片，資訊區平整；舊的五張卡各自錯落的版面作廢）。
- * 卡片不再是整張一個 <a>：大巨蛋的圖是互動的（距離環按鈕），按鈕不能放在連結裡；連結是發現大標（hover 加 2px 底線）與「閱讀案例」。
- * 閱讀順序（AD 90）：發現句 → 資料圖 → 角色。DOM：頭 → 圖與圖說 → 資料列（角色、團隊、期間 類型 視角）→ 數據 → 閱讀案例。
- * 卡頭：No. 01 / 05（技術註記）＋「團隊作品＋我的角色」標籤（團隊作品一律標，CLAUDE.md）→ 發現大標（Chiron 900；重點詞螢光筆）→ 作品標題。
- *   類型只寫在資料列，不在標題旁重複（P-08、P-05；D-A26）。大標上方不再有英文作品名（審查 IA#9：英文題名只留論文譯名一個）。
- * 待補的欄位整行不輸出（審查 HR#3，src/lib/pending.ts）：發現大標待補時，作品標題當大標；整件作品的標題都待補（例：No. 5）時，用角色（再沒有就用類型）當標題。
- * 資料列 3 行（N-3，AD 96）：
- *   行 1 角色、行 2 團隊：欄名 --fs-label --ink-2、值 --fs-ui --ink，常駐（J9）；
- *   行 3「期間　類型　視角」：欄名只給報讀器（.vh），值 --fs-ui --ink-2，放在第 2 欄，項目間空 1 字、各項不折行；類型寫字（u.context），視角＝色點加視角名。
- * 團隊成果的數據在說明後面加「（團隊）」（D-C05）。角色、團隊永遠顯示。首頁不寫「圖 n」。
- * 不符合篩選（data-dim，由 lens.ts 設定）：圖面 25%、視角點空心、位置不動，加隱藏文字（只在變淡時出現）。
- * 手機的摺疊：只摺圖、發現句、數據、閱讀鈕；標題、角色、團隊、第 3 行留著，第 3 行末尾加「不在此視角」（N-3：不得把角色、團隊藏掉）。
+ * 精選作品卡（D-C28 精簡版，委託人 2026-10-20；取代 spec 6.3 的卡片規則與故事線 N-3 的 3 行資料列）。
+ * 首頁的作品不再出現三次（導讀、資料夾、卡片）：資料夾區是入口，卡片只留讀者決定要不要點進去的兩件事：發現句與我的角色。
+ * 資訊層，平整：上緣 3px 墨線，所有卡片同一個版型（D-C21）。
+ * DOM 順序：No. 01 / 05（技術註記）＋「團隊作品＋我的角色」標籤（團隊作品一律標，CLAUDE.md）→ 發現大標（連到案例頁；重點詞螢光筆）→ 作品標題
+ *   →（只有大巨蛋）180 點圖 → 我的角色 → 閱讀案例。
+ * 團隊列、期間／類型／視角列、數據、其他作品的主圖與圖說只在案例頁（D-C28：主圖表只留在案例頁，首頁只保留大巨蛋點圖）。
+ * 卡片不是整張一個 <a>：大巨蛋的圖是互動的（距離環按鈕），按鈕不能放在連結裡；連結是發現大標（hover 加 2px 底線）與「閱讀案例」。
+ * 待補的欄位整行不輸出（審查 HR#3，src/lib/pending.ts）：發現大標待補時，作品標題當大標；整件作品的標題都待補時，用角色（再沒有就用類型）當標題。
+ * 大標是 h4：作品區 h2「作品」→ 分組 h3（D-C29）→ 卡片 h4。
  */
 import Display from './Display.astro';
 import Lines from './Lines.astro';
 import Pixel from './Pixel.astro';
 import Plate from './Plate.astro';
-import LensMark from './LensMark.astro';
-import Period from './Period.astro';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import type { Work } from '~/lib/graph';
-import { teamText, isTeamWork, teamMark } from '~/lib/team';
+import { isTeamWork } from '~/lib/team';
 import { pick, displayTitle } from '~/lib/pending';
 
 interface Props {
@@ -36,7 +30,6 @@ const { work, locale, total } = Astro.props;
 const d = work.data;
 const u = ui[locale];
 const n = d.featured!;
-const factsLabel = [u.meta.period, u.meta.type, u.meta.lens].join(locale === 'zh' ? '、' : ', ');
 const pad2 = (x: number) => String(x).padStart(2, '0');
 // 團隊作品一律標「團隊作品＋我的角色」（CLAUDE.md）：專案作品且團隊不只她一人。專業工作（KPMG）不標
 const isTeam = isTeamWork(d);
@@ -45,63 +38,30 @@ const headline = pick(d.headline, locale);
 const title = pick(d.title, locale);
 // 卡片大標：有發現大標就用它（下面接作品標題）；沒有就用作品標題（再沒有就用角色或類型），不另外印標題
 const heading = headline ?? displayTitle(d, locale, u.context)!;
+// 標題待補時大標會退到角色（displayTitle）：這時不再印一次「我的角色」，免得同一句出現兩次
 const role = pick(d.role, locale);
-const team = teamText(d.team, locale, u.meta.teamWithheld);
-const caption = pick(d.plate.caption, locale);
-const hasFigure = d.plate.type !== 'type-only' || Boolean(caption);
-const metrics = d.metrics.filter((m) => m.verified && pick(m.label, locale)); // 未查證的數字不上畫面；英文頁沒有說明的不輸出
+const showRole = role && role !== heading;
+const hasFigure = d.plate.type === 'dome-dots'; // D-C28：首頁只保留大巨蛋點圖
 ---
-<article class:list={['card', `card-${n}`]} id={`w-${work.id}`} data-work-card data-lenses={d.lenses.join(' ')}>
+<article class:list={['card', `card-${n}`]} id={`w-${work.id}`} data-work-card>
   <div class="card-head">
     <div class="card-top"><span class="tnote">No. <b>{pad2(n)}</b> / {pad2(total)}</span>{isTeam && <span class="tag">{u.work.teamTag}</span>}</div>
-    <Display as="h3" class="headline finding"><a class="headline-link" href={localePath(locale, `/work/${work.id}/`)}><Lines text={heading} {locale} mark={headline ? mark : undefined} /></a></Display>
+    <Display as="h4" class="headline finding"><a class="headline-link" href={localePath(locale, `/work/${work.id}/`)}><Lines text={heading} {locale} mark={headline ? mark : undefined} /></a></Display>
     {headline && title && <p class="title">{title}</p>}
   </div>
   {hasFigure && (
     <div class="card-figure">
       <div class="plate" data-plate={work.id}><Plate {work} {locale} /></div>
-      {caption && d.plate.type !== 'dome-dots' && <p class="card-caption">{caption}</p>}
     </div>
   )}
   <div class="card-data">
-    <dl class="meta ff-ui">
-      {role && <div><dt>{u.meta.role}</dt><dd class="role">{role}</dd></div>}
-      {team && <div><dt>{u.meta.team}</dt><dd>{team}</dd></div>}
-      <div class="facts">
-        <dt class="vh">{factsLabel}</dt>
-        <dd>
-          {d.period.verified && <span class="nb"><Period period={d.period} {locale} /></span>}
-          <span class="nb">{u.context[d.context]}</span>
-          <span class="nb"><LensMark lenses={d.lenses} {locale} /></span>
-          <span class="dim-short" aria-hidden="true">{u.work.notInLensShort}</span>
-        </dd>
-      </div>
-    </dl>
-    {metrics.length > 0 && (
-      <ul class="metrics">
-        {metrics.map((m) => {
-          const value = locale === 'en' && m.valueEn ? m.valueEn : m.value; // 數字帶中文字時英文頁用 valueEn
-          const label = pick(m.label, locale)!;
-          const unit = pick(m.unit, locale);
-          const team = m.scope === 'team' && teamMark(locale, u.meta.team);
-          // scope: data＝樣本說明（D-C11）：說明在前、數字在後，不標「（團隊）」；其餘：數字、單位在前，說明在後，團隊成果緊貼「（團隊）」（D-C05）
-          return m.scope === 'data' ? (
-            <li><span class="label ff-ui">{label}</span>{'　'}<span class="num">{value}</span>{unit && <Fragment>{locale === 'en' && ' '}<span class="unit">{unit}</span></Fragment>}</li>
-          ) : (
-            <li>
-              <span class="num">{value}</span>{unit && <Fragment>{locale === 'en' && ' '}<span class="unit">{unit}</span></Fragment>}{'　'}<span class="label ff-ui">{label}{team}</span>
-            </li>
-          );
-        })}
-      </ul>
-    )}
+    {showRole && <dl class="meta ff-ui"><div><dt>{u.meta.role}</dt><dd class="role">{role}</dd></div></dl>}
     <a class="read ff-ui" href={localePath(locale, `/work/${work.id}/`)}><Pixel kind="tri" class="read-tri" />{u.work.read}</a>
-    <span class="vh dim-note">{u.work.notInLens}</span>
   </div>
 </article>
 
 <style>
-  /* ab2 的 .card：上緣 3px 墨線，手機一欄（頭、圖、資料列），平板以上兩欄（頭與資料列在左，圖在右）。沒有圖的卡片（type-only）單欄 */
+  /* ab2 的 .card：上緣 3px 墨線，手機一欄（頭、圖、資料列），平板以上兩欄（頭與資料列在左，圖在右）。沒有圖的卡片單欄 */
   .card { grid-column: 1 / -1; border-top: var(--rule-block) solid var(--ink); padding-top: 14px; display: grid; gap: 20px 40px; grid-template-areas: 'head' 'fig' 'data'; }
   .card:not(:has(.card-figure)) { grid-template-areas: 'head' 'data'; }
   @media (min-width: 768px) {
@@ -118,38 +78,15 @@ const metrics = d.metrics.filter((m) => m.verified && pick(m.label, locale)); //
   .headline-link { text-decoration: none; }
   .headline-link:hover, .headline-link:focus-visible { text-decoration: underline var(--underline-hover); } /* AD 5.4：只有發現句加 2px 底線 */
   .title { margin: 0; font-weight: 700; font-size: var(--fs-sub); color: var(--ink-2); }
-  .card-caption { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); color: var(--ink-2); } /* AD 7-4 */
 
-  /* 資料列 3 行（N-3）：dl 是兩欄（欄名欄 max-content、欄距 --gap-text），每一行是跨兩欄的 subgrid，三行的欄名欄一樣寬；ab2 的 .dl：列與列之間 1px 線 */
+  /* 我的角色：欄名 13px ink-2、值 15px ink（同 Now 表）；ab2 的 .dl：上緣 1px 線 */
   .meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--gap-text); margin: 0; font-size: var(--fs-ui); line-height: var(--lh-ui); }
   .meta > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; padding: 9px 0; border-top: var(--rule) solid var(--line); }
-  .meta dt { color: var(--ink-2); font-size: var(--fs-label); } /* 欄名 13px ink-2（同 Now 表） */
+  .meta dt { color: var(--ink-2); font-size: var(--fs-label); }
   .meta dd { margin: 0; color: var(--ink); }
   .meta .role { word-break: keep-all; overflow-wrap: anywhere; } /* 完整 role（身分＋動作）：只在頓號、冒號處斷行 */
-  .facts dd { grid-column: 2; display: flex; flex-wrap: wrap; column-gap: var(--gap-text); color: var(--ink-2); } /* 行 3：值放第 2 欄，項目間 1 字，各項不折行；--ink-2 */
-  .dim-short { display: none; }
-  .metrics { margin: 0; padding: 0; list-style: none; }
-  .num { font-family: var(--font-latin); font-weight: 700; font-size: var(--fs-num); font-variant-numeric: lining-nums; } /* AD 5.4 */
-  .unit { font-weight: 400; font-size: var(--fs-label); } /* AD 5.4：單位比數字細 */
-  .label { font-size: var(--fs-label); color: var(--ink-2); } /* AD 5.4：13px ink-2 */
   /* 閱讀案例（ab2 的 .read）：粗體鈷藍深字、2px 鈷藍底線、前面像素三角 */
   .read { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; text-decoration: none; color: var(--ui-deep); border-bottom: var(--sel-rule) solid var(--ui); padding-bottom: 2px; }
   .read :global(.read-tri) { width: 9px; height: 11px; }
   .read:hover, .read:focus-visible { color: var(--ui); }
-
-  /* 篩選淡化（spec 6.3、11）：位置不動，只改圖面不透明度與文字顏色 */
-  .plate, .card-head, .card-data { transition: opacity var(--dur-state) var(--ease-out), color var(--dur-state) var(--ease-out); }
-  [data-dim] .plate { opacity: .25; }
-  [data-dim] .card-head, [data-dim] .card-data, [data-dim] .card-caption, [data-dim] .meta dd { color: var(--ink-2); }
-  [data-dim] .dim-short { color: var(--ink-2); }
-  /* 「不在目前視角」只在卡片變淡時才存在；沒有篩選時不能被報讀器念出來（U12）。display:none 讓它不進無障礙樹 */
-  .dim-note { display: none; }
-  [data-dim] .dim-note { display: inline; }
-
-  /* 手機：不符合的卡片摺起來（spec 6.3）：只摺圖、發現句、數據、閱讀鈕；標題、角色、團隊、期間 類型 視角留著，視角那一行末尾加「不在此視角」（N-3） */
-  @media (max-width: 767px) {
-    [data-dim] .card-figure, [data-dim] .headline, [data-dim] .metrics, [data-dim] .read { display: none; }
-    [data-dim] .card-head { gap: var(--gap-tight); }
-    [data-dim] .dim-short { display: inline; }
-  }
 </style>

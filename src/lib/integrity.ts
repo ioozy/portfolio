@@ -7,7 +7,7 @@
  *   warn    只警告
  * 輸出：每個問題有錯誤代碼、檔案與欄位、中文說明。代碼對照見 README。
  * 大巨蛋資料的檢查在 dome.ts（E-DOME-xx），任何模式都失敗。
- * 還沒實作：og 雜湊、對比與禁用 CSS（後兩項在 tests/）。文氏圖的幾何檢查在 venn.ts（E-VENN-xx），由 graph.ts 餵進來。
+ * 還沒實作：og 雜湊、對比與禁用 CSS（後兩項在 tests/）。
  */
 import type { CollectionEntry } from 'astro:content';
 import { PLUS, hasLatin, displayWidth, charCount, splitAsk, normalizeLead } from './text.ts';
@@ -35,8 +35,6 @@ export interface IntegrityInput {
   uiPending: string[];
   /** 點圖標籤放不下的問題（dome.ts layout().problems） */
   domeProblems?: string[];
-  /** 文氏圖的幾何檢查（venn.ts checkVenn；E-VENN-xx） */
-  vennProblems?: { code: string; message: string }[];
   /** 索取履歷表單（src/data/resume-form.yaml，D-C16）；沒傳就不檢查 */
   resumeForm?: ResumeFormInput;
   /** site.config.ts 的 resumeRequestUrl（D-C10）；沒傳當作空字串 */
@@ -358,6 +356,9 @@ export function collectIssues(input: IntegrityInput): Issue[] {
       out.push({ code: 'E-INT-30', severity: 'warn', where: `src/content/work/${asks[i].id}.md、${asks[j].id}.md: ask`, message: `兩頁的提問句開頭或結尾的措辭一樣，讀起來像同一個節奏（N-7：五頁不同句型）：「${asks[i].ask}」「${asks[j].ask}」` });
   }
 
+  // E-INT-39 首頁作品分組（D-C29）：精選作品都要寫 group，否則首頁的資料夾與作品卡放不進任何一組（不會輸出）
+  for (const w of works) if (w.data.featured && !w.data.group) out.push({ code: 'E-INT-39', severity: 'always', where: `src/content/work/${w.id}.md: group`, message: '精選作品要寫 group（realestate＝不動產分析、communication＝溝通與企劃；D-C29）' });
+
   // E-INT-38 一件作品一個名字（審查 IA#4）：資料夾短名只能是 title 的截短（只刪字、不改字）；沒有 nameFrom 的地層（雨山祭、104）層名同理。title 還待補時不比
   for (const w of works) {
     const where = `src/content/work/${w.id}.md`;
@@ -434,8 +435,6 @@ export function collectIssues(input: IntegrityInput): Issue[] {
   if (study.reportedAs === 'tbc') out.push({ code: 'E-INT-12', severity: 'strict', where: 'src/data/dome/study.yaml: reportedAs', message: '圖 2 數值怎麼標還沒確認（hidden＝不標精確數字，D-C11）' });
 
   for (const m of input.domeProblems ?? []) out.push({ code: 'E-DOME-03', severity: 'strict', where: 'src/lib/dome.ts: layout', message: m });
-  // 文氏圖：空交集不接觸、每件作品只落在它的集合、面積對應件數、數字放得進區域。畫出來會說錯的圖，graph.ts 在預覽版不畫（只留按鈕與件數）、正式版這裡擋下 build；退路：site.config.ts 的 venn: 'off'
-  for (const p of input.vennProblems ?? []) out.push({ code: p.code, severity: 'strict', where: 'src/lib/venn.ts: layout', message: p.message });
   for (const key of input.uiPending) out.push({ code: 'E-INT-17', severity: 'strict', where: `src/i18n/ui.ts: en.${key}`, message: '英文介面字串還是「待補」' });
 
   return out;
