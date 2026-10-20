@@ -1,0 +1,9 @@
+#!/bin/sh
+# push 之前先擋 og 分享圖過期（spec 5.4、P-15；E-SEO-06）：這一頁算出的 og SVG 雜湊和 public/og/manifest.json 不同就不讓 push。
+# 啟用（每台電腦一次）：git config core.hooksPath .githooks
+# 隱私掃描（tech-spec §1.4，scripts/privacy-scan.ts）做好之後也接在這裡。
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if ! npm run --silent og:check; then
+  echo "[pre-push] og 分享圖和頁面的字或資料對不上（E-SEO-06）：執行 npm run og，commit public/og/ 之後再 push" >&2
+  exit 1
+fi

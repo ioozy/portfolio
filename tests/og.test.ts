@@ -78,7 +78,7 @@ test('npm run og 的產出：中英各 6 張（首頁＋5 個案例頁），mani
 test('Head.astro：逐頁算 og SVG 的雜湊和 manifest 比對（正式版不符就 build 失敗，E-SEO-06）；og-svg 標籤只在 OG_EXPORT=1 的 build 輸出；網站的 build 不依賴 resvg', () => {
   const head = read('src/components/Head.astro');
   assert.match(head, /const expected = ogHash\(svg\);/);
-  assert.match(head, /if \(STRICT\) throw new Error\(msg\);/);
+  assert.match(head, /if \(STRICT \|\| process\.env\.OG_CHECK === '1'\) throw new Error\(msg\);/);
   assert.match(head, /E-SEO-06/);
   assert.match(head, /\{OG_EXPORT && hasOg && <meta name="og-svg"/);
   for (const f of ['src/components/Head.astro', 'src/lib/og.ts', 'src/lib/og-figure.ts', 'astro.config.ts']) assert.doesNotMatch(read(f), /from ['"]@resvg|import\(['"]@resvg/, `${f} 不能 import resvg`);
@@ -87,3 +87,16 @@ test('Head.astro：逐頁算 og SVG 的雜湊和 manifest 比對（正式版不�
   assert.ok(pkg.devDependencies['@resvg/resvg-js'], 'resvg 只在開發期（npm run og）用');
   assert.match(read('.gitignore'), /^\.og-build\/$/m);
 });
+
+test('pre-push 先擋一次（spec 5.4）：.githooks/pre-push 跑 npm run og:check；OG_CHECK=1 時 Head.astro 不論模式一律在雜湊不符時失敗；暫存的 build 一律刪掉', () => {
+  const hook = read('.githooks/pre-push');
+  assert.match(hook, /^#!\/bin\/sh/);
+  assert.match(hook, /npm run --silent og:check/);
+  assert.match(hook, /exit 1/);
+  assert.match(hook, /git config core\.hooksPath \.githooks/, '檔頭寫怎麼啟用');
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.scripts['og:check'], 'OG_CHECK=1 astro build --outDir .og-check --silent; s=$?; rm -rf .og-check; exit $s');
+  assert.match(read('src/components/Head.astro'), /if \(STRICT \|\| process\.env\.OG_CHECK === '1'\) throw new Error\(msg\);/);
+  assert.match(read('.gitignore'), /^\.og-check\/$/m);
+});
+

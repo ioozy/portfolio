@@ -17,7 +17,8 @@
     "verify": "npm run fonts:cjk && npm run check && npm test && npm run build",
     "fonts:latin": "node scripts/make-latin-fonts.ts",
     "fonts:cjk": "node scripts/fetch-cjk-source.ts",
-    "og": "npm run fonts:cjk && OG_EXPORT=1 astro build --outDir .og-build && node scripts/og.ts"
+    "og": "npm run fonts:cjk && OG_EXPORT=1 astro build --outDir .og-build && node scripts/og.ts",
+    "og:check": "OG_CHECK=1 astro build --outDir .og-check --silent; s=$?; rm -rf .og-check; exit $s"
   },
   "dependencies": {
     "astro": "7.3.8"
