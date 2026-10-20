@@ -35,7 +35,7 @@ function run(parts: Partial<typeof good>, css = '', extra = '', files: Record<st
     rmSync(dir, { recursive: true, force: true });
   }
 }
-const codesIn = (out: string) => new Set([...out.matchAll(/\b(E-(?:VENN|STRATA|FIG2|CSS|JS|IMG|DEV|INT)-\d+)\b/g)].map((m) => m[1]));
+const codesIn = (out: string) => new Set([...out.matchAll(/\b(E-(?:VENN|STRATA|FIG2|CSS|JS|IMG|DEV|INT|CASE)-\d+)\b/g)].map((m) => m[1]));
 
 test('正確的文氏圖、地層、圖 2 與乾淨的 CSS：新增項目一個都不報', () => {
   const r = run({}, '.a{transition:fill-opacity .6s}');
@@ -187,4 +187,69 @@ test('E-STRATA-02：地層分段（data-segments）的段數或色帶對不上�
     assert.ok(codesIn(r.out).has('E-STRATA-02'), name);
     assert.equal(r.code, 1, name);
   }
+});
+
+/* ───────── E-INT-36：內部字樣不出現在 HTML（任何模式；審查 HR#3） ───────── */
+test('E-INT-36：畫面文字、屬性、註解、meta、地層的 data 裡出現待補／〔未查證〕／委託人／spec／EN pending → 擋下（任何模式）；class="spec" 之類的樣式名稱放行', () => {
+  const clean = run({}, '', '<main><dl class="spec ff-ui"><dt>角色</dt><dd>協助複核與資料整理</dd></dl><p>photo pending · to be added</p><svg preserveAspectRatio="none"></svg></main>');
+  assert.ok(!codesIn(clean.out).has('E-INT-36'), clean.out);
+  assert.equal(clean.code, 0, clean.out);
+  const cases: [string, string][] = [
+    ['畫面文字：待補', '<p>待補：說明</p>'],
+    ['畫面文字：〔未查證〕', '<p>2024〔未查證〕</p>'],
+    ['畫面文字：委託人', '<p>寫法待委託人確認</p>'],
+    ['畫面文字：spec', '<p>spec 8.3</p>'],
+    ['畫面文字：EN pending', '<p>〔EN pending〕</p>'],
+    ['屬性：aria-label', '<button aria-label="待補：關閉選單">x</button>'],
+    ['屬性：alt', '<img alt="EN pending" src="/a.webp">'],
+    ['HTML 註解', '<!-- 規格列：委託人確認 -->'],
+    ['地層讀數的 data 屬性', '<div data-strata="{&quot;t&quot;:[&quot;2025.08 〔EN pending〕&quot;]}"></div>'],
+  ];
+  for (const [name, extra] of cases) {
+    const r = run({}, '', extra);
+    assert.ok(codesIn(r.out).has('E-INT-36'), name);
+    assert.equal(r.code, 1, name);
+  }
+  // script 與 style 裡的程式碼不掃
+  assert.ok(!codesIn(run({}, '', '<script>const a = "待補"; // spec</script><style>.spec{color:red}</style>').out).has('E-INT-36'));
+  // dev 頁（/dev/pending）本來就列出待補：不掃（只由 E-DEV-01 管）
+  const dev = run({}, '', '', { 'dev/pending/index.html': '<!doctype html><html><head></head><body>待補 委託人 spec</body></html>' }, { SHOW_DEV_PAGES: '1' });
+  assert.ok(!codesIn(dev.out).has('E-INT-36'), dev.out);
+});
+
+test('E-INT-37：英文頁第一次出現 actual-price registration 一定寫成 “Taiwan\'s actual-price registration (實價登錄)”；之後可以用短寫；沒有這個詞的頁不管', () => {
+  const FULL = "Taiwan's actual-price registration (實價登錄)";
+  const en = (body: string) => ({ 'en/index.html': `<!doctype html><html><head></head><body>${body}</body></html>` });
+  assert.ok(!codesIn(run({}, '', '', en(`<p>Sales records = closed sales in ${FULL}</p><p>Source: actual-price registration</p>`)).out).has('E-INT-37'));
+  assert.ok(!codesIn(run({}, '', '', en('<p>No registry here</p>')).out).has('E-INT-37'));
+  for (const body of ['<p>Source: actual-price registration</p>', "<p>Taiwan's actual-price registration only</p>", `<p>Data cleaning of actual-price registration</p><p>${FULL}</p>`]) {
+    const r = run({}, '', '', en(body));
+    assert.ok(codesIn(r.out).has('E-INT-37'), body);
+    assert.equal(r.code, 1, body);
+  }
+  // 中文頁不管
+  assert.ok(!codesIn(run({}, '', 'actual-price registration').out).has('E-INT-37'));
+});
+
+test('E-FIG2-02：圖 2 有百分比刻度數字或格線 → 擋下；只有 0 基準線與「約一成」標籤放行（審查 HM#6）', () => {
+  const ok = '<figure class="effects" data-fig="period-effects"><svg><g class="yaxis"><text>0</text></g><line class="zero" x1="0" x2="100%" y1="28" y2="28"></line><g class="segs"><line class="seg effect" x1="4%" x2="19%" y1="130" y2="130"></line></g><g class="labels"><text>about a tenth lower</text><text>n = 45</text></g></svg></figure>';
+  const r = run({ fig2: ok });
+  assert.ok(!codesIn(r.out).has('E-FIG2-02'), r.out);
+  for (const bad of [ok.replace('<text>0</text>', '<text>0</text><text>−5%</text><text>−10%</text>'), ok.replace('<g class="yaxis">', '<g class="grid"><line x1="0" x2="100%" y1="80" y2="80"></line></g><g class="yaxis">')]) {
+    const b = run({ fig2: bad });
+    assert.ok(codesIn(b.out).has('E-FIG2-02'));
+    assert.equal(b.code, 1);
+  }
+});
+
+test('E-CASE-01：案例頁規格列有「同時進行／同時期／Concurrent」→ 擋下（D-C27：案例頁不顯示同時進行的作品）；首頁經歷區的「同時進行」放行', () => {
+  const page = (dt: string) => `<!doctype html><html><head></head><body><dl class="spec"><div><dt>參與期間</dt><dd>2025.04</dd></div><div><dt>${dt}</dt><dd>x</dd></div></dl></body></html>`;
+  for (const dt of ['同時進行', '同時期', 'Concurrent']) {
+    const r = run({}, '', '', { 'work/taipei-dome/index.html': page(dt), 'en/work/kpmg-advisory/index.html': page(dt) });
+    assert.ok(codesIn(r.out).has('E-CASE-01'), dt);
+    assert.equal(r.code, 1, dt);
+  }
+  assert.ok(!codesIn(run({}, '', '', { 'work/taipei-dome/index.html': page('團隊') }).out).has('E-CASE-01'));
+  // 首頁：經歷讀數寫「同時進行 3 項」不算
+  assert.ok(!codesIn(run({}, '', '<p>2025.08　同時進行 3 項：KPMG</p>').out).has('E-CASE-01'));
 });

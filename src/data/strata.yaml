@@ -1,24 +1,29 @@
 # 經歷地層：6 層，由新到舊（spec 6.5）。highlight 只給 kpmg、dome（spec 9.2）。
+# 層名（審查 IA#4）：一件作品一個名字。nameFrom: title 的層用作品的 title 當層名（src/lib/strata.ts 的 layerName）；title 放不進地層名稱的上限（中 12 字寬／英 30 字元）時用資料夾短名（title 的截短）；
+# title 還沒定時用這裡的 label。雨山祭、104 這兩層含不屬於該作品的期間（第一屆組員、社群合作夥伴），層名維持機構名（雨山祭、104），而且要是作品 title 的截短（tests/names.test.ts）。
 - id: acsea
   order: 1
-  label: { zh: ACSEA 臺灣節策展見習 }
+  label: { zh: ACSEA 臺灣節策展見習, en: ACSEA curatorial intern } # 作品 title 還沒定（待委託人）：暫用這個名稱，title 補上後自動改用 title
+  nameFrom: title
   type: internship # D-C07
   link: curating-taiwan-canada
 - id: kpmg
   order: 2
-  label: { zh: KPMG 不動產顧問兼職實習 }
+  label: { zh: KPMG 不動產顧問兼職實習, en: KPMG part-time intern }
+  nameFrom: title
   type: internship
   highlight: true
   link: kpmg-advisory
 - id: dome
   order: 3
-  label: { zh: 大巨蛋房價研究 }
+  label: { zh: 臺北大巨蛋與周邊房價, en: Taipei Dome }
+  nameFrom: title
   type: research
   highlight: true
   link: taipei-dome
 - id: yushan
   order: 4
-  label: { zh: 雨山祭 } # 升遷（組員 → 組長）不寫在層名：roles.yaml 的 yushan-member、yushan-lead 各一段，地層畫成同一列的兩段，段首標角色（D-A55）
+  label: { zh: 雨山祭, en: Yushan Fest } # 升遷（組員 → 組長）不寫在層名：roles.yaml 的 yushan-member、yushan-lead 各一段，地層畫成同一列的兩段，段首標角色（D-A55）
   type: extracurricular
   link: yushan-2025
 - id: job104
@@ -28,6 +33,6 @@
   link: teen-audience-104
 - id: campus
   order: 6
-  label: { zh: 課外活動與社團 } # 委託人 2026-10-19 建議用「課外活動與社團」集中呈現；層名連到首頁內同名的小區塊（Campus.astro），不新增路由（D-C09 之外的新決定見 D-C17）
+  label: { zh: 課外活動與社團, en: Clubs and activities } # 委託人 2026-10-19 建議用「課外活動與社團」集中呈現；層名連到首頁內同名的小區塊（Campus.astro），不新增路由（D-C09 之外的新決定見 D-C17）
   type: extracurricular
   anchor: campus

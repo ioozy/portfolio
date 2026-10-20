@@ -1,16 +1,17 @@
 /**
  * 介面字串。`const en: typeof zh`：少一個 key，`astro check` 就會失敗（TS 3.2）。
- * 來源寫在行尾。規格沒有寫的英文字串一律寫「待補」，正式版由 integrity 擋下（E-INT-UI）。
+ * 來源寫在行尾。英文介面字串已全部補齊（審查修正 2026-10-20，HR#2、IA#15）；
+ * 還沒有定案的字串仍寫「待補」（目前只有沒用到的工具組名），正式版由 integrity 擋下（E-INT-17），畫面上不會出現（待補不上畫面，HR#3）。
  */
 const P = '待補';
 const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const zh = {
   skip: '跳到主要內容', // TS 7
-  nav: { work: '作品', experience: '經歷', tools: '工具', contact: '聯絡' }, // spec 5.2
+  nav: { work: '作品', experience: '經歷', tools: '方法與工具', contact: '聯絡' }, // spec 5.2；「工具」改「方法與工具」（審查 IA#10，PM 決定）：這一區其實是方法索引
   langSwitch: 'English', // spec 5.3：中文頁顯示「English」
   menu: '選單', // spec 5.5
-  menuClose: `${P}：關閉選單`, // 規格沒寫
+  menuClose: '關閉選單', // 規格沒寫；介面控制鈕的字，不是事實
   resume: '索取履歷', // 履歷 PDF 不公開放在網頁上（D-C10）：按鈕連到首頁的「索取履歷」區塊（D-C16）
   resumeTail: '', // 手機英文頁窄螢幕時視覺上收起的尾段（中文整個按鈕都留著）
   now: {
@@ -42,6 +43,7 @@ const zh = {
   cover: {
     side: '現況', // 封面右欄的地標名稱
     guides: '導讀',
+    linkedin: 'LinkedIn 完整經歷', // 封面第二顆按鈕（審查 IA#12）：網站不重複履歷清單（D-C08），完整經歷在 LinkedIn
     photoLabel: '大頭照位置，授權後放入，套藍色雙色調',
     photoPending: 'photo pending · 授權後放入', // 照片位上的註記（技術註記，兩種語言都這樣寫）
   },
@@ -50,7 +52,18 @@ const zh = {
     people: { name: 'People', sub: '使用者與受眾' },
     story: { name: 'Story', sub: '活動與展覽' },
   },
-  meta: { role: '角色', team: '團隊', period: '期間', type: '類型', lens: '視角', tools: '工具', place: '地點', origin: '起源', teamWithheld: '人數不公開', overlap: '同時期' }, // AD 5.4、4.6；teamWithheld＝D-T17（研究方法審查 G1：不留白，寫明確的字）
+  meta: {
+    role: '我的角色', // 「角色」與「我的角色」統一（審查 IA#13）
+    team: '團隊',
+    period: '參與期間', // 案例頁規格列：她的參與期間，不是研究或作品的期間（審查 IA#13）
+    type: '類型',
+    lens: '視角',
+    tools: '工具',
+    place: '地點',
+    origin: '起源',
+    teamWithheld: '人數不公開', // D-T17（研究方法審查 G1：不留白，寫明確的字）
+    published: (m: string) => `論文刊登 ${m}`, // 大巨蛋：期間欄旁（審查 HR#8）
+  }, // AD 5.4、4.6
   teamOf: (n: number) => `${n} 人`,
   context: { internship: '實習', research: '研究', coursework: '課程', extracurricular: '課外' }, // spec 6.6（P-05）
   experience: {
@@ -59,11 +72,10 @@ const zh = {
     readoutOne: (m: string, list: string) => `${m}　進行中：${list}`, // 只有一項時不說「同時」
     readoutNone: (m: string) => `${m}　沒有進行中的項目`,
     readoutPending: (list: string) => `（期間未查證，未計入：${list}）`, // 預覽版才有：未查證的期間不算進「同時進行」（N-5）
-    layerNo: (n: number) => `（No. ${n}）`, // 讀數指回精選作品（AD 90）；讀數是純文字，只有各層本身是連結（spec 6.5）
+    layerNo: (n: number) => `（No. ${String(n).padStart(2, '0')}）`, // 讀數指回精選作品（AD 90）；編號全站用「No. 01」（審查 IA#4）；讀數是純文字，只有各層本身是連結（spec 6.5）
     ground: '同時進行的項目數', // 地表線左側的小字（AD 5.6）
     present: '現在', // 進行中的段：手機清單寫「2026.07–現在」（104 社群合作夥伴）
     month: '選擇月份', // spec 6.5
-    periodPending: `${P}：期間`,
   },
   index: {
     heading: '其他作品', // AD 4.3
@@ -94,7 +106,7 @@ const zh = {
     errors: { text: '請填寫「{label}」', choose: '請選擇「{label}」', email: '請填寫有效的 email，例如 name@example.com' },
   },
   tools: {
-    heading: '工具',
+    heading: '方法與工具', // 審查 IA#10
     groups: {
       're-analysis': '不動產分析', // AD 5.8
       data: '資料與分析',
@@ -122,6 +134,7 @@ const zh = {
     photoCaption: '照片授權後放入。',
     prev: '上一件',
     next: '下一件',
+    backTo: '回到', // 最後一件的「下一件」循環回第一件時，寫「回到 No. 01」（審查 IA#12）
     sections: {
       myPart: '我做的部分', // spec 7
       question: '問題',
@@ -164,11 +177,12 @@ const zh = {
     band: '距離帶',
     total: '合計',
     /** spec 8.2 圖說的要素 1–6（措辭後補），數字由 build 算出 */
-    caption: (n: number, within: number, maxDeg: string) =>
+    caption: (n: number, within: number, maxDeg: string, lo = '0.25', hi = '1.25') =>
       [
         `臺北大巨蛋周邊 ${n} 筆住宅交易的位置，依直線距離與方位繪製，無底圖`,
         '點＝樣本位置，不代表價格',
         `抽樣範圍 2.5 km；${within} 筆在 1.25 km 內`,
+        `樣本集中在距大巨蛋 ${lo}–${hi} km`, // 範圍由 transactions.json 算出（DomeDots.astro；tests/dome.test.ts 守住）
         `同址與相鄰的點沿距離環錯開；距離為原值，方位最多偏移 ${maxDeg}°`, // 第 4 點：同址與相鄰的點；N 由 build 從實際畫出的點算出，含 D-T27 的鬆開（研究方法審查、PM）
         '資料：內政部實價登錄。座標以 Google Maps API 地理編碼，直線距離以 Excel 計算；位置依門牌區間近似',
         '期別日期依樣本日期',
@@ -176,14 +190,15 @@ const zh = {
     /** 文字替代：各期 n、日期範圍、252 m–1.9 km（spec 8.2） */
     summary: (parts: string[], range: string) => `${parts.join('、')}；距離 ${range}。`,
     summaryPart: (label: string, n: number, dates: string) => `${label} ${n} 筆（${dates}）`,
-    tableTitle: `${P}：表題`,
+    tableTitle: '各距離帶、各期的成交筆數', // 表 1 表題（審查 HM#6）
+    tableNote: '距離帶含下限、不含上限；最後一帶含 2.5 km。', // 圖 1 的距離環計數用同一條規則（dome.ts 的 inRing）
     /** 點圖視窗的距離環篩選（視覺方向定案）：按鈕、狀態列、圖例 */
     rings: {
       label: '距離環',
       all: '全部',
       ring: (m: number) => `${m / 1000} km`,
       statusAll: (total: number) => `顯示全部 ${total} 筆樣本位置。`,
-      status: (m: number, n: number, total: number) => `標出 ${m / 1000} km 以內的 ${n} 筆樣本位置（共 ${total} 筆）。`,
+      status: (m: number, n: number, total: number) => `標出距離小於 ${m / 1000} km 的 ${n} 筆樣本位置（共 ${total} 筆）。`, // 含下限、不含上限，和表 1 同一條規則（審查 HM#6）
       legendCenter: '圓心：大巨蛋',
       legendRings: '距離環 0.5／1／1.25 km；樣本集中在 1.25 km 內',
       legendOuter: '外圈 2.5 km：抽樣範圍',
@@ -202,12 +217,11 @@ const zh = {
     reference: (_label: string) => '參照期（定義為 0）', // spec 8.3；圖上標在零線的線段旁
     noSamples: '無樣本', // spec 8.3：兩段之間沒有樣本的空檔
     n: (n: number) => `n = ${n}`,
-    tick: (v: number) => (v === 0 ? '0' : `−${Math.abs(v)}%`), // 縱軸只標 0、−5%、−10%、−15%（spec 8.3）
+    zero: '0', // 縱軸只標 0 基準線；不標百分比刻度（審查 HM#6，D-C11 只寫「約一成」）
     reportedAs: {
       hidden: '線段位置依論文的估計值繪製，各期只標「約一成」；精確數值與顯著性不在這裡列出，完整結果見出處', // D-C11
-      tbc: `${P}：數值怎麼標（待委託人確認）`,
+      tbc: '', // 數值怎麼標還沒確認時不印這一行（E-INT-12 在正式版擋下）
     },
-    source: '出處', // 圖旁邊附完整引用（spec 8.3）
     journalPage: '期刊頁面', // 完整引用後面的外部連結（委託人 2026-10-19）
     summaryPart: (label: string, dates: string, n: number, approx: string) => `${label} ${dates}，${n} 筆，比參照期${approx}`,
     summaryRef: (label: string, dates: string, n: number) => `${label}（參照期，定義為 0） ${dates}，${n} 筆`,
@@ -218,7 +232,6 @@ const zh = {
     workTypes: '工作類型', // KPMG 三線表的表名（<caption>）：黑體 600、--fs-label、--ink-2，離表頂線 0.25 行，不編號（AD 96；R-05）
     assetTypes: '資產類型', // 委託人提供資產類型後才加的一欄（spec 8.4）
   },
-  figPending: (what: string) => `${P}：${what}（尚未實作）`,
   soloCurated: '（獨立策展）', // 時間條：她獨立策展的那一檔（Q-11；AD 40-G2）。目前不用：委託人不確定是哪一個城市，兩檔都不標
   /** 加拿大 77 天時間條（D-A29／D-A46 的畫法）：月界刻度的字、起訖日、天數 */
   timeline: {
@@ -238,52 +251,71 @@ const zh = {
 };
 
 const en: typeof zh = {
-  skip: `${P}`,
-  nav: { work: 'Work', experience: 'Experience', tools: 'Tools', contact: 'Contact' }, // spec 5.2
+  skip: 'Skip to main content',
+  nav: { work: 'Work', experience: 'Experience', tools: 'Methods & tools', contact: 'Contact' }, // spec 5.2；工具區改名（審查 IA#10）
   langSwitch: '中文', // spec 5.3
-  menu: P,
-  menuClose: P,
+  menu: 'Menu',
+  menuClose: 'Close menu',
   resume: 'Résumé request', // D-C10：履歷 PDF 不公開；按鈕連到首頁的「索取履歷」區塊。窄螢幕（≤359px）視覺上只留 “Résumé”，“ request” 留給報讀器（做法同原本的 “ PDF”）
   resumeTail: ' request',
   now: {
-    available: P,
-    role: P,
-    exchange: P,
-    languages: P,
-    updated: P,
+    available: 'Available',
+    role: 'Seeking',
+    exchange: 'Exchange',
+    languages: 'Languages',
+    updated: 'Updated',
     availableValue: (m) => `Full-time from ${m}`, // spec 6.2：日期寫成「Sep 2027」；「全職」依招募 G1 Q-20（只有日期會被讀成畢業或實習開始），Now 列、description、og 同一句
-    graduation: (m) => `${P}：${m}`,
-    remote: P,
+    graduation: (m) => `(graduating ${m})`, // 審查 HR#2（PM 給的句子）
+    remote: 'Available for online interviews',
   },
   work: {
-    heading: 'Work', filter: P, all: P, notInLens: P, notInLensShort: P, read: P, status: P, statusAll: P, or: P,
+    heading: 'Work',
+    filter: 'Filter by lens',
+    all: 'All',
+    notInLens: 'Not in the current lens',
+    notInLensShort: 'Not in this lens',
+    read: 'Read the case →',
+    status: 'Showing {n}: {lenses} (of {total})',
+    statusAll: 'Showing all {total}',
+    or: ' or ',
     teamTag: 'Team project + my role', teamTagShort: 'Team project', folders: 'folders', accent: '', folderStatus: 'Open a folder to read the case.',
   },
   cover: {
     side: 'At a glance',
     guides: 'Guides',
+    linkedin: 'Full history on LinkedIn',
     photoLabel: 'Portrait placeholder; photo to be added, in blue duotone',
     photoPending: 'photo pending · to be added',
   },
   lens: {
-    place: { name: 'Place', sub: P },
-    people: { name: 'People', sub: P },
-    story: { name: 'Story', sub: P },
+    place: { name: 'Place', sub: 'Space and markets' },
+    people: { name: 'People', sub: 'Users and audiences' },
+    story: { name: 'Story', sub: 'Events and exhibitions' },
   },
-  meta: { role: P, team: P, period: P, type: P, lens: P, tools: P, place: P, origin: P, teamWithheld: P, overlap: P },
-  teamOf: (n) => `${P}：${n}`,
+  meta: {
+    role: 'My role',
+    team: 'Team',
+    period: 'My involvement',
+    type: 'Type',
+    lens: 'Lens',
+    tools: 'Tools',
+    place: 'Location',
+    origin: 'Origin',
+    teamWithheld: 'size not public',
+    published: (m) => `Paper published ${m}`,
+  },
+  teamOf: (n) => `${n} people`,
   context: { internship: 'Internship', research: 'Research', coursework: 'Coursework', extracurricular: 'Extracurricular' }, // spec 6.6
   experience: {
     heading: 'Experience',
-    readout: (m, n, list) => `${P}：${m} ${n} ${list}`,
-    readoutOne: (m, list) => `${P}：${m} ${list}`,
-    readoutNone: (m) => `${P}：${m}`,
-    readoutPending: (list) => `${P}：${list}`,
-    layerNo: (n) => ` (No. ${n})`,
-    ground: P,
+    readout: (m, n, list) => `${m}: ${n} concurrent: ${list}`,
+    readoutOne: (m, list) => `${m}: in progress: ${list}`,
+    readoutNone: (m) => `${m}: nothing in progress`,
+    readoutPending: (list) => `(period not verified, not counted: ${list})`,
+    layerNo: (n) => ` (No. ${String(n).padStart(2, '0')})`,
+    ground: 'Concurrent items',
     present: 'present',
     month: 'Choose a month', // spec 6.5
-    periodPending: P,
   },
   campus: {
     heading: 'Clubs and activities',
@@ -303,44 +335,45 @@ const en: typeof zh = {
     sent: 'Received. I will send my résumé within 1–3 working days.',
     errors: { text: 'Please fill in “{label}”', choose: 'Please choose “{label}”', email: 'Please enter a valid email, for example name@example.com' },
   },
-  index: { heading: P, cols: { year: P, work: P, type: P, role: P, outcome: P, lens: P }, note: 'Public figures only; those marked (team) are team results.' }, // note：AD 40-G2 R-05（UX 的建議句）
+  index: { heading: 'Other work', cols: { year: 'Year', work: 'Work', type: 'Type', role: 'My role', outcome: 'Outcome', lens: 'Lens' }, note: 'Public figures only; those marked (team) are team results.' }, // note：AD 40-G2 R-05（UX 的建議句）
   tools: {
-    heading: 'Tools',
-    groups: { 're-analysis': P, data: P, design: P, collab: P, marketing: P, 'ai-build': P },
+    heading: 'Methods & tools',
+    groups: { 're-analysis': 'Real estate analysis', data: 'Data and analysis', design: 'Design', collab: 'Collaboration', marketing: P, 'ai-build': P },
   },
   footer: {
     heading: 'Contact',
-    copy: P,
-    copied: P,
-    mailLabel: (email) => `${P}：${email}`,
-    version: P,
-    updated: P,
-    sources: P,
-    edition: (n) => `${P}：${n}`,
-    domeSource: P,
+    copy: 'Copy',
+    copied: 'Copied',
+    mailLabel: (email) => `Email ${email}`,
+    version: 'Edition',
+    updated: 'Updated',
+    sources: 'Data sources',
+    edition: (n) => `Edition ${n}`,
+    domeSource: "Taipei Dome sales: Taiwan's actual-price registration (Ministry of the Interior); coordinates geocoded with the Google Maps API",
   },
   case: {
     no: (n, total) => `No. ${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`,
     photoLabel: 'Photo placeholder; to be added, in blue duotone',
     photoCenter: ['photo placeholder', 'to be added · 4:3'],
     photoCaption: 'Photo to be added once cleared.',
-    prev: P,
-    next: P,
+    prev: 'Previous',
+    next: 'Next',
+    backTo: 'Back to',
     sections: {
-      myPart: P,
-      question: P,
-      approach: P,
-      decisions: P,
-      findings: P,
-      implication: P,
-      limitation: P,
-      next: P,
-      citation: P,
-      evidence: P,
-      nextWork: P,
-      situation: P,
-      outcomes: P,
-      confidential: P,
+      myPart: 'My part',
+      question: 'Question',
+      approach: 'Approach',
+      decisions: 'Decisions',
+      findings: 'Findings',
+      implication: 'Implications for investment and development',
+      limitation: 'Limitations',
+      next: 'Next steps',
+      citation: 'Citation',
+      evidence: 'Evidence',
+      nextWork: 'Next',
+      situation: 'Context',
+      outcomes: 'Outcomes',
+      confidential: 'Client and project names are withheld for confidentiality',
     },
   },
   photoStory: {
@@ -351,41 +384,41 @@ const en: typeof zh = {
     scrapNote: 'only public posts',
   },
   fig: (n) => `Fig. ${n}`, // AD 7-4
-  table: (n) => `${P}：${n}`,
+  table: (n) => `Table ${n}`,
   dome: {
-    legend: P,
+    legend: 'Period',
     byDate: 'by sample date', // 措辭：AD 40-G2 R-10（UX 定稿）
     count: (n) => `n = ${n}`,
-    readout: (label, n, median) => `${P}：${label} ${n} ${median}`,
+    readout: (label, n, median) => `${label}: n = ${n}, median distance ${median}`,
     center: 'Dome', // F-4（UX 定稿）：圓心標籤最多 5 字元
     north: 'N', // TS 4.1：「北／N」
     sampling: '2.5 km｜radius｜(no samples)', // F-4（UX 定稿）：「｜」是圖內換行處，三行由上到下 6／6／12 字元
     nearest: (d) => `Nearest ${d}`, // F-4：“Nearest 252 m”
     farthest: (d) => `Far ${d}`, // F-4：“Far 1,900 m”（“Farthest” 16 字元放不下）
-    plateLegend: (label, n, rest) => `${P}：${label} ${n} ${rest}`,
-    band: P,
-    total: P,
-    // 英文先照中文的意思寫（措辭由 UX 定稿，所以開頭留「待補」，正式版 build 仍會擋下）
-    caption: (n, within, maxDeg) =>
-      `${P}：` +
+    plateLegend: (label, n, rest) => `● ${label} ${n} sales  ○ other two periods ${rest} sales`,
+    band: 'Distance band',
+    total: 'Total',
+    caption: (n, within, maxDeg, lo = '0.25', hi = '1.25') =>
       [
         `Locations of ${n} home sales around the Taipei Dome, plotted by straight-line distance and bearing; no base map`,
         'Dots mark sample locations, not prices',
         `The dashed ring marks the 2.5 km sampling radius; ${within} sales within 1.25 km`, // F-4（UX 定稿）：虛線環＝2.5 km 抽樣半徑
+        `Most sales lie ${lo}–${hi} km from the Dome`, // 審查 HM#6：範圍由 transactions.json 算出
         `Dots at the same or neighbouring locations are spread along their distance rings; distances are unchanged, bearings shift by at most ${maxDeg}°`, // F-4：距離保持原值寫 unchanged，不寫 exact
-        'Source: Ministry of the Interior actual-price registration. Coordinates geocoded with the Google Maps API, straight-line distances computed in Excel; positions approximate to the address range',
+        "Source: Taiwan's actual-price registration (實價登錄), Ministry of the Interior. Coordinates geocoded with the Google Maps API, straight-line distances computed in Excel; positions approximate to the address range", // 術語統一，首次出現附中文（審查 IA#15）
         'Period dates are sample dates',
       ].join('. ') +
       '.',
-    summary: () => P,
-    summaryPart: () => P,
-    tableTitle: P,
+    summary: (parts, range) => `${parts.join('; ')}; distances ${range}.`,
+    summaryPart: (label, n, dates) => `${label}: ${n} sales (${dates})`,
+    tableTitle: 'Number of sales by distance band and period',
+    tableNote: 'Each distance band includes its lower bound and excludes its upper bound; the last band includes 2.5 km.',
     rings: {
       label: 'Distance rings',
       all: 'All',
       ring: (m) => `${m / 1000} km`,
       statusAll: (total) => `Showing all ${total} sale locations.`,
-      status: (m, n, total) => `Highlighting the ${n} sale locations within ${m / 1000} km (of ${total}).`,
+      status: (m, n, total) => `Highlighting the ${n} sale locations under ${m / 1000} km (of ${total}).`,
       legendCenter: 'Center: the Dome',
       legendRings: 'Rings at 0.5 / 1 / 1.25 km; most sales lie within 1.25 km',
       legendOuter: 'Outer ring 2.5 km: sampling radius',
@@ -395,22 +428,23 @@ const en: typeof zh = {
     },
   },
   effects: {
-    title: P,
-    caption: P,
+    title: 'Period effects',
+    caption: 'each period is an average difference from the reference period; it does not show a trend within the period',
     reference: (label) => `${label} (reference = 0)`, // F-5（UX 定稿）：“Post-restart (reference = 0)”；期別名稱照 study.yaml（N-10）
-    noSamples: P,
+    noSamples: 'No samples',
     n: (n) => `n = ${n}`,
-    tick: (v) => (v === 0 ? '0' : `−${Math.abs(v)}%`),
-    reportedAs: { hidden: P, tbc: P },
-    source: P,
+    zero: '0',
+    reportedAs: {
+      hidden: 'Segment positions follow the paper’s estimates and each period is labeled only “about a tenth lower”; exact values and significance are not listed here, and the full results are in the citation',
+      tbc: '',
+    },
     journalPage: 'Journal page',
     summaryPart: (label, dates, n, approx) => `${label} ${dates}, n = ${n}, ${approx} than the reference period`,
     summaryRef: (label, dates, n) => `${label} (reference = 0) ${dates}, n = ${n}`,
     summary: (parts) => `${parts.join('; ')}.`,
   },
   stakeholder: { crew: 'Team members', stall: 'Market stalls', shop: 'Ichiban Kuji shops' },
-  plate: { workTypes: P, assetTypes: P },
-  figPending: (what) => `${P}：${what}`,
+  plate: { workTypes: 'Work types', assetTypes: 'Asset types' },
   soloCurated: ' (solo curator)',
   timeline: {
     days: (n) => `${n} days`,
@@ -419,8 +453,8 @@ const en: typeof zh = {
     range: (m, a, b) => `${MON[m]} ${a}–${b}`,
     alt: (days, from, to, events) => `${days}-day timeline, ${from} to ${to}; ${events}`,
   },
-  notFound: { title: 'No such parcel', note: P, home: P }, // AD 5.11
-  external: P,
+  notFound: { title: 'No such parcel', note: 'There is no page at this address; the work may have moved.', home: 'Home' }, // AD 5.11
+  external: '(external site)',
   unverified: '〔unverified〕',
 };
 

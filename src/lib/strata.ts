@@ -5,7 +5,7 @@
  * 全部由資料算出，不寫死任何一層、任何月份：換一份資料，地層、地表線、讀數都跟著變。
  *
  * 誠信規則（故事線 N-5，PL、CD、HR）：
- *   「同時進行」只用 verified: true、月份精度的參與期間計算（地表線、讀數、作品頁的「同時期」都一樣）。
+ *   「同時進行」只用 verified: true、月份精度的參與期間計算（地表線、讀數）。案例頁不顯示同時進行的作品（D-C27）。
  *   任一方還沒查證就不算：預覽版把它另外列出（「期間未查證，未計入」），不放進同時進行的件數；正式版有未查證的期間根本 build 不過（E-INT-03）。
  *   還沒有角色（期間待補）的層不畫進時間軸。
  *
@@ -14,7 +14,9 @@
  *   每一段各自用自己的 verified 與月份算「同時進行」：空白期那幾個月，這一層不算進件數。
  */
 import type { CollectionEntry } from 'astro:content';
-import { displayWidth } from './text.ts';
+import { displayWidth, charCount } from './text.ts';
+import { L } from './limits.ts';
+import { pick } from './pending.ts';
 
 type Stratum = CollectionEntry<'strata'>;
 type Role = CollectionEntry<'roles'>;
@@ -38,6 +40,8 @@ export interface Span {
 export interface Layer {
   id: string;
   data: Stratum['data'];
+  /** 地層上顯示的名稱（layerName 算好的；中英各自） */
+  name: { zh: string; en?: string };
   spans: Span[];
   /** 連到哪件作品（slug） */
   link?: string;
@@ -99,7 +103,37 @@ export interface StrataModel {
   counts: number[];
 }
 
-export function buildStrata(strata: Stratum[], roles: Role[], asOf: string, featuredNo: (slug: string) => number | undefined = () => undefined): StrataModel {
+type NameLike = { zh?: string; en?: string };
+export interface WorkNames {
+  title?: NameLike;
+  short?: NameLike;
+}
+
+/**
+ * 地層層名（審查 IA#4：一件作品一個名字）。nameFrom: title 且作品有連結時：作品的 title 放得進地層名稱的上限（中 12 字寬／英 30 字元）就用 title，
+ * 放不進就用資料夾短名（title 的截短）；title 還沒定（待補）或兩者都沒有，用 strata.yaml 的 label。沒有 nameFrom 的層一律用 label。
+ * 中英各自判斷：中文 title 放得進、英文放不進時，中文用 title、英文用短名。
+ */
+export function layerName(label: { zh: string; en?: string }, work: WorkNames | undefined, nameFrom: 'title' | undefined, l: 'zh' | 'en'): string | undefined {
+  const fits = (s: string) => (l === 'zh' ? displayWidth(s) <= L.stratum.zh : charCount(s) <= L.stratum.en);
+  if (nameFrom === 'title' && work) {
+    const title = pick(work.title, l);
+    if (title) {
+      if (fits(title)) return title;
+      const short = pick(work.short, l);
+      if (short && fits(short)) return short;
+    }
+  }
+  return pick(label, l);
+}
+
+export function buildStrata(
+  strata: Stratum[],
+  roles: Role[],
+  asOf: string,
+  featuredNo: (slug: string) => number | undefined = () => undefined,
+  workNames: (slug: string) => WorkNames | undefined = () => undefined,
+): StrataModel {
   const layers = [...strata].sort((a, b) => a.data.order - b.data.order).map((s): Layer => {
     const spans = roles
       .filter((r) => r.data.stratum?.id === s.id && r.data.period.start <= asOf) // 未來的經歷不畫進地層（TS 2.5）
@@ -111,7 +145,9 @@ export function buildStrata(strata: Stratum[], roles: Role[], asOf: string, feat
       if (next && sp.end >= next.start) sp.drawEnd = addMonths(next.start, -1);
     });
     const link = s.data.link?.id;
-    return { id: s.id, data: s.data, spans, link, no: link ? featuredNo(link) : undefined };
+    const work = link ? workNames(link) : undefined;
+    const name = { zh: layerName(s.data.label, work, s.data.nameFrom, 'zh') ?? s.data.label.zh, en: layerName(s.data.label, work, s.data.nameFrom, 'en') };
+    return { id: s.id, data: s.data, name, spans, link, no: link ? featuredNo(link) : undefined };
   });
   const window = windowOf(asOf);
   const at = (ym: string) => ({

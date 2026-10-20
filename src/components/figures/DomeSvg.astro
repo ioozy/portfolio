@@ -56,7 +56,7 @@ const leaders: Seg[] = [...L.extremes.map((e) => e.leader), L.sampling.leader];
     {L.dots.map((d) => <circle class:list={['dot', d.period, `ring-${d.ring}`]} cx={pc(d.x)} cy={pc(d.y)} r={radii.top} />)}
     {L.stacks.map((st) => <circle class:list={['dot', ...st.periods, `ring-${st.ring}`]} cx={pc(st.x)} cy={pc(st.y)} r={radii.top} />)}
   </g>
-  <!-- 北方刻度：錨點在外框頂端（百分比），刻度長與字級是 px，用巢狀 svg 當錨點（Q-09） -->
+  {/* 北方刻度：錨點在外框頂端（百分比），刻度長與字級是 px，用巢狀 svg 當錨點（Q-09） */}
   <svg class="north" x="50%" y={pc(L.center - L.rings[L.rings.length - 1].r)} overflow="visible">
     <line class="tick" x1="0" x2="0" y1="0" y2={TICK} />
     <text x="0" y="0" dx="0.5em" dy="1em">{u.north}</text>

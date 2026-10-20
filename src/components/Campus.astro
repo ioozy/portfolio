@@ -2,13 +2,13 @@
 /**
  * 首頁的「課外活動與社團」小區塊（委託人 2026-10-19 建議用彙整的方式集中呈現；D-C17）。經歷地層最底下一層「課外活動與社團」的層名連到這裡（#campus），不新增路由。
  * 資料讀 roles.yaml 裡 stratum 是 campus 的角色（由新到舊）：組織、角色、期間。照 Index 表的三線表風格（AD 5.7）：表頂、表底 1.5px 墨線，欄名下 0.75px 墨線。
- * 手機（<768）沒有欄：每筆兩行＝組織（黑體 600）／角色與期間。只列期間已查證的社團與活動；沒有期間的（包種茶節、地政之夜、經濟營、宿營、ITlab）等委託人提供後再加。
+ * 手機（<768）沒有欄：每筆兩行＝組織（黑體 600）／角色與期間。角色還待補（AIESEC）時角色格留空，不印「待補」（審查 HR#3）。只列期間已查證的社團與活動；沒有期間的（包種茶節、地政之夜、經濟營、宿營、ITlab）等委託人提供後再加。
  */
 import { graph } from '~/lib/graph';
-import { t, type Locale } from '~/i18n/locale';
+import type { Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { monthRange } from '~/i18n/format';
-import { STRICT } from '~/lib/env';
+import { pick } from '~/lib/pending';
 
 interface Props {
   locale: Locale;
@@ -19,6 +19,7 @@ const u = ui[locale];
 const c = u.campus.cols;
 const rows = g.roles
   .filter((r) => r.data.stratum?.id === 'campus')
+  .filter((r) => pick(r.data.org, locale) && r.data.period.verified)
   .sort((a, b) => b.data.period.start.localeCompare(a.data.period.start));
 ---
 {rows.length > 0 && (
@@ -31,9 +32,9 @@ const rows = g.roles
       <tbody>
         {rows.map((r) => (
           <tr>
-            <th scope="row">{t(r.data.org, locale)}</th>
-            <td class="role">{t(r.data.title, locale)}</td>
-            <td class="period ff-ui"><span class="nb">{monthRange(r.data.period.start, r.data.period.end === 'present' ? g.asOf : r.data.period.end, locale)}</span>{!r.data.period.verified && !STRICT && u.unverified}</td>
+            <th scope="row">{pick(r.data.org, locale)}</th>
+            <td class="role">{pick(r.data.title, locale)}</td>
+            <td class="period ff-ui"><span class="nb">{monthRange(r.data.period.start, r.data.period.end === 'present' ? g.asOf : r.data.period.end, locale)}</span></td>
           </tr>
         ))}
       </tbody>
@@ -63,6 +64,8 @@ const rows = g.roles
     td, th { padding: 0; }
     tbody th { grid-column: 1 / -1; }
     .role { grid-row: 2; grid-column: 1; }
+    .role:empty { display: none; }
+    .role:empty + .period { grid-column: 1 / -1; }
     .period { grid-row: 2; grid-column: 2; }
   }
 </style>

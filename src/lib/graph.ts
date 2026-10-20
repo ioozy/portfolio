@@ -14,6 +14,7 @@ import { buildStrata } from './strata.ts';
 import { countWorks, layoutVenn, checkVenn, reportVenn } from './venn.ts';
 import site from '../../site.config';
 import { pendingUiKeys } from '../i18n/ui.ts';
+import { isTeamWork, teamMark } from './team.ts';
 
 export type Work = CollectionEntry<'work'>;
 export type Tool = CollectionEntry<'tools'>;
@@ -56,12 +57,14 @@ async function build() {
   const index = works.filter((w) => !w.data.featured).sort(byIndex);
 
   // 反向連結：tool → 作品與「她用它做的那一個動作」（故事線 N-9：工具區當方法索引，只列她在「我做的部分」用過的工具，每條只寫一個對應動作）。
-  // 有案例頁的作品讀 case.myPart[].tools；Index 的作品（沒有案例頁）用 role 當那一個動作。沒有作品佐證的工具自動隱藏（spec 6.7）
+  // 有案例頁的作品讀 case.myPart[].tools；Index 的作品（沒有案例頁）用 role 當那一個動作，團隊作品在動作後加「（團隊）」（審查 IA#1，CLAUDE.md：團隊作品一律標團隊）。沒有作品佐證的工具自動隱藏（spec 6.7）
   const usesByTool = new Map(tools.map((t) => [t.id, [] as ToolUse[]]));
   for (const w of works) {
     const c = w.data.case;
+    const role = w.data.role;
+    const roleAction = isTeamWork(w.data) ? { zh: role.zh + teamMark('zh', ui.zh.meta.team), en: role.en ? role.en + teamMark('en', ui.en.meta.team) : undefined } : role;
     if (c) for (const p of c.myPart) for (const id of p.tools) usesByTool.get(id)?.push({ work: w, action: { zh: p.zh, en: p.en } });
-    else for (const ref of w.data.tools) usesByTool.get(ref.id)?.push({ work: w, action: w.data.role });
+    else for (const ref of w.data.tools) usesByTool.get(ref.id)?.push({ work: w, action: roleAction });
   }
   for (const list of usesByTool.values()) list.sort((a, b) => byFeaturedThenStartDesc(a.work, b.work));
   const hidden = tools.filter((t) => !usesByTool.get(t.id)!.length);
@@ -97,7 +100,8 @@ async function build() {
   for (const line of hitsReport(dome.layout)) console.log(`[dome] ${line}`);
 
   const now = asOf();
-  const strata = buildStrata(strataEntries, roles, now, (slug) => works.find((w) => w.id === slug)?.data.featured);
+  // 層名用作品的 title（審查 IA#4）；featured 編號讓讀數指回 No. 01
+  const strata = buildStrata(strataEntries, roles, now, (slug) => works.find((w) => w.id === slug)?.data.featured, (slug) => works.find((w) => w.id === slug)?.data);
 
   const issues = collectIssues({
     works,

@@ -52,7 +52,7 @@
 
 **瀏覽器端 JS**：`lens.ts`（60）、`strata.ts`（約 30，只移動游標線、換讀數）、`toolkit.ts`（50）、`lang.ts`（10）、View Transitions inline（25），合計約 190 行，每支都獨立，壞掉只影響那一個互動；沒有 JS 時，網站本來就要能用（U13）。
 
-**測試**（約 340 行，實測遠多於估計）：`venn.test.ts`（真實內容、隨機視角組合、擋得住的反例）、`strata.test.ts`、`effects.test.ts`、`overlap.test.ts`、`narrative.test.ts`、`check-head.test.ts`（用假的 dist 試 build 後檢查）、`dome.test.ts`（60，筆數、外框、最大位移）、`integrity.test.ts`（60）、`i18n.test.ts`（60）。每次 build 前自動執行；失敗時，訊息會直接指出是哪一個組合。
+**測試**（約 340 行，實測遠多於估計）：`venn.test.ts`（真實內容、隨機視角組合、擋得住的反例）、`strata.test.ts`、`effects.test.ts`、`narrative.test.ts`、`pending.test.ts`、`names.test.ts`、`english.test.ts`、`check-head.test.ts`（用假的 dist 試 build 後檢查）、`dome.test.ts`（60，筆數、外框、最大位移）、`integrity.test.ts`（60）、`i18n.test.ts`（60）。每次 build 前自動執行；失敗時，訊息會直接指出是哪一個組合。
 
 ## 3. 三年內她實際要做的事
 

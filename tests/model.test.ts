@@ -57,7 +57,17 @@ test('團隊列：人數不公開時，後面加「（人數不公開）」，�
   assert.equal(teamText({ size: 'withheld', note: bi('顧問團隊成員', 'Advisory team member') }, 'zh', '人數不公開'), '顧問團隊成員（人數不公開）');
   assert.equal(teamText({ size: 'withheld', note: bi('顧問團隊成員', 'Advisory team member') }, 'en', 'headcount not disclosed'), 'Advisory team member (headcount not disclosed)');
   assert.equal(teamText({ size: 5, note: bi('5 人研究團隊') }, 'zh', '人數不公開'), '5 人研究團隊');
-  assert.equal(teamText({ note: bi('待補：團隊') }, 'zh', '人數不公開'), '待補：團隊');
+  // 待補的團隊列整列不輸出（回傳 undefined；審查 HR#3）；英文頁沒有英文也一樣
+  assert.equal(teamText({ note: bi('待補：團隊') }, 'zh', '人數不公開'), undefined);
+  assert.equal(teamText({ size: 5, note: bi('青年百億同梯 5 人') }, 'en', 'x'), undefined);
+  // KPMG（審查 IA#8）：協助正職同事，人數不公開
+  assert.equal(teamText({ size: 'withheld', note: bi('協助正職同事', 'Assisting full-time colleagues') }, 'zh', '人數不公開'), '協助正職同事（人數不公開）');
+  assert.equal(teamText({ size: 'withheld', note: bi('協助正職同事', 'Assisting full-time colleagues') }, 'en', 'size not public'), 'Assisting full-time colleagues (size not public)');
+  // 案例頁（withDetail）在身分後面補一句（雨山祭，審查 IA#8）；卡片不補
+  const yushan = { note: bi('雨山祭活動組', 'Yushan Fest events team'), detail: bi('組員 9 人，與另一位活動組長共同帶領', '9 team members, co-led with another Events Lead') };
+  assert.equal(teamText(yushan, 'zh', 'x'), '雨山祭活動組');
+  assert.equal(teamText(yushan, 'zh', 'x', true), '雨山祭活動組：組員 9 人，與另一位活動組長共同帶領');
+  assert.equal(teamText(yushan, 'en', 'x', true), 'Yushan Fest events team: 9 team members, co-led with another Events Lead');
 });
 
 /* ───────── R-11：案例頁兩種模板 ───────── */
@@ -95,10 +105,10 @@ test('實務模板擋下越界欄位：問題、方法、決策、發現、意�
   }
 });
 
-test('實務模板的成果：每條要有 scope、basis（期間、n 或出處）、verified；沒查證也不能漏寫', () => {
+test('實務模板的成果：每條要有 scope、verified；basis（期間、n 或出處）選填——沒有可寫的就不寫，不寫「網址待補」這類佔位字（審查 HR#3）；沒查證也不能漏寫 verified', () => {
   const o = { text: bi('成果'), basis: bi('2024 年'), scope: 'team' as const };
   assert.ok(!PracticeCase.safeParse({ ...practice, outcomes: [o] }).success, '沒有 verified');
-  assert.ok(!PracticeCase.safeParse({ ...practice, outcomes: [{ text: o.text, scope: o.scope, verified: false }] }).success, '沒有 basis');
+  assert.ok(PracticeCase.safeParse({ ...practice, outcomes: [{ text: o.text, scope: o.scope, verified: false }] }).success, 'basis 選填');
   assert.ok(PracticeCase.safeParse({ ...practice, outcomes: [{ ...o, verified: false }] }).success);
   assert.ok(!PracticeCase.safeParse({ ...practice, outcomes: Array.from({ length: 4 }, () => ({ ...o, verified: false })) }).success, '最多 3 條');
 });

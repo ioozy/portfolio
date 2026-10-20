@@ -11,7 +11,8 @@ import FontLinks from '~/components/FontLinks.astro';
 import WorkNo from '~/components/WorkNo.astro';
 import { graph } from '~/lib/graph';
 import { ui } from '~/i18n/ui';
-import { localePath, t, LOCALES, htmlLang, inlineLang } from '~/i18n/locale';
+import { localePath, LOCALES, htmlLang, inlineLang } from '~/i18n/locale';
+import { displayTitle } from '~/lib/pending';
 import { resumeLink } from '~/lib/resume';
 
 const g = await graph();
@@ -36,7 +37,7 @@ const g = await graph();
           <ul>
             <li><a href={localePath(l, '/')}>{ui[l].notFound.home}</a></li>
             <li><a href={resumeLink(l).href}>{ui[l].resume}</a></li>
-            {g.featured.map((w) => <li><a href={localePath(l, `/work/${w.id}/`)}><WorkNo n={w.data.featured!} locale={l} />{t(w.data.title, l)}</a></li>)}
+            {g.featured.flatMap((w) => { const name = displayTitle(w.data, l, ui[l].context); return name ? [<li><a href={localePath(l, `/work/${w.id}/`)}><WorkNo n={w.data.featured!} locale={l} />{name}</a></li>] : []; })}
           </ul>
         </section>
         );

@@ -4,7 +4,7 @@
  * - email 是頁尾最大的字（Instrument Sans 700，--fs-email），可以選取；是 mailto: 連結，點了開寄信程式（D-C04）。
  * - 「複製」按下後改成「已複製」2 秒；沒有 JS 時隱藏。
  * - 「索取履歷」連到首頁的索取履歷區塊（履歷 PDF 不公開放在網頁上，D-C10、D-C16）；有 LinkedIn；有語言切換連結（手機頂列沒有語言切換，UX 複審條件 1）。
- * - 資訊列：版本、更新日期、資料出處、©。不用「版權頁」標題，不列字體，不寫製作方式。
+ * - 資訊列：版本、更新日期、資料出處、©。不用「版權頁」標題，不列字體，不寫製作方式。「資料出處」只在首頁與大巨蛋頁輸出（sources；審查 IA#11）。
  * - 上緣 3px 墨線（--rule-block，同作品卡）。
  */
 import LangSwitch from './LangSwitch.astro';
@@ -26,8 +26,10 @@ interface Props {
     reviewedAt: string;
   };
   year: string;
+  /** 印不印「資料出處」（大巨蛋的資料來源；只有首頁與大巨蛋頁需要） */
+  sources?: boolean;
 }
-const { locale, path, profile: p, year } = Astro.props;
+const { locale, path, profile: p, year, sources = false } = Astro.props;
 const u = ui[locale].footer;
 const resume = resumeLink(locale);
 ---
@@ -43,7 +45,7 @@ const resume = resumeLink(locale);
   <dl class="colophon z-main ff-ui">
     <div><dt>{u.version}</dt><dd>{u.edition(site.edition)}</dd></div>
     <div><dt>{u.updated}</dt><dd>{date(p.reviewedAt, locale)}</dd></div>
-    <div><dt>{u.sources}</dt><dd>{u.domeSource}</dd></div>
+    {sources && <div><dt>{u.sources}</dt><dd>{u.domeSource}</dd></div>}
     <div><dt class="vh">©</dt><dd>© {year} {t(p.name, locale)}</dd></div>
   </dl>
 </footer>

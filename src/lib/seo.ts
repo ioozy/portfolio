@@ -5,6 +5,7 @@
  * 格式（D-A31、TS 3.3；Q-20 與 40-G2 改寫）：<title>＝og:title
  *   首頁  zh「陳竹筠｜{職位}」                         en「Chu-Yun Chen | {職位}」
  *   案例  zh「{發現句}｜{作品標題}｜陳竹筠」           en「{發現句} | {作品標題} | Chu-Yun Chen」
+ *         發現句還待補時省略這一段（不印佔位字，審查 HR#3）：zh「{作品標題}｜陳竹筠」
  *   description：首頁＝主張句＋職位＋可到職（寫「全職」，和 Now 列一致）；案例＝導言
  * 規則：
  *   - 英文的分隔一律「 | 」（前後半形空格），不用破折號（research W5）。
@@ -37,15 +38,15 @@ export function homeMeta(l: Locale, x: { name: string; claim: string; seeking: s
   return { title: `${x.name}${TITLE_SEP[l]}${x.seeking}`, description: text, ogText: text, ogAlt: text, ogPath: `/og/${l}/home.png` };
 }
 
-export function caseMeta(l: Locale, x: { id: string; name: string; workTitle: string; headline: string; dek: string }): Meta {
-  const headline = plain(x.headline, l);
+export function caseMeta(l: Locale, x: { id: string; name: string; workTitle: string; headline?: string; dek: string }): Meta {
+  const headline = x.headline ? plain(x.headline, l) : undefined;
   const sep = TITLE_SEP[l];
   return {
-    title: [headline, x.workTitle, x.name].join(sep),
+    title: [headline, x.workTitle, x.name].filter(Boolean).join(sep),
     description: x.dek,
-    ogText: headline,
-    ogLabel: x.workTitle,
-    ogAlt: `${headline}${sep}${x.workTitle}`,
+    ogText: headline ?? x.workTitle,
+    ogLabel: headline ? x.workTitle : undefined,
+    ogAlt: headline ? `${headline}${sep}${x.workTitle}` : x.workTitle,
     ogPath: `/og/${l}/work/${x.id}.png`,
   };
 }

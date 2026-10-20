@@ -25,8 +25,10 @@ interface Props {
   isCase?: boolean;
   /** 開發用頁面（/dev/…）：任何模式都加 noindex（正式版 build 根本不輸出這些頁） */
   noindex?: boolean;
+  /** 頁尾要不要印「資料出處」：只有首頁與大巨蛋頁（審查 IA#11），其他頁的資料出處和該頁無關 */
+  sources?: boolean;
 }
-const { locale, path, meta, isCase, noindex } = Astro.props;
+const { locale, path, meta, isCase, noindex, sources = false } = Astro.props;
 const g = await graph();
 const p = g.profile;
 ---
@@ -42,7 +44,7 @@ const p = g.profile;
     <main id="main">
       <slot />
     </main>
-    <Footer {locale} {path} profile={p} year={g.asOf.slice(0, 4)} />
+    <Footer {locale} {path} profile={p} year={g.asOf.slice(0, 4)} {sources} />
     <script>
       import '~/scripts/lang.ts';
       import '~/scripts/reveal.ts';

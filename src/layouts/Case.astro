@@ -1,16 +1,19 @@
 ---
 /**
  * 案例頁模板（spec 7；骨架沿用 AD 4.6；故事線 90／95／96）。
- * 研究模板（大巨蛋）的正文順序（故事線：問題 → 方法 → 我做的部分 → 決策 → 發現 → 意涵 → 限制 → 下一步）：
+ * 研究模板（大巨蛋）的正文順序（故事線：問題 → 方法 → 我做的部分 → 決策 → 發現 → 限制 → 意涵 → 下一步；審查 HM#5，PM 決定：限制先於意涵，避免意涵被讀成因果或投資建議）：
  *  1 作品 No. n／5＋上一件／下一件  2 H1 發現大標  3 作品標題＋類型  4 導言  5 問題（第一句是提問句）
  *  6 方法（圖 1、表 1 在這裡：它們是樣本位置，不是結果）  7 我做的部分（3 個動作，接在方法後才看得出哪幾步是她做的）
- *  8 決策（≤3）  9 發現（圖 2 在這裡）  10 對投資與開發的意涵  11 限制  12 下一步  13 出處  14 證據  15 下一件
+ *  8 決策（≤3）  9 發現（圖 2 在這裡）  10 限制  11 對投資與開發的意涵  12 下一步  13 出處（完整引用只在這裡出現一次，審查 IA#11）  14 證據  15 下一件
  * 實務模板（KPMG、104、雨山祭、加拿大；PM 決定：情境在前）：
  *  1 作品 No.／上一件下一件  2 H1  3 作品標題＋類型  規格列  4 情境（h2「情境」＋提問句＋情境句；取代導言，dek 只進 meta、不印出）
  *  5 我做的部分（平行項目，不編號）  6 主圖與圖說（figure＋figcaption，不當 h2、沒有旁注欄標籤）  7 成果（選填）  8 證據（選填）  9 下一件
- * 旁注欄放規格列：類型、期間、角色（完整 role，身分＋三個動作，N-1）、團隊、工具、地點、同時期（N-5，期間重疊算出）。手機：規格列移到標題下方，排成兩欄定義表。
+ * 旁注欄放規格列：類型、參與期間、我的角色（完整 role，身分＋三個動作，N-1）、團隊、工具、地點。手機：規格列移到標題下方，排成兩欄定義表。
+ * 規格列不放「同時進行的作品」（委託人 2026-10-20，D-C27：資訊太亂）；作品之間的關聯靠工具反查與下一件。
+ * 待補的欄位整行／整塊不輸出（審查 HR#3，src/lib/pending.ts）：標題列、段落、規格列都一樣；只有圖（圖 1、表 1、圖 2）因為是資料，段落文字待補時仍然輸出。
  * 刻意留白：決策旁的旁注欄不放任何東西；不寫「面試時可以問我」。
  * 圖號只在案例頁使用，每一個都要在內文中被引用（integrity E-INT-16）；圖號依頁面上出現的順序（src/lib/figures.ts）。
+ * 手機的「No. 01 / 05」只留視窗標題列一處（審查 IA#11）：頁首那一行與照片位上的收起來。
  */
 import Base from './Base.astro';
 import Display from '~/components/Display.astro';
@@ -24,16 +27,15 @@ import WorkNo from '~/components/WorkNo.astro';
 import DomeDots from '~/components/figures/DomeDots.astro';
 import PeriodEffects from '~/components/figures/PeriodEffects.astro';
 import { graph, neighbours, type Work } from '~/lib/graph';
-import { localePath, t, type Locale } from '~/i18n/locale';
+import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import { monthRange } from '~/i18n/format';
+import { month, monthRange } from '~/i18n/format';
 import type { StoryPhoto } from '~/lib/photos';
 import { caseMeta } from '~/lib/seo';
-import { teamText, isTeamWork } from '~/lib/team';
+import { teamText, isTeamWork, teamMark } from '~/lib/team';
 import { splitAsk } from '~/lib/text';
 import { figureNumbers } from '~/lib/figures';
-import { simultaneous } from '~/lib/overlap';
-import { STRICT } from '~/lib/env';
+import { pick, displayTitle } from '~/lib/pending';
 
 interface Props {
   locale: Locale;
@@ -51,67 +53,96 @@ const sep = locale === 'zh' ? '、' : ', ';
 const nb = neighbours(g.featured, work);
 const path = `/work/${work.id}/`;
 const workHref = (w: Work) => localePath(locale, `/work/${w.id}/`);
-const meta = caseMeta(locale, { id: work.id, name: t(g.profile.name, locale), workTitle: t(d.title, locale), headline: t(d.headline, locale), dek: t(d.dek, locale) });
-
-// 圖表編號：依頁面上出現的順序（圖 1、表 1 在「方法」，圖 2 在「發現」）
-const fig = figureNumbers(research?.figures ?? []);
-const hasDots = research?.figures.includes('dome-dots') ?? false;
-const hasEffects = research?.figures.includes('period-effects') ?? false;
+// 作品名：一件作品一個名字（title）；title 待補時用角色或類型（審查 IA#4、HR#3）
+const nameOf = (w: Work) => displayTitle(w.data, locale, u.context)!;
+const title = nameOf(work);
+const headline = pick(d.headline, locale);
+const dek = pick(d.dek, locale);
+const pad2 = (n: number) => String(n).padStart(2, '0');
 
 // 提問句（N-7）：「問題」（研究）或「情境」（實務）的第一句若是問句，單獨排在欄位第一塊（明體 B）；其餘照常
-const askOf = (v: { zh: string; en?: string }) => splitAsk(t(v, locale));
+const askOf = (v: { zh: string; en?: string } | undefined) => splitAsk(pick(v, locale) ?? '');
 const q = research ? askOf(research.question) : undefined;
 const sit = practice ? askOf(practice.situation) : undefined;
 
-// 同時期（N-5）：只用已查證、月份精度的期間；沒有重疊就不出現；寫出重疊區間
-const same = simultaneous(work, g.works, g.asOf);
+// meta：發現大標待補時，標題只有作品名；導言待補時，description 用提問句或情境（都是定稿的字），再沒有就用角色（不發明字）
+const lead = q ?? sit;
+const description = dek ?? (lead && [lead.ask, lead.rest].filter(Boolean).join(locale === 'zh' ? '' : ' ')) ?? pick(d.role, locale) ?? title;
+const meta = caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, headline, dek: description });
+
 const toolLink = (id: string) => (g.usesByTool.get(id)?.length ? `${localePath(locale, '/')}#tool-${id}` : undefined);
-// 完整引用只用中文原文；英文頁在題名後面用方括號附上譯名（D-C23：團隊翻譯，不是期刊官方英文題名）
+const tools = d.tools.flatMap((ref) => {
+  const name = pick(g.toolsById.get(ref.id)!.data.name, locale);
+  return name ? [{ id: ref.id, name }] : [];
+});
+const places = d.locations.flatMap((p) => pick(p.name, locale) ?? []);
+// 完整引用只用中文原文；英文頁在題名後面用方括號附上譯名（D-C23：團隊翻譯，不是期刊官方英文題名）。引用只在「出處」一節出現一次（審查 IA#11）
 const citationText = research?.citation ? research.citation.text + (locale === 'en' && research.citation.titleEn ? `　[${research.citation.titleEn}]` : '') : undefined;
-const pad2 = (n: number) => String(n).padStart(2, '0');
-const mark = d.headlineMark ? (locale === 'zh' ? d.headlineMark.zh : d.headlineMark.en) : undefined;
-// 中文頁在大標下面放英文副標（ab2 的 .case-en）；英文頁的大標本身就是英文
-const sub = locale === 'zh' ? d.headline.en : undefined;
+const team = teamText(d.team, locale, u.meta.teamWithheld, true);
+const role = pick(d.role, locale);
+// 大巨蛋：參與期間旁寫「論文刊登 2025.12」，避免把參與期間讀成研究期間（審查 HR#8）
+const published = research?.published ? u.meta.published(month(research.published, locale)) : undefined;
+const mark = d.headlineMark && headline ? (locale === 'zh' ? d.headlineMark.zh : d.headlineMark.en) : undefined;
+// 中文頁在大標下面放英文副標（ab2 的 .case-en）：只放論文譯名（headline.en＝citation.titleEn，審查 IA#9：英文題名只留一個）
+const sub = locale === 'zh' && research?.citation?.titleEn && d.headline.en === research.citation.titleEn ? d.headline.en : undefined;
 const subMark = d.headlineMark?.en;
 const subParts = sub && subMark && sub.includes(subMark) ? sub.split(subMark) : undefined;
 // 照片位的註記（技術註記）：期間、類型、地點；大巨蛋再加位置的約略座標。全是她的資料
 const center = g.dome.study.center;
 const photoMeta = [
-  `${monthRange(d.period.start, d.period.end === 'present' ? g.asOf : d.period.end, 'zh')} · ${u.context[d.context]}`,
-  d.plate.type === 'dome-dots' && center ? `site ≈ ${center.lat}°N ${center.lng}°E` : d.locations.map((p) => t(p.name, 'en') ?? '').filter((x) => !x.includes('pending')).join(' · '),
+  d.period.verified ? `${monthRange(d.period.start, d.period.end === 'present' ? g.asOf : d.period.end, locale)} · ${u.context[d.context]}` : u.context[d.context], // 日期寫法跟頁面語言一致（審查 IA#15）
+  d.plate.type === 'dome-dots' && center ? `site ≈ ${center.lat}°N ${center.lng}°E` : d.locations.flatMap((p) => pick(p.name, 'en') ?? []).join(' · '),
 ].filter(Boolean);
+
+// 研究模板的各節：這個語言印得出來的內容（待補、缺英文的整塊不輸出）
+const fig = figureNumbers(research?.figures ?? []);
+const hasDots = research?.figures.includes('dome-dots') ?? false;
+const hasEffects = research?.figures.includes('period-effects') ?? false;
+const list = (xs: { zh: string; en?: string }[]) => xs.flatMap((x) => pick(x, locale) ?? []);
+const approach = research && pick(research.approach, locale);
+const myPart = list(c.myPart);
+const decisions = research ? list(research.decisions) : [];
+const findings = research ? list(research.findings) : [];
+const limitation = research && pick(research.limitation, locale);
+const implication = research?.implication && pick(research.implication, locale);
+const next = research && pick(research.next, locale);
+const evidence = c.evidence.flatMap((e) => { const label = pick(e.label, locale); return label ? [{ href: e.href, label }] : []; });
+const outcomes = practice ? practice.outcomes.flatMap((x) => { const text = pick(x.text, locale); return text && x.verified ? [{ ...x, text, basis: pick(x.basis, locale) }] : []; }) : [];
+const showQuestion = q && (q.ask || q.rest);
+
+// 上一件／下一件：最後一件的「下一件」循環回第一件時，寫「回到 No. 01」（審查 IA#12）
+const wraps = (to: Work) => Boolean(nb && d.featured && to.data.featured! < d.featured);
+const nextLabel = nb && wraps(nb.next) ? u.case.backTo : s.nextWork;
+const nextHeadline = nb && pick(nb.next.data.headline, locale);
 ---
-<Base {locale} {path} {meta} isCase>
+<Base {locale} {path} {meta} isCase sources={d.plate.type === 'dome-dots'}>
   {/* 案例視窗（case-open.html）：標題列＋視窗內容。視窗比內容的欄位寬出一個內距，所以裡面的 12 欄網格和原本一樣寬（點圖的圖寬算式不變）。
-      開啟轉場：首頁的資料夾放大成這個視窗（跨頁 View Transitions，Head.astro；D-C26） */}
+      開啟轉場：首頁的資料夾放大成這個視窗（跨頁 View Transitions，Head.astro；D-C26）。標題列右邊的「← 作品」回到首頁的作品區（審查 IA#12） */}
   <div class="cwin-wrap">
-  <section class="win cwin" aria-label={t(d.title, locale)} data-case-win>
-    <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}｜</Fragment>}{t(d.title, locale)}</span></div>
+  <section class="win cwin" aria-label={title} data-case-win>
+    <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a><span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}｜</Fragment>}{title}</span></div>
     <div class="wbody">
   <article class="case grid">
     <header class="case-head z-all">
       <div class="case-main">
-        <!-- 1 -->
+        {/* 1 */}
         <p class="case-no ff-ui">
           {d.featured && <span class="n">{u.case.no(d.featured, g.featured.length)}</span>}
-          {nb && <Fragment><a href={workHref(nb.prev)} rel="prev">← {u.case.prev}</a><a href={workHref(nb.next)} rel="next">{u.case.next} →</a></Fragment>}
+          {nb && <Fragment><a href={workHref(nb.prev)} rel="prev">← {u.case.prev}</a><a href={workHref(nb.next)} rel="next">{nextLabel}{wraps(nb.next) ? ` No. ${pad2(nb.next.data.featured!)}` : ''} →</a></Fragment>}
         </p>
-        <p class="case-type"><span>{u.context[d.context]}</span>{isTeamWork(d) && <span class="tag">{u.work.teamTagShort}</span>}{c.origin && <span class="ff-ui">{u.meta.origin}：{t(c.origin, locale)}</span>}</p>
-        <!-- 2 -->
-        <Display as="h1" class="headline rgb"><Lines text={t(d.headline, locale)} {locale} {mark} /></Display>
+        <p class="case-type"><span>{u.context[d.context]}</span>{isTeamWork(d) && <span class="tag">{u.work.teamTagShort}</span>}{c.origin && pick(c.origin, locale) && <span class="ff-ui">{u.meta.origin}{locale === 'zh' ? '：' : ': '}{pick(c.origin, locale)}</span>}</p>
+        {/* 2：發現大標；待補時用作品名當 H1 */}
+        <Display as="h1" class="headline rgb"><Lines text={headline ?? title} {locale} {mark} /></Display>
         {sub && <p class="case-en" lang="en">{subParts ? <Fragment>{subParts[0]}<span class="acc">{subMark}</span>{subParts[1]}</Fragment> : sub}</p>}
-        <!-- 規格列：角色寫完整 role（身分＋三個動作，N-1；上限 24／60，用 §10 的角色上限）。資訊層，平整 -->
+        {/* 規格列：角色寫完整 role（身分＋三個動作，N-1；上限 24／60，用 §10 的角色上限）。資訊層，平整。待補的列整列不輸出 */}
         <dl class="spec ff-ui">
-          <div><dt>{u.meta.period}</dt><dd><Period period={d.period} {locale} /></dd></div>
-          <div class="role"><dt>{u.meta.role}</dt><dd>{t(d.role, locale)}</dd></div>
-          <div><dt>{u.meta.team}</dt><dd>{teamText(d.team, locale, u.meta.teamWithheld)}</dd></div>
-          {d.tools.length > 0 && (
-            <div><dt>{u.meta.tools}</dt><dd>{d.tools.map((ref, i) => <Fragment>{i > 0 && sep}{toolLink(ref.id) ? <a href={toolLink(ref.id)}>{t(g.toolsById.get(ref.id)!.data.name, locale)}</a> : t(g.toolsById.get(ref.id)!.data.name, locale)}</Fragment>)}</dd></div>
+          {d.period.verified && <div><dt>{u.meta.period}</dt><dd><Period period={d.period} {locale} />{published && <Fragment><br /><span class="published">{published}</span></Fragment>}</dd></div>}
+          {role && <div class="role"><dt>{u.meta.role}</dt><dd>{role}</dd></div>}
+          {team && <div><dt>{u.meta.team}</dt><dd>{team}</dd></div>}
+          {tools.length > 0 && (
+            <div><dt>{u.meta.tools}</dt><dd>{tools.map(({ id, name }, i) => <Fragment>{i > 0 && sep}{toolLink(id) ? <a href={toolLink(id)}>{name}</a> : name}</Fragment>)}</dd></div>
           )}
-          <div><dt>{u.meta.place}</dt><dd>{d.locations.map((p) => t(p.name, locale)).join(sep)}</dd></div>
-          {same.length > 0 && (
-            <div><dt>{u.meta.overlap}</dt><dd>{same.map((x, i) => <Fragment>{i > 0 && sep}{x.work.data.page ? <a href={workHref(x.work)}>{t(x.work.data.title, locale)}</a> : t(x.work.data.title, locale)}<span class="nb">{locale === 'zh' ? '（' : ' ('}{monthRange(x.start, x.end, locale)}{locale === 'zh' ? '）' : ')'}</span></Fragment>)}</dd></div>
-          )}
+          {places.length > 0 && <div><dt>{u.meta.place}</dt><dd>{places.join(sep)}</dd></div>}
         </dl>
       </div>
       {/* 還沒有授權的照片時，頁首右側放藍色雙色調照片位（ab2）；照片進來之後由下面的照片故事區（PhotoStory）顯示，這裡收起 */}
@@ -127,52 +158,60 @@ const photoMeta = [
 
     {research && (
       <Fragment>
-        <!-- 4 導言（研究模板才印；實務模板的 dek 只進 meta） -->
-        <p class="lede z-t">{t(d.dek, locale)}</p>
+        {/* 4 導言（研究模板才印；實務模板的 dek 只進 meta） */}
+        {dek && <p class="lede z-t">{dek}</p>}
 
-        <!-- 5 問題：第一塊是提問句（她的問句，明體 B），接內文前空 --gap-tight（N-7） -->
-        <section class="part">
-          <h2 class="label">{s.question}</h2>
-          <div class="body z-t">
-            {q!.ask && <Display as="p" class="ask">{q!.ask}</Display>}
-            {q!.rest && <p>{q!.rest}</p>}
-          </div>
-        </section>
+        {/* 5 問題：第一塊是提問句（她的問句，明體 B），接內文前空 --gap-tight（N-7） */}
+        {showQuestion && (
+          <section class="part">
+            <h2 class="label">{s.question}</h2>
+            <div class="body z-t">
+              {q!.ask && <Display as="p" class="ask">{q!.ask}</Display>}
+              {q!.rest && <p>{q!.rest}</p>}
+            </div>
+          </section>
+        )}
 
-        <!-- 6 方法：方法段主詞是團隊（N-6）。圖 1（樣本位置，不代表價格）與表 1 放在這裡，不放在發現（它們不是結果） -->
-        <section class="part">
-          <h2 class="label">{s.approach}</h2>
-          <p class="body z-t">{t(research.approach, locale)}</p>
-          {hasDots && <DomeDots {locale} figNo={fig.fig['dome-dots']!} tableNo={fig.tab['dome-dots']!} />}
-        </section>
+        {/* 6 方法：方法段主詞是團隊（N-6）。圖 1（樣本位置，不代表價格）與表 1 放在這裡，不放在發現（它們不是結果）。文字待補時圖仍然輸出 */}
+        {(approach || hasDots) && (
+          <section class="part">
+            <h2 class="label">{s.approach}</h2>
+            {approach && <p class="body z-t">{approach}</p>}
+            {hasDots && <DomeDots {locale} figNo={fig.fig['dome-dots']!} tableNo={fig.tab['dome-dots']!} />}
+          </section>
+        )}
 
-        <!-- 7 我做的部分：接在方法後，才看得出哪幾步是她做的（S2）。研究模板編號（她的幾個動作依序） -->
-        <section class="part"><h2 class="label">{s.myPart}</h2>
-          <ol class="body z-t" role="list">{c.myPart.map((a) => <li><span>{t(a, locale)}</span></li>)}</ol>
-        </section>
+        {/* 7 我做的部分：接在方法後，才看得出哪幾步是她做的（S2）。研究模板編號（她的幾個動作依序） */}
+        {myPart.length > 0 && (
+          <section class="part"><h2 class="label">{s.myPart}</h2>
+            <ol class="body z-t" role="list">{myPart.map((a) => <li><span>{a}</span></li>)}</ol>
+          </section>
+        )}
 
-        <!-- 8 決策 -->
-        <section class="part"><h2 class="label">{s.decisions}</h2><ul class="body z-t plain">{research.decisions.map((x) => <li>{t(x, locale)}</li>)}</ul></section>
+        {/* 8 決策 */}
+        {decisions.length > 0 && <section class="part"><h2 class="label">{s.decisions}</h2><ul class="body z-t plain">{decisions.map((x) => <li>{x}</li>)}</ul></section>}
 
-        <!-- 9 發現：圖 2（時期效果）在這裡，旁邊附完整引用 -->
-        <section class="part">
-          <h2 class="label">{s.findings}</h2>
-          <div class="body z-t">{research.findings.map((x) => <p>{t(x, locale)}</p>)}</div>
-          {hasEffects && <PeriodEffects {locale} figNo={fig.fig["period-effects"]!} citation={citationText} citationUrl={research.citation?.url} />}
-        </section>
+        {/* 9 發現：圖 2（時期效果）在這裡 */}
+        {(findings.length > 0 || hasEffects) && (
+          <section class="part">
+            <h2 class="label">{s.findings}</h2>
+            {findings.length > 0 && <div class="body z-t">{findings.map((x) => <p>{x}</p>)}</div>}
+            {hasEffects && <PeriodEffects {locale} figNo={fig.fig["period-effects"]!} />}
+          </section>
+        )}
 
-        <!-- 10–12 -->
-        {research.implication && <section class="part"><h2 class="label">{s.implication}</h2><p class="body z-t">{t(research.implication, locale)}</p></section>}
-        <section class="part"><h2 class="label">{s.limitation}</h2><p class="body z-t">{t(research.limitation, locale)}</p></section>
-        <section class="part"><h2 class="label">{s.next}</h2><p class="body z-t">{t(research.next, locale)}</p></section>
+        {/* 10 限制、11 對投資與開發的意涵、12 下一步：限制先於意涵（審查 HM#5，PM 決定） */}
+        {limitation && <section class="part"><h2 class="label">{s.limitation}</h2><p class="body z-t">{limitation}</p></section>}
+        {implication && <section class="part"><h2 class="label">{s.implication}</h2><p class="body z-t">{implication}</p></section>}
+        {next && <section class="part"><h2 class="label">{s.next}</h2><p class="body z-t">{next}</p></section>}
 
-        <!-- 13 出處：完整引用，作者照期刊原樣列出，不加粗 -->
+        {/* 13 出處：完整引用，作者照期刊原樣列出，不加粗。全頁只在這裡出現一次 */}
         {(research.citation || research.footnotes.length > 0) && (
           <section class="part">
             <h2 class="label">{s.citation}</h2>
             <div class="body z-t">
               {research.citation && <p class="citation">{citationText}{research.citation.url && <Fragment>{'　'}<a class="ext" href={research.citation.url}>{u.effects.journalPage}<span class="vh">{u.external}</span></a></Fragment>}</p>}
-              {research.footnotes.length > 0 && <ol class="footnotes">{research.footnotes.map((f) => <li>{t(f, locale)}</li>)}</ol>}
+              {research.footnotes.length > 0 && <ol class="footnotes">{research.footnotes.flatMap((f) => pick(f, locale) ?? []).map((f) => <li>{f}</li>)}</ol>}
             </div>
           </section>
         )}
@@ -181,50 +220,54 @@ const photoMeta = [
 
     {practice && (
       <Fragment>
-        <!-- 4 情境（B）：情境與導言併成一段：h2「情境」＋提問句＋情境句（≤2 句，--fs-lede）。不寫客戶類型、產業、規模（G2 判定第 4 節） -->
-        <section class="part situation">
-          <h2 class="label">{s.situation}</h2>
-          <div class="body z-t">
-            {sit!.ask && <Display as="p" class="ask">{sit!.ask}</Display>}
-            {sit!.rest && <p class="situation-text">{sit!.rest}</p>}
-          </div>
-        </section>
-        <!-- 5 我做的部分：實務模板是平行項目，不編號（G2 判定第 4 節）；手機上要在兩屏內（N-8） -->
-        <section class="part"><h2 class="label">{s.myPart}</h2>
-          <ul class="body z-t plain">{c.myPart.map((a) => <li>{t(a, locale)}</li>)}</ul>
-        </section>
-        <!-- 6 主圖：figure＋figcaption，不當 h2，沒有旁注欄標籤（N-8） -->
+        {/* 4 情境（B）：情境與導言併成一段：h2「情境」＋提問句＋情境句（≤2 句，--fs-lede）。不寫客戶類型、產業、規模（G2 判定第 4 節） */}
+        {(sit!.ask || sit!.rest) && (
+          <section class="part situation">
+            <h2 class="label">{s.situation}</h2>
+            <div class="body z-t">
+              {sit!.ask && <Display as="p" class="ask">{sit!.ask}</Display>}
+              {sit!.rest && <p class="situation-text">{sit!.rest}</p>}
+            </div>
+          </section>
+        )}
+        {/* 5 我做的部分：實務模板是平行項目，不編號（G2 判定第 4 節）；手機上要在兩屏內（N-8）。動作都待補時整節不輸出 */}
+        {myPart.length > 0 && (
+          <section class="part"><h2 class="label">{s.myPart}</h2>
+            <ul class="body z-t plain">{myPart.map((a) => <li>{a}</li>)}</ul>
+          </section>
+        )}
+        {/* 6 主圖：figure＋figcaption，不當 h2，沒有旁注欄標籤（N-8） */}
         {d.plate.type !== 'type-only' && (
           <div class="part">
-            <figure class="plate-main"><Plate work={work} {locale} />{d.plate.caption && <figcaption class="caption">{t(d.plate.caption, locale)}</figcaption>}</figure>
+            <figure class="plate-main"><Plate work={work} {locale} />{pick(d.plate.caption, locale) && <figcaption class="caption">{pick(d.plate.caption, locale)}</figcaption>}</figure>
           </div>
         )}
-        <!-- 7 成果（沒有可公開的內容就整節不出現） -->
-        {practice.outcomes.length > 0 && (
+        {/* 7 成果（沒有可公開的內容就整節不出現；未查證的不上畫面） */}
+        {outcomes.length > 0 && (
           <section class="part">
             <h2 class="label">{s.outcomes}</h2>
-            <ul class="body z-t plain">{practice.outcomes.map((x) => <li>{t(x.text, locale)}{x.scope === 'team' && (locale === 'zh' ? `（${u.meta.team}）` : ` (${u.meta.team})`)}{!x.verified && !STRICT && u.unverified}<span class="basis">{locale === 'zh' ? '　' : ' '}{t(x.basis, locale)}</span></li>)}</ul>
+            <ul class="body z-t plain">{outcomes.map((x) => <li>{x.text}{x.scope === 'team' && teamMark(locale, u.meta.team)}{x.basis && <span class="basis">{locale === 'zh' ? '　' : ' '}{x.basis}</span>}</li>)}</ul>
           </section>
         )}
         {/* 保密說明：圖說（plate.caption，spec 8.4）已經寫了就不重複；沒寫圖說時由介面字串補上 */}
-        {d.kind === 'professional' && !d.plate.caption && <section class="part"><p class="body z-t notice">{s.confidential}</p></section>}
+        {d.kind === 'professional' && !pick(d.plate.caption, locale) && <section class="part"><p class="body z-t notice">{s.confidential}</p></section>}
       </Fragment>
     )}
 
-    <!-- 證據（兩種模板都是選填；沒有就整節不出現） -->
-    {c.evidence.length > 0 && (
+    {/* 證據（兩種模板都是選填；沒有就整節不出現） */}
+    {evidence.length > 0 && (
       <section class="part">
         <h2 class="label">{s.evidence}</h2>
-        <ul class="body z-t">{c.evidence.map((e) => <li><a class="ext" href={e.href}>{t(e.label, locale)}<span class="vh">{u.external}</span></a></li>)}</ul>
+        <ul class="body z-t">{evidence.map((e) => <li><a class="ext" href={e.href}>{e.label}<span class="vh">{u.external}</span></a></li>)}</ul>
       </section>
     )}
-    <!-- 下一件：兩行，整塊一個連結。第 1 行「下一件　No. n　作品標題」，第 2 行發現大標（AD 40-G2） -->
+    {/* 下一件：兩行，整塊一個連結。第 1 行「下一件　No. n　作品標題」（最後一件寫「回到　No. 01　作品標題」），第 2 行發現大標（待補就沒有第 2 行）（AD 40-G2） */}
     {nb && (
       <nav class="part next-work" aria-labelledby="next-h">
         <h2 id="next-h" class="vh">{s.nextWork}</h2>
         <a class="body z-main" href={workHref(nb.next)}>
-          <span class="next-line ff-ui"><span class="next-label">{s.nextWork}</span><WorkNo n={nb.next.data.featured!} {locale} />{t(nb.next.data.title, locale)}</span>
-          <Display class="next-headline"><Lines text={t(nb.next.data.headline, locale)} {locale} /> →</Display>
+          <span class="next-line ff-ui"><span class="next-label">{nextLabel}</span><WorkNo n={nb.next.data.featured!} {locale} />{nameOf(nb.next)}</span>
+          {nextHeadline && <Display class="next-headline"><Lines text={nextHeadline} {locale} /> →</Display>}
         </a>
       </nav>
     )}
@@ -248,6 +291,13 @@ const photoMeta = [
   .case-main { display: grid; gap: 16px; align-content: start; min-width: 0; }
   .case-no { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; font-size: var(--fs-small); padding: 10px 0; margin: 0; border-top: var(--rule-block) solid var(--ink); border-bottom: var(--rule) solid var(--line); }
   .case-no .n { font-family: var(--font-tech); margin-right: auto; }
+  /* 手機：「No. 01 / 05」只留視窗標題列一處（審查 IA#11），上一件、下一件左右分開 */
+  @media (max-width: 767px) { .case-no { justify-content: space-between; } .case-no .n { display: none; } }
+  /* 視窗標題列的「← 作品」（審查 IA#12）：點擊範圍上下各外推到 44px（標題列本身只有約 30px 高；視窗 overflow: hidden，上緣外推的部分被裁掉） */
+  .back { flex: none; display: inline-flex; align-items: center; padding: 13px 4px; margin-block: -13px; color: inherit; text-decoration: none; white-space: nowrap; }
+  .back:hover, .back:focus-visible { text-decoration: underline; }
+  .back:focus-visible { outline-color: var(--paper); }
+  .published { color: var(--ink-2); font-size: var(--fs-label); }
   .case-no a { text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; color: var(--ui-deep); }
   .case-no a:hover, .case-no a:focus-visible { text-decoration: underline; }
   .case-type { margin: 0; font-size: var(--fs-ui); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
@@ -257,6 +307,7 @@ const photoMeta = [
   .case-en :global(.acc) { color: var(--ink); }
   .spec { margin: 0; font-size: var(--fs-ui); border-top: var(--rule) solid var(--line); }
   .spec div { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); column-gap: 12px; padding: 9px 0; border-bottom: var(--rule) solid var(--line); } /* ab2 的 .dl；手機兩欄定義表（spec 7） */
+  :global(:root:lang(en)) .spec div { grid-template-columns: 7.4em minmax(0, 1fr); } /* 英文欄名（My involvement）比 4.6em 寬；CDev 取捨，待 AD 確認 */
   .spec dt { color: var(--ink-2); font-size: var(--fs-label); padding-top: .12em; }
   .spec dd { margin: 0; }
   /* 角色是完整 role（身分＋三個動作，上限 24 字）：只在頓號、冒號處斷行，不把動作拆開；放不下時才在字中間斷（N-1、AD 96） */

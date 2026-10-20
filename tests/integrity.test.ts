@@ -153,6 +153,9 @@ test('E-INT-20：研究頁的 role 要寫出「我做的部分」的三個動作
   // 英文：兩邊都有英文才比
   const en = codes(run([w(bi('共同作者：實價登錄清理、地理編碼與距離計算、迴歸', 'Co-author: cleaning'), [part('實價登錄清理', 'data cleaning'), part('地理編碼與距離計算'), part('迴歸')])]), 'E-INT-20');
   assert.equal(en.length, 1, '英文 role 沒有 data cleaning');
+  // 英文不分大小寫：清單裡的動作首字大寫（Data cleaning），角色句裡接在冒號後面是小寫（data cleaning）
+  const en2 = codes(run([w(ok, [part('實價登錄清理', 'Data cleaning'), part('地理編碼與距離計算', 'Geocoding & distance'), part('迴歸', 'Regression')])]), 'E-INT-20');
+  assert.equal(en2.length, 0, '英文比對不分大小寫');
   // 待補的 role 不比；實務模板不比
   assert.equal(codes(run([w(bi('待補：角色'))]), 'E-INT-20').length, 0);
   assert.equal(codes(run([work('p', { role: bi('協助'), case: { template: 'practice', myPart: [part('動作甲'), part('動作乙'), part('動作丙')], situation: bi('s'), outcomes: [] } })]), 'E-INT-20').length, 0);

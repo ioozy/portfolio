@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fig2Layout, FIG2, type Fig2Input } from '../src/lib/effects.ts';
+import { ui } from '../src/i18n/ui.ts';
 
 /** 真實的期別日期（docs/data-note.md）與 study.yaml 的報告值 */
 const input = (over: Partial<Fig2Input> = {}): Fig2Input => ({
@@ -122,6 +123,29 @@ test('標示：日期刻度標「依樣本日期」、圖說寫「各期是相�
   assert.match(ui, /caption: '各期是相對參照期的平均差異，不代表期內走勢'/);
   assert.match(ui, /reference: \(_label: string\) => '參照期（定義為 0）'/);
   assert.match(ui, /noSamples: '無樣本'/);
+});
+
+test('圖 2 縱軸只留 0 基準線與「約一成」標籤：沒有百分比刻度數字、沒有格線（審查 HM#6；D-C11 只寫約一成）；線段高低仍照資料畫', () => {
+  const comp = readFileSync('src/components/figures/PeriodEffects.astro', 'utf8');
+  const tpl = comp.slice(0, comp.indexOf('<style>')).replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+  assert.doesNotMatch(tpl, /yTicks\.map|e\.tick|k\.value|class="grid"/, '不輸出 −5%、−10%、−15% 的刻度字與格線');
+  assert.match(tpl, /<g class="yaxis">\s*<text x="-6" y=\{f\.zeroY \+ 4\} text-anchor="end">\{e\.zero\}<\/text>/, '只標 0');
+  assert.doesNotMatch(comp.slice(comp.indexOf('<style>')), /\.grid line/);
+  assert.equal(ui.zh.effects.zero, '0');
+  assert.doesNotMatch(JSON.stringify([ui.zh.effects, ui.en.effects]), /%/, '圖 2 的介面字串沒有百分比');
+  // 線段位置還是照資料：參照期在零線、計畫期與停工期在零線下方（圖高仍由 yTicks 決定，不被截斷）
+  const f = fig2Layout(input());
+  assert.ok(seg(f, 'plan').y > f.zeroY && seg(f, 'halt').y > f.zeroY && seg(f, 'operate').y === f.zeroY);
+  assert.ok(f.axisY > seg(f, 'halt').y);
+});
+
+test('完整引用不在圖 2 旁邊（審查 IA#11）：全頁只在「出處」一節出現一次；圖 2 的註腳寫「完整結果見出處」', () => {
+  const comp = readFileSync('src/components/figures/PeriodEffects.astro', 'utf8');
+  assert.doesNotMatch(comp.slice(0, comp.indexOf('<style>')), /citation|source/, '圖 2 元件沒有引用段落');
+  assert.match(ui.zh.effects.reportedAs.hidden, /完整結果見出處/);
+  const caseSrc = readFileSync('src/layouts/Case.astro', 'utf8');
+  assert.doesNotMatch(caseSrc, /<PeriodEffects[^>]*citation/);
+  assert.equal((caseSrc.match(/\{citationText\}/g) ?? []).length, 1, '完整引用在頁面模板裡只有一處輸出');
 });
 
 test('顏色只用 token：計畫期、停工期 --place 2px（--stroke-key）、參照期 --ink-2 虛線（定案後 --ink-3 刪除）、零線 --ink', () => {

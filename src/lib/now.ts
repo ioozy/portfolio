@@ -4,9 +4,10 @@
  * 「2027.01 前可以兼職嗎？」確認前不加這一行（spec §17 #4）。
  */
 import type { CollectionEntry } from 'astro:content';
-import { t, type Locale } from '../i18n/locale.ts';
+import type { Locale } from '../i18n/locale.ts';
 import { ui } from '../i18n/ui.ts';
-import { month, date } from '../i18n/format.ts';
+import { month, monthSpan, date } from '../i18n/format.ts';
+import { pick } from './pending.ts';
 
 export interface NowItem {
   label: string;
@@ -18,11 +19,19 @@ export interface NowItem {
 type Profile = CollectionEntry<'profile'>['data'];
 type Role = CollectionEntry<'roles'>;
 
+/** 待補的值（或這個語言還沒寫的值）整行不輸出（HR#3） */
 export function nowItems(p: Profile, roles: Role[], asOf: string, l: Locale): NowItem[] {
   const u = ui[l].now;
   const s = p.status;
-  if (s.kind === 'employed') return [{ label: t(s.title, l), value: `${t(s.org, l)} ${month(s.since, l)}` }];
-  if (s.kind === 'custom') return [{ label: '', value: t(s.text, l) }];
+  if (s.kind === 'employed') {
+    const title = pick(s.title, l);
+    const org = pick(s.org, l);
+    return title && org ? [{ label: title, value: `${org} ${month(s.since, l)}` }] : [];
+  }
+  if (s.kind === 'custom') {
+    const text = pick(s.text, l);
+    return text ? [{ label: '', value: text }] : [];
+  }
 
   const items: NowItem[] = [
     {
@@ -30,13 +39,18 @@ export function nowItems(p: Profile, roles: Role[], asOf: string, l: Locale): No
       value: u.availableValue(month(s.availableFrom, l)),
       note: asOf <= p.graduation ? u.graduation(month(p.graduation, l)) : undefined,
     },
-    { label: u.role, value: t(s.seeking, l) },
   ];
+  const seeking = pick(s.seeking, l);
+  if (seeking) items.push({ label: u.role, value: seeking });
   for (const r of roles.filter((r) => r.data.type === 'exchange' && r.data.period.end >= asOf)) {
-    const term = r.data.term ? t(r.data.term, l) : month(r.data.period.start, l);
-    items.push({ label: u.exchange, value: `${term} ${t(r.data.org, l)}`, note: u.remote });
+    const org = pick(r.data.org, l);
+    if (!org) continue;
+    // 中文「2027 春 烏特勒支大學」；英文「Utrecht University, Feb–Jul 2027」（審查 HR#2）
+    const value = l === 'zh' ? `${pick(r.data.term, l) ?? month(r.data.period.start, l)} ${org}` : `${org}, ${monthSpan(r.data.period.start, r.data.period.end, l)}`;
+    items.push({ label: u.exchange, value, note: u.remote });
   }
-  items.push({ label: u.languages, value: t(p.languages, l) });
+  const languages = pick(p.languages, l);
+  if (languages) items.push({ label: u.languages, value: languages });
   items.push({ label: u.updated, value: date(p.reviewedAt, l) });
   return items;
 }

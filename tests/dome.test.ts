@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   validate, layout, stats, sectorCounts, stepOf, inspect, boxAt, emWidth, dotRadii, dotDiameterAt, plotWidth, checkPlotWidths, haloRuns,
-  DomeError, GEOMETRY, FACTS, ZH_TEXT, LABEL_BOX, ringOf, type Tx, type LabelText, type Layout,
+  DomeError, GEOMETRY, FACTS, ZH_TEXT, LABEL_BOX, ringOf, inRing, RING_STEPS, PERIODS, type Tx, type LabelText, type Layout,
 } from '../src/lib/dome.ts';
 import { ui } from '../src/i18n/ui.ts';
 import { meters, km } from '../src/i18n/format.ts';
@@ -66,6 +66,44 @@ test('統計重現規格的數字（spec §1、§8.2；AD 5.9 表 1）', () => {
     s.bands.map((b) => [b.n.plan, b.n.halt, b.n.operate]),
     [[3, 7, 6], [20, 28, 29], [22, 28, 36], [0, 0, 1], [0, 0, 0]],
   );
+});
+
+/* ───────── 審查 HM#6：圖 1 的距離環計數與表 1 同一條規則（含下限、不含上限）；圖說的範圍由資料算出 ───────── */
+test('距離環計數與表 1 一致：「小於 1 km」＝表 1 前兩個距離帶合計（93 筆）；剛好 1,000 m 的 3 筆歸 1–1.5 km 帶，不算在 1 km 環裡', () => {
+  const s = stats(rows);
+  const band = (i: number) => PERIODS.reduce((n, p) => n + s.bands[i].n[p], 0);
+  assert.equal(rows.filter((r) => r.dist_m === 1000).length, 3);
+  assert.equal(s.within[500], band(0));
+  assert.equal(s.within[1000], band(0) + band(1), '圖 1 的 1 km 環＝表 1 的 0–0.5 與 0.5–1 km 兩帶');
+  assert.equal(s.within[1000], 93);
+  assert.equal(s.within[1250], 178);
+  for (const r of rows.filter((x) => x.dist_m === 1000)) assert.equal(ringOf(r.dist_m), 1250);
+  for (const m of RING_STEPS) for (const r of rows) assert.equal(inRing(r.dist_m, m), r.dist_m < m);
+  // 表 1 本身：每一帶含下限、不含上限（最後一帶含 2.5 km）；各期合計是 45／63／72
+  assert.deepEqual(PERIODS.map((p) => s.bands.reduce((n, b) => n + b.n[p], 0)), [45, 63, 72]);
+});
+
+test('圖 1 圖說「樣本集中在距大巨蛋 0.25–1.25 km」：範圍由 transactions.json 算出（最近 252 m 往下取整到 250 m，最外環 1.25 km），而且樣本確實集中在這裡（178／180）', () => {
+  const s = stats(rows);
+  assert.deepEqual(s.concentrated, { from_m: 250, to_m: 1250 });
+  const inside = rows.filter((r) => r.dist_m >= s.concentrated.from_m && r.dist_m < s.concentrated.to_m).length;
+  assert.equal(inside, 178);
+  assert.ok(inside / rows.length >= 0.98, '集中＝98% 以上在範圍內；資料變了就要改圖說');
+  assert.match(ui.zh.dome.caption(180, 178, '15.9', '0.25', '1.25'), /樣本集中在距大巨蛋 0\.25–1\.25 km。/);
+  assert.match(ui.en.dome.caption(180, 178, '15.9', '0.25', '1.25'), /Most sales lie 0\.25–1\.25 km from the Dome\./);
+  // 元件從統計取值，不寫死數字
+  assert.match(readFileSync('src/components/figures/DomeDots.astro', 'utf8'), /String\(s\.concentrated\.from_m \/ 1000\), String\(s\.concentrated\.to_m \/ 1000\)/);
+});
+
+test('表 1 表題「各距離帶、各期的成交筆數」與註「距離帶含下限、不含上限」；狀態列寫「距離小於 N km」（中英）', () => {
+  assert.equal(ui.zh.dome.tableTitle, '各距離帶、各期的成交筆數');
+  assert.equal(ui.zh.dome.tableNote, '距離帶含下限、不含上限；最後一帶含 2.5 km。');
+  assert.match(ui.en.dome.tableNote, /includes its lower bound and excludes its upper bound/);
+  assert.match(ui.zh.dome.rings.status(1000, 93, 180), /標出距離小於 1 km 的 93 筆/);
+  assert.match(ui.en.dome.rings.status(1000, 93, 180), /93 sale locations under 1 km/);
+  const comp = readFileSync('src/components/figures/DomeDots.astro', 'utf8');
+  assert.match(comp, /<caption><span class="no">\{u\.table\(tableNo\)\}<\/span>\{'　'\}\{u\.dome\.tableTitle\}<\/caption>/);
+  assert.match(comp, /<p class="band-note">\{u\.dome\.tableNote\}<\/p>/);
 });
 
 /* ───────── 字框假設（R-04 第 5 點）：寫進測試，兩邊不再各算各的 ───────── */
@@ -404,8 +442,8 @@ test('HTML 只會拿到 x、y、期別，以及距離環代號 ring（距離環�
   for (const st of zhOnly.stacks) assert.ok([500, 1000, 1250, 2500].includes(st.ring));
 });
 
-test('距離環篩選：ringOf 取最小的、包得住的環；各環以內的筆數是累計，1.25 km 內 178 筆（spec §1）', () => {
-  assert.deepEqual([500, 501, 1000, 1001, 1250, 1251, 2500].map(ringOf), [500, 1000, 1000, 1250, 1250, 2500, 2500]);
+test('距離環篩選：ringOf 取最小的、包得住的環（含下限、不含上限，和表 1 同一條規則）；各環的筆數是累計，距離小於 1.25 km 的 178 筆（spec §1）', () => {
+  assert.deepEqual([499, 500, 501, 999, 1000, 1001, 1249, 1250, 1251, 2500].map(ringOf), [500, 1000, 1000, 1000, 1250, 1250, 1250, 2500, 2500, 2500]);
   const s = stats(rows);
   assert.equal(s.within[1250], s.within1250);
   assert.equal(s.within[1250], 178);

@@ -3,8 +3,8 @@
 # 委託人 2026-10-19：作品集裡放的數字都可以公開——用總量數字（粉絲約 2 萬 → 3.2 萬、總觸及 349.5 萬、平均互動率 15.7%），皆為團隊經營的帳號，標「（團隊）」；月度數據不放。
 # 她在 104：校園大使 2023.01–2024.01；大使領頭羊 2024.01–2026.07；2026.07 起轉為社群合作夥伴（接案性質，進行中）。英文名 104 Job Bank。
 kind: project
-short: { zh: 104 高中生帳號 } # 首頁作品區資料夾下的短名（ab2）
-title: { zh: 104 高中生帳號經營 } # 暫用 AD 4.4 草稿，待確認
+short: { zh: 104 高中生帳號, en: 104 high school account } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
+title: { zh: 104 高中生帳號經營, en: 104 Job Bank high school account management } # 暫用 AD 4.4 草稿，待確認
 headline: { zh: 待補：發現句 }
 dek: { zh: 待補：導言 }
 period: { start: 2023-01, end: 2026-07, verified: true } # 校園大使＋大使領頭羊（委託人 2026-10-19）。2026.07 起的社群合作夥伴（接案）是不是同一個帳號的工作，還沒確認，所以作品期間先到 2026.07
@@ -13,10 +13,10 @@ lenses: [people] # TS 10.2：先用 v1 的指派
 role: { zh: 校園大使、大使領頭羊, en: "Campus Ambassador, then Ambassador Lead" } # 英文暫用，待委託人確認（c-11）
 team: { note: { zh: 待補：團隊 } }
 belongsTo: job104-lead
-tools: [excel] # AD 4.4 工具區草稿
+tools: [] # 審查 IA#10（PM 決定）：先移除 Excel——她用 Excel 做了什麼還沒寫（「我做的部分」待補），N-9 工具反查只列用過的工具；寫好動作後再把 excel 加回來，反查會自動出現
 metrics: # 總量數字，團隊經營的帳號（委託人 2026-10-19）；沒有月度數據。數字帶中文字的用 valueEn 給英文頁
   - { value: 約 2 → 3.2, valueEn: about 20K → 32K, unit: { zh: 萬, en: followers }, label: { zh: 粉絲數, en: Account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（團隊經營帳號的總量數字） }
-  - { value: "349.5", valueEn: 3.5M, unit: { zh: 萬, en: reach }, label: { zh: 總觸及, en: In total }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（團隊經營帳號的總量數字） }
+  - { value: "349.5", valueEn: 3.495M, unit: { zh: 萬, en: reach }, label: { zh: 總觸及, en: In total }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（團隊經營帳號的總量數字） }
   - { value: "15.7", unit: { zh: "% 平均", en: "% avg." }, label: { zh: 互動率, en: Engagement }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（團隊經營帳號的總量數字） }
 featured: 4
 page: true
@@ -32,6 +32,6 @@ case:
   # 成果：總量數字，團隊經營的帳號，不寫月度數據（委託人 2026-10-19）
   outcomes:
     - { text: { zh: 粉絲約 2 萬增加到 3.2 萬, en: Followers grew from about 20K to 32K }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
-    - { text: { zh: 總觸及 349.5 萬, en: Total reach of 3.5M }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
+    - { text: { zh: 總觸及 349.5 萬, en: Total reach of 3.495M }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
     - { text: { zh: 平均互動率 15.7%, en: Average engagement rate of 15.7% }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
 ---

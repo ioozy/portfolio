@@ -6,29 +6,29 @@
 #   交接月（前一段的結束月＝下一段的開始月，例：104 校園大使 → 領頭羊都是 2024.01）不算重疊：地層把交接月畫給後一段（src/lib/strata.ts）。
 - id: kpmg
   org: { zh: KPMG, en: KPMG }
-  title: { zh: 不動產顧問兼職實習 } # 職缺原名「KPMG 不動產顧問-實習生」（委託人 2026-10-19）；她是兼職實習，這裡沿用規格的寫法，待對 LinkedIn（A13）
+  title: { zh: 不動產顧問兼職實習, en: Real estate advisory part-time intern } # 職缺原名「KPMG 不動產顧問-實習生」（委託人 2026-10-19）；她是兼職實習，這裡沿用規格的寫法，待對 LinkedIn（A13）
   type: internship
   period: { start: 2025-07, end: 2026-06, verified: true } # CLAUDE.md、spec §1
   stratum: kpmg
 # 雨山祭（委託人 2026-10-16）：第一屆活動組員 2023.02–2023.09；第二屆活動組長 2024.06–2025.06。兩屆之間的 2023.10–2024.05 不畫。
 - id: yushan-member
-  org: { zh: 雨山祭 }
-  title: { zh: 活動組員 } # LinkedIn 的寫法待委託人確認（A13）
+  org: { zh: 雨山祭, en: Yushan Fest }
+  title: { zh: 活動組員, en: Events team member } # LinkedIn 的寫法待委託人確認（A13）
   segment: { zh: 組員, en: Member } # 英文暫用，待委託人確認（c-11）
   type: extracurricular
   period: { start: 2023-02, end: 2023-09, verified: true } # 委託人 2026-10-16：第一屆
   stratum: yushan
 - id: yushan-lead
-  org: { zh: 雨山祭 }
-  title: { zh: 活動組長 } # LinkedIn 的寫法待委託人確認（A13）
-  segment: { zh: 組長, en: Lead } # 英文暫用，待委託人確認（c-11）
+  org: { zh: 雨山祭, en: Yushan Fest }
+  title: { zh: 活動組長, en: Events Lead } # LinkedIn 的寫法待委託人確認（A13）
+  segment: { zh: 組長, en: Events Lead } # 英文 Events Lead（審查 IA#15：雨山祭組長）
   type: extracurricular
   period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆；和另一位組長共同擔任活動組 PM 與企劃
   stratum: yushan
 # 大巨蛋研究（委託人 2026-10-19）：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10
 - id: dome-research
   org: { zh: 待補：研究單位 }
-  title: { zh: 共同作者 } # D-C01
+  title: { zh: 共同作者, en: Co-author } # D-C01
   type: research
   period: { start: 2025-04, end: 2025-10, verified: true }
   stratum: dome
@@ -37,15 +37,15 @@
 # segment 的英文暫用，待委託人確認（c-11）。英文機構名 104 Job Bank（委託人 2026-10-19）。
 - id: job104-ambassador
   org: { zh: "104", en: 104 Job Bank }
-  title: { zh: 校園大使 }
+  title: { zh: 校園大使, en: Campus Ambassador }
   segment: { zh: 大使, en: Ambassador }
   type: internship
   period: { start: 2023-01, end: 2024-01, verified: true }
   stratum: job104
 - id: job104-lead
   org: { zh: "104", en: 104 Job Bank }
-  title: { zh: 大使領頭羊 }
-  segment: { zh: 領頭羊, en: Lead }
+  title: { zh: 大使領頭羊, en: Ambassador Lead }
+  segment: { zh: 領頭羊, en: Ambassador Lead } # 審查 IA#15：104 領頭羊
   type: internship
   period: { start: 2024-01, end: 2026-07, verified: true }
   stratum: job104
@@ -57,8 +57,8 @@
   period: { start: 2026-07, end: present, verified: true }
   stratum: job104
 - id: acsea
-  org: { zh: ACSEA }
-  title: { zh: 臺灣節策展見習 }
+  org: { zh: ACSEA, en: ACSEA } # 縮寫照用；全名的英文寫法委託人還沒給，不自己翻
+  title: { zh: 臺灣節策展見習, en: TAIWANfest curatorial intern }
   type: internship # D-C07（取代 D-C02 的 ACSEA 部分）
   period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07.01–2026.09.15，共 77 天（委託人 2026-10-19）
   stratum: acsea
@@ -81,7 +81,7 @@
   stratum: campus
 - id: utrecht
   org: { zh: 烏特勒支大學, en: Utrecht University }
-  title: { zh: 交換學生 }
+  title: { zh: 交換學生, en: Exchange student }
   type: exchange # 不進地層，只出現在 Now 列（TS 2.5）
-  term: { zh: 2027 春 } # spec 6.2
+  term: { zh: 2027 春, en: Spring 2027 } # spec 6.2
   period: { start: 2027-02, end: 2027-07, verified: true } # 委託人 2026-10-19：交換 2027.02–07（只用來決定 Now 列何時不再顯示）

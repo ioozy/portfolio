@@ -12,7 +12,7 @@
   # 正文、圖說、註腳、圖上一律只寫「約一成」；標準誤與顯著水準不放，圖 2 不畫顯著性記號，也不畫信賴區間）。
   # approx＝標在線段旁、念在文字摘要裡的字；sig: none＝不標顯著性（參照期 ref）。
   effects:
-    - { period: plan, reported: -10.23, sig: none, approx: { zh: 低約一成, en: about 10% lower } }
-    - { period: halt, reported: -11.43, sig: none, approx: { zh: 低約一成, en: about 10% lower } }
+    - { period: plan, reported: -10.23, sig: none, approx: { zh: 低約一成, en: about a tenth lower } }
+    - { period: halt, reported: -11.43, sig: none, approx: { zh: 低約一成, en: about a tenth lower } }
     - { period: operate, reported: 0, sig: ref }
   reportedAs: hidden

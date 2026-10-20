@@ -77,6 +77,7 @@ export function formIssues(f: ResumeFormInput): Issue[] {
 const PLACEHOLDER = /待補|TODO|TBD|\*|〔未查證〕/;
 import { AUTHOR, CAUSAL, citationTitles, TRADE_TERM, hyphenIssues, FIRST_PERSON_ZH, FIRST_PERSON_EN, AD_DEMO_ASKS, normalizeAsk, coefficientPattern, SCHOOL_MAIL } from './integrity-patterns.ts';
 import { suspectCaps } from './proper-nouns.ts';
+import { isPendingText, isTruncationOf } from './pending.ts';
 
 /** 英文欄位裡的「YYYY.MM」：英文頁期間一律寫成 Jul 2025（R-07）。完整日期 YYYY.MM.DD（D-C06）不算 */
 const DOT_MONTH = /\b\d{4}\.\d{2}\b(?!\.\d)/;
@@ -275,7 +276,9 @@ export function collectIssues(input: IntegrityInput): Issue[] {
         for (const [i, p] of c.myPart.entries()) {
           const a = p[l];
           if (!a || PLACEHOLDER.test(a)) continue;
-          if (!normalizeLead(role).includes(normalizeLead(a))) out.push({ code: 'E-INT-20', severity: 'strict', where: `${where}: role.${l}`, message: `規格列的角色要寫出「我做的部分」的動作，用同樣的詞：找不到 myPart[${i}]「${a}」` });
+          // 英文不分大小寫（動作在清單裡首字大寫，在角色句裡接在冒號後面是小寫）
+          const fold = (x: string) => (l === 'en' ? normalizeLead(x).toLowerCase() : normalizeLead(x));
+          if (!fold(role).includes(fold(a))) out.push({ code: 'E-INT-20', severity: 'strict', where: `${where}: role.${l}`, message: `規格列的角色要寫出「我做的部分」的動作，用同樣的詞：找不到 myPart[${i}]「${a}」` });
         }
       }
     }
@@ -353,6 +356,27 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     const k = Math.min(3, a.length, b.length);
     if (k >= 3 && (a.slice(0, k) === b.slice(0, k) || a.slice(-k) === b.slice(-k)))
       out.push({ code: 'E-INT-30', severity: 'warn', where: `src/content/work/${asks[i].id}.md、${asks[j].id}.md: ask`, message: `兩頁的提問句開頭或結尾的措辭一樣，讀起來像同一個節奏（N-7：五頁不同句型）：「${asks[i].ask}」「${asks[j].ask}」` });
+  }
+
+  // E-INT-38 一件作品一個名字（審查 IA#4）：資料夾短名只能是 title 的截短（只刪字、不改字）；沒有 nameFrom 的地層（雨山祭、104）層名同理。title 還待補時不比
+  for (const w of works) {
+    const where = `src/content/work/${w.id}.md`;
+    for (const l of ['zh', 'en'] as const) {
+      const title = w.data.title[l];
+      const short = w.data.short?.[l];
+      if (title && short && !isPendingText(title) && !isPendingText(short) && !isTruncationOf(short, title))
+        out.push({ code: 'E-INT-38', severity: 'strict', where: `${where}: short.${l}`, message: `資料夾短名「${short}」不是 title「${title}」的截短：一件作品一個名字（審查 IA#4）；短名只能從 title 刪字` });
+    }
+  }
+  for (const st of strata) {
+    const lw = st.data.link && works.find((w) => w.id === st.data.link!.id);
+    if (!lw || st.data.nameFrom) continue;
+    for (const l of ['zh', 'en'] as const) {
+      const title = lw.data.title[l];
+      const label = st.data.label[l];
+      if (title && label && !isPendingText(title) && !isPendingText(label) && !isTruncationOf(label, title))
+        out.push({ code: 'E-INT-38', severity: 'strict', where: `src/data/strata.yaml: ${st.id}.label.${l}`, message: `地層層名「${label}」不是作品 title「${title}」的截短：用 nameFrom: title 讓層名跟著 title，或把層名改成 title 的截短（審查 IA#4）` });
+    }
   }
 
   // 精選：從 1 起連號、不重複（B06）
