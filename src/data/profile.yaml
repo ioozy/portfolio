@@ -12,11 +12,16 @@
     seeking: { zh: 不動產估價／顧問／研究 Analyst, en: Real estate valuation / advisory / research analyst } # spec §1；英文是審查 HR#2 的句子（PM 採用）
   graduation: 2027-07 # spec §1
   # 語言列（委託人 2026-10-19，D-C12）：保守寫法，不放 TOEIC 分數。第一句是 ACSEA 實習（77 天）的事實，第二句是自評程度
+  # 學歷（委託人 2026-10-20，D-C49）。系組的英文取自政大招生一覽表（Dept. of Land Economics, Land Management Program）；學程名稱用官方中文（不動產估價師學分學程＝地政系官網；人工智慧跨域微學程＝人工智慧跨域研究中心官網）。
+  # 兩個學程都查不到官方英文名稱：英文頁用一般描述（小寫，不當成專名），拿到成績單或證書上的英文名稱再換
+  education:
+    value: { zh: 國立政治大學地政學系土地管理組 五年級, en: "National Chengchi University, 5th year" }
+    note: { zh: 修畢不動產估價師學分學程、人工智慧跨域微學程, en: "Department of Land Economics, Land Management Program; completed credit programs in real estate appraisal and in AI" }
   languages:
     zh: 在加拿大以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強） # 77 天含多倫多 6 天，不全在溫哥華（成果報告，委託人 2026-10-20；D-C41）
     en: "77 days working bilingually in Canada; English: professional working proficiency (stronger in reading and listening)"
   epigraph: { zh: 待補：題詞（她的提問） }
-  reviewedAt: "2026-10-19" # 委託人 2026-10-19 逐項回覆事實的日期
+  reviewedAt: "2026-10-20" # 委託人最近一次確認事實的日期（2026-10-20：學歷、加拿大的計畫簡章與成果報告、大巨蛋論文）
   boreholeDefault: 2025-08 # spec 6.5
   # 公開 email（委託人 2026-10-19，D-C15）：暫時用學校信箱，她之後會換成長期用的個人信箱。
   # 網域是 g.nccu.edu.tw 時，預覽版只警告、正式版 build 失敗（E-INT-07，S8）：上線前一定要換。
