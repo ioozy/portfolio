@@ -72,17 +72,16 @@ test('雨山祭作品檔：期間 2024.06–2025.06 已查證；角色是活動�
   assert.match(y, /^belongsTo: yushan-lead$/m, '所屬經歷是第二屆活動組長（E-INT-19 會比對類型）');
 });
 
-test('雨山祭的角色與「我做的部分」同詞（E-INT-20 的規則：role 含每個非待補的動作；程式只對研究頁比，實務頁由這個測試比）', () => {
+test('雨山祭的角色與「我做的部分」同詞（實務頁：role 含第一個動作，D-R33；研究頁是 role 含每個動作，E-INT-20）', () => {
   const y = frontmatter('yushan-2025');
   const role = normalizeLead(field(y, 'role')!.zh);
   const parts = [...y.match(/^  myPart: \[(.*)\]/m)![1].matchAll(/\{ zh: ([^,}]*)/g)].map((m) => m[1]);
   assert.equal(parts.length, 3);
   const written = parts.filter((p) => !PLACEHOLDER.test(p));
   assert.ok(written.length >= 1, '委託人給的事實（共同擔任活動組 PM 與企劃）要寫進我做的部分');
-  for (const a of written) {
-    assert.ok(role.includes(normalizeLead(a)), `角色裡找不到「我做的部分」的動作：${a}`);
-    assert.ok(displayWidth(a) <= L.myPart.zh, `動作 ${displayWidth(a)} 字寬，上限 ${L.myPart.zh}`);
-  }
+  // 實務頁的角色上限 24 字寬放不下三個動作（N-1 的「身分＋三個動作」是研究頁的規則）：角色只要寫出第一個動作（她的身分），其餘在「我做的部分」
+  assert.ok(role.includes(normalizeLead(written[0])), `角色裡找不到第一個動作：${written[0]}`);
+  for (const a of written) assert.ok(displayWidth(a) <= L.myPart.zh, `動作 ${displayWidth(a)} 字寬，上限 ${L.myPart.zh}`);
   assert.ok(written.includes('與另一位組長共同擔任活動組 PM 與企劃'));
 });
 

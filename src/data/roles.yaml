@@ -57,7 +57,7 @@
   period: { start: 2026-07, end: present, verified: true }
   stratum: job104
 - id: acsea
-  org: { zh: ACSEA, en: ACSEA } # 縮寫照用；全名的英文寫法委託人還沒給，不自己翻
+  org: { zh: ACSEA, en: ACSEA } # 縮寫照用；全名 Asian-Canadian Special Events Association（加拿大亞裔活動協會，acsea.ca；D-C42）寫在加拿大作品的導言
   title: { zh: 臺灣節策展見習, en: TAIWANfest curatorial intern }
   type: internship # D-C07（取代 D-C02 的 ACSEA 部分）
   period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07.01–2026.09.15，共 77 天（委託人 2026-10-19）
