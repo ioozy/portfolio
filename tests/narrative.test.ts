@@ -183,8 +183,9 @@ test('N-9：工具反查只列她在「我做的部分」用過的工具，每�
   // 大巨蛋的三個動作各自帶工具
   const dome = read('src/content/work/taipei-dome.md');
   assert.match(dome, /實價登錄清理(, en: [^,}]*)?, tools: \[re-cleaning\]/);
-  assert.match(dome, /地理編碼與距離計算(, en: [^,}]*)?, tools: \[geocoding, excel\]/);
-  assert.match(dome, /迴歸(, en: [^,}]*)?, tools: \[hedonic-regression\]/);
+  // 論文（D-C46）：距離用 Haversine 公式算（不是 Excel），迴歸用 Excel 跑
+  assert.match(dome, /地理編碼與距離計算(, en: [^,}]*)?, tools: \[geocoding\]/);
+  assert.match(dome, /迴歸(, en: [^,}]*)?, tools: \[hedonic-regression, excel\]/);
 });
 
 test('N-10：期別名稱照 study.yaml（Planning／Construction halt／Post-restart）；圖 2 的文字不另寫期別名稱', () => {
