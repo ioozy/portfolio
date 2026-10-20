@@ -8,3 +8,4 @@ dist/
 /fonts-src/ChironGoRoundTC-wght.ttf
 /fonts-src/*.download
 .og-build/
+.og-check/

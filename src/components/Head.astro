@@ -3,6 +3,7 @@
  * <head>：canonical、三組 hreflang（x-default＝英文）、og、JSON-LD Person（spec 5.4；TS 3.3）、字型標籤（FontLinks）。
  * og 圖（P-15、spec 5.4）：這裡用 og.ts 算出這一頁的 og SVG 與它的雜湊，和 public/og/manifest.json（npm run og 寫的）比對：
  *   一樣＝輸出 og:image（?v＝雜湊）；缺圖或雜湊不符＝正式版 build 失敗、預覽版警告（E-SEO-06：文字、資料或版面改了，要重跑 npm run og）。
+ *   OG_CHECK=1（npm run og:check，pre-push hook 跑的）時不論模式一律失敗：push 之前先擋一次（spec 5.4）。
  *   OG_EXPORT=1（npm run og 的那次 build）時把 SVG 放進 <meta name="og-svg">，給 scripts/og.ts 算成 PNG；平常的 build 不輸出這個標籤。
  */
 import { localePath, hreflang, ogLocale, other, type Locale } from '~/i18n/locale';
@@ -39,7 +40,7 @@ const expected = ogHash(svg);
 if (hasOg && site.og !== 'static' && !OG_EXPORT && manifest[ogPath] !== expected) {
   const why = manifest[ogPath] ? `雜湊不符（manifest ${manifest[ogPath]}，這一頁算出 ${expected}）` : '還沒有圖';
   const msg = `[og] E-SEO-06 ${ogPath}：${why}。文字、資料或 og 版面改了：執行 npm run og 再 commit 產生的圖`;
-  if (STRICT) throw new Error(msg);
+  if (STRICT || process.env.OG_CHECK === '1') throw new Error(msg);
   console.warn(msg);
 }
 const ogFile = `public${ogPath}`;
