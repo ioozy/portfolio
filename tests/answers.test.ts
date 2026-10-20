@@ -212,26 +212,30 @@ test('77 天＝2026.07.01–2026.09.15；時間條幾何：橫軸 1 天＝圖寬
   assert.ok(g.events.every((e) => e.x0 >= 0 && e.x1 <= 1));
 });
 
-test('加拿大作品檔：時間條 plate（完整日期）、兩檔展覽日期與地點、不指定哪一個城市是獨立策展、團隊欄、職稱', () => {
+test('加拿大作品檔（D-C41：兩檔展覽兩地都有展出）：時間條標兩地臺灣節的展期、獨立策展的是《北台灣的紅磚年代》、另一檔共同策展、團隊欄、職稱', () => {
   const f = frontmatter('curating-taiwan-canada');
   assert.match(f, /^plate:\n  type: timeline/m);
   assert.match(f, /start: "2026-07-01"\n  end: "2026-09-15"/);
-  assert.match(f, /label: \{ zh: 多倫多展覽, en: Toronto exhibition \}, start: "2026-08-28", end: "2026-08-30" \}/);
-  assert.match(f, /label: \{ zh: 溫哥華展覽, en: Vancouver exhibition \}, start: "2026-09-05", end: "2026-09-07" \}/);
+  assert.match(f, /label: \{ zh: 多倫多臺灣節, en: Toronto TAIWANfest \}, start: "2026-08-28", end: "2026-08-30" \}/);
+  assert.match(f, /label: \{ zh: 溫哥華臺灣節, en: Vancouver TAIWANfest \}, start: "2026-09-05", end: "2026-09-07" \}/);
   assert.match(f, /Harbourfront Centre/);
-  assert.match(f, /市中心封街舉辦的臺灣節現場/);
-  // 兩檔都不標歸屬：events 沒有 scope；文字只說「兩檔中有一檔」
+  assert.match(f, /兩檔展覽都在多倫多/);
+  // 時間條標的是兩地臺灣節的展期（兩檔都在兩地展出）：events 沒有 scope
   const events = f.match(/events:\n([\s\S]*?)\n  caption:/)![1];
   assert.doesNotMatch(events, /scope/);
   const text = noComments(f);
-  assert.match(text, /兩檔中有一檔/);
-  assert.match(text, /獨立策展《北台灣的紅磚年代展》/);
+  assert.match(text, /獨立策展《北台灣的紅磚年代》/);
+  assert.match(text, /另一檔與另一位實習生共同策展/);
+  assert.doesNotMatch(text, /紅磚年代展》/, '展名沒有「展」字（成果報告）');
   assert.match(text, /與李乾朗教授合作/);
   assert.doesNotMatch(text, /建築師/, '另一位建築師不寫');
   assert.doesNotMatch(text, /(多倫多|溫哥華)[^。\n]{0,12}獨立策展|獨立策展[^。\n]{0,12}(多倫多|溫哥華)/, '不指定城市');
   assert.match(f, /^team: \{ size: 5, note: \{ zh: 青年百億同梯 5 人（兩梯次）/m);
-  assert.match(f, /10 面雙語展板、12 欄雙語小冊/);
-  assert.match(f, /Pancouver 刊登英文專訪/);
+  // 成果（成果報告，D-C41）：小冊、專訪是她自己的（mine）；十面展板是共同策展那一檔的（team）；專訪有網址
+  assert.match(f, /text: \{ zh: 四面十二欄中英對照展覽小冊,[^\n]*scope: mine/);
+  assert.match(f, /text: \{ zh: 十面中英雙語展板,[^\n]*scope: team/);
+  assert.match(f, /text: \{ zh: Pancouver 刊登英文專訪,[^\n]*scope: mine/);
+  assert.match(f, /href: "https:\/\/pancouver\.ca\/a-people-whose-name-means-guest-welcome-visitors-to-hakka-house-in-vancouvers-chinatown\/", kind: press/);
   assert.equal(read('src/data/roles.yaml').match(/id: acsea\n[\s\S]*?title: \{ zh: ([^,}]*)/)![1], '臺灣節策展見習');
   assert.ok(displayWidth('青年百億同梯 5 人（兩梯次）') <= L.team.zh);
   assert.equal(eventLabel('多倫多展覽', undefined, '（獨立策展）'), '多倫多展覽', '沒有 scope 的事件不加任何標記');
@@ -253,11 +257,10 @@ test('烏特勒支交換 2027.02–07 已查證（Now 列「2027 春 烏特勒�
 });
 
 /* ───────── 8：校內社團 ───────── */
-test('校內社團與活動：GDSC 2023.09–2024.06、AIESEC 2022.09–2023.01，期間已查證；地層「課外活動與社團」連到首頁內的區塊', () => {
+test('校內社團與活動：GDSC 2023.09–2024.06，期間已查證；AIESEC 拿掉（D-C40）；地層「課外活動與社團」連到首頁內的區塊', () => {
   assert.deepEqual(period('campus-gdsc'), ['2023-09', '2024-06', 'true']);
-  assert.deepEqual(period('campus-aiesec'), ['2022-09', '2023-01', 'true']);
   assert.equal(stratumOf('campus-gdsc'), 'campus');
-  assert.equal(stratumOf('campus-aiesec'), 'campus');
+  assert.doesNotMatch(read('src/data/roles.yaml'), /^- id: campus-aiesec$/m, 'AIESEC 拿掉（D-C40）');
   const strata = read('src/data/strata.yaml');
   assert.match(strata, /label: \{ zh: 課外活動與社團(?:, en: [^}]*)? \}/);
   assert.match(strata, /anchor: campus/);
@@ -274,11 +277,12 @@ test('校內社團與活動：GDSC 2023.09–2024.06、AIESEC 2022.09–2023.01�
 /* ───────── 9：語言列 ───────── */
 test('語言列（D-C12）：保守寫法，不放 TOEIC 分數；中英照委託人的字', () => {
   const p = read('src/data/profile.yaml');
-  assert.match(p, /zh: 在溫哥華以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強）/);
-  assert.match(p, /en: "77 days working bilingually in Vancouver; English: professional working proficiency \(stronger in reading and listening\)"/);
+  // 77 天含多倫多 6 天，不全在溫哥華（成果報告，D-C41）
+  assert.match(p, /zh: 在加拿大以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強）/);
+  assert.match(p, /en: "77 days working bilingually in Canada; English: professional working proficiency \(stronger in reading and listening\)"/);
   for (const f of walk('src').filter((x) => /\.(md|yaml|ts|astro)$/.test(x))) assert.doesNotMatch(noComments(read(f)), /TOEIC|多益/i, f);
-  assert.ok(displayWidth('在溫哥華以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強）') <= L.languages.zh);
-  assert.ok('77 days working bilingually in Vancouver; English: professional working proficiency (stronger in reading and listening)'.length <= L.languages.en);
+  assert.ok(displayWidth('在加拿大以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強）') <= L.languages.zh);
+  assert.ok('77 days working bilingually in Canada; English: professional working proficiency (stronger in reading and listening)'.length <= L.languages.en);
 });
 
 /* ───────── 10：履歷不公開，改用索取表單 ───────── */

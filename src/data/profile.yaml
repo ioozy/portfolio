@@ -13,8 +13,8 @@
   graduation: 2027-07 # spec §1
   # 語言列（委託人 2026-10-19，D-C12）：保守寫法，不放 TOEIC 分數。第一句是 ACSEA 實習（77 天）的事實，第二句是自評程度
   languages:
-    zh: 在溫哥華以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強）
-    en: "77 days working bilingually in Vancouver; English: professional working proficiency (stronger in reading and listening)"
+    zh: 在加拿大以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強） # 77 天含多倫多 6 天，不全在溫哥華（成果報告，委託人 2026-10-20；D-C41）
+    en: "77 days working bilingually in Canada; English: professional working proficiency (stronger in reading and listening)"
   epigraph: { zh: 待補：題詞（她的提問） }
   reviewedAt: "2026-10-19" # 委託人 2026-10-19 逐項回覆事實的日期
   boreholeDefault: 2025-08 # spec 6.5
