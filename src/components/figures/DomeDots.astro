@@ -45,7 +45,7 @@ const s = dome.stats;
     <PlotWindow {locale}><DomeSvg layout={dome.layout} {locale} labelledby={summaryId} /></PlotWindow>
   </div>
   <figcaption class="caption">
-    <span class="no">{u.fig(figNo)}</span>{'　'}{u.dome.caption(s.total, s.within1250, String(dome.layout.maxOffsetDeg))}
+    <span class="no">{u.fig(figNo)}</span>{'　'}{u.dome.caption(s.total, s.within1250, String(dome.layout.maxOffsetDeg), String(s.concentrated.from_m / 1000), String(s.concentrated.to_m / 1000))}
   </figcaption>
   <p id={summaryId} class="summary">
     {u.dome.summary(periods.map((p) => u.dome.summaryPart(p.label, p.n, p.dates)), `${meters(s.minDist_m)}–${km(s.maxDist_m)}`)}
@@ -64,6 +64,7 @@ const s = dome.stats;
       <tr><th scope="row">{u.dome.total}</th>{periods.map((p) => <td>{p.n}</td>)}</tr>
     </tfoot>
   </table>
+  <p class="band-note">{u.dome.tableNote}</p>
 </figure>
 
 <style>
@@ -86,6 +87,7 @@ const s = dome.stats;
   .periods .name { font-weight: 700; font-size: var(--fs-ui); } /* AD 5.9：黑體 15px，粗體 */
   .periods .sub { grid-column: 2; font-size: var(--fs-label); color: var(--ink-2); } /* AD 5.9：13px ink-2 */
   .caption, .summary { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); } /* AD 7-4 */
+  .band-note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); } /* 表 1 的註：距離帶含下限、不含上限（審查 HM#6） */
   .no { font-weight: 700; color: var(--ink); } /* AD 7-4：編號粗體 ink */
 
   /* 三線表（AD 5.7 的 booktabs 慣例）：表頂、表底 1.5px 墨線，欄名下 0.75px 墨線 */
@@ -100,7 +102,7 @@ const s = dome.stats;
   @media (min-width: 1200px) {
     .dome-interactive { display: grid; grid-template-columns: subgrid; grid-column: 3 / -1; }
     .plot { grid-column: 1 / span var(--plot-cols); grid-row: 1 / span 3; }
-    .caption, .summary, .bands { grid-column: 1 / 7; }
+    .caption, .summary, .bands, .band-note { grid-column: 1 / 7; }
     .periods, .readout { grid-column: 7 / -1; }
   }
 </style>

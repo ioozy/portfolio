@@ -19,11 +19,11 @@ belongsTo: dome-research
 tools: [re-cleaning, hedonic-regression, geocoding, excel]
 metrics:
   # 委託人 2026-10-19（D-C11 同日）：「180 筆」只是從實價登錄平台抓來的樣本數，寫成樣本說明、不標「（團隊）」→ scope: data（卡片上說明在前：「樣本：實價登錄 180 筆」）
-  - { value: "180", unit: { zh: 筆, en: sales }, label: { zh: "樣本：實價登錄", en: "Sample: price registry" }, scope: data, verified: true, source: "src/data/dome/transactions.json（build 時檢查總數 180 與各期筆數）；來源：實價登錄平台（委託人 2026-10-19）" }
+  - { value: "180", unit: { zh: 筆, en: sales }, label: { zh: "樣本：實價登錄", en: "Sample: actual-price registration" }, scope: data, verified: true, source: "src/data/dome/transactions.json（build 時檢查總數 180 與各期筆數）；來源：實價登錄平台（委託人 2026-10-19）" }
 cover:
   figure: { zh: 1 篇, en: 1 paper } # spec 9.3
   role: { zh: 期刊論文共同作者, en: Journal paper co-author }
-  note: { zh: 土地問題研究季刊 96 期 } # spec 6.2
+  note: { zh: 土地問題研究季刊 96 期 } # spec 6.2。英文刊名要官方寫法，委託人還沒給，不自己翻：英文頁不輸出這一行（/dev/pending 列出）
 featured: 1
 page: true
 plate:
@@ -35,16 +35,16 @@ locations:
   - { name: { zh: 臺北市信義區, en: "Xinyi, Taipei" }, city: Taipei, country: TW, precision: district }
 case:
   template: research # R-11：研究模板
-  origin: { zh: 課程期末報告 } # spec 7：「起源：課程期末報告」
+  origin: { zh: 課程期末報告, en: Final report for a course } # spec 7：「起源：課程期末報告」
   # 提問句（N-7）：「問題」的第一句若是問句，就是提問句，單獨用明體排在欄位第一塊；≤30 字，點名具體地方或對象，不用「我」（團隊作品，N-6）。
   # 定稿（PM、AD 105，2026-10-19；委託人 2026-10-16 授權團隊代寫）。期別用「復工至營運期」（N-10），第二句接結果；沒有因果詞。
-  question: { zh: 大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。, en: "How did construction-halt prices near the Taipei Dome compare with post-restart levels? After controlling for property characteristics, construction-halt prices ran about 10% lower, and planning-period prices did too." }
+  question: { zh: 大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。, en: "How did construction-halt prices near the Taipei Dome compare with post-restart levels? After controlling for property characteristics, construction-halt prices ran about a tenth lower, and planning-period prices did too." }
   # 方法段主詞是團隊，不用「我」（N-6）；圖 1（樣本位置，不代表價格）與表 1 放在這一節，要在內文被引用
   approach: { zh: 待補：方法 }
-  myPart: # spec 7、D-C01。規格列的角色寫完整 role（身分＋這三個動作，N-1），動作要和 role 同詞（E-INT-20）。tools：她做這個動作用到的工具（N-9，首頁工具區的反查讀這裡）
-    - { zh: 實價登錄清理, tools: [re-cleaning] }
-    - { zh: 地理編碼與距離計算, tools: [geocoding, excel] } # 直線距離以 Excel 計算（spec 8.2 圖說的資料出處）
-    - { zh: 迴歸, tools: [hedonic-regression] }
+  myPart: # spec 7、D-C01。規格列的角色寫完整 role（身分＋這三個動作，N-1），動作要和 role 同詞（E-INT-20；英文不分大小寫）。tools：她做這個動作用到的工具（N-9，首頁工具區的反查讀這裡）
+    - { zh: 實價登錄清理, en: Data cleaning, tools: [re-cleaning] }
+    - { zh: 地理編碼與距離計算, en: Geocoding & distance, tools: [geocoding, excel] } # 直線距離以 Excel 計算（spec 8.2 圖說的資料出處）
+    - { zh: 迴歸, en: Regression, tools: [hedonic-regression] }
   decisions:
     - { zh: 待補：決策 }
   findings:
@@ -53,6 +53,8 @@ case:
   limitation: { zh: 待補：限制 }
   next: { zh: 待補：下一步 }
   figures: [dome-dots, period-effects]
+  # 論文刊登月份（審查 HR#8）：規格列的「參與期間」旁寫「論文刊登 2025.12」，避免把參與期間讀成研究期間；要和 citation.text 的（2025.12）一致（tests/answers.test.ts）
+  published: 2025-12
   # 「計畫期」是論文用語的註腳在圖 2（src/data/dome/study.yaml 的 periods[plan].note），不在這裡重複
   # 完整引用（委託人 2026-10-19）：作者照期刊順序、原樣列出，不加粗；全站其他地方只寫「共同作者」（D-C01）。url＝期刊頁面，接在引用後面
   citation:

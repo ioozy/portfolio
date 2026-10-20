@@ -4,9 +4,11 @@
  * ≥768 的主從式增強（APG accordion，只切換 aria-expanded 與 hidden）還沒實作（toolkit.ts）。
  * 「不動產分析」組排第一；沒有作品佐證的工具自動隱藏；不寫件數句型。案例頁的工具連回 /#tool-{id}。
  * 方法索引（故事線 N-9）：每個工具底下只列她在「我做的部分」用過它的作品，每條寫「作品＋她用它做的那一個動作」。
+ * 區塊名「方法與工具」（審查 IA#10）。作品名用 title（審查 IA#4）；動作或作品名在這個語言還沒有的，那一條不輸出（待補不上畫面）。
  */
-import { localePath, t, type Locale } from '~/i18n/locale';
+import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
+import { pick, displayTitle, isPendingText } from '~/lib/pending';
 import type { Work, Tool, ToolUse } from '~/lib/graph';
 
 interface Props {
@@ -17,28 +19,35 @@ interface Props {
 const { locale, groups, usesByTool } = Astro.props;
 const u = ui[locale];
 const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : `${localePath(locale, '/')}#w-${w.id}`);
+/** 這個語言印得出來的反查：作品名（title）與動作都要有字 */
+const usesOf = (id: string) =>
+  usesByTool.get(id)!.flatMap((x) => {
+    const title = displayTitle(x.work.data, locale, u.context);
+    const action = pick(x.action, locale);
+    return title && action ? [{ work: x.work, title, action }] : [];
+  });
+const shown = groups
+  .map((g) => ({ ...g, tools: g.tools.map((tool) => ({ tool, name: pick(tool.data.name, locale), uses: usesOf(tool.id) })).filter((x) => x.name && x.uses.length) }))
+  .filter((g) => g.tools.length && !isPendingText(u.tools.groups[g.group]));
 ---
 <section id="tools" class="tools grid" aria-labelledby="tools-h">
   {/* 區塊名看得到（Q-02）：桌面在旁注欄 M，平板、手機自成一行在內容上方 */}
   <h2 id="tools-h" class="z-m">{u.tools.heading}</h2>
   <div class="z-main" data-toolkit>
-    {groups.map((g) => (
+    {shown.length > 0 && shown.map((g) => (
       <div class="tool-group">
         <h3 class="ff-ui">{u.tools.groups[g.group]}</h3>
-        {g.tools.map((tool) => {
-          const uses = usesByTool.get(tool.id)!;
-          return (
-            <article class="tool" id={`tool-${tool.id}`} data-tool>
-              <h4 class="tool-name ff-ui"><span>{t(tool.data.name, locale)}</span><span class="leader" aria-hidden="true"></span><span class="n" aria-hidden="true">{uses.length}</span></h4>
-              <ol class="tool-uses" id={`uses-${tool.id}`}>
-                {/* 方法索引（故事線 N-9）：作品（連結）＋她用這個工具做的那一個動作，不重複整串角色 */}
-                {uses.map(({ work: w, action }) => (
-                  <li><a href={href(w)}>{t(w.data.title, locale)}</a>{'　'}{t(action, locale)}</li>
-                ))}
-              </ol>
-            </article>
-          );
-        })}
+        {g.tools.map(({ tool, name, uses }) => (
+          <article class="tool" id={`tool-${tool.id}`} data-tool>
+            <h4 class="tool-name ff-ui"><span>{name}</span><span class="leader" aria-hidden="true"></span><span class="n" aria-hidden="true">{uses.length}</span></h4>
+            <ol class="tool-uses" id={`uses-${tool.id}`}>
+              {/* 方法索引（故事線 N-9）：作品（連結）＋她用這個工具做的那一個動作，不重複整串角色 */}
+              {uses.map(({ work: w, title, action }) => (
+                <li><a href={href(w)}>{title}</a>{'　'}{action}</li>
+              ))}
+            </ol>
+          </article>
+        ))}
       </div>
     ))}
   </div>

@@ -118,7 +118,6 @@
   --fs-finding:    clamp(30px, 4.2vw, 50px);    /* 〔定案樣稿〕ab2 .finding：卡片大標 */
   --fs-en-claim:   clamp(26px, 4.4vw, 46px);    /* 〔定案樣稿〕ab2 .en-claim：中文頁封面的英文主張句；Ballet 的重點詞是它的 1.5 倍（≥39px） */
   --fs-case-en:    clamp(20px, 2.4vw, 28px);    /* 〔定案樣稿〕ab2 .case-en：案例頁大標下的英文副標；Ballet 的重點詞是它的 1.5 倍（≥30px） */
-  --fs-kicker:     clamp(17px, 1.8vw, 21px);    /* 〔定案樣稿〕ab2 .kicker：卡片大標上的英文作品名 */
   --fs-script:     clamp(46px, 5.4vw, 66px);    /* 〔定案樣稿〕ab2 .duo-ph .script：照片位上的簽名草寫（Ballet，≥46px） */
   --fs-lead-role:  clamp(18px, 2vw, 22px);      /* 〔定案樣稿〕ab2 .g-role：封面導讀角色是該列最大的字（X21、P-07） */
   --fs-name:       clamp(22px, 2.4vw, 26px);    /* 〔定案樣稿〕ab2 .who：封面署名 */

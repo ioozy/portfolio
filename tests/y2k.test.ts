@@ -110,12 +110,13 @@ test('RGB 色偏只用在大字（主張句、區塊大標、案例頁 H1）：.
   for (const u of uses) assert.match(u, /headline|claim|sec-zh|case-h|ff-display|finding|sec|title/, u);
 });
 
-test('距離環篩選（不用 JS、不露出距離）：radio＋:has()；選項是 500／1000／1250 m；點只帶 ring class，不帶距離數字；ringOf 的邊界取 ≤', () => {
+test('距離環篩選（不用 JS、不露出距離）：radio＋:has()；選項是 500／1000／1250 m；點只帶 ring class，不帶距離數字；ringOf 的邊界含下限、不含上限（和表 1 同一條規則，審查 HM#6）', () => {
   assert.deepEqual([...RING_STEPS], [500, 1000, 1250]);
-  assert.equal(ringOf(500), 500);
-  assert.equal(ringOf(500.1), 1000);
-  assert.equal(ringOf(1250), 1250);
-  assert.equal(ringOf(1250.1), 2500);
+  assert.equal(ringOf(499.9), 500);
+  assert.equal(ringOf(500), 1000);
+  assert.equal(ringOf(1000), 1250);
+  assert.equal(ringOf(1249.9), 1250);
+  assert.equal(ringOf(1250), 2500);
   const win = read('src/components/figures/PlotWindow.astro');
   assert.match(win, /name="dome-ring" value="all" checked/);
   assert.match(win, /RING_STEPS\.map\(\(m\) => <label><input class="vh" type="radio" name="dome-ring" value=\{m\} \/>/);

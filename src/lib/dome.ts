@@ -187,7 +187,12 @@ export function validate(raw: unknown[]): Tx[] {
  */
 export const RING_STEPS = [500, 1000, 1250] as const;
 export type RingId = (typeof RING_STEPS)[number] | 2500;
-export const ringOf = (dist_m: number): RingId => RING_STEPS.find((m) => dist_m <= m) ?? 2500;
+/**
+ * 距離環與表 1 的計數規則（審查 HM#6，PM 決定）：含下限、不含上限。距離剛好 1,000 m 的 3 筆在「1–1.5 km」帶，也不算在「小於 1 km」的環裡，
+ * 所以圖 1 的狀態列（小於 1 km：93 筆）和表 1 前兩個距離帶的合計（93 筆）一致。
+ */
+export const inRing = (dist_m: number, ring_m: number): boolean => dist_m < ring_m;
+export const ringOf = (dist_m: number): RingId => RING_STEPS.find((m) => inRing(dist_m, m)) ?? 2500;
 
 export interface Dot {
   x: number;
@@ -784,8 +789,10 @@ export interface Stats {
   periods: PeriodStats[];
   minDist_m: number;
   maxDist_m: number;
-  /** 1.25 km 內的筆數（spec §1：178 筆） */
+  /** 距離小於 1.25 km 的筆數（spec §1：178 筆；含下限、不含上限，inRing） */
   within1250: number;
+  /** 圖說「樣本集中在距大巨蛋 X–Y km」的 X、Y（m）：X＝最近一筆往下取整到 250 m，Y＝最外面的距離環（1.25 km）。tests/dome.test.ts 守住「大多數樣本在這個範圍內」 */
+  concentrated: { from_m: number; to_m: number };
   /** 距離環篩選：各環以內的筆數（累計；點圖視窗的狀態列用） */
   within: Record<(typeof RING_STEPS)[number], number>;
   /** 表 1：距離帶 × 時期（AD 5.9）；區間是 [from, to)，最後一帶含 2.5 km */
@@ -826,8 +833,9 @@ export function stats(rows: Tx[]): Stats {
     periods,
     minDist_m: Math.min(...d),
     maxDist_m: Math.max(...d),
-    within1250: d.filter((x) => x <= 1250).length,
-    within: Object.fromEntries(RING_STEPS.map((m) => [m, d.filter((x) => x <= m).length])) as Record<(typeof RING_STEPS)[number], number>,
+    within1250: d.filter((x) => inRing(x, 1250)).length,
+    concentrated: { from_m: Math.floor(Math.min(...d) / 250) * 250, to_m: RING_STEPS[RING_STEPS.length - 1] },
+    within: Object.fromEntries(RING_STEPS.map((m) => [m, d.filter((x) => inRing(x, m)).length])) as Record<(typeof RING_STEPS)[number], number>,
     bands,
   };
 }

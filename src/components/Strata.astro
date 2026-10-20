@@ -13,15 +13,16 @@
  * 全部由資料算出（src/lib/strata.ts）：只用已查證、月份精度的期間算「同時進行」（N-5）。SVG 在 build 時輸出，瀏覽器端只有 src/scripts/strata.ts（約 30 行）。
  * 沒有 JS：靜態 SVG 停在預設月份、各層連結可用、尺規隱藏。減少動態：沒有任何 transition 或動畫，游標瞬間移動。
  * 題詞：只在桌面的中文頁直排，用源流明體 B；平板、手機、英文頁一律橫排。DOM 順序：題詞、區塊名、讀數、清單（R-01）。
+ * 層名用作品的 title（src/lib/strata.ts 的 layerName，審查 IA#4）。未查證的期間只畫虛線外框，不印〔未查證〕；題詞還待補時整段不輸出（審查 HR#3）。
  */
 import Display from './Display.astro';
 import TypeSwatch from './TypeSwatch.astro';
-import { localePath, t, type Locale } from '~/i18n/locale';
+import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
+import { pick } from '~/lib/pending';
 import { month, monthRange } from '~/i18n/format';
 import { addMonths, indexIn, monthNo, readoutLine, runsOf, segLabelFits, segmentOf, type Layer, type StrataModel } from '~/lib/strata';
 import { STRATA } from '~/lib/sizes';
-import { STRICT } from '~/lib/env';
 
 interface Props {
   locale: Locale;
@@ -36,13 +37,13 @@ const win = strata.window;
 const N = win.months;
 
 /* ───────── 讀數：每個月一句，build 時算好 ───────── */
-const name = (l: Layer) => t(l.data.label, locale);
+const name = (l: Layer) => pick(l.name, locale) ?? l.name.zh;
 const named = (l: Layer) => name(l) + (l.no ? u.experience.layerNo(l.no) : '');
 const readoutAt = (ym: string): string => {
-  const { counted, pending } = strata.at(ym);
+  const { counted } = strata.at(ym);
   return readoutLine(
     { many: u.experience.readout, one: u.experience.readoutOne, none: u.experience.readoutNone, pending: u.experience.readoutPending },
-    month(ym, locale), counted.map(named), STRICT ? [] : pending.map((l) => `${name(l)}${u.unverified}`), sep,
+    month(ym, locale), counted.map(named), [], sep, // 期間未查證的層不計入，也不在讀數裡另外列出（待補與未查證不上畫面）
   );
 };
 const monthsList = Array.from({ length: N }, (_, i) => addMonths(win.start, i));
@@ -72,14 +73,13 @@ const jan = monthsList.map((m, i) => ({ m, i })).filter(({ m }) => m.endsWith('-
 const patKey = (l: Layer) => `${l.data.type}${l.data.highlight ? '-hl' : ''}`;
 const patterns = [...new Set(strata.layers.filter((l) => l.data.type !== 'coursework').map(patKey))];
 const hasPattern = (l: Layer) => l.data.type !== 'coursework';
-const state = (l: Layer): 'none' | 'verified' | 'unverified' => (!l.spans.length ? 'none' : l.spans.some((s) => s.verified) ? 'verified' : 'unverified');
 const defaultX = cx(di);
 const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
 ---
 <section id="experience" class="experience" aria-labelledby="experience-h">
   <div class="grid">
     {/* DOM 順序在所有寬度一致：題詞、區塊名、讀數、清單（R-01）。<1200：題詞開場，區塊名接在讀數行首（接排標題）；≥1200：區塊名在 M 欄、題詞直排在 c10–12 */}
-    <Display as="p" class="epigraph">{t(epigraph, locale)}</Display>
+    {pick(epigraph, locale) && <Display as="p" class="epigraph">{pick(epigraph, locale)}</Display>}
     <div class="head">
       <h2 id="experience-h">{u.experience.heading}</h2>
       <p class="readout ff-ui" data-readout>{defaultLine}</p>
@@ -88,21 +88,18 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
       <p class="ground-label ff-ui" aria-hidden="true">{u.experience.ground}</p>
       <ol class="layers">
         {strata.layers.map((l) => {
-          const st = state(l);
           return (
             <li data-type={l.data.type} data-highlight={l.data.highlight ? '' : undefined} data-segments={l.spans.length > 1 ? l.spans.length : undefined}>
-              {/* 桌面：左欄第二行＝類型字（Q-05）＋狀態（期間待補、未查證）；期間字在手機清單才顯示 */}
-              <span class="type ff-ui"><TypeSwatch type={l.data.type} highlight={l.data.highlight} />{' '}{u.context[l.data.type]}{(st === 'none' || (st === 'unverified' && !STRICT)) && <span class="state">{st === 'none' ? u.experience.periodPending : u.unverified}</span>}</span>
+              {/* 桌面：左欄第二行＝類型字（Q-05）；期間字在手機清單才顯示 */}
+              <span class="type ff-ui"><TypeSwatch type={l.data.type} highlight={l.data.highlight} />{' '}{u.context[l.data.type]}</span>
               <span class="name">{l.link ? <a href={localePath(locale, `/work/${l.link}/`)}>{name(l)}</a> : l.data.anchor ? <a href={`#${l.data.anchor}`}>{name(l)}</a> : name(l)}</span>
               <span class="period ff-ui">
-                {l.spans.length
-                  ? l.spans.map((s, k) => (
-                      <Fragment>
-                        {k > 0 && <span class="sep">{sep}</span>}
-                        <span class="span">{s.role && <span class="seg-role">{t(s.role, locale)}{' '}</span>}<span class="nb">{s.present ? `${month(s.start, locale)}–${u.experience.present}` : monthRange(s.start, s.end, locale)}</span>{!s.verified && !STRICT && u.unverified}</span>
-                      </Fragment>
-                    ))
-                  : u.experience.periodPending}
+                {l.spans.map((s, k) => (
+                  <Fragment>
+                    {k > 0 && <span class="sep">{sep}</span>}
+                    <span class="span">{pick(s.role, locale) && <span class="seg-role">{pick(s.role, locale)}{' '}</span>}<span class="nb">{s.present ? `${month(s.start, locale)}–${u.experience.present}` : monthRange(s.start, s.end, locale)}</span></span>
+                  </Fragment>
+                ))}
               </span>
               {/* 手機：迷你時間條，和桌面同一條軸；1px 的預設月份線（AD 90；不可操作） */}
               <svg class="mini" height="8" aria-hidden="true" focusable="false">
@@ -168,7 +165,7 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
             {strata.layers.map((l, row) =>
               l.spans.map((s) => {
                 const seg = segmentOf(win, s);
-                const label = s.role && seg && t(s.role, locale);
+                const label = seg && pick(s.role, locale);
                 return label && segLabelFits(seg.i1 - seg.i0 + 1, label) ? <text x={pct(seg.i0)} dx="5" y={top + row * ROW + 26.5}>{label}</text> : null;
               }),
             )}
@@ -213,7 +210,6 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
   .layers .period { text-align: end; }
   .layers .period .span { display: block; } /* 升遷分段：一段一行，「組員 2023.02–2023.09」「組長 2024.06–2025.06」（D-A55） */
   .layers .period .sep { display: none; }
-  .state { display: none; }
   .mini { grid-column: 1 / -1; width: 100%; margin-top: var(--gap-icon); overflow: visible; }
   .mini-base { stroke: var(--line); stroke-width: var(--rule); } /* 軸：純分隔 */
   .mini-seg { fill: var(--ink-2); } /* AD 5.6：4px 迷你時間條 */
@@ -234,7 +230,6 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
     .layers li { position: relative; display: flex; flex-direction: column; justify-content: center; height: var(--target); min-height: 0; }
     .layers .name { order: 1; font-size: var(--fs-ui); line-height: var(--lh-ui); white-space: nowrap; text-wrap: nowrap; }
     .layers .type { order: 2; line-height: var(--lh-label); white-space: nowrap; } /* Q-05：每層左端都寫類型字，不只靠紋路 */
-    .state { display: inline; margin-inline-start: var(--gap-text); }
     .layers .period { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 期間字只給報讀器：圖是 aria-hidden */
     .layers .period .span { display: inline; }
     .layers .period .sep { display: inline; } /* 報讀器：兩段之間有頓號 */

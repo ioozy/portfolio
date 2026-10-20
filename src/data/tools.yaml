@@ -1,5 +1,5 @@
 # 工具。沒有作品佐證的工具自動隱藏（spec 6.7）。名稱照章程寫，不寫 GIS 字樣（TS 2.3）。
-- { id: re-cleaning, group: re-analysis, kind: method, order: 1, name: { zh: 實價登錄資料清理 } }
-- { id: hedonic-regression, group: re-analysis, kind: method, order: 2, name: { zh: 特徵價格迴歸 } }
-- { id: geocoding, group: re-analysis, kind: method, order: 3, name: { zh: 地理編碼與距離計算 } }
+- { id: re-cleaning, group: re-analysis, kind: method, order: 1, name: { zh: 實價登錄資料清理, en: Data cleaning } } # 英文不放「實價登錄」：名稱上限 32 字元放不下 “Taiwan's actual-price registration (實價登錄) data cleaning”；術語在首頁主張句註記與大巨蛋圖 1 圖說首次出現時附中文（審查 IA#15）
+- { id: hedonic-regression, group: re-analysis, kind: method, order: 2, name: { zh: 特徵價格迴歸, en: Hedonic regression } }
+- { id: geocoding, group: re-analysis, kind: method, order: 3, name: { zh: 地理編碼與距離計算, en: Geocoding & distance } }
 - { id: excel, group: data, kind: software, order: 1, default: true, name: { zh: Excel, en: Excel } }

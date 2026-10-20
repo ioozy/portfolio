@@ -3,6 +3,10 @@
  * 輸入：dist/ 的 HTML。輸出：問題清單（錯誤代碼、檔案、說明）。
  * 失敗：
  *   always（任何模式）  E-INT-11 畫面文字出現「第一作者」類用語；E-INT-10 「+」湊整；
+ *                        E-INT-36 畫面上出現內部字樣（待補、未查證、委託人、spec、EN pending、TODO／TBD；審查 HR#3）：掃畫面文字、屬性、HTML 註解、meta、地層的 data-strata；dev 頁不掃；
+ *                        E-INT-37 英文頁第一次出現「actual-price registration」沒有寫成 “Taiwan's actual-price registration (實價登錄)”（審查 IA#15：術語統一，首次出現附中文）；
+ *                        E-FIG2-02 圖 2 畫了百分比刻度數字或格線（審查 HM#6：縱軸只留 0 基準線與「約一成」標籤，D-C11）；
+ *                        E-CASE-01 案例頁規格列有「同時進行／同時期／Concurrent」（D-C27：委託人決定案例頁不顯示同時進行的作品）；
  *                        E-INT-23 因果用語（A1）：大巨蛋案例頁（扣掉完整引用）、首頁 No.1 卡片、每一頁的 meta／og 文字；
  *                                 放行只有一種：和「完整引用裡的論文題名」（中文〈…〉、英文方括號譯名）完全相同的字串（D-C23：大標＝論文題名；題名不是她的文案），其餘照掃；
  *                        E-DEV-01 dist 裡有開發用頁面（/dev/…，照片版型展示頁）：正式版（STRICT）一律失敗；預覽版只有設了 SHOW_DEV_PAGES=1 才放行；
@@ -30,6 +34,7 @@ import { AUTHOR, CAUSAL, coefficientPattern, citationTitlesInText } from '../src
 import { imageProblems } from '../src/lib/images.ts';
 import { GEOMETRY, dotRadii } from '../src/lib/dome.ts';
 import { STRATA } from '../src/lib/sizes.ts';
+import { INTERNAL_WORDING } from '../src/lib/pending.ts';
 
 const SITE = 'https://ritachen.vercel.app'; // 與 astro.config.ts 的 site 相同（D-C14）
 const STRICT = process.env.VERCEL_ENV === 'production' || process.env.STRICT === '1';
@@ -199,6 +204,8 @@ for (const file of pages) {
   for (const fig of html.matchAll(/<figure class="effects"[\s\S]*?<\/figure>/g)) {
     for (const g of fig[0].matchAll(/<g class="segs"[^>]*>([\s\S]*?)<\/g>/g))
       for (const l of g[1].matchAll(/<line\b[^>]*>/g)) if (attr(l[0], 'y1') !== attr(l[0], 'y2')) add('E-FIG2-01', 'always', where, `圖 2 有垂直（非水平）的時期線段：${l[0]}`);
+    for (const t of fig[0].matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)) if (/%/.test(decode(t[1]))) add('E-FIG2-02', 'always', where, `圖 2 有百分比刻度數字「${decode(t[1])}」：縱軸只留 0 基準線與「約一成」標籤（審查 HM#6，D-C11）`);
+    if (/<g class="grid"/.test(fig[0])) add('E-FIG2-02', 'always', where, '圖 2 有格線：縱軸只留 0 基準線（審查 HM#6）');
     const hasSe = /\bse:\s*[\d.]/.test(readFileSync('src/data/dome/study.yaml', 'utf8'));
     if (!hasSe && /class="ci"/.test(fig[0])) add('E-FIG2-01', 'always', where, '沒有標準誤（study.yaml 沒有 se）卻畫了信賴區間');
   }
@@ -214,6 +221,24 @@ for (const file of pages) {
     const hit = withoutTitles(text).match(CAUSAL);
     if (hit) add('E-INT-23', 'always', where, `${name}出現因果用語「${hit[0]}」；只能寫相關，並寫出參照期（A1）`);
   }
+
+  // 內部字樣一律不出現在 HTML（任何模式；審查 HR#3）。掃整份 HTML：畫面文字、屬性值、註解、meta、data-strata；script／style 與 class／id／網址屬性不掃（class="spec" 之類是樣式名稱）
+  {
+    const raw = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/\s(?:class|id|href|src|srcset|d|points|for|name|type|rel|hreflang|data-astro-cid-[\w-]+)="[^"]*"/g, ' ');
+    const hit = raw.match(INTERNAL_WORDING);
+    if (hit) add('E-INT-36', 'always', where, `畫面上出現內部字樣「${hit[0]}」：…${decode(raw.slice(Math.max(0, hit.index! - 20), hit.index! + 30)).replace(/\s+/g, ' ')}…；待補欄位整行不輸出，內部用語不寫進模板或註解（審查 HR#3）`);
+  }
+
+  // 英文頁：實價登錄的英文統一為 “Taiwan's actual-price registration (實價登錄)”，第一次出現一定附中文（審查 IA#15）
+  if (lang === 'en') {
+    const body = decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));
+    const first = body.search(/actual-price registration/i);
+    const FULL = "Taiwan's actual-price registration (實價登錄)";
+    if (first >= 0 && body.slice(Math.max(0, first - "Taiwan's ".length), first - "Taiwan's ".length + FULL.length) !== FULL) add('E-INT-37', 'always', where, `第一次出現「actual-price registration」要寫成 ${FULL}：…${body.slice(Math.max(0, first - 20), first + 50).replace(/\s+/g, ' ')}…`);
+  }
+
+  // 案例頁規格列不放「同時進行」的作品（D-C27）
+  if (/(^|\/)work\//.test(where) && /<dt>\s*(?:同時進行|同時期|Concurrent)\s*<\/dt>/.test(html)) add('E-CASE-01', 'always', where, '案例頁規格列有「同時進行」：委託人決定案例頁不顯示同時進行的作品（D-C27，資訊太亂）');
 
   // 畫面上看得到的文字＋head 裡會被分享出去的文字（title、description、og、alt）
   const visible = decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));

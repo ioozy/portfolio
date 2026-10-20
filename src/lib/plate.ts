@@ -77,11 +77,11 @@ export interface CountRow {
   unverifiedMark: string;
 }
 
-export function countRows(list: CountInput[], x: { team: string; unverified: string; strict: boolean }): CountRow[] {
+export function countRows(list: CountInput[], x: { team: string; unverified: string; strict: boolean; locale?: 'zh' | 'en' }): CountRow[] {
   return list.map((s) => ({
     type: s.type,
     count: s.count,
-    scopeMark: s.scope === 'team' ? `（${x.team}）` : '',
+    scopeMark: s.scope === 'team' ? (x.locale === 'en' ? ` (${x.team.toLowerCase()})` : `（${x.team}）`) : '',
     unverifiedMark: !s.verified && !x.strict ? x.unverified : '',
   }));
 }

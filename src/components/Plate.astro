@@ -5,10 +5,10 @@
  */
 import DomePlate from './figures/DomePlate.astro';
 import type { Work } from '~/lib/graph';
-import { t, type Locale } from '~/i18n/locale';
+import type { Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { countRows, eventLabel, timelineGeom, PLATE_TYPES } from '~/lib/plate';
-import { STRICT } from '~/lib/env';
+import { pick } from '~/lib/pending';
 
 interface Props {
   work: Work;
@@ -24,28 +24,31 @@ const DOT = 6;
 const STEP = DOT + 1;
 // 招商的攤位與店家（D-A46）各一組，都用主視角色實色（AD 3.4 第 3 點、AD 6.1）；組員人數不進點陣
 const lens = d.lenses[0];
-const stake = (d.stakeholders ?? []).filter((x) => (PLATE_TYPES as readonly string[]).includes(x.type));
+const stake = (d.stakeholders ?? []).filter((x) => x.verified && (PLATE_TYPES as readonly string[]).includes(x.type)); // 未查證的計數不上畫面
 // 加拿大時間條（D-A29、D-A46）：橫軸 1 天＝圖寬 ÷ 77；整段 1.25px 墨線；展覽期間用 Story 實色 2px 線段並直接標註；月界畫刻度
 const tl = plate.type === 'timeline' ? timelineGeom(plate.start, plate.end, plate.events) : undefined;
 const T = { axis: 64, lab: [14, 34] as const, tick: 7, month: 87 }; // 時間條各列的 y（px）；標籤由上而下＝由晚到早，引線才不會穿過另一檔的標籤
 const tlPct = (x: number) => `${+(x * 100).toFixed(3)}%`;
-const tlEvents = tl && plate.type === 'timeline' ? tl.events.map((e, i) => ({ ...e, text: `${t(plate.events[i].label, locale)}　${u.timeline.range(+e.start.slice(5, 7), +e.start.slice(8), +e.end.slice(8))}`, scope: plate.events[i].scope })).sort((x, y) => x.start.localeCompare(y.start)) : [];
+const tlEvents = tl && plate.type === 'timeline' ? tl.events.map((e, i) => ({ ...e, text: `${pick(plate.events[i].label, locale)}　${u.timeline.range(+e.start.slice(5, 7), +e.start.slice(8), +e.end.slice(8))}`, scope: plate.events[i].scope })).sort((x, y) => x.start.localeCompare(y.start)) : [];
+// KPMG 三線表：這個語言還沒有的工作類型、資產類型不輸出
+const workTypes = d.kind === 'professional' ? d.workTypes.flatMap((w) => pick(w, locale) ?? []) : [];
+const assetTypes = d.kind === 'professional' ? (d.assetTypes ?? []).flatMap((a) => pick(a, locale) ?? []) : [];
 const tlAlt = tl && plate.type === 'timeline'
   ? u.timeline.alt(tl.days, u.timeline.day(+plate.start.slice(5, 7), +plate.start.slice(8)), u.timeline.day(+plate.end.slice(5, 7), +plate.end.slice(8)), tlEvents.map((e) => eventLabel(e.text, e.scope, u.soloCurated)).join(locale === 'zh' ? '、' : ', '))
   : '';
 ---
-{plate.type === 'dome-dots' && <DomePlate {locale} caption={plate.caption ? t(plate.caption, locale) : undefined} />}
-{plate.type === 'work-types' && d.kind === 'professional' && (
+{plate.type === 'dome-dots' && <DomePlate {locale} caption={pick(plate.caption, locale)} />}
+{plate.type === 'work-types' && d.kind === 'professional' && workTypes.length > 0 && (
   /* KPMG 的主圖是三線表（spec 8.4；AD 96）：表名是 <caption>，在表頂線上方，黑體 600、--fs-label、--ink-2、離線 0.25 行（R-05），不編號；卡片與案例頁共用。
      資產類型（委託人提供後才有，spec §17 #2）是另外一欄，不和工作類型逐列對應，所以合併成一格 */
   <table class="work-types ff-ui">
     <caption>{u.plate.workTypes}</caption>
-    {d.assetTypes && <thead><tr><th scope="col">{u.plate.workTypes}</th><th scope="col">{u.plate.assetTypes}</th></tr></thead>}
+    {assetTypes.length > 0 && <thead><tr><th scope="col">{u.plate.workTypes}</th><th scope="col">{u.plate.assetTypes}</th></tr></thead>}
     <tbody>
-      {d.workTypes.map((w, i) => (
+      {workTypes.map((w, i) => (
         <tr>
-          <td>{t(w, locale)}</td>
-          {d.assetTypes && i === 0 && <td rowspan={d.workTypes.length}>{d.assetTypes.map((a) => t(a, locale)).join(locale === 'zh' ? '、' : ', ')}</td>}
+          <td>{w}</td>
+          {assetTypes.length > 0 && i === 0 && <td rowspan={workTypes.length}>{assetTypes.join(locale === 'zh' ? '、' : ', ')}</td>}
         </tr>
       ))}
     </tbody>
@@ -53,12 +56,12 @@ const tlAlt = tl && plate.type === 'timeline'
 )}
 {plate.type === 'stakeholder-dots' && (
   <div class="counts ff-ui">
-    {countRows(stake, { team: u.meta.team, unverified: u.unverified, strict: STRICT }).map((s) => {
+    {countRows(stake, { team: u.meta.team, unverified: u.unverified, strict: true, locale }).map((s) => {
       const rows = Math.ceil(s.count / PER_ROW);
       return (
         <div class="band">
           {/* 一類一組，各自標單位與件數，不加總；團隊的數字後面緊貼「（團隊）」（D-T16、D-C05） */}
-          <span class="count-label">{u.stakeholder[s.type as keyof typeof u.stakeholder]}{' '}<span class="nb">{s.count}{s.scopeMark}</span>{s.unverifiedMark}</span>
+          <span class="count-label">{u.stakeholder[s.type as keyof typeof u.stakeholder]}{' '}<span class="nb">{s.count}{s.scopeMark}</span></span>
           <svg width={PER_ROW * STEP} height={rows * STEP} aria-hidden="true">
             {Array.from({ length: s.count }, (_, i) => (
               <circle class:list={['dot', 'led', lens]} cx={(i % PER_ROW) * STEP + STEP / 2} cy={Math.floor(i / PER_ROW) * STEP + STEP / 2} r={DOT / 2} />

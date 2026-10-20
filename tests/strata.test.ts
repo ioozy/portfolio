@@ -202,7 +202,7 @@ test('元件：段首角色畫在色帶內（和區塊底色 --ui-tint 同色描
   assert.match(comp, /<g class="seg-labels">/);
   assert.match(comp, /segLabelFits\(seg\.i1 - seg\.i0 \+ 1, label\)/);
   assert.match(comp, /data-segments=\{l\.spans\.length > 1 \? l\.spans\.length : undefined\}/);
-  assert.match(comp, /<span class="seg-role">\{t\(s\.role, locale\)\}/);
+  assert.match(comp, /<span class="seg-role">\{pick\(s\.role, locale\)\}/);
   assert.match(style, /\.seg-labels text \{[^}]*stroke:\s*var\(--ui-tint\)/);
   assert.match(style, /\.layers \.period \.span \{ display: block; \}/, '手機：一段一行');
   assert.match(style, /@media \(min-width: 768px\)[\s\S]*?\.layers \.period \.sep \{ display: inline; \}/, '桌面（只給報讀器）：兩段之間有頓號');

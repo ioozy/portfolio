@@ -5,15 +5,15 @@
 #   她不確定是哪一個城市的展，所以不指定城市：圖上兩檔都不標歸屬（events 不寫 scope），文字只寫「兩檔中有一檔」。
 #   素材：10 面雙語展板、12 欄雙語小冊、Pancouver 刊登英文專訪。團隊：青年百億同梯 5 人（兩梯次，她那梯 3 人）。職稱維持「臺灣節策展見習」。
 kind: project
-short: { zh: 加拿大臺灣節 } # 首頁作品區資料夾下的短名（ab2）
-title: { zh: 待補：作品標題 }
+short: { zh: 加拿大臺灣節, en: Canada TAIWANfest } # 首頁作品區資料夾下的短名（ab2）。title 補好之後，短名要是 title 的截短（審查 IA#4；tests/names.test.ts）
+title: { zh: 待補：作品標題 } # 名稱由委託人確認（審查 IA#4）。還沒補時，卡片、選單、同時進行、下一件用角色當標題（src/lib/pending.ts 的 displayTitle）
 headline: { zh: 待補：發現句 }
 dek: { zh: 待補：導言 }
 period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07.01–2026.09.15，共 77 天（時間條 plate 用完整日期）
 context: internship # D-C07
 lenses: [story, people] # TS 10.2：先用 v1 的指派
 role: { zh: 策展見習：獨立策展兩檔中的一檔, en: "Curatorial intern: sole curator of one of two exhibitions" } # 英文暫用，待委託人確認（c-11）
-team: { size: 5, note: { zh: 青年百億同梯 5 人（兩梯次）, en: 5 Youth Billion peers (two cohorts) } } # 委託人 2026-10-19：同梯錄取的青年百億共 5 人，兩梯次，她那梯 3 人；團隊欄照她給的字
+team: { size: 5, note: { zh: 青年百億同梯 5 人（兩梯次） } } # 委託人 2026-10-19：同梯錄取的青年百億共 5 人，兩梯次，她那梯 3 人；團隊欄照她給的字。「青年百億」的官方英文寫法委託人還沒給，不自己翻（審查修正 2026-10-20，PM 決定）：英文頁不輸出這一列，/dev/pending 列出
 belongsTo: acsea
 featured: 5
 page: true
@@ -41,6 +41,6 @@ case:
   # 成果（委託人 2026-10-19）：10 面雙語展板、12 欄雙語小冊、Pancouver 刊登英文專訪。這批素材是哪一檔、誰做的，委託人沒有說，所以標團隊；專訪沒有網址，先寫在成果，不放證據連結
   outcomes:
     - { text: { zh: 10 面雙語展板、12 欄雙語小冊, en: 10 bilingual panels and a 12-column bilingual booklet }, basis: { zh: 展覽素材, en: Exhibition materials }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（個人紀錄） }
-    - { text: { zh: Pancouver 刊登英文專訪, en: Pancouver published an English interview }, basis: { zh: 網址待補, en: Link to come }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（網址待補） }
+    - { text: { zh: Pancouver 刊登英文專訪, en: Pancouver published an English interview }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（專訪網址待補，補上後可加進 evidence） }
   situation: { zh: 臺灣節的兩檔展覽，寫給誰看？兩檔中有一檔，《北台灣的紅磚年代展》由我獨立策展，與李乾朗教授合作；另一檔為團隊作品。, en: "Who were the two TAIWANfest exhibitions written for? I was the sole curator of one of the two; the other was a team effort." }
 ---

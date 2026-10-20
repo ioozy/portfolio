@@ -143,7 +143,7 @@ test('所有照片（plate 以外）一律藍色雙色調（D-C24）：duotone �
 test('開發用展示頁：只在 dev 輸出（getStaticPaths 在 production 回傳空陣列）、noindex、用假資料；SHOW_DEV_PAGES 是唯一的開關', () => {
   const page = read('src/pages/dev/[page].astro');
   assert.match(page, /const show = import\.meta\.env\.DEV \|\| process\.env\.SHOW_DEV_PAGES === '1';/);
-  assert.match(page, /return show \? \[\{ params: \{ page: 'photo-layouts' \} \}\] : \[\];/);
+  assert.match(page, /return show \? \[\{ params: \{ page: 'photo-layouts' \} \}, \{ params: \{ page: 'pending' \} \}\] : \[\];/);
   assert.match(page, /<Base [^>]*\bnoindex\b/);
   assert.match(page, /import \{ DEMO, SPEC \} from '~\/lib\/photos-demo'/);
   // 沒有任何頁面連到 /dev/，sitemap、導覽、首頁都沒有它

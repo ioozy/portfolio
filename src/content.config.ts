@@ -80,6 +80,7 @@ const workFields = (image: () => z.ZodType) => ({
   team: z.object({
     size: z.union([z.number().int().positive(), z.literal('withheld')]).optional(), // M2 必填，正式版缺值由 integrity 擋下；'withheld' 只給 professional（S5，T-17）
     note: bi(L.team),
+    detail: bi(L.specValue).optional(), //            案例頁團隊列在 note 後面補的一句（例：雨山祭「組員 9 人，與另一位活動組長共同帶領」，審查 IA#8）；卡片的團隊列只寫 note
   }),
   belongsTo: reference('roles').optional(),
   tools: z.array(reference('tools')).default([]),
@@ -142,7 +143,8 @@ const strata = defineCollection({
   loader: file('./src/data/strata.yaml'),
   schema: z.object({
     order: z.number().int().positive(), //     由新到舊（spec 6.5）；file() 載入不保證 YAML 的順序
-    label: bi(L.stratum),
+    label: bi(L.stratum), //                  層名；nameFrom: title 的層優先用作品的 title（label 是 title 還沒定、或放不進上限時的備用，src/lib/strata.ts 的 layerName）
+    nameFrom: z.literal('title').optional(),
     type: Context, //                          類型圖樣（spec 6.5：4 種，對應 4 個類型）
     highlight: z.boolean().default(false), //  只有 kpmg、dome（spec 9.2）
     link: reference('work').optional(),
@@ -180,7 +182,7 @@ const tools = defineCollection({
 
 /* ───────── profile ───────── */
 const Status = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('seeking'), availableFrom: Month, seeking: bi(L.specValue) }),
+  z.object({ kind: z.literal('seeking'), availableFrom: Month, seeking: bi(L.seeking) }),
   z.object({ kind: z.literal('employed'), title: bi(L.specValue), org: bi(L.specValue), since: Month }),
   z.object({ kind: z.literal('custom'), text: bi({ zh: 60, en: 140 }) }),
 ]); // 身分改變時只改資料，不改版型（M4）
@@ -243,7 +245,7 @@ const domeStudy = defineCollection({
         period: z.enum(PERIODS),
         reported: z.number(), //                 論文報告值
         sig: z.enum(['***', '**', '*', 'ns', 'ref', 'tbc', 'none']), // 正式版出現 tbc 就 build 失敗（spec 9.2）。none＝網站不放顯著性（D-C11，委託人 2026-10-19）
-        approx: bi({ zh: 8, en: 16 }).optional(), // 圖上標在線段旁的文字（只寫「約一成」，D-C11）；參照期不寫
+        approx: bi({ zh: 8, en: 20 }).optional(), // 圖上標在線段旁的文字（只寫「約一成」，D-C11）；參照期不寫
         se: z.number().positive().optional(), //  標準誤；沒有就不畫信賴區間（研究方法審查，spec 8.3）
       }),
     ),

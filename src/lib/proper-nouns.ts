@@ -7,7 +7,7 @@ export const PROPER_NOUNS = new Set([
   'Taipei', 'Dome', 'KPMG', 'TAIWANfest', 'Google', 'Maps', 'Excel', 'Utrecht', 'University', 'ACSEA',
   'Vancouver', 'Toronto', 'Canada', 'Taiwan', 'Chiayi', 'Puzi', 'Minxiong', 'Yushan', 'Wenshan', 'Xinyi',
   'Chu-Yun', 'Chen', 'Rita', 'LinkedIn', 'Source', 'Python', 'QGIS', 'GDSC', 'AIESEC',
-  'Instagram', 'Ichiban', 'Kuji', 'Job', 'Bank', 'Pancouver', 'Harbourfront', 'Centre',
+  'Instagram', 'Ichiban', 'Kuji', 'Job', 'Bank', 'Pancouver', 'Harbourfront', 'Centre', 'Fest',
 ]);
 
 /** 中段大寫、又不在 PROPER_NOUNS 的詞（疑似 Title Case）。句首（含冒號、句號之後）和全大寫縮寫不算 */

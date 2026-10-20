@@ -4,37 +4,37 @@
 # 職缺說明的工作內容：協助不動產估價報告複核作業的資料整理與分析；協助不動產市場趨勢研究與分析的資料蒐集；主管交辦的不動產議題分析簡報與書面。
 kind: professional
 org: { zh: KPMG, en: KPMG }
-workTypes: # spec §1、8.4
-  - { zh: 估價報告書複核 }
-  - { zh: 重大交易資料彙整 }
-  - { zh: 顧問案資料整理與簡報 } # 委託人 2026-10-15 刪掉「的」（D-C03）
-  - { zh: 市場趨勢研究資料蒐集 } # 依職缺說明併入（委託人 2026-10-19：字數允許就併入）；10 字，剛好是 workType 的上限
+workTypes: # spec §1、8.4。英文是團隊忠實翻譯（D-C09，上線前簽核），受 workType 英文上限 30 字元限制
+  - { zh: 估價報告書複核, en: Valuation report review }
+  - { zh: 重大交易資料彙整, en: Compiling major transactions }
+  - { zh: 顧問案資料整理與簡報, en: Advisory data prep and slides } # 委託人 2026-10-15 刪掉「的」（D-C03）
+  - { zh: 市場趨勢研究資料蒐集, en: Market trend data collection } # 依職缺說明併入（委託人 2026-10-19：字數允許就併入）；10 字，剛好是 workType 的上限
 assetTypes: # 委託人 2026-10-19（spec §17 #2）
   - { zh: 商辦, en: Offices }
   - { zh: 廠房, en: Factories }
   - { zh: 住宅, en: Residential }
   - { zh: 土地, en: Land }
-short: { zh: KPMG 兼職實習 } # 首頁作品區資料夾下的短名（ab2）
-title: { zh: KPMG 不動產顧問兼職實習 } # 暫用 spec 6.5 的地層名稱，待確認
-headline: { zh: 協助估價報告書複核｜彙整重大交易 } # 「協助」已確認（委託人 2026-10-16：她是協助的實習生，跟正職同事學習），拿掉〔未查證〕；動詞取自 spec §1 的工作類型
+short: { zh: KPMG 兼職實習, en: KPMG part-time intern } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4；tests/names.test.ts）
+title: { zh: KPMG 不動產顧問兼職實習, en: KPMG real estate advisory part-time internship } # 暫用 spec 6.5 的地層名稱，待確認。一件作品一個名字：選單、同時進行、下一件、工具反查、地層層名都用它
+headline: { zh: 協助估價報告書複核｜彙整重大交易, en: Assisting valuation report review｜compiling major transactions } # 「協助」已確認（委託人 2026-10-16：她是協助的實習生，跟正職同事學習），拿掉〔未查證〕；動詞取自 spec §1 的工作類型
 dek: { zh: 待補：導言 }
 period: { start: 2025-07, end: 2026-06, verified: true }
 context: internship
 lenses: [place] # TS 10.2：先用 v1 的指派
-role: { zh: 協助複核與資料整理 } # 同上（「協助」已確認；N-8）
+role: { zh: 協助複核與資料整理, en: Assisting with review and data organization } # 同上（「協助」已確認；N-8）
 team:
   size: withheld # 人數不公開（D-T17）。委託人 2026-10-19 確認：維持不公開；畫面顯示「人數不公開」，團隊列仍寫她在團隊裡的身分
-  note: { zh: 待補：團隊 }
+  note: { zh: 協助正職同事, en: Assisting full-time colleagues } # 審查 IA#8（PM 決定）：不加團隊作品印章（KPMG 是專業工作，她是協助的實習生）；畫面「協助正職同事（人數不公開）」
 belongsTo: kpmg
 featured: 2
 page: true
 plate:
   type: work-types
-  caption: { zh: 依保密原則不揭露客戶與案名 } # spec 8.4
+  caption: { zh: 依保密原則不揭露客戶與案名, en: Client and project names are withheld for confidentiality } # spec 8.4
 cover:
   figure: { zh: 2025.07–2026.06, en: Jul 2025–Jun 2026 } # spec 6.2；英文期間一律「Jul 2025–Jun 2026」（R-07）
-  role: { zh: KPMG 不動產顧問兼職實習 }
-  note: { zh: 待補：說明 }
+  role: { zh: KPMG 不動產顧問兼職實習, en: KPMG part-time real estate intern }
+  note: { zh: 待補：說明 } # 沒有事實依據前不寫；導讀列不輸出這一行
 locations:
   - { name: { zh: 待補：城市 }, city: Taipei, country: TW, precision: city } # 待確認
 case:

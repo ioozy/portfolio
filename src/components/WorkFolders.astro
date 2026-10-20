@@ -4,14 +4,15 @@
  * 區塊大標（設計層）：Chiron 900 的「作品」疊在視窗標題列上，旁邊草寫 Work（Ballet）、像素星、技術註記；
  * 視窗：標題列（C:\作品　5 個資料夾）＋ 5 個資料夾（FolderIcon lg，露出裡面的東西：大巨蛋是真的點圖、KPMG 是文件、其餘是藍色雙色調照片位）＋ 狀態列。
  * 每個資料夾是一個連結，開啟該作品的案例頁（案例頁是「案例視窗」，跨頁轉場從資料夾的位置放大，Head.astro；D-C26）。
- * 資料夾下的短名取自作品檔的 short（沒有就用 title），No. 是技術註記。整區的 <h2> 是「作品」；視窗有 aria-labelledby 指向它。
+ * 資料夾下的短名取自作品檔的 short（沒有就用 title、再沒有用角色或類型；短名只能是 title 的截短，審查 IA#4），No. 是技術註記。整區的 <h2> 是「作品」；視窗有 aria-labelledby 指向它。
  */
 import Display from './Display.astro';
 import FolderIcon from './FolderIcon.astro';
 import Pixel from './Pixel.astro';
 import { graph, type Work } from '~/lib/graph';
-import { localePath, t, type Locale } from '~/i18n/locale';
+import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
+import { folderName } from '~/lib/pending';
 
 interface Props {
   locale: Locale;
@@ -22,7 +23,7 @@ const u = ui[locale];
 const { dome } = await graph();
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const peekOf = (w: Work) => (w.data.plate.type === 'dome-dots' ? 'dots' : w.data.plate.type === 'work-types' ? 'sheet' : 'duo');
-const label = (w: Work) => t(w.data.short ?? w.data.title, locale);
+const label = (w: Work) => folderName(w.data, locale, u.context)!;
 const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : `#w-${w.id}`);
 ---
 <h2 class="sec-h" id="work-h">

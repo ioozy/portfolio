@@ -1,9 +1,7 @@
 ---
-/** 期間；預覽版在未查證的期間後面標〔未查證〕（正式版遇到 verified: false 會直接 build 失敗） */
+/** 期間。未查證的期間不上畫面（不印期間，也不印〔未查證〕；審查 HR#3）：呼叫端用 period.verified 決定整行要不要輸出，這裡再擋一次。正式版遇到 verified: false 會直接 build 失敗（E-INT-03） */
 import { month, monthRange } from '~/i18n/format';
-import { ui } from '~/i18n/ui';
 import type { Locale } from '~/i18n/locale';
-import { STRICT } from '~/lib/env';
 
 interface Props {
   period: { start: string; end: string; verified: boolean };
@@ -12,4 +10,4 @@ interface Props {
 const { period: p, locale } = Astro.props;
 const text = p.end === 'present' ? `${month(p.start, locale)}–` : monthRange(p.start, p.end, locale);
 ---
-<span class="nb">{text}</span>{!p.verified && !STRICT && <span class="unverified">{ui[locale].unverified}</span>}
+{p.verified && <span class="nb">{text}</span>}

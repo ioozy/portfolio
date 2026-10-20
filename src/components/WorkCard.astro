@@ -4,8 +4,9 @@
  * （D-C21：有變化的設計集中在展示區＝資料夾區與照片，資訊區平整；舊的五張卡各自錯落的版面作廢）。
  * 卡片不再是整張一個 <a>：大巨蛋的圖是互動的（距離環按鈕），按鈕不能放在連結裡；連結是發現大標（hover 加 2px 底線）與「閱讀案例」。
  * 閱讀順序（AD 90）：發現句 → 資料圖 → 角色。DOM：頭 → 圖與圖說 → 資料列（角色、團隊、期間 類型 視角）→ 數據 → 閱讀案例。
- * 卡頭：No. 01 / 05（技術註記）＋「團隊作品＋我的角色」標籤（團隊作品一律標，CLAUDE.md）→ 英文作品名（中文頁，Instrument Sans 窄體）
- *   → 發現大標（Chiron 900；重點詞螢光筆）→ 作品標題。類型只寫在資料列，不在標題旁重複（P-08、P-05；D-A26）。
+ * 卡頭：No. 01 / 05（技術註記）＋「團隊作品＋我的角色」標籤（團隊作品一律標，CLAUDE.md）→ 發現大標（Chiron 900；重點詞螢光筆）→ 作品標題。
+ *   類型只寫在資料列，不在標題旁重複（P-08、P-05；D-A26）。大標上方不再有英文作品名（審查 IA#9：英文題名只留論文譯名一個）。
+ * 待補的欄位整行不輸出（審查 HR#3，src/lib/pending.ts）：發現大標待補時，作品標題當大標；整件作品的標題都待補（例：No. 5）時，用角色（再沒有就用類型）當標題。
  * 資料列 3 行（N-3，AD 96）：
  *   行 1 角色、行 2 團隊：欄名 --fs-label --ink-2、值 --fs-ui --ink，常駐（J9）；
  *   行 3「期間　類型　視角」：欄名只給報讀器（.vh），值 --fs-ui --ink-2，放在第 2 欄，項目間空 1 字、各項不折行；類型寫字（u.context），視角＝色點加視角名。
@@ -19,11 +20,11 @@ import Pixel from './Pixel.astro';
 import Plate from './Plate.astro';
 import LensMark from './LensMark.astro';
 import Period from './Period.astro';
-import { localePath, t, type Locale } from '~/i18n/locale';
+import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import type { Work } from '~/lib/graph';
-import { teamText, isTeamWork } from '~/lib/team';
-import { STRICT } from '~/lib/env';
+import { teamText, isTeamWork, teamMark } from '~/lib/team';
+import { pick, displayTitle } from '~/lib/pending';
 
 interface Props {
   work: Work;
@@ -40,48 +41,55 @@ const pad2 = (x: number) => String(x).padStart(2, '0');
 // 團隊作品一律標「團隊作品＋我的角色」（CLAUDE.md）：專案作品且團隊不只她一人。專業工作（KPMG）不標
 const isTeam = isTeamWork(d);
 const mark = d.headlineMark ? (locale === 'zh' ? d.headlineMark.zh : d.headlineMark.en) : undefined;
-// 英文作品名只在中文頁當副標（ab2 的 .kicker）；英文頁的標題本身就是英文
-const kicker = locale === 'zh' ? d.title.en : undefined;
-const hasFigure = d.plate.type !== 'type-only' || Boolean(d.plate.caption);
+const headline = pick(d.headline, locale);
+const title = pick(d.title, locale);
+// 卡片大標：有發現大標就用它（下面接作品標題）；沒有就用作品標題（再沒有就用角色或類型），不另外印標題
+const heading = headline ?? displayTitle(d, locale, u.context)!;
+const role = pick(d.role, locale);
+const team = teamText(d.team, locale, u.meta.teamWithheld);
+const caption = pick(d.plate.caption, locale);
+const hasFigure = d.plate.type !== 'type-only' || Boolean(caption);
+const metrics = d.metrics.filter((m) => m.verified && pick(m.label, locale)); // 未查證的數字不上畫面；英文頁沒有說明的不輸出
 ---
 <article class:list={['card', `card-${n}`]} id={`w-${work.id}`} data-work-card data-lenses={d.lenses.join(' ')}>
   <div class="card-head">
     <div class="card-top"><span class="tnote">No. <b>{pad2(n)}</b> / {pad2(total)}</span>{isTeam && <span class="tag">{u.work.teamTag}</span>}</div>
-    {kicker && <p class="kicker" lang="en">{kicker}</p>}
-    <Display as="h3" class="headline finding"><a class="headline-link" href={localePath(locale, `/work/${work.id}/`)}><Lines text={t(d.headline, locale)} {locale} {mark} /></a></Display>
-    <p class="title">{t(d.title, locale)}</p>
+    <Display as="h3" class="headline finding"><a class="headline-link" href={localePath(locale, `/work/${work.id}/`)}><Lines text={heading} {locale} mark={headline ? mark : undefined} /></a></Display>
+    {headline && title && <p class="title">{title}</p>}
   </div>
   {hasFigure && (
     <div class="card-figure">
       <div class="plate" data-plate={work.id}><Plate {work} {locale} /></div>
-      {d.plate.caption && d.plate.type !== 'dome-dots' && <p class="card-caption">{t(d.plate.caption, locale)}</p>}
+      {caption && d.plate.type !== 'dome-dots' && <p class="card-caption">{caption}</p>}
     </div>
   )}
   <div class="card-data">
     <dl class="meta ff-ui">
-      <div><dt>{u.meta.role}</dt><dd class="role">{t(d.role, locale)}</dd></div>
-      <div><dt>{u.meta.team}</dt><dd>{teamText(d.team, locale, u.meta.teamWithheld)}</dd></div>
+      {role && <div><dt>{u.meta.role}</dt><dd class="role">{role}</dd></div>}
+      {team && <div><dt>{u.meta.team}</dt><dd>{team}</dd></div>}
       <div class="facts">
         <dt class="vh">{factsLabel}</dt>
         <dd>
-          <span class="nb"><Period period={d.period} {locale} /></span>
+          {d.period.verified && <span class="nb"><Period period={d.period} {locale} /></span>}
           <span class="nb">{u.context[d.context]}</span>
           <span class="nb"><LensMark lenses={d.lenses} {locale} /></span>
           <span class="dim-short" aria-hidden="true">{u.work.notInLensShort}</span>
         </dd>
       </div>
     </dl>
-    {d.metrics.length > 0 && (
+    {metrics.length > 0 && (
       <ul class="metrics">
-        {d.metrics.map((m) => {
+        {metrics.map((m) => {
           const value = locale === 'en' && m.valueEn ? m.valueEn : m.value; // 數字帶中文字時英文頁用 valueEn
-          const flag = !m.verified && !STRICT && <span class="unverified">{u.unverified}</span>;
+          const label = pick(m.label, locale)!;
+          const unit = pick(m.unit, locale);
+          const team = m.scope === 'team' && teamMark(locale, u.meta.team);
           // scope: data＝樣本說明（D-C11）：說明在前、數字在後，不標「（團隊）」；其餘：數字、單位在前，說明在後，團隊成果緊貼「（團隊）」（D-C05）
           return m.scope === 'data' ? (
-            <li><span class="label ff-ui">{t(m.label, locale)}</span>{'　'}<span class="num">{value}</span>{m.unit && <span class="unit">{t(m.unit, locale)}</span>}{flag}</li>
+            <li><span class="label ff-ui">{label}</span>{'　'}<span class="num">{value}</span>{unit && <Fragment>{locale === 'en' && ' '}<span class="unit">{unit}</span></Fragment>}</li>
           ) : (
             <li>
-              <span class="num">{value}</span>{m.unit && <span class="unit">{t(m.unit, locale)}</span>}{'　'}<span class="label ff-ui">{t(m.label, locale)}{m.scope === 'team' && <Fragment>（{u.meta.team}）</Fragment>}{flag}</span>
+              <span class="num">{value}</span>{unit && <Fragment>{locale === 'en' && ' '}<span class="unit">{unit}</span></Fragment>}{'　'}<span class="label ff-ui">{label}{team}</span>
             </li>
           );
         })}
@@ -106,7 +114,6 @@ const hasFigure = d.plate.type !== 'type-only' || Boolean(d.plate.caption);
   .card-data > .meta { width: 100%; }
   .card-top { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
   .tag { display: inline-block; font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); border: var(--rule) solid var(--ui); border-radius: var(--radius-s); padding: 1px 8px; }
-  .kicker { margin: 0; font-family: var(--font-en-display); font-weight: 700; font-stretch: 75%; font-size: var(--fs-kicker); line-height: 1.3; color: var(--ink-2); }
   .headline { margin: 0; font-size: var(--fs-finding); line-height: var(--lh-finding); letter-spacing: var(--ls-finding); color: var(--ink); }
   .headline-link { text-decoration: none; }
   .headline-link:hover, .headline-link:focus-visible { text-decoration: underline var(--underline-hover); } /* AD 5.4：只有發現句加 2px 底線 */

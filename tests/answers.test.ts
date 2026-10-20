@@ -77,7 +77,9 @@ test('大巨蛋：180 筆是樣本說明（scope: data，不標「（團隊）�
   assert.deepEqual(codes(run([base({ metrics: [{ value: '180', label: bi('樣本：實價登錄'), scope: 'data', verified: true, source: 's' }] })]), 'E-INT-21'), []);
   const card = read('src/components/WorkCard.astro');
   assert.match(card, /m\.scope === 'data' \?/);
-  assert.match(card, /scope === 'team' && <Fragment>（\{u\.meta\.team\}）<\/Fragment>/, '團隊成果仍緊貼「（團隊）」');
+  assert.match(card, /m\.scope === 'team' && teamMark\(locale, u\.meta\.team\)/, '團隊成果仍緊貼「（團隊）」（英文頁寫 (team)；src/lib/team.ts 的 teamMark）');
+  // 英文頁的說明用統一的術語 actual-price registration（審查 IA#15）；不用 price registry
+  assert.match(m, /en: "Sample: actual-price registration"/);
 });
 
 test('D-C11：study.yaml 沒有標準誤、沒有顯著記號；效果值只留給繪圖（位置），圖上與文字只寫「約一成」', () => {
@@ -86,7 +88,7 @@ test('D-C11：study.yaml 沒有標準誤、沒有顯著記號；效果值只留�
   assert.doesNotMatch(y, /sigNote/);
   assert.equal([...y.matchAll(/sig: (\w+)[ ,}]/g)].map((m) => m[1]).join(), 'none,none,ref');
   assert.match(y, /reportedAs: hidden/);
-  assert.equal([...y.matchAll(/approx: \{ zh: (\S+), en: (about 10% lower) \}/g)].length, 2);
+  assert.equal([...y.matchAll(/approx: \{ zh: (\S+), en: (about a tenth lower) \}/g)].length, 2, '英文也只寫「約一成」，不寫成 10%（審查 IA#15）');
   // 圖 2 的版面：兩個有效果的時期帶 approx 文字，沒有信賴區間；位置還是照資料（−10.23、−11.43 → 零線下方）
   const f = fig2Layout({
     periods: [
@@ -129,11 +131,11 @@ test('KPMG：資產類型 商辦、廠房、住宅、土地；工作類型併入
   const k = frontmatter('kpmg-advisory');
   assert.deepEqual([...k.matchAll(/^  - \{ zh: (商辦|廠房|住宅|土地), en: (\w+) \}/gm)].map((m) => m[1]), ['商辦', '廠房', '住宅', '土地']);
   const work = k.match(/^workTypes:[\s\S]*?^assetTypes:/m)![0];
-  const types = [...work.matchAll(/^  - \{ zh: (.*?) \}/gm)].map((m) => m[1]);
+  const types = [...work.matchAll(/^  - \{ zh: ([^,}]*)(?:, en: [^}]*)? \}/gm)].map((m) => m[1]);
   assert.deepEqual(types, ['估價報告書複核', '重大交易資料彙整', '顧問案資料整理與簡報', '市場趨勢研究資料蒐集']);
   for (const t of types) assert.ok(displayWidth(t) <= L.workType.zh, t);
   assert.match(k, /^  size: withheld/m);
-  assert.match(k, /^role: \{ zh: 協助複核與資料整理 \}/m);
+  assert.match(k, /^role: \{ zh: 協助複核與資料整理(?:, en: [^}]*)? \}/m);
   assert.match(k, /職缺原名「KPMG 不動產顧問-實習生」/);
   assert.doesNotMatch(k, /^client:|^caseName:/m);
 });
@@ -146,7 +148,7 @@ test('104：校園大使 2023.01–2024.01、大使領頭羊 2024.01–2026.07�
   for (const id of ['job104-ambassador', 'job104-lead', 'job104-partner']) {
     assert.equal(stratumOf(id), 'job104');
     assert.match(roleBlock(id), /org: \{ zh: "104", en: 104 Job Bank \}/);
-    assert.match(roleBlock(id), /segment: \{ zh: \S+, en: \S+ \}/);
+    assert.match(roleBlock(id), /segment: \{ zh: \S+, en: [^}]+ \}/);
   }
   assert.match(roleBlock('job104-partner'), /title: \{ zh: 社群合作夥伴 \}/);
   const strata = read('src/data/strata.yaml');
@@ -185,7 +187,7 @@ test('104：作品檔的數字是總量數字（粉絲約 2 萬 → 3.2 萬、�
   assert.deepEqual(rows.map((r) => `${r[1]}${r[3]}`), ['約 2 → 3.2萬', '349.5萬', '15.7% 平均']);
   assert.deepEqual(rows.map((r) => [r[7], r[8]]), [['team', 'true'], ['team', 'true'], ['team', 'true']]);
   assert.equal(rows[0][2], 'about 20K → 32K');
-  assert.equal(rows[1][2], '3.5M');
+  assert.equal(rows[1][2], '3.495M', '英文與中文同一個精度（349.5 萬＝3.495M，審查 IA#15）');
   for (const r of rows) assert.ok(displayWidth(r[5]) + 4 <= L.metricLabel.zh, `${r[5]} 加上（團隊）放得進 ${L.metricLabel.zh}`);
   assert.match(f, /^period: \{ start: 2023-01, end: 2026-07, verified: true \}/m);
   assert.doesNotMatch(noComments(f), /月度|每月|monthly|0\.8 萬|11\.2 萬/, '月度數據與觸及拆分不放');
@@ -232,7 +234,7 @@ test('加拿大作品檔：時間條 plate（完整日期）、兩檔展覽日�
   assert.match(f, /^team: \{ size: 5, note: \{ zh: 青年百億同梯 5 人（兩梯次）/m);
   assert.match(f, /10 面雙語展板、12 欄雙語小冊/);
   assert.match(f, /Pancouver 刊登英文專訪/);
-  assert.equal(read('src/data/roles.yaml').match(/id: acsea\n[\s\S]*?title: \{ zh: (.*?) \}/)![1], '臺灣節策展見習');
+  assert.equal(read('src/data/roles.yaml').match(/id: acsea\n[\s\S]*?title: \{ zh: ([^,}]*)/)![1], '臺灣節策展見習');
   assert.ok(displayWidth('青年百億同梯 5 人（兩梯次）') <= L.team.zh);
   assert.equal(eventLabel('多倫多展覽', undefined, '（獨立策展）'), '多倫多展覽', '沒有 scope 的事件不加任何標記');
   // 事件的 scope 是選填（schema）
@@ -242,8 +244,8 @@ test('加拿大作品檔：時間條 plate（完整日期）、兩檔展覽日�
 /* ───────── 6、7：嘉義土管、交換 ───────── */
 test('嘉義土管：團隊作品（團隊欄寫與組員一起完成，角色寫她的部分）；成果欄不寫價差數字', () => {
   const f = frontmatter('chiayi-land-use');
-  assert.match(f, /^team: \{ note: \{ zh: 課程小組，與組員一起完成 \} \}/m);
-  assert.match(f, /^role: \{ zh: 主責實價登錄章節 \}/m);
+  assert.match(f, /^team: \{ note: \{ zh: 課程小組，與組員一起完成(?:, en: [^}]*)? \} \}/m);
+  assert.match(f, /^role: \{ zh: 主責實價登錄章節(?:, en: [^}]*)? \}/m);
   assert.doesNotMatch(noComments(f), /^outcome:/m, '成果欄留空');
   assert.doesNotMatch(f, /萬元|\/坪|2 萬/, '價差數字不放');
 });
@@ -259,7 +261,7 @@ test('校內社團與活動：GDSC 2023.09–2024.06、AIESEC 2022.09–2023.01�
   assert.equal(stratumOf('campus-gdsc'), 'campus');
   assert.equal(stratumOf('campus-aiesec'), 'campus');
   const strata = read('src/data/strata.yaml');
-  assert.match(strata, /label: \{ zh: 課外活動與社團 \}/);
+  assert.match(strata, /label: \{ zh: 課外活動與社團(?:, en: [^}]*)? \}/);
   assert.match(strata, /anchor: campus/);
   assert.match(read('src/components/Strata.astro'), /href=\{`#\$\{l\.data\.anchor\}`\}/);
   assert.match(read('src/components/Campus.astro'), /<section id="campus"/);

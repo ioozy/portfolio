@@ -7,17 +7,21 @@
  * 下（guides）：三條導讀，前面是小資料夾（FolderIcon sm）。
  * 資訊層（署名、主張句、Now、導讀）平整：不傾斜、不疊色；設計層圍在它的周圍與背後。英文頁：主張句是英文（斜體窄體粗體，重點詞草寫），沒有第二行英文主張句。
  * 履歷 PDF 不公開（D-C10）：對話框的文字用「索取履歷」區塊的說明，不寫「履歷 PDF：中英文兩版」（ab2 樣稿的文案，和 D-C10 衝突）。
- * 導讀在手機的位置：照 ab2 放在照片與 Now 之後，不在第一屏（UX P1／N-4 要求第一屏至少 2 列導讀；待 PM、AD 確認）。
+ * 手機（≤767）的順序（審查 IA#2、HR#1，PM 決定）：名字與主張句 → Now（職位、可到職、交換、語言）→ 照片（縮小到 50% 寬、置右）→ 三條導讀 → 索取履歷對話框 → 作品。
+ *   做法：≤767 時 .wall、.side 變 display: contents，封面改成直排的 flex，用 order 排；DOM 順序不變（桌面順序不動）。375×667 第一屏看得到主張句與「可到職」。
+ * 導讀列直接連到案例頁（和資料夾、閱讀案例一致，審查 IA#12）；封面不印「updated」（保留 Now 的「更新於」與頁尾，審查 IA#11）。
+ * 待補的欄位（導讀的說明、Now 的值）整行不輸出（src/lib/pending.ts）。
  */
 import Display from './Display.astro';
 import FolderIcon from './FolderIcon.astro';
 import Lines from './Lines.astro';
 import PhotoSlot from './PhotoSlot.astro';
 import Pixel from './Pixel.astro';
-import { t, inlineLang, type Locale } from '~/i18n/locale';
+import { t, inlineLang, localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import { date, month } from '~/i18n/format';
+import { month, monthSpan } from '~/i18n/format';
 import { plain } from '~/lib/text';
+import { pick } from '~/lib/pending';
 import type { NowItem } from '~/lib/now';
 import type { Work } from '~/lib/graph';
 
@@ -32,13 +36,11 @@ interface Props {
   /** 「索取履歷」連到哪裡（resumeLink） */
   resume: { href: string; external: boolean };
   linkedin: string;
-  /** profile 的「更新於」日期（reviewedAt）、可到職月份與交換期間，用在技術註記（她的真資料） */
-  reviewedAt: string;
+  /** 可到職月份與交換期間，用在照片位的技術註記（她的真資料） */
   availableFrom?: string;
   exchange?: { start: string; end: string };
-  total: number;
 }
-const { locale, name, claim, claimMark, claimNote, now, leads, resume, linkedin, reviewedAt, availableFrom, exchange, total } = Astro.props;
+const { locale, name, claim, claimMark, claimNote, now, leads, resume, linkedin, availableFrom, exchange } = Astro.props;
 const u = ui[locale];
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const claimText = t(claim, locale);
@@ -46,17 +48,21 @@ const mark = claimMark ? (locale === 'zh' ? claimMark.zh : claimMark.en) : undef
 // 中文頁的第二行英文主張句：把「｜」換成空格，重點詞用草寫
 const enClaim = locale === 'zh' && claim.en ? plain(claim.en, 'en').replace(/,\s/g, ' ') : undefined;
 const enClaimParts = enClaim && claimMark?.en && enClaim.includes(claimMark.en) ? enClaim.split(claimMark.en) : undefined;
-const noteText = claimNote ? t(claimNote, locale) : undefined;
-// 照片位的註記：全部取自她的資料（可到職月份、交換起訖）
-const fmtYm = (ym: string) => month(ym, 'zh');
+const noteText = pick(claimNote, locale);
+// 照片位的註記：全部取自她的資料（可到職月份、交換起訖），日期寫法跟頁面語言一致（審查 IA#15）
 const photoMeta = [
   u.cover.photoPending,
-  [availableFrom ? `available ${fmtYm(availableFrom)}` : '', exchange ? `exchange ${fmtYm(exchange.start)}–${fmtYm(exchange.end).slice(5)}` : ''].filter(Boolean).join(' · '),
+  [
+    availableFrom ? `available ${month(availableFrom, locale)}` : '',
+    exchange ? `exchange ${locale === 'zh' ? `${month(exchange.start, 'zh')}–${month(exchange.end, 'zh').slice(5)}` : monthSpan(exchange.start, exchange.end, 'en')}` : '',
+  ].filter(Boolean).join(' · '),
 ].filter(Boolean);
+// 導讀：角色（該列最大的字）是必要的；說明、數字待補就不輸出。連到案例頁
+const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), note: pick(w.data.cover!.note, locale), figure: pick(w.data.cover!.figure, locale) })).filter((g) => g.role);
 ---
 <section class="cover grid" aria-labelledby="claim">
   <div class="wall">
-    <div class="cover-tag"><p class="tnote">file <b>No. 00</b> · portfolio</p><p class="tnote">updated <b>{date(reviewedAt, locale)}</b></p></div>
+    <div class="cover-tag"><p class="tnote">file <b>No. 00</b> · portfolio</p></div>
     {locale === 'zh' ? (
       <p class="who"><Display class="who-main">{name.zh}</Display><span class="who-en" lang={inlineLang.en}>{name.en}</span></p>
     ) : (
@@ -78,7 +84,7 @@ const photoMeta = [
       <div class="dlg-body"><Pixel kind="folder" class="dlg-icon" /><p>{u.resumeRequest.intro}</p></div>
       <div class="dlg-btns">
         <a class="b95 main" href={resume.href}>{u.resume}{resume.external && <span class="vh">{u.external}</span>}</a>
-        <a class="b95" href={linkedin}>LinkedIn<span class="vh">{u.external}</span></a>
+        <a class="b95" href={linkedin}>{u.cover.linkedin}<span class="vh">{u.external}</span></a>
         <Pixel kind="cursor" class="cursor" />
       </div>
     </div>
@@ -97,23 +103,20 @@ const photoMeta = [
   </aside>
 
   <ol class="guides" aria-label={u.cover.guides}>
-    {leads.map((w) => {
-      const c = w.data.cover!;
-      return (
-        <li>
-          <a class="folder-host" href={`#w-${w.id}`}>
-            <FolderIcon size="sm" class="mini" />
-            <span class="g-main">
-              <span class="g-no">No. {pad2(w.data.featured!)}</span>
-              <span class="g-role">{t(c.role, locale)}</span>
-              {c.note && <span class="g-note">{t(c.note, locale)}</span>}
-            </span>
-            <span class="g-fig nb">{t(c.figure, locale)}</span>
-            <span class="g-arrow" aria-hidden="true">→</span>
-          </a>
-        </li>
-      );
-    })}
+    {guides.map(({ w, role, note, figure }) => (
+      <li>
+        <a class="folder-host" href={localePath(locale, `/work/${w.id}/`)}>
+          <FolderIcon size="sm" class="mini" />
+          <span class="g-main">
+            <span class="g-no">No. {pad2(w.data.featured!)}</span>
+            <span class="g-role">{role}</span>
+            {note && <span class="g-note">{note}</span>}
+          </span>
+          {figure && <span class="g-fig nb">{figure}</span>}
+          <span class="g-arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
   </ol>
 </section>
 
@@ -182,5 +185,25 @@ const photoMeta = [
   @media (min-width: 768px) {
     .guides a { grid-template-columns: 34px 9.4em minmax(0, 1fr) 1.4em; grid-template-areas: 'ic fig main arrow'; }
     .g-fig { padding-top: 1.35em; }
+  }
+
+  /* 手機（≤767）的順序（審查 IA#2、HR#1）：名字與主張句 → Now → 照片 → 三條導讀 → 索取履歷對話框。
+     .wall、.side 不產生盒子（display: contents），它們的子元素直接成為封面（直排 flex）的項目，用 order 重排；DOM 順序不變，桌面不動。
+     照片位縮到 50% 寬、置右（4:5 → 375 寬時約 209px 高，≤220px）；照片位底部的註記（可到職、交換）在 Now 已經有，手機收掉，免得 50% 寬放不下。
+     375×667 的第一屏要看得到主張句與「可到職」（scripts/stress-check.mjs 量）。 */
+  @media (max-width: 767px) {
+    .cover { display: flex; flex-direction: column; row-gap: 0; }
+    .wall, .side { display: contents; }
+    .cover-tag { order: 1; }
+    .who { order: 2; }
+    .claim-wrap { order: 3; }
+    .claim-note { order: 4; }
+    .en-claim { order: 5; }
+    .now { order: 6; margin-top: 26px; }
+    .cover :global(.portrait) { order: 7; width: 50%; margin: 26px 0 0 auto; }
+    .cover :global(.portrait .meta) { display: none; }
+    .cover :global(.portrait .script) { font-size: calc(var(--fs-script) * 50 / 84); } /* 照片位從 84% 縮到 50%，簽名草寫照比例縮（46px → 27px，仍 ≥26px，Ballet 的下限），才不會被框裁掉 */
+    .guides { order: 8; margin-top: 32px; }
+    .dlg { order: 9; margin-top: 32px; }
   }
 </style>

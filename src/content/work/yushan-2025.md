@@ -5,15 +5,17 @@
 #   第二屆 2024.06–2025.06 她是活動組長，和另一位活動組長一起擔任活動組所有活動的 PM 與企劃；
 #   前期的活動規劃與架構由兩位組長共同完成，組員負責後續的活動執行（寫情境、我做的部分時照這個分工，不要把組員的執行寫成她做的）。
 kind: project
-short: { zh: 雨山祭 } # 首頁作品區資料夾下的短名（ab2）
-title: { zh: 雨山祭 2025 活動企劃 } # 暫用 AD 4.4 草稿，待確認
+short: { zh: 雨山祭, en: Yushan Fest } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
+title: { zh: 雨山祭 2025 活動企劃, en: Yushan Fest 2025 event planning } # 暫用 AD 4.4 草稿，待確認
 headline: { zh: 待補：發現句 }
 dek: { zh: 待補：導言 }
 period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆活動組長的任期（roles.yaml yushan-lead 同）
 context: extracurricular
 lenses: [story, place] # TS 10.2：先用 v1 的指派
-role: { zh: 活動組長：與另一位組長共同擔任活動組 PM 與企劃 } # 委託人 2026-10-16。規格列寫完整 role（身分＋動作），動作和「我做的部分」同詞（N-1；實務頁 integrity 不比，tests/facts.test.ts 比）；23／24 字寬
-team: { note: { zh: 雨山祭活動組 } } # 團隊是活動組，不是全雨山祭（委託人 2026-10-16）。人數（size）還沒有確定的數字：組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19），要不要加上兩位組長算團隊人數待確認；正式版會擋下（E-INT-04）
+role: { zh: 活動組長：與另一位組長共同擔任活動組 PM 與企劃, en: "Events Lead: co-PM and co-planner of the events team" } # 委託人 2026-10-16。英文 Events Lead（審查 IA#15：雨山祭組長）。規格列寫完整 role（身分＋動作），動作和「我做的部分」同詞（N-1；實務頁 integrity 不比，tests/facts.test.ts 比）；23／24 字寬
+# 團隊是活動組，不是全雨山祭（委託人 2026-10-16）。人數（size）還沒有確定的數字：組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19），要不要加上兩位組長算團隊人數待確認；正式版會擋下（E-INT-04）
+# detail（審查 IA#8，PM 決定；事實來源：委託人 2026-10-19 回答）：案例頁團隊列補「組員 9 人，與另一位活動組長共同帶領」，讓封面導讀的「9 人（團隊）」查得到；卡片的團隊列只寫活動組
+team: { note: { zh: 雨山祭活動組, en: Yushan Fest events team }, detail: { zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" } }
 belongsTo: yushan-lead
 featured: 3
 page: true
@@ -21,8 +23,8 @@ plate:
   type: stakeholder-dots
   # 圖說寫出件數與出處（spec 8.4）。委託人 2026-10-19：攤位 74 是「市集」、店家 29 是「一番賞」，是兩場各自獨立的活動，件數不加總
   caption:
-    zh: 市集攤位與一番賞店家是兩場各自獨立的活動，件數不加總；皆為雨山祭活動組的團隊成果。出處：雨山祭 Instagram 公開貼文（見證據）。
-    en: "The market and the Ichiban Kuji event were two separate events, so the counts are not added together. Both are team results of the Yushan Fest events team. Sources: public Yushan Fest Instagram posts (see Evidence)."
+    zh: 市集攤位與一番賞店家是兩場各自獨立的活動，件數不加總；皆為雨山祭活動組的團隊成果。來源：雨山祭 Instagram 公開貼文（見證據）。
+    en: "The market and the Ichiban Kuji event were two separate events, so the counts are not added together. Both are team results of the Yushan Fest events team. Source: public Yushan Fest Instagram posts (see Evidence)."
 stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數，不加總（D-T16）。志工 21 刪掉（只有活動當天，委託人 2026-10-19）
   # 組員 9：她與另一位組長帶領的人數（委託人 2026-10-19）。團隊的數字，所以 scope: team；D-A46：組員人數放封面導讀與團隊列，不進點陣
   - { type: crew, count: 9, scope: team, verified: true, source: "委託人 2026-10-19 回覆（個人紀錄）：雨山祭活動組帶的組員人數" }
@@ -31,17 +33,17 @@ stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數
   - { type: stall, count: 74, scope: team, verified: true, source: "https://www.instagram.com/p/DF1n6ixIM_k/" }
   - { type: shop, count: 29, scope: team, verified: true, source: "https://www.instagram.com/p/DGHpeqXpGEp/" }
 cover:
-  figure: { zh: 9 人, en: 9 people } # 組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19，D-A46 的條件：確定是她帶領的人數才放這一列）；志工不寫
-  role: { zh: 雨山祭活動組長 }
+  figure: { zh: 9 人（團隊）, en: 9 people (team) } # 組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19，D-A46 的條件：確定是她帶領的人數才放這一列）；團隊的數字標（團隊）（審查 IA#8，D-A55 N-2）；志工不寫
+  role: { zh: 雨山祭活動組長, en: Yushan Fest Events Lead }
   note: { zh: 與另一位組長帶領組員, en: Co-led the crew with another lead } # 團隊代寫稿，她上線前簽核（D-C09）
 locations:
-  - { name: { zh: 臺北市文山區 }, city: Taipei, country: TW, precision: district } # AD 4.4「文山區店家」；待確認
+  - { name: { zh: 臺北市文山區, en: "Wenshan District, Taipei" }, city: Taipei, country: TW, precision: district } # AD 4.4「文山區店家」；待確認
 case:
   # 團隊作品用實務模板（R-11，AD 40-G2）：決策容易寫到團隊的私下決定，所以沒有決策、發現這些節
   template: practice
   # 動作 1 是委託人 2026-10-16 給的事實（18／18 字寬）。動作 2、3 要她自己寫；寫了之後 role 也要含這兩個動作（同詞），
   # 但 role 上限 24 字寬、目前已用 23：到時要把動作 1 縮短，或請 AD 重新分配 role 與動作的字數。
-  myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃 }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]
+  myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]
   evidence: # 攤位與店家件數的出處（委託人 2026-10-19；網址已去掉追蹤參數）
     - { label: { zh: 市集貼文（Instagram）, en: Market post (Instagram) }, href: "https://www.instagram.com/p/DF1n6ixIM_k/", kind: post }
     - { label: { zh: 一番賞貼文（Instagram）, en: Ichiban Kuji post (Instagram) }, href: "https://www.instagram.com/p/DGHpeqXpGEp/", kind: post }

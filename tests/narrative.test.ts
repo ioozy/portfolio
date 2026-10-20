@@ -1,7 +1,7 @@
 // 故事線（95 判定的條件 N-1…N-10）：結構與內容規則。讀元件原始碼與內容檔，確認順序、欄位與用字；版面數字由 scripts/stress-check.mjs 量。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const read = (f: string) => readFileSync(f, 'utf8');
@@ -21,23 +21,24 @@ const inOrder = (text: string, marks: (string | RegExp)[]) => {
 const caseSrc = body('src/layouts/Case.astro');
 const [researchPart, practicePart] = [caseSrc.slice(caseSrc.indexOf('{research && ('), caseSrc.indexOf('{practice && (')), caseSrc.slice(caseSrc.indexOf('{practice && ('))];
 
-test('研究頁的順序：導言 → 問題 → 方法（圖 1、表 1）→ 我做的部分 → 決策 → 發現（圖 2）→ 意涵 → 限制 → 下一步 → 出處 → 證據 → 下一件', () => {
-  inOrder(caseSrc, ['class="lede', 's.question', 's.approach', '<DomeDots', 's.myPart', 's.decisions', 's.findings', '<PeriodEffects', 's.implication', 's.limitation', 's.next}', 's.citation', 's.evidence', 's.nextWork']);
+test('研究頁的順序：導言 → 問題 → 方法（圖 1、表 1）→ 我做的部分 → 決策 → 發現（圖 2）→ 限制 → 意涵 → 下一步 → 出處 → 證據 → 下一件（限制先於意涵：審查 HM#5，PM 決定）', () => {
+  inOrder(caseSrc, ['class="lede', 's.question', 's.approach', '<DomeDots', 's.myPart', 's.decisions', 's.findings', '<PeriodEffects', 's.limitation', 's.implication', 's.next}', 's.citation', 's.evidence', 's.nextWork']);
   // 圖 1 在方法這一節裡，圖 2 在發現這一節裡（不再放在「發現」下面）
   const approach = researchPart.slice(researchPart.indexOf('s.approach'), researchPart.indexOf('s.myPart'));
   assert.match(approach, /<DomeDots/);
   assert.doesNotMatch(approach, /<PeriodEffects/);
-  const findings = researchPart.slice(researchPart.indexOf('s.findings'), researchPart.indexOf('s.implication'));
+  const findings = researchPart.slice(researchPart.indexOf('s.findings'), researchPart.indexOf('s.limitation'));
   assert.match(findings, /<PeriodEffects/);
   assert.doesNotMatch(findings, /<DomeDots/);
 });
 
 test('實務頁預設「情境在前」（PM 決定）：情境 → 我做的部分 → 主圖 → 成果 → 證據 → 下一件；dek 只進 meta、不印出', () => {
-  inOrder(practicePart + caseSrc.slice(caseSrc.indexOf('<!-- 證據')), ['s.situation', 's.myPart', 'class="plate-main"', 's.outcomes', 's.evidence', 's.nextWork']);
+  inOrder(practicePart, ['s.situation', 's.myPart', 'class="plate-main"', 's.outcomes', 's.evidence', 's.nextWork']);
   // 實務模板的區段裡沒有印出 dek；研究模板才有導言段落
-  assert.doesNotMatch(practicePart, /d\.dek/);
-  assert.match(researchPart, /d\.dek/);
-  assert.match(read('src/layouts/Case.astro'), /caseMeta\(locale, \{[^}]*dek: t\(d\.dek, locale\)/, 'dek 仍然進 meta description');
+  assert.doesNotMatch(practicePart, /\bdek\b/);
+  assert.match(researchPart, /\{dek && <p class="lede/);
+  assert.match(read('src/layouts/Case.astro'), /caseMeta\(locale, \{[^}]*dek: description/, 'dek 仍然進 meta description（待補時用提問句或情境，不印佔位字）');
+  assert.match(read('src/layouts/Case.astro'), /const description = dek \?\? /);
 });
 
 test('N-8：主圖不當 h2、沒有旁注欄標籤：<figure>＋<figcaption>；情境的 h2 之後是提問句、情境句（--fs-lede）', () => {
@@ -79,7 +80,7 @@ test('N-7：提問句的 token 與位置：--fs-question 17–20px、--lh-questi
 
 test('N-7：提問句是 PM 定稿（AD 105，委託人 2026-10-16 授權團隊代寫）：五頁照定稿放進內容檔；KPMG 是陳述句；不是 AD 的舊示範句；中英都放', () => {
   const FINAL: Record<string, { zh: RegExp; en: RegExp }> = {
-    'taipei-dome.md': { zh: /^大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。$/, en: /^How did construction-halt prices near the Taipei Dome compare with post-restart levels\? After controlling for property characteristics, construction-halt prices ran about 10% lower, and planning-period prices did too\.$/ },
+    'taipei-dome.md': { zh: /^大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。$/, en: /^How did construction-halt prices near the Taipei Dome compare with post-restart levels\? After controlling for property characteristics, construction-halt prices ran about a tenth lower, and planning-period prices did too\.$/ },
     // KPMG：工作類型併入「市場趨勢研究資料蒐集」後是四類（委託人 2026-10-19）
     'kpmg-advisory.md': { zh: /^兼職實習期間，跟著正職同事協助四類工作。$/, en: /^As a part-time intern, I assisted full-time colleagues with four types of work\.$/ },
     'yushan-2025.md': { zh: /^雨山祭活動組招商時，攤商與店家要看到什麼？$/, en: /^When the events team recruited vendors, what did stalls and shops need to see\?$/ },
@@ -108,7 +109,7 @@ test('主張句是 PM 定稿（AD 105）：中「用交易資料｜做不動產�
 });
 
 test('N-1：規格列的角色是完整 role；大巨蛋的 role 寫出三個動作，動作和「我做的部分」同詞', () => {
-  assert.match(caseSrc, /<div class="role"><dt>\{u\.meta\.role\}<\/dt><dd>\{t\(d\.role, locale\)\}<\/dd><\/div>/);
+  assert.match(caseSrc, /<div class="role"><dt>\{u\.meta\.role\}<\/dt><dd>\{role\}<\/dd><\/div>/);
   assert.doesNotMatch(read('src/content/work/taipei-dome.md'), /roleSummary/);
   const dome = read('src/content/work/taipei-dome.md');
   const role = dome.match(/^role:\s*\{\s*zh:\s*([^,]+),/m)![1];
@@ -143,10 +144,13 @@ test('N-4：Now 表在所有寬度都是兩欄（欄名｜值，subgrid 對齊�
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\.now div \{ display: grid; grid-template-columns: max-content 1fr/, '兩欄不再只在 ≥768');
 });
 
-test('N-5：「同時期」只在有重疊時輸出，且用已查證的期間（src/lib/overlap.ts）；經歷讀數同樣只算已查證的', () => {
-  assert.match(caseSrc, /same\.length > 0/);
-  assert.match(read('src/lib/overlap.ts'), /if \(!a\.verified \|\| !b\.verified\) return undefined/);
+test('N-5：經歷讀數只算已查證的期間；案例頁不顯示「同時進行」的作品（委託人 2026-10-20，D-C27：資訊太亂），overlap 計算與介面字串都已移除', async () => {
   assert.match(read('src/lib/strata.ts'), /stateAt\(l, ym\) === 'verified'/);
+  assert.ok(!existsSync('src/lib/overlap.ts'), 'overlap 只服務案例頁那一列，列移除後一併移除');
+  assert.doesNotMatch(caseSrc, /overlap|simultaneous|同時期|同時進行|Concurrent/i);
+  const { ui } = await import('../src/i18n/ui.ts');
+  for (const l of ['zh', 'en'] as const) assert.ok(!('overlap' in ui[l].meta) && !('overlapRange' in ui[l].meta), `ui.${l}.meta 沒有案例頁用的「同時進行／重疊」`);
+  assert.equal(ui.zh.experience.ground, '同時進行的項目數', '首頁經歷區（地層圖與讀數）的「同時進行」照舊');
 });
 
 test('N-6：圖 1 圖說保留「不代表價格」（卡片圖說與案例頁圖說，中英）；圖 1 與圖 2 不連動', () => {
@@ -161,16 +165,16 @@ test('N-6：圖 1 圖說保留「不代表價格」（卡片圖說與案例頁�
 
 test('N-9：工具反查只列她在「我做的部分」用過的工具，每條只寫一個對應動作', () => {
   const kit = body('src/components/Toolkit.astro');
-  assert.match(kit, /uses\.map\(\(\{ work: w, action \}\) =>/);
-  assert.match(kit, /\{t\(action, locale\)\}/);
+  assert.match(kit, /uses\.map\(\(\{ work: w, title, action \}\) =>/);
+  assert.match(kit, /<a href=\{href\(w\)\}>\{title\}<\/a>\{'　'\}\{action\}/);
   assert.doesNotMatch(kit, /w\.data\.role|u\.context\[w\.data\.context\]|period\.start/, '不再重複整串角色、類型、年份');
   const graph = read('src/lib/graph.ts');
   assert.match(graph, /for \(const p of c\.myPart\) for \(const id of p\.tools\) usesByTool\.get\(id\)\?\.push/);
   // 大巨蛋的三個動作各自帶工具
   const dome = read('src/content/work/taipei-dome.md');
-  assert.match(dome, /實價登錄清理, tools: \[re-cleaning\]/);
-  assert.match(dome, /地理編碼與距離計算, tools: \[geocoding, excel\]/);
-  assert.match(dome, /迴歸, tools: \[hedonic-regression\]/);
+  assert.match(dome, /實價登錄清理(, en: [^,}]*)?, tools: \[re-cleaning\]/);
+  assert.match(dome, /地理編碼與距離計算(, en: [^,}]*)?, tools: \[geocoding, excel\]/);
+  assert.match(dome, /迴歸(, en: [^,}]*)?, tools: \[hedonic-regression\]/);
 });
 
 test('N-10：期別名稱照 study.yaml（Planning／Construction halt／Post-restart）；圖 2 的文字不另寫期別名稱', () => {
@@ -178,7 +182,7 @@ test('N-10：期別名稱照 study.yaml（Planning／Construction halt／Post-re
   assert.match(y, /label: \{ zh: 計畫期, en: Planning \}/);
   assert.match(y, /label: \{ zh: 停工期, en: Construction halt \}/);
   assert.match(y, /label: \{ zh: 復工至營運期, en: Post-restart \}/);
-  assert.match(read('src/components/figures/PeriodEffects.astro'), /t\(s\.label, locale\)/);
+  assert.match(read('src/components/figures/PeriodEffects.astro'), /pick\(s\.label, locale\)/);
 });
 
 test('主線只給編輯用、不印出：主線的句子不在 src/ 的任何檔案裡（網站上看不到）；它在 docs/maintenance.md', () => {

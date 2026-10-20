@@ -46,6 +46,17 @@ test('舊的發現句（含斷行標記）在英文標題裡不再黏字、不�
   assert.equal(colon.title, 'Construction halt: prices lower | W | N');
 });
 
+test('發現句還待補時：標題只有「作品標題｜名字」，不印佔位字；導言待補時 description 用呼叫端給的字（審查 HR#3）', () => {
+  const zh = caseMeta('zh', { id: 'yushan-2025', name: '陳竹筠', workTitle: '雨山祭 2025 活動企劃', dek: '雨山祭活動組招商時，攤商與店家要看到什麼？' });
+  assert.equal(zh.title, '雨山祭 2025 活動企劃｜陳竹筠');
+  assert.equal(zh.ogText, '雨山祭 2025 活動企劃');
+  assert.equal(zh.ogLabel, undefined);
+  assert.equal(zh.ogAlt, '雨山祭 2025 活動企劃');
+  const en = caseMeta('en', { id: 'yushan-2025', name: 'Chu-Yun (Rita) Chen', workTitle: 'Yushan Fest 2025 event planning', dek: 'When the events team recruited vendors, what did stalls and shops need to see?' });
+  assert.equal(en.title, 'Yushan Fest 2025 event planning | Chu-Yun (Rita) Chen');
+  for (const m of [zh, en]) assert.doesNotMatch(`${m.title}${m.description}${m.ogText}${m.ogAlt}`, /待補|EN pending|undefined/);
+});
+
 test('og 圖路徑：中英各一張，首頁與每件作品各自一張', () => {
   assert.equal(homeMeta('en', { name: 'a', claim: 'b', seeking: 'c', available: 'd' }).ogPath, '/og/en/home.png');
   assert.equal(caseMeta('zh', { id: 'taipei-dome', name: 'n', workTitle: 'w', headline: 'h', dek: 'd' }).ogPath, '/og/zh/work/taipei-dome.png');

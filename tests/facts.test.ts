@@ -68,14 +68,14 @@ test('雨山祭作品檔：期間 2024.06–2025.06 已查證；角色是活動�
   assert.ok(role.includes('與另一位組長共同擔任活動組 PM 與企劃'), `角色要寫出共同擔任 PM 與企劃：${role}`);
   assert.doesNotMatch(role, /待補|〔未查證〕/);
   assert.ok(displayWidth(role) <= L.role.zh, `角色 ${displayWidth(role)} 字寬，上限 ${L.role.zh}`);
-  assert.match(y, /^  role: \{ zh: 雨山祭活動組長 \}/m, '封面導讀的角色欄也是活動組長');
+  assert.match(y, /^  role: \{ zh: 雨山祭活動組長(?:, en: [^}]*)? \}/m, '封面導讀的角色欄也是活動組長');
   assert.match(y, /^belongsTo: yushan-lead$/m, '所屬經歷是第二屆活動組長（E-INT-19 會比對類型）');
 });
 
 test('雨山祭的角色與「我做的部分」同詞（E-INT-20 的規則：role 含每個非待補的動作；程式只對研究頁比，實務頁由這個測試比）', () => {
   const y = frontmatter('yushan-2025');
   const role = normalizeLead(field(y, 'role')!.zh);
-  const parts = [...y.match(/^  myPart: \[(.*)\]/m)![1].matchAll(/\{ zh: (.*?) \}/g)].map((m) => m[1]);
+  const parts = [...y.match(/^  myPart: \[(.*)\]/m)![1].matchAll(/\{ zh: ([^,}]*)/g)].map((m) => m[1]);
   assert.equal(parts.length, 3);
   const written = parts.filter((p) => !PLACEHOLDER.test(p));
   assert.ok(written.length >= 1, '委託人給的事實（共同擔任活動組 PM 與企劃）要寫進我做的部分');
@@ -88,9 +88,13 @@ test('雨山祭的角色與「我做的部分」同詞（E-INT-20 的規則：ro
 
 test('雨山祭的團隊欄寫活動組（不是全雨山祭）；團隊人數還不知道，不編造', () => {
   const y = frontmatter('yushan-2025');
-  const team = y.match(/^team: \{ note: \{ zh: (.*?) \} \}/m)![1];
+  const team = y.match(/^team: \{ note: \{ zh: ([^,}]*)/m)![1];
   assert.ok(team.includes('活動組'), team);
   assert.ok(displayWidth(team) <= L.team.zh);
+  // 案例頁的團隊列補一句（審查 IA#8；事實來源：委託人 2026-10-19）：組員 9 人，與另一位活動組長共同帶領
+  const detail = y.match(/detail: \{ zh: ([^,}]*(?:，[^,}]*)?), en: ([^}]*) \}/)!;
+  assert.equal(detail[1], '組員 9 人，與另一位活動組長共同帶領');
+  assert.ok(displayWidth(detail[1]) <= L.specValue.zh);
   assert.doesNotMatch(y, /^team: \{[^}]*size:/m, '委託人沒有給人數：不寫 team.size（正式版由 E-INT-04 擋下）');
 });
 
@@ -125,7 +129,7 @@ test('組員 9：她與另一位組長帶領的人數，團隊的數字、已查
   assert.deepEqual([crew.count, crew.scope, crew.verified], [9, 'team', true]);
   assert.ok(crew.source && crew.source.length > 0);
   const y = frontmatter('yushan-2025');
-  assert.match(y, /^  figure: \{ zh: 9 人, en: 9 people \}/m, '封面導讀第 3 列的數字欄');
+  assert.match(y, /^  figure: \{ zh: 9 人（團隊）, en: 9 people \(team\) \}/m, '封面導讀第 3 列的數字欄：團隊的數字標（團隊）（審查 IA#8）');
   assert.deepEqual(PLATE_TYPES, ['stall', 'shop']);
   assert.ok(!stakeholders.filter((s) => (PLATE_TYPES as readonly string[]).includes(s.type)).some((s) => s.type === 'crew'));
   assert.equal(ui.zh.stakeholder.stall, '市集攤位');

@@ -18,6 +18,7 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 環境變數：
 
 - `STRICT=1`：用正式版的標準 build（`VERCEL_ENV=production` 時自動開啟）。所有「待補」、未查證的日期、缺英文都會讓 build 失敗。
+- 預覽版與開發模式：待補與缺英文的欄位整行（整塊）**不輸出**，畫面上沒有「待補」「〔未查證〕」「EN pending」（`src/lib/pending.ts`）；每頁還缺哪些欄位看 `npm run dev` 的 `/dev/pending`（只在 dev 輸出，不進 production）。
 - `AS_OF=2027-03`：預覽某個月份的 Now 列與地層。
 - `INTEGRITY_VERBOSE=1`：預覽模式也逐條列出誠信檢查的警告。
 
@@ -77,7 +78,7 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-INT-22 | 公開的數字還沒查證（`verified: false`） | 查證後改 `true` 並寫 `source`（出處） |
 | E-INT-23 | 大巨蛋的文字出現因果用語（跌、導致、造成、衝擊、fell、caused…；任何模式；完整引用不掃） | 改成「相關、相對於參照期」的寫法（驗收標準 A1） |
 | E-INT-24 | 英文標題中段有大寫的詞（疑似 Title Case；只警告） | 改成 sentence case；專有名詞加進 `src/lib/proper-nouns.ts` |
-| E-INT-25 | 英文欄位用「2025.07」寫期間 | 寫成 `Jul 2025`（完整日期 2026.10.15 不受影響） |
+| E-INT-25 | 英文欄位用「2025.07」寫期間 | 寫成 `Jul 2025`（完整日期英文寫 `Oct 19, 2026`，`src/i18n/format.ts` 的 `date`） |
 | E-INT-26 | 大巨蛋的英文文字（作品檔、`study.yaml`、介面字串的 dome 區）寫 transaction／trade／deal，或期別名稱的連字號用錯（連字號只用在修飾名詞：Construction-halt prices；名稱本身不掃） | 交易一律寫 sales；後面沒有名詞時拆開寫 construction halt（F-5） |
 | E-INT-27 | `case.myPart[].tools` 的工具不存在，或不在作品的 `tools` 裡 | 先把工具加進 `tools`（或 `tools.yaml`），再指定是哪個動作用到 |
 | E-INT-28 | 同一件作品的同一個工具對應了兩個動作 | 每個工具只寫一個對應動作（首頁工具區每條只寫一個動作） |
@@ -88,6 +89,9 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-INT-33 | 網站出現論文的精確係數（`study.yaml` 的 `reported`），或 `study.yaml` 有 `se`（標準誤）、`sig` 寫了 `*`／`ns`（任何模式；也掃 build 出來的畫面文字；D-C11） | 正文、圖說、註腳一律只寫「約一成」；標準誤、顯著水準不放 |
 | E-INT-34 | 重點詞（作品的 `headlineMark`、`profile.yaml` 的 `claimMark`）不是對應標題或主張句裡的一段連續文字（中英各自檢查；任何模式；D-C22） | 重點詞要逐字出現在標題裡，且不能跨過斷行標記「｜」；寫錯時螢光筆／草寫靜靜地不出現，所以直接擋 |
 | E-INT-35 | 照片（`photos`）沒有圖說 `caption`（正式版擋下；D-C25） | 每張照片寫中文圖說（英文頁要英文）與 `credit` |
+| E-INT-36 | build 後檢查：HTML 裡出現內部字樣（待補、未查證、委託人、spec、EN pending、TODO／TBD；任何模式；畫面文字、屬性、註解、meta、地層的 data 都掃；`/dev/` 頁不掃；D-R01） | 待補欄位本來就整行不輸出：這個錯誤代表某個元件沒有用 `pick()` 取字，或模板／註解裡寫了內部用語；HTML 註解用 `{/* */}` |
+| E-INT-37 | build 後檢查：英文頁第一次出現 “actual-price registration” 沒有寫成 “Taiwan's actual-price registration (實價登錄)”（任何模式；D-R17） | 把最先出現的那一處改成全稱並附中文 |
+| E-INT-38 | 資料夾短名（`short`）不是作品 `title` 的截短，或沒有 `nameFrom: title` 的地層層名不是 title 的截短（只刪字、不改字；只在 title 沒有待補時比；D-R05） | 一件作品一個名字：改短名或層名，或給地層加 `nameFrom: title` |
 | E-FORM-01 | `resume-form.yaml` 的 `formId` 有值，但必填欄位的 `entry` 是空的（任何模式）；選填欄位的 `entry` 空著只警告 | 到 Google 表單「取得預先填入的連結」找 `entry.` 後面的數字，填進對應欄位 |
 | E-FORM-02 | build 後檢查：索取履歷表單的結構不對（`action` 不是 docs.google.com 的 formResponse、不是 POST、欄位名稱不是 `entry.數字`、缺隱藏 iframe、欄位沒有 label；任何模式） | 看 `src/components/ResumeRequest.astro` |
 | E-RESUME-01 | build 後檢查：頁面上有 `.pdf` 連結（履歷 PDF 不公開放在網頁上，D-C10；任何模式） | 拿掉連結，改用「索取履歷」 |
@@ -99,6 +103,8 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-STRATA-01 | build 後檢查：地層的尺規不是 0–59 的 range、預設讀數／游標對不上、地表線不是階梯、讀數裡有連結（任何模式） | 看 `src/components/Strata.astro` 與 `src/lib/strata.ts` |
 | E-STRATA-02 | build 後檢查：地層分段（`data-segments`）的色帶數、手機清單的段數、迷你時間條的段數對不上，或同一列的兩段色帶重疊（任何模式） | 看 `src/components/Strata.astro` 與 `src/lib/strata.ts` |
 | E-FIG2-01 | build 後檢查：圖 2 有垂直連接線，或沒有標準誤（`study.yaml` 沒有 `se`）卻畫了信賴區間（任何模式） | 圖 2 不畫垂直連接線；信賴區間只在有 `se` 時畫 |
+| E-FIG2-02 | build 後檢查：圖 2 有百分比刻度數字（−5%…）或格線（任何模式；D-R15） | 縱軸只留 0 基準線與「約一成」標籤 |
+| E-CASE-01 | build 後檢查：案例頁規格列有「同時進行／同時期／Concurrent」（任何模式；D-C27） | 案例頁不顯示同時進行的作品（首頁經歷區照舊） |
 | E-CSS-01 | build 後檢查：CSS 有螢光筆 `swipe` 以外的 `@keyframes`／`animation`，或動畫循環（任何模式；D-C22） | 動態只有 spec §11 的清單（螢光筆 0.7 秒、資料夾 0.18 秒、距離環 0.15 秒、文氏圖與卡片的 transition、資料夾打開成視窗的換頁轉場）；不脈動、不閃爍 |
 | E-IMG-01 | build 後檢查：`dist` 裡的圖檔帶 EXIF／GPS／XMP／IPTC、寬度超過 2000px，或 `_astro` 裡的照片不是 webp（任何模式；規則在 `src/lib/images.ts`） | 原檔先去除 EXIF（尤其 GPS）、寬度 ≤2000px 再放進 `src/assets/photos/`；用 `<Image>`（`StoryShot.astro` 已經是）輸出 webp |
 | E-DEV-01 | build 後檢查：`dist` 裡有開發用頁面（`/dev/…`，照片版型展示頁）。一般與正式版一律失敗；只有預覽時設了 `SHOW_DEV_PAGES=1` 才放行（正式版仍失敗） | 要看版型展示頁用 `npm run dev`（`/dev/photo-layouts`）；不要把 `SHOW_DEV_PAGES` 設在 Vercel |
@@ -158,6 +164,8 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 
 已做（2026-10-19，委託人回覆）：事實更新（大巨蛋期間與引用、104 三段、校內社團、加拿大 77 天時間條、語言列…）、索取履歷表單與 CSP、英文署名 Chu-Yun (Rita) Chen、網域 ritachen.vercel.app、公開 email 暫用學校信箱（上線前換）。決策見 `docs/decisions.md` 的「委託人回覆（2026-10-19）」。
 
-已做（資料圖與故事線，2026-10-16）：三圓文氏圖（`src/lib/venn.ts`、`Venn.astro`）、經歷桌面地層圖（`src/lib/strata.ts`、`Strata.astro`、`src/scripts/strata.ts`）、大巨蛋圖 2 時期效果（`src/lib/effects.ts`、`PeriodEffects.astro`）、案例頁的新順序與提問句、卡片資料列 3 行、「同時期」（`src/lib/overlap.ts`）、工具區方法索引。
+已做（資料圖與故事線，2026-10-16）：三圓文氏圖（`src/lib/venn.ts`、`Venn.astro`）、經歷桌面地層圖（`src/lib/strata.ts`、`Strata.astro`、`src/scripts/strata.ts`）、大巨蛋圖 2 時期效果（`src/lib/effects.ts`、`PeriodEffects.astro`）、案例頁的新順序與提問句、卡片資料列 3 行、工具區方法索引。（案例頁規格列的「同時期」已在 2026-10-20 移除，D-C27。）
+
+已做（內容與資訊架構審查，2026-10-20）：待補與內部字樣不上畫面（`src/lib/pending.ts`、`/dev/pending`、E-INT-36）、手機首屏順序、「其他作品」搬進作品區、其他作品的團隊標示、一件作品一個名字、團隊數字標示、重複資訊收斂、導讀直連案例頁與「← 作品」、欄名統一、大巨蛋頁（發現 → 限制 → 意涵、圖 1 圖說與距離環計數、圖 2 縱軸、論文刊登月）、英文頁補齊與術語統一。決策見 `docs/decisions.md` 的「內容與資訊架構審查（2026-10-20）」D-R01–D-R17、D-C27。
 
 原始資料（含價格欄位）由委託人保管，不放進這個 repo。
