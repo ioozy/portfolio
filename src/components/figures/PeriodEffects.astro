@@ -54,6 +54,8 @@ const fracNo = u.fig(figNo);
       </g>
       {/* 零線：貫穿全圖，1px 墨色實線（AD 5.9） */}
       <line class="zero" x1="0" x2="100%" y1={f.zeroY} y2={f.zeroY} />
+      {/* 參照期的虛線剛好疊在零線上，零線的實線會把虛線的空隙填滿、看不出虛線（交接清單 §4）：先用紙色把參照期那一段的零線擦掉，再畫虛線 */}
+      {f.segs.filter((s) => s.reference).map((s) => <line class="ref-knock" x1={pct(s.i0)} x2={pct(s.i1 + 1)} y1={s.y} y2={s.y} />)}
       {/* 時期線段：只有水平線，沒有垂直連接線 */}
       <g class="segs">
         {f.segs.map((s) => <line class:list={['seg', s.reference ? 'ref' : 'effect']} x1={pct(s.i0)} x2={pct(s.i1 + 1)} y1={s.y} y2={s.y} />)}
@@ -100,6 +102,7 @@ const fracNo = u.fig(figNo);
   .seg { stroke-width: var(--stroke-key); stroke-linecap: butt; } /* 線段長度＝時期長度，不加端帽 */
   .seg.effect { stroke: var(--place); } /* spec 8.3：計畫期與停工期 --place 2px */
   .seg.ref { stroke: var(--ink-2); stroke-dasharray: 4 3; } /* 參照期 --ink-2 虛線 */
+  .ref-knock { stroke: var(--paper); stroke-width: var(--stroke-key); } /* 擦掉參照期那一段的零線（和虛線同寬），虛線的空隙才是白的 */
   .ci { stroke: var(--place); stroke-width: var(--rule); }
   .value { fill: var(--ink); font-weight: 600; } /* 數值直接標在線段旁，不用圖例 */
   .name { fill: var(--ink); }
@@ -117,6 +120,7 @@ const fracNo = u.fig(figNo);
   .notes li + li { margin-top: calc(var(--gap-tight) / 2); }
   @media (forced-colors: active) {
     .zero, .seg, .ci, .axis-line, .tick { stroke: CanvasText; }
+    .ref-knock { stroke: Canvas; }
     text { fill: CanvasText; } .halo { stroke: Canvas; }
   }
 </style>

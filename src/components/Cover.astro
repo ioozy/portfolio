@@ -51,9 +51,9 @@ const mark = claimMark ? (locale === 'zh' ? claimMark.zh : claimMark.en) : undef
 const enClaim = locale === 'zh' && claim.en ? plain(claim.en, 'en').replace(/,\s/g, ' ') : undefined;
 const enClaimParts = enClaim && claimMark?.en && enClaim.includes(claimMark.en) ? enClaim.split(claimMark.en) : undefined;
 const noteText = pick(claimNote, locale);
-// 照片位的註記：全部取自她的資料（可到職月份、交換起訖），日期寫法跟頁面語言一致（審查 IA#15）
+// 照片位的註記：全部取自她的資料（可到職月份、交換起訖），日期寫法跟頁面語言一致（審查 IA#15）。
+// 不印「photo pending · 授權後放入」：照片卡保留成一張刻意設計的名片（委託人喜歡），不是待辦的佔位（交接清單 §4，2026-10-20）
 const photoMeta = [
-  u.cover.photoPending,
   [
     availableFrom ? `available ${month(availableFrom, locale)}` : '',
     exchange ? `exchange ${locale === 'zh' ? `${month(exchange.start, 'zh')}–${month(exchange.end, 'zh').slice(5)}` : monthSpan(exchange.start, exchange.end, 'en')}` : '',

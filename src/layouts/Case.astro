@@ -18,7 +18,6 @@
 import Base from './Base.astro';
 import Display from '~/components/Display.astro';
 import FolderIcon from '~/components/FolderIcon.astro';
-import PhotoSlot from '~/components/PhotoSlot.astro';
 import PhotoStory from '~/components/PhotoStory.astro';
 import Lines from '~/components/Lines.astro';
 import Period from '~/components/Period.astro';
@@ -29,7 +28,7 @@ import PeriodEffects from '~/components/figures/PeriodEffects.astro';
 import { graph, neighbours, type Work } from '~/lib/graph';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import { month, monthRange } from '~/i18n/format';
+import { month } from '~/i18n/format';
 import type { StoryPhoto } from '~/lib/photos';
 import { caseMeta } from '~/lib/seo';
 import { teamText, isTeamWork, teamMark } from '~/lib/team';
@@ -87,12 +86,6 @@ const mark = d.headlineMark && headline ? (locale === 'zh' ? d.headlineMark.zh :
 const sub = locale === 'zh' && research?.citation?.titleEn && d.headline.en === research.citation.titleEn ? d.headline.en : undefined;
 const subMark = d.headlineMark?.en;
 const subParts = sub && subMark && sub.includes(subMark) ? sub.split(subMark) : undefined;
-// 照片位的註記（技術註記）：期間、類型、地點；大巨蛋再加位置的約略座標。全是她的資料
-const center = g.dome.study.center;
-const photoMeta = [
-  d.period.verified ? `${monthRange(d.period.start, d.period.end === 'present' ? g.asOf : d.period.end, locale)} · ${u.context[d.context]}` : u.context[d.context], // 日期寫法跟頁面語言一致（審查 IA#15）
-  d.plate.type === 'dome-dots' && center ? `site ≈ ${center.lat}°N ${center.lng}°E` : d.locations.flatMap((p) => pick(p.name, 'en') ?? []).join(' · '),
-].filter(Boolean);
 
 // 研究模板的各節：這個語言印得出來的內容（待補、缺英文的整塊不輸出）
 const fig = figureNumbers(research?.figures ?? []);
@@ -145,12 +138,7 @@ const nextHeadline = nb && pick(nb.next.data.headline, locale);
           {places.length > 0 && <div><dt>{u.meta.place}</dt><dd>{places.join(sep)}</dd></div>}
         </dl>
       </div>
-      {/* 還沒有授權的照片時，頁首右側放藍色雙色調照片位（ab2）；照片進來之後由下面的照片故事區（PhotoStory）顯示，這裡收起 */}
-      {d.photos.length === 0 && (
-        <PhotoSlot variant="case" label={u.case.photoLabel} top="IMG pending" topRight={d.featured ? `No. ${pad2(d.featured)} / ${pad2(g.featured.length)}` : ''} center={u.case.photoCenter} meta={photoMeta}>
-          {u.case.photoCaption}
-        </PhotoSlot>
-      )}
+      {/* 頁首不放照片位（交接清單 §4，2026-10-20）：還沒有授權的照片時整塊不輸出；照片進來之後由下面的照片故事區（PhotoStory）顯示 */}
     </header>
 
     {/* 照片故事（委託人 2026-10-19；D-C24、D-C25）：頁首與正文之間；photos 是空陣列時整區不輸出 */}
@@ -287,7 +275,7 @@ const nextHeadline = nb && pick(nb.next.data.headline, locale);
 
   /* 頁首（ab2 的案例頁頁首）：桌面左 7 欄是文字、右 5 欄是照片位；手機疊放 */
   .case-head { display: grid; gap: 36px; margin-bottom: var(--gap-card); }
-  @media (min-width: 1200px) { .case-head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; } .case-main { grid-column: 1 / 8; } .case-head > :global(.case-photo) { grid-column: 8 / 13; margin-top: 56px; } }
+  @media (min-width: 1200px) { .case-head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; } .case-main { grid-column: 1 / 8; } }
   .case-main { display: grid; gap: 16px; align-content: start; min-width: 0; }
   .case-no { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; font-size: var(--fs-small); padding: 10px 0; margin: 0; border-top: var(--rule-block) solid var(--ink); border-bottom: var(--rule) solid var(--line); }
   .case-no .n { font-family: var(--font-tech); margin-right: auto; }
