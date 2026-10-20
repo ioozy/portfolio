@@ -38,6 +38,7 @@ const N = win.months;
 
 /* ───────── 讀數：每個月一句，build 時算好 ───────── */
 const name = (l: Layer) => pick(l.name, locale) ?? l.name.zh;
+const typeOf = (l: Layer) => typeName({ context: l.data.type, typeLabel: l.data.typeLabel }, locale, u.context);
 const named = (l: Layer) => name(l) + (l.no ? u.experience.layerNo(l.no) : '');
 const readoutAt = (ym: string): string => {
   const { counted } = strata.at(ym);
@@ -92,7 +93,8 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
           return (
             <li data-type={l.data.type} data-highlight={l.data.highlight ? '' : undefined} data-segments={l.spans.length > 1 ? l.spans.length : undefined}>
               {/* 桌面：左欄第二行＝類型字（Q-05）；期間字在手機清單才顯示 */}
-              <span class="type ff-ui">{!l.data.typeLabel && <Fragment><TypeSwatch type={l.data.type} highlight={l.data.highlight} />{' '}</Fragment>}{typeName({ context: l.data.type, typeLabel: l.data.typeLabel }, locale, u.context)}</span>
+              {/* 類型字和層名一樣時（D-C31 的 typeLabel 寫機構名：英文頁 104 是「104 Job Bank」兩行重複）只印層名；格子留著，手機的三欄（類型｜名稱｜期間）不錯位（D-R26） */}
+              <span class="type ff-ui">{typeOf(l) !== name(l) && <Fragment>{!l.data.typeLabel && <Fragment><TypeSwatch type={l.data.type} highlight={l.data.highlight} />{' '}</Fragment>}{typeOf(l)}</Fragment>}</span>
               <span class="name">{l.link ? <a href={localePath(locale, `/work/${l.link}/`)}>{name(l)}</a> : l.data.anchor ? <a href={`#${l.data.anchor}`}>{name(l)}</a> : name(l)}</span>
               <span class="period ff-ui">
                 {l.spans.map((s, k) => (
