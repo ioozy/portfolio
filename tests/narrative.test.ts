@@ -55,10 +55,10 @@ test('N-8：主圖不當 h2、沒有旁注欄標籤：<figure>＋<figcaption>；
 
 test('N-8：KPMG 的三線表有表名：<caption>（黑體 600、--fs-label、--ink-2、離線 0.25 行、不編號）；卡片與案例頁共用同一個 Plate', () => {
   const plate = read('src/components/Plate.astro');
-  assert.match(plate, /<table class="work-types ff-ui">\s*<caption>\{u\.plate\.workTypes\}<\/caption>/);
+  assert.match(plate, /<table class="work-types ff-ui">\s*<caption class:list=\{\{ vh: assetTypes\.length > 0 \}\}>\{u\.plate\.workTypes\}<\/caption>/, '有表頭時表名只給報讀器，畫面上「工作類型」只出現一次');
   assert.match(plate, /\.work-types caption \{[^}]*caption-side: top[^}]*padding-bottom: calc\(var\(--row\) \/ 4\)[^}]*font-weight: 600[^}]*font-size: var\(--fs-label\)[^}]*color: var\(--ink-2\)/);
   assert.match(plate, /\.work-types thead tr \{[^}]*border-top: var\(--rule-heavy\)/);
-  assert.doesNotMatch(plate.match(/<caption>[^<]*<\/caption>/)![0], /表 ?\d|\{u\.table/, '表名不編號');
+  assert.doesNotMatch(plate.match(/<caption[^>]*>[^<]*<\/caption>/)![0], /表 ?\d|\{u\.table/, '表名不編號');
   assert.match(read('src/components/WorkCard.astro'), /<Plate \{work\}/);
   assert.match(caseSrc, /<Plate work=\{work\}/);
 });

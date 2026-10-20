@@ -39,7 +39,6 @@ const zh = {
     guides: '導讀',
     linkedin: 'LinkedIn 完整經歷', // 封面第二顆按鈕（審查 IA#12）：網站不重複履歷清單（D-C08），完整經歷在 LinkedIn
     photoLabel: '大頭照位置，授權後放入，套藍色雙色調',
-    photoPending: 'photo pending · 授權後放入', // 照片位上的註記（技術註記，兩種語言都這樣寫）
   },
   meta: {
     role: '我的角色', // 「角色」與「我的角色」統一（審查 IA#13）
@@ -118,8 +117,6 @@ const zh = {
   case: {
     no: (n: number, total: number) => `No. ${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`, // ab2：技術註記的寫法
     photoLabel: '照片位置，授權後放入，套藍色雙色調',
-    photoCenter: ['照片位置', '授權後放入 · 4:3'],
-    photoCaption: '照片授權後放入。',
     prev: '上一件',
     next: '下一件',
     backTo: '回到', // 最後一件的「下一件」循環回第一件時，寫「回到 No. 01」（審查 IA#12）
@@ -267,7 +264,6 @@ const en: typeof zh = {
     guides: 'Guides',
     linkedin: 'Full history on LinkedIn',
     photoLabel: 'Portrait placeholder; photo to be added, in blue duotone',
-    photoPending: 'photo pending · to be added',
   },
   meta: {
     role: 'My role',
@@ -330,8 +326,6 @@ const en: typeof zh = {
   case: {
     no: (n, total) => `No. ${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`,
     photoLabel: 'Photo placeholder; to be added, in blue duotone',
-    photoCenter: ['photo placeholder', 'to be added · 4:3'],
-    photoCaption: 'Photo to be added once cleared.',
     prev: 'Previous',
     next: 'Next',
     backTo: 'Back to',

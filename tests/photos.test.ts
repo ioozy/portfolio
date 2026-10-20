@@ -116,13 +116,13 @@ test('五件作品目前都沒有照片：photos 是空陣列或沒寫；沒有�
   assert.equal((strip(story.split('---')[2]).match(/<section/g) ?? []).length, 1);
 });
 
-test('案例頁的插槽：照片故事在頁首與正文之間（photos 從 frontmatter 來，轉成 StoryPhoto）；頁首的佔位照片位只在沒有照片時出現', () => {
+test('案例頁的插槽：照片故事在頁首與正文之間（photos 從 frontmatter 來，轉成 StoryPhoto）；頁首不放佔位照片位（交接清單 §4）', () => {
   const c = read('src/layouts/Case.astro');
   const body = c.slice(c.indexOf('---', 10) + 3);
   const at = (needle: string) => { const i = body.indexOf(needle); assert.ok(i >= 0, needle); return i; };
   assert.ok(at('<header') < at('<PhotoStory photos={d.photos as unknown as StoryPhoto[]} {locale} />'));
   assert.ok(at('<PhotoStory photos=') < at('class="body'), '照片故事在正文之前');
-  assert.match(c, /d\.photos\.length[\s\S]{0,80}PhotoSlot|PhotoSlot[\s\S]{0,200}d\.photos\.length/, '頁首的佔位照片位依 photos 是不是空的決定');
+  assert.doesNotMatch(c, /PhotoSlot/, '照片還沒有時案例頁整塊不輸出，不放佔位照片位');
 });
 
 test('所有照片（plate 以外）一律藍色雙色調（D-C24）：duotone 用 --duo-1～3；plate 是她重繪的圖，走自己的 plate-frame 分支、不套色', () => {

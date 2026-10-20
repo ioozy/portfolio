@@ -18,7 +18,8 @@ const { work, locale } = Astro.props;
 const d = work.data;
 const plate = d.plate;
 const u = ui[locale];
-// 計數點陣（P-10；D-A29）：每類一組，10 點一列，方便按十位數核對件數；點徑同點圖（6px＋1px）
+// 計數點陣（P-10；D-A29）：每類一組，10 點一列，方便按十位數核對件數；點徑 6px、間距 7px（點與點之間空 1px）。
+// 實心點不加描邊：描邊和填色同色，只會把點撐成 7px、和間距一樣，點會黏在一起數不清（交接清單 §4）
 const PER_ROW = 10;
 const DOT = 6;
 const STEP = DOT + 1;
@@ -40,9 +41,10 @@ const tlAlt = tl && plate.type === 'timeline'
 {plate.type === 'dome-dots' && <DomePlate {locale} caption={pick(plate.caption, locale)} />}
 {plate.type === 'work-types' && d.kind === 'professional' && workTypes.length > 0 && (
   /* KPMG 的主圖是三線表（spec 8.4；AD 96）：表名是 <caption>，在表頂線上方，黑體 600、--fs-label、--ink-2、離線 0.25 行（R-05），不編號；卡片與案例頁共用。
-     資產類型（委託人提供後才有，spec §17 #2）是另外一欄，不和工作類型逐列對應，所以合併成一格 */
+     資產類型（委託人提供後才有，spec §17 #2）是另外一欄，不和工作類型逐列對應，所以合併成一格。
+     有表頭（資產類型那一欄）時，第一欄的欄名也是「工作類型」：表名改成只給報讀器（.vh），畫面上只出現一次（交接清單 §4） */
   <table class="work-types ff-ui">
-    <caption>{u.plate.workTypes}</caption>
+    <caption class:list={{ vh: assetTypes.length > 0 }}>{u.plate.workTypes}</caption>
     {assetTypes.length > 0 && <thead><tr><th scope="col">{u.plate.workTypes}</th><th scope="col">{u.plate.assetTypes}</th></tr></thead>}
     <tbody>
       {workTypes.map((w, i) => (
@@ -109,18 +111,19 @@ const tlAlt = tl && plate.type === 'timeline'
   .band { display: grid; gap: var(--gap-icon); align-content: start; }
   .count-label { font-size: var(--fs-label); color: var(--ink-2); } /* AD 6.1：圖內標籤 13px ink-2 */
   .dot { fill: none; stroke: var(--fold-edge); stroke-width: 1px; }
-  .dot.led.story { fill: var(--story); stroke: var(--story); }
-  .dot.led.place { fill: var(--place); stroke: var(--place); }
-  .dot.led.people { fill: var(--people); stroke: var(--people); }
+  .dot.led { stroke: none; } /* 實心點不加描邊，點與點之間留 1px（手機 5px 點留 2px） */
+  .dot.led.story { fill: var(--story); }
+  .dot.led.place { fill: var(--place); }
+  .dot.led.people { fill: var(--people); }
   @media (max-width: 767px) { .dot { r: 2.5px; } } /* 手機點徑 5px，同點圖 */
   @media (forced-colors: active) { .dot { stroke: CanvasText; } .dot.led { fill: CanvasText; } }
   .pending { color: var(--ink-2); font-size: var(--fs-small); }
-  /* 77 天時間條：線寬三級（AD 6.1）— 軸 1.25px（--stroke-obj）、展覽 2px（--stroke-key）、引線與刻度 1px（--rule） */
+  /* 77 天時間條：軸 1.25px（--stroke-obj）、展覽 4px（--stroke-band）、引線與刻度 1px（--rule）。展覽段加粗、軸改 --fold-edge，展覽段和軸的粗細與顏色都拉開（交接清單 §4；原本展覽 2px 綠疊在 1.25px 墨線上分不太出來） */
   .timeline { display: block; overflow: visible; max-width: 100%; }
   .timeline text { font-size: var(--fs-label); fill: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
-  .timeline .base { stroke: var(--ink); stroke-width: var(--stroke-obj); }
+  .timeline .base { stroke: var(--fold-edge); stroke-width: var(--stroke-obj); }
   .timeline .tick, .timeline .lead { stroke: var(--fold-edge); stroke-width: var(--rule); }
-  .timeline .event { stroke: var(--story); stroke-width: var(--stroke-key); stroke-linecap: butt; }
+  .timeline .event { stroke: var(--story); stroke-width: var(--stroke-band); stroke-linecap: butt; }
   .timeline .ev { fill: var(--ink); }
   .timeline .halo { stroke: var(--paper); stroke-width: var(--label-halo); stroke-linejoin: round; paint-order: stroke; }
   @media (forced-colors: active) { .timeline .base, .timeline .tick, .timeline .lead, .timeline .event { stroke: CanvasText; } .timeline text { fill: CanvasText; } .timeline .halo { stroke: Canvas; } }

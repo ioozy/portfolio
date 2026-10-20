@@ -261,17 +261,22 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
     .seg-labels text { stroke: Canvas; }
   }
 
-  /* 尺規：原生 range，疊在尺規帶上；軌道透明，滑塊是 --target 寬的觸控目標、畫出 2px 的墨色豎線，和游標線接成一條。
+  /* 尺規：原生 range，疊在尺規帶上；軌道透明，滑塊是 --target 寬的觸控目標。
+     看得出可以拖的把手（交接清單 §4，2026-10-20）：觸控目標裡畫一塊 12×20px 的鈷藍（--ui，介面色）把手，上緣離尺規線 2px，游標線從它中間穿過；滑鼠游標是 grab。
+     原本只畫 2px 墨色豎線、和游標線接成一條，看不出能拖。
      左右各讓出「半個月＋半個滑塊」：滑塊中心的行程剛好是 0.5/N … (N−0.5)/N，和游標線、月份格對齊 */
   .slider {
     position: absolute; bottom: 0; margin: 0; height: var(--target); background: transparent; touch-action: pan-y; /* spec 6.5 */
     left: calc(100% / 120 - var(--target) / 2); width: calc(100% - 100% / 60 + var(--target));
-    -webkit-appearance: none; appearance: none; cursor: pointer;
+    -webkit-appearance: none; appearance: none; cursor: grab;
   }
+  .slider:active { cursor: grabbing; }
+  @media (forced-colors: active) { .slider::-webkit-slider-thumb { forced-color-adjust: none; background: CanvasText; background-clip: content-box; } } /* 高對比模式也看得到把手；兩個瀏覽器前綴分開寫，寫在同一條規則裡會整條失效 */
+  @media (forced-colors: active) { .slider::-moz-range-thumb { forced-color-adjust: none; background: CanvasText; background-clip: content-box; } }
   .slider::-webkit-slider-runnable-track { height: var(--target); background: transparent; border: 0; }
   .slider::-moz-range-track { height: var(--target); background: transparent; border: 0; }
-  .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--target); height: var(--target); border: 0; padding: 0 calc((var(--target) - var(--sel-rule)) / 2) calc(var(--target) - 28px); background: var(--ink); background-clip: content-box; }
-  .slider::-moz-range-thumb { box-sizing: border-box; width: var(--target); height: var(--target); border: 0; padding: 0 calc((var(--target) - var(--sel-rule)) / 2) calc(var(--target) - 28px); background: var(--ink); background-clip: content-box; }
+  .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--target); height: var(--target); border: 0; padding: 2px calc((var(--target) - 12px) / 2) calc(var(--target) - 22px); background: var(--ui); background-clip: content-box; }
+  .slider::-moz-range-thumb { box-sizing: border-box; width: var(--target); height: var(--target); border: 0; padding: 2px calc((var(--target) - 12px) / 2) calc(var(--target) - 22px); background: var(--ui); background-clip: content-box; }
   .slider:focus-visible { outline: none; }
   .slider:focus-visible::-webkit-slider-thumb { outline: var(--focus-w) solid var(--focus); outline-offset: calc(-1 * var(--focus-w)); }
   .slider:focus-visible::-moz-range-thumb { outline: var(--focus-w) solid var(--focus); outline-offset: calc(-1 * var(--focus-w)); }
