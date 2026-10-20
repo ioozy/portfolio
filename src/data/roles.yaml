@@ -62,22 +62,15 @@
   type: internship # D-C07（取代 D-C02 的 ACSEA 部分）
   period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07.01–2026.09.15，共 77 天（委託人 2026-10-19）
   stratum: acsea
-# 校內社團與活動（委託人 2026-10-19）：GDSC 2023.09–2024.06、AIESEC 2022.09–2023.01，期間皆已查證。
+# 校內社團與活動（委託人 2026-10-19）：GDSC 2023.09–2024.06，期間已查證。AIESEC（2022.09–2023.01）拿掉（委託人 2026-10-20，D-C40：只是社員，原本要辦的營隊取消，沒有可以呈現的產出）。
 # 其他社團與活動（包種茶節、地政之夜、經濟營、宿營、ITlab）還沒有期間，先不放。
-# 地層分兩段（segment 寫社團名）；首頁的「課外活動與社團」區塊（Campus.astro）列出這一層所有角色。
+# 地層的分段寫社團名（segment）；首頁的「課外活動與社團」區塊（Campus.astro）列出這一層所有角色。
 - id: campus-gdsc
   org: { zh: GDSC, en: GDSC }
   title: { zh: 行銷, en: Marketing } # 取自 AD 的草稿「GDSC NCCU 行銷」，委託人說角色正確；LinkedIn 的寫法待確認（A13）
   segment: { zh: GDSC, en: GDSC }
   type: extracurricular
   period: { start: 2023-09, end: 2024-06, verified: true }
-  stratum: campus
-- id: campus-aiesec
-  org: { zh: AIESEC, en: AIESEC }
-  title: { zh: "待補：角色" } # repo 內沒有 AIESEC 的角色名稱；委託人說「角色正確」，但沒有給字
-  segment: { zh: AIESEC, en: AIESEC }
-  type: extracurricular
-  period: { start: 2022-09, end: 2023-01, verified: true }
   stratum: campus
 - id: utrecht
   org: { zh: 烏特勒支大學, en: Utrecht University }

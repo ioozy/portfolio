@@ -53,7 +53,7 @@ test('日期格式：中文 2026.10.19、英文 Oct 19, 2026 與 Sep 2027；同�
 const profile = {
   status: { kind: 'seeking', availableFrom: '2027-09', seeking: { zh: '不動產估價／顧問／研究 Analyst', en: 'Real estate valuation / advisory / research analyst' } },
   graduation: '2027-07',
-  languages: { zh: '中文語言', en: '77 days working bilingually in Vancouver; English: professional working proficiency (stronger in reading and listening)' },
+  languages: { zh: '中文語言', en: '77 days working bilingually in Canada; English: professional working proficiency (stronger in reading and listening)' },
   reviewedAt: '2026-10-19',
 };
 const roles = [{ id: 'utrecht', data: { type: 'exchange', org: { zh: '烏特勒支大學', en: 'Utrecht University' }, term: { zh: '2027 春' }, period: { start: '2027-02', end: '2027-07', verified: true } } }];
@@ -126,7 +126,10 @@ test('官方英文不自己翻：期刊刊名、青年百億、展覽名、李�
   const canada = frontmatter('curating-taiwan-canada');
   assert.doesNotMatch(canada, /Youth Billion/);
   assert.match(canada, /^team: \{ size: 5, note: \{ zh: 青年百億同梯 5 人（兩梯次） \} \}/m);
-  assert.match(canada, /myPart: \[\{ zh: 獨立策展《北台灣的紅磚年代展》 \}, \{ zh: 與李乾朗教授合作 \}/);
+  // 英文展名取自她的成果報告（D-C41）；李乾朗的英文拼法還沒有：動作 2 沒有英文
+  assert.match(canada, /- \{ zh: 獨立策展《北台灣的紅磚年代》, en: Sole curator of The Red Brick Era of Northern Taiwan \}/);
+  assert.match(canada, /- \{ zh: 與李乾朗教授合作 \}\n/);
+  assert.match(canada, /origin: \{ zh: 錄取青年百億海外圓夢基金計畫 \}/, '青年百億的英文名稱還沒有，起源只有中文');
   assert.match(frontmatter('taipei-dome'), /note: \{ zh: 土地問題研究季刊 96 期 \}/);
   const all = [...walk('src/content'), ...walk('src/data')].filter((x) => /\.(md|yaml)$/.test(x)).map(read).join('\n');
   assert.doesNotMatch(all.replace(/#.*$/gm, ''), /Lee Chien|Li Chien|Lee Qian|Land Issues|ACSEA[^,\n}]*(Association|Society|Council)/i, '沒有自己翻的官方英文名');
