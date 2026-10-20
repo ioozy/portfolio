@@ -1,6 +1,6 @@
 ---
 /**
- * 類型圖樣小方塊（spec 6.5、6.6；AD 5.6：12px，圖樣線 1px --ink-3）。四類對應（D-A27）：
+ * 類型圖樣小方塊（spec 6.5、6.6；AD 5.6：12px，圖樣線 1px --ink-2）。四類對應（D-A27）：
  * 實習＝45° 斜線、研究＝交叉線（沿用 AD 5.6）；課程＝只有外框（AD 4.4 Index 草圖的「▢」）；
  * 課外＝點（AD 5.6 課外相關的三種圖樣有兩種是點；點是唯一不是線的紋理，黑白列印也分得開）。
  * 線距 4px：12px 方塊裡有 3 條線，看得出方向。highlight（KPMG、大巨蛋）用 --place-wash 底＋--place 線（spec 6.5）。
@@ -26,9 +26,9 @@ const dots = [2, 6, 10].flatMap((x) => [2, 6, 10].map((y) => [x, y]));
 
 <style>
   .swatch { flex: none; vertical-align: -1px; width: var(--swatch); height: var(--swatch); } /* 尺寸的唯一來源是 --swatch（width、height 屬性是 sizes.ts 的 SWATCH，退路） */
-  .box { fill: none; stroke: var(--ink-3); stroke-width: 1; }
-  path { fill: none; stroke: var(--ink-3); stroke-width: 1; }
-  circle { fill: var(--ink-3); }
+  .box { fill: none; stroke: var(--ink-2); stroke-width: 1; }
+  path { fill: none; stroke: var(--ink-2); stroke-width: 1; }
+  circle { fill: var(--ink-2); }
   .hl .box { fill: var(--place-wash); stroke: var(--place); }
   .hl path { stroke: var(--place); }
   .hl circle { fill: var(--place); }

@@ -4,7 +4,11 @@
 # 論文的精確係數、標準誤、顯著水準不寫在網站上（D-C11）：正文、圖說、註腳一律只寫「約一成」。
 kind: project
 title: { zh: 臺北大巨蛋與周邊房價, en: The Taipei Dome and nearby housing prices } # TS 2.3 範例
-headline: { zh: 停工期成交價｜比復工後低約一成, en: Construction-halt prices ran about 10% below post-restart levels } # 英文：R-10（AD 40-G2），64 字元；「about」＝中文的「約」，不用「~」；不加斷行標記，交給 text-wrap: balance
+# 大標＝論文題名（委託人 2026-10-19，D-C23）：中文取自下面 citation 的題名（不加書名號），英文題名還沒有（待補）。發現（停工期成交價比復工後低約一成）移到提問句的第二句與圖 2，不再是大標。
+# A1 因果詞掃描（E-INT-23）：中文「影響」不在詞表裡；英文譯名含 “Impact of”（詞表有 impact of），所以只對「與 citation 題名完全相同的 headline」放行（中文取 citation.text 的〈…〉，英文取 citation.titleEn；src/lib/integrity.ts 的 scanCausal，tests/patterns.test.ts、tests/integrity.test.ts 守這一點）。其他地方的規則不變。
+headline: { zh: 臺北大巨蛋對周邊房價的影響, en: The Impact of the Taipei Dome on Surrounding Housing Prices } # 英文是團隊翻譯的譯名（委託人 2026-10-19），不是期刊官方英文題名；對應 citation.titleEn
+headlineMark: { zh: 周邊房價, en: Surrounding Housing Prices } # 中文頁螢光筆畫在「周邊房價」（ab2）；英文頁用草寫（Ballet）標出對應的詞
+short: { zh: 大巨蛋, en: Taipei Dome } # 首頁作品區資料夾下的短名（ab2）
 dek: { zh: 待補：導言 }
 period: { start: 2025-04, end: 2025-10, verified: true } # 委託人 2026-10-19：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10（論文刊登是 2025.12，不是她的參與期間）
 context: research
@@ -53,5 +57,6 @@ case:
   # 完整引用（委託人 2026-10-19）：作者照期刊順序、原樣列出，不加粗；全站其他地方只寫「共同作者」（D-C01）。url＝期刊頁面，接在引用後面
   citation:
     text: 陳竹筠、蔡雅璦、顏培真、蘇沛恩、林左裕，〈臺北大巨蛋對周邊房價的影響〉，《土地問題研究季刊》第 96 期（2025.12），頁 62–76。
+    titleEn: The Impact of the Taipei Dome on Surrounding Housing Prices # 譯名（團隊翻譯，非期刊官方英文題名）；英文頁的引用後面用方括號附上
     url: https://lawdata.com.tw/tw/detail.aspx?no=548518
 ---

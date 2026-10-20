@@ -2,7 +2,7 @@
 /**
  * 大巨蛋 圖 2：時期效果（spec 8.3；AD 5.9；G1 K06；研究方法審查的條件）。只放在案例頁，旁邊附完整引用。build 時輸出的靜態 SVG，0 行 JS。
  * 幾何在 src/lib/effects.ts（資料只讀 study.yaml 與樣本統計）；這裡只畫。
- *   - 真實時間軸的階梯圖：三個時期各一段水平線，長度＝時期長度；計畫期、停工期 --place 2px；參照期 --ink-3 虛線，標「參照期（定義為 0）」；
+ *   - 真實時間軸的階梯圖：三個時期各一段水平線，長度＝時期長度；計畫期、停工期 --place 2px；參照期 --ink-2 虛線，標「參照期（定義為 0）」；
  *   - 零線貫穿全圖；縱軸只標 0、−5%、−10%、−15%；線段旁只標「約一成」（委託人 2026-10-19，D-C11：不標論文的精確係數，也不畫顯著性記號、不放標準誤）；
  *   - **不畫垂直連接線**；兩段之間沒有樣本的月份標「無樣本」；每段下方標名稱與 n；日期刻度標「依樣本日期」；
  *   - **沒有標準誤就不畫信賴區間**（effects 沒有 se 時 ci 不存在）；
@@ -103,16 +103,16 @@ const fracNo = u.fig(figNo);
   .zero { stroke: var(--ink); stroke-width: var(--rule); } /* 0 的位置貫穿全圖（AD 5.9） */
   .seg { stroke-width: var(--stroke-key); stroke-linecap: butt; } /* 線段長度＝時期長度，不加端帽 */
   .seg.effect { stroke: var(--place); } /* spec 8.3：計畫期與停工期 --place 2px */
-  .seg.ref { stroke: var(--ink-3); stroke-dasharray: 4 3; } /* 參照期 --ink-3 虛線 */
+  .seg.ref { stroke: var(--ink-2); stroke-dasharray: 4 3; } /* 參照期 --ink-2 虛線 */
   .ci { stroke: var(--place); stroke-width: var(--rule); }
   .value { fill: var(--ink); font-weight: 600; } /* 數值直接標在線段旁，不用圖例 */
   .name { fill: var(--ink); }
-  .gap { fill: var(--ink-3); }
+  .gap { fill: var(--ink-2); }
   .halo { stroke: var(--paper); stroke-width: var(--label-halo); stroke-linejoin: round; paint-order: stroke; } /* 標籤蓋住格線，字讀得出來 */
-  .axis-line { stroke: var(--ink-4); stroke-width: var(--rule); }
-  .tick { stroke: var(--ink-4); stroke-width: var(--rule); }
-  .xaxis text { fill: var(--ink-3); }
-  .yaxis text { fill: var(--ink-3); }
+  .axis-line { stroke: var(--fold-edge); stroke-width: var(--rule); }
+  .tick { stroke: var(--fold-edge); stroke-width: var(--rule); }
+  .xaxis text { fill: var(--ink-2); }
+  .yaxis text { fill: var(--ink-2); }
   .caption, .summary { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); } /* AD 7-4 */
   .caption { margin: var(--gap-tight) 0 0; }
   .summary { margin: var(--gap-tight) 0 0; }

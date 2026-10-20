@@ -4,7 +4,7 @@
  * 不寫「表 1」、不寫件數（D-P07）。表的名稱是 h2「其他作品」：≥768 只給報讀器（表頭看得到），<768 畫成表名，緊貼在表頂線上方（R-05）。
  * 手機（<768）沒有欄：每筆四行＝年份、類型、視角（空 1 字）／作品／我的角色／成果（有才出現，行首寫欄名「成果」）；不用「——」「・」（R-13）。
  * 嘉義土管放第一列（indexOrder）。
- * 連結只放在「作品」那一格，不把 tr 包進連結；有案例頁的列，hover 時底色改成 --paper-2。
+ * 連結只放在「作品」那一格，不把 tr 包進連結；有案例頁的列，hover 時底色改成 --ui-tint。
  */
 import LensMark from './LensMark.astro';
 import TypeSwatch from './TypeSwatch.astro';
@@ -51,11 +51,11 @@ const c = u.index.cols;
   thead tr { border-top: var(--rule-heavy) solid var(--ink); border-bottom: var(--stroke-aux) solid var(--ink); } /* AD 5.7 */
   tbody { border-bottom: var(--rule-heavy) solid var(--ink); }
   th { text-align: start; }
-  thead th { font-weight: 400; font-size: var(--fs-label); color: var(--ink-3); } /* AD 4.4：欄名 13px ink-3 */
+  thead th { font-weight: 400; font-size: var(--fs-label); color: var(--ink-2); } /* AD 4.4：欄名 13px ink-2 */
   tbody th { font-weight: 600; } /* AD 5.7：作品 黑體 600 */
   td, th { padding-block: 7px; } /* AD 5.7：列與列之間不畫線，只用 14px 的列距分開 */
-  tr.has-page:hover { background: var(--paper-2); } /* spec 6.6 */
-  .note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); color: var(--ink-3); }
+  tr.has-page:hover { background: var(--ui-tint); } /* spec 6.6 */
+  .note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); color: var(--ink-2); }
   .out-label { display: none; }
 
   /* 手機：每筆四行（R-13）。h2 畫成表名：黑體 600、--fs-label、--ink-2，緊貼表頂 1.5px 墨線上方，間距 0.25 行（R-05） */
@@ -76,6 +76,6 @@ const c = u.index.cols;
     .role { grid-row: 3; grid-column: 1 / -1; }
     .outcome { grid-row: 4; grid-column: 1 / -1; }
     .outcome:empty { display: none; }
-    .out-label { display: inline; margin-inline-end: var(--gap-text); font-size: var(--fs-label); color: var(--ink-3); } /* 欄名 13px ink-3＋1 字＋成果 */
+    .out-label { display: inline; margin-inline-end: var(--gap-text); font-size: var(--fs-label); color: var(--ink-2); } /* 欄名 13px ink-2＋1 字＋成果 */
   }
 </style>

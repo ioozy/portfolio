@@ -138,9 +138,9 @@ test('0 行或極少 JS：地層只有 src/scripts/strata.ts，≤ 40 行程式�
   for (const f of ['src/components/Venn.astro', 'src/components/figures/PeriodEffects.astro']) assert.doesNotMatch(readFileSync(f, 'utf8'), /<script/, f);
 });
 
-test('顏色只用 token；類型圖樣用 --ink-3，只有 highlight 用 --place／--place-wash；未查證的段畫虛線外框', () => {
+test('顏色只用 token；類型圖樣用 --ink-2（定案後 --ink-3 刪除），只有 highlight 用 --place／--place-wash；未查證的段畫虛線外框', () => {
   assert.doesNotMatch(style, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
-  assert.match(style, /\.bar \{[^}]*stroke:\s*var\(--ink-3\)/);
+  assert.match(style, /\.bar \{[^}]*stroke:\s*var\(--ink-2\)/);
   assert.match(style, /\.bar\.hl \{[^}]*stroke:\s*var\(--place\)/);
   assert.match(style, /pattern \.wash \{[^}]*fill:\s*var\(--place-wash\)/);
   assert.match(style, /\.bar\.unverified \{[^}]*stroke-dasharray/);
@@ -198,12 +198,12 @@ test('段首角色放得進才寫：以估計寬度比對（組員 8 個月放�
   assert.ok(SEG_LABEL.pxPerMonth <= 408 / 60 + 1e-9);
 });
 
-test('元件：段首角色畫在色帶內（--paper-2 描邊的字，不畫連線）；手機清單一段一行、角色在日期前；分段的層帶 data-segments', () => {
+test('元件：段首角色畫在色帶內（和區塊底色 --ui-tint 同色描邊的字，不畫連線）；手機清單一段一行、角色在日期前；分段的層帶 data-segments', () => {
   assert.match(comp, /<g class="seg-labels">/);
   assert.match(comp, /segLabelFits\(seg\.i1 - seg\.i0 \+ 1, label\)/);
   assert.match(comp, /data-segments=\{l\.spans\.length > 1 \? l\.spans\.length : undefined\}/);
   assert.match(comp, /<span class="seg-role">\{t\(s\.role, locale\)\}/);
-  assert.match(style, /\.seg-labels text \{[^}]*stroke:\s*var\(--paper-2\)/);
+  assert.match(style, /\.seg-labels text \{[^}]*stroke:\s*var\(--ui-tint\)/);
   assert.match(style, /\.layers \.period \.span \{ display: block; \}/, '手機：一段一行');
   assert.match(style, /@media \(min-width: 768px\)[\s\S]*?\.layers \.period \.sep \{ display: inline; \}/, '桌面（只給報讀器）：兩段之間有頓號');
   // 兩段之間不畫連線：svg 裡畫東西的只有 bars（每段一個 rect）、seg-labels（字），沒有為分段另外畫的 line／path

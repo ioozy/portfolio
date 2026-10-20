@@ -86,6 +86,8 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-INT-31 | 作品的 `tools` 有工具沒有對應到任何「我做的部分」的動作（只警告） | 在 `myPart[].tools` 指定，或不理會（首頁工具區不會列這件作品） |
 | E-INT-32 | 地層升遷分段：同一層的角色有的寫了 `segment`（段首標的角色）、有的沒寫，或兩段的期間重疊（D-A55） | 同一層每一筆角色都寫 `segment`；改 `roles.yaml` 的起訖月份，讓兩段不重疊 |
 | E-INT-33 | 網站出現論文的精確係數（`study.yaml` 的 `reported`），或 `study.yaml` 有 `se`（標準誤）、`sig` 寫了 `*`／`ns`（任何模式；也掃 build 出來的畫面文字；D-C11） | 正文、圖說、註腳一律只寫「約一成」；標準誤、顯著水準不放 |
+| E-INT-34 | 重點詞（作品的 `headlineMark`、`profile.yaml` 的 `claimMark`）不是對應標題或主張句裡的一段連續文字（中英各自檢查；任何模式；D-C22） | 重點詞要逐字出現在標題裡，且不能跨過斷行標記「｜」；寫錯時螢光筆／草寫靜靜地不出現，所以直接擋 |
+| E-INT-35 | 照片（`photos`）沒有圖說 `caption`（正式版擋下；D-C25） | 每張照片寫中文圖說（英文頁要英文）與 `credit` |
 | E-FORM-01 | `resume-form.yaml` 的 `formId` 有值，但必填欄位的 `entry` 是空的（任何模式）；選填欄位的 `entry` 空著只警告 | 到 Google 表單「取得預先填入的連結」找 `entry.` 後面的數字，填進對應欄位 |
 | E-FORM-02 | build 後檢查：索取履歷表單的結構不對（`action` 不是 docs.google.com 的 formResponse、不是 POST、欄位名稱不是 `entry.數字`、缺隱藏 iframe、欄位沒有 label；任何模式） | 看 `src/components/ResumeRequest.astro` |
 | E-RESUME-01 | build 後檢查：頁面上有 `.pdf` 連結（履歷 PDF 不公開放在網頁上，D-C10；任何模式） | 拿掉連結，改用「索取履歷」 |
@@ -97,14 +99,16 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-STRATA-01 | build 後檢查：地層的尺規不是 0–59 的 range、預設讀數／游標對不上、地表線不是階梯、讀數裡有連結（任何模式） | 看 `src/components/Strata.astro` 與 `src/lib/strata.ts` |
 | E-STRATA-02 | build 後檢查：地層分段（`data-segments`）的色帶數、手機清單的段數、迷你時間條的段數對不上，或同一列的兩段色帶重疊（任何模式） | 看 `src/components/Strata.astro` 與 `src/lib/strata.ts` |
 | E-FIG2-01 | build 後檢查：圖 2 有垂直連接線，或沒有標準誤（`study.yaml` 沒有 `se`）卻畫了信賴區間（任何模式） | 圖 2 不畫垂直連接線；信賴區間只在有 `se` 時畫 |
-| E-CSS-01 | build 後檢查：CSS 有 `@keyframes` 或 `animation`（任何模式；N18） | 除 spec §11 的 transition 之外不得有動態 |
+| E-CSS-01 | build 後檢查：CSS 有螢光筆 `swipe` 以外的 `@keyframes`／`animation`，或動畫循環（任何模式；D-C22） | 動態只有 spec §11 的清單（螢光筆 0.7 秒、資料夾 0.18 秒、距離環 0.15 秒、文氏圖與卡片的 transition、資料夾打開成視窗的換頁轉場）；不脈動、不閃爍 |
+| E-IMG-01 | build 後檢查：`dist` 裡的圖檔帶 EXIF／GPS／XMP／IPTC、寬度超過 2000px，或 `_astro` 裡的照片不是 webp（任何模式；規則在 `src/lib/images.ts`） | 原檔先去除 EXIF（尤其 GPS）、寬度 ≤2000px 再放進 `src/assets/photos/`；用 `<Image>`（`StoryShot.astro` 已經是）輸出 webp |
+| E-DEV-01 | build 後檢查：`dist` 裡有開發用頁面（`/dev/…`，照片版型展示頁）。一般與正式版一律失敗；只有預覽時設了 `SHOW_DEV_PAGES=1` 才放行（正式版仍失敗） | 要看版型展示頁用 `npm run dev`（`/dev/photo-layouts`）；不要把 `SHOW_DEV_PAGES` 設在 Vercel |
 | E-JS-01 | build 後檢查：某一頁瀏覽器端 JS 超過 8 KB gzip（任何模式；spec 12） | 看 `src/scripts/` |
 | E-SEO-01 | `<title>`、description 缺漏或重複 | 補內容；佔位標題會重複，內容補齊後就不會 |
 | E-SEO-02 | canonical 不是本頁網址 | 檢查 `astro.config.ts` 的 `site` |
 | E-SEO-03 | hreflang 缺一組或指向不存在的頁 | 檢查路由 |
 | E-SEO-04 | og 缺漏或 og 圖檔不存在 | 本機先跑 `npm run og` |
 | E-SEO-05 | `<head>` 裡還有「待補」或〔EN pending〕 | 補內容 |
-| E-FONT-01 | 中文標題字子集化後超過 80 KB（`integrations/cjk-subset.ts`；65 KB 起只警告） | 看 log 裡的字數；把太長的標題改短，或把 `site.config.ts` 的 `fonts.cjkSubset` 設成 `false`（標題改用系統明體，版面不變） |
+| E-FONT-01 | 中文字子集化後超過預算（`integrations/cjk-subset.ts`；zh 檔 480 KB、en 檔 40 KB，zh 檔 400 KB 起只警告） | 看 log 裡的字數；把太長的文字改短，或把 `site.config.ts` 的 `fonts.cjkSubset` 設成 `false`（中文改用系統黑體，版面不變） |
 | E-SEO-06 | 英文標題用了破折號、漏出斷行標記「｜」、標點後黏字 | 看 `src/lib/seo.ts` 與 `src/lib/text.ts` 的 `plain()` |
 
 ## 索取履歷表單（給委託人）
@@ -120,15 +124,37 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 
 ## 字型
 
-- 西文（Source Serif 4、Libre Franklin；無襯線西文 2026-10-19 由 Source Sans 3 換成 Libre Franklin，字體樣張量測，委託人 Mac／iPhone）：Latin 子集 woff2 在 `src/fonts/`，`@font-face` 與備用字型的度量在 `src/styles/fonts.css`（兩者都由 `npm run fonts:latin` 產生，出處與雜湊在 `fonts-src/sources.json`）。
-- 中文標題字（源流明體 2 TW B）：把完整的 `GenRyuMin2TW-B.otf`（SIL OFL 1.1）放到 `fonts-src/`，`npm run build` 會依 dist 裡實際用到的字子集化成一檔（`dist/fonts/`）。沒有這個檔時 build 會警告，標題暫時用系統明體（和 `fonts.cjkSubset: false` 同一條退路）。
-- `scripts/font-report.ts` 在 build 最後印出每個檔的大小、四種頁面的合計與預算，缺 OFL 授權檔（`fonts-src/licenses/`）也會警告。
+視覺方向定案（2026-10-19，D-C19）：中文大字與內文 Chiron GoRound TC（昭源環方）；英文 Instrument Sans（正體、斜體）；草寫 Ballet（只用在 ≥26px）；技術註記 Departure Mono。舊的源流明體、Source Serif 4、Libre Franklin 已移除。
+
+- 來源檔都在 `fonts-src/`，出處、網址、sha256 與授權在 `fonts-src/sources.json`，授權全文在 `fonts-src/licenses/`（Chiron、Instrument Sans、Ballet 是 SIL OFL 1.1，Departure Mono 是 MIT）。Chiron 完整檔 51 MB，只在 build 時讀、不進 `dist`。
+- 西文（Instrument Sans、Ballet、Departure Mono）：子集 woff2 在 `src/fonts/`，`@font-face` 與備用字型（Arial）的度量在 `src/styles/fonts.css`；兩者都由 `npm run fonts:latin` 產生。Departure Mono 的原檔取得不到，樣稿裡的子集（109 個碼位）原樣複製，超出的字會落到下一個字體。
+- 中文字（Chiron GoRound TC）：`npm run build` 依 `dist` 裡實際用到的字子集化成兩檔（`dist/fonts/`）：en 檔＝英文頁需要、Instrument Sans 接不住的字（她的中文名、少數標點）；zh 檔＝中文頁其餘的字。英文頁不下載 zh 檔。可變字重軸限縮到 400–900。沒有 `fonts-src/ChironGoRoundTC-wght.ttf` 時 build 會警告，中文暫時用系統黑體（和 `fonts.cjkSubset: false` 同一條退路）。
+- `scripts/font-report.ts` 在 build 最後印出每個檔的大小、四種頁面的合計與預算，缺授權檔也會警告。
+
+## 照片（案例頁的「照片故事」）
+
+委託人 2026-10-19 定案（D-C24–D-C26）：所有照片一律套同一組藍色雙色調（`--duo-1`～`--duo-3`；plate 版型是她自己重繪的圖，不套色）；五種版型都先做好，**照片還沒給，所以五件作品的 `photos` 都是空陣列，案例頁完全不輸出這一區，也沒有佔位框**。
+
+1. 把照片放進 `src/assets/photos/`。**放進 repo 之前先去除 EXIF（尤其 GPS）、寬度 ≤2000px**：用相片軟體「匯出」時勾選移除位置資訊與中繼資料。`tests/images.test.ts` 掃 repo 裡所有圖檔，帶 EXIF 或太寬就失敗；build 後 `check-head.ts` 再掃 `dist`（E-IMG-01）。頁面用 Astro 內建的 `<Image>` 輸出 webp，不帶任何中繼資料。
+2. 在作品檔（`src/content/work/*.md`）的 frontmatter 加 `photos`（欄位見 `src/lib/schema.ts` 的 `Photo`）：每張都要有 `src`、`alt`（中英）、`caption`（中英，正式版必填）、`credit`、`team`（是不是團隊照片）、`layout`。KPMG 不放照片（保密原則，schema 擋下）。
+3. `layout` 五選一，每種版型的張數與多出來的欄位：
+
+| layout | 適用 | 張數 | 多出來的欄位 |
+|---|---|---|---|
+| `cover-script` | 雨山祭：市集開場大圖 | 1 張主圖＋0–2 張小圖 | 主圖：`title`（英文草寫 ≤18 字元）、`titleZone`（tl／tr／bl／br，避開人臉）、`focus`（主體位置，百分比 x、y、w、h）；`date` 選填 |
+| `rec-frame` | 雨山祭：一番賞活動片段 | 1 張主圖＋0–2 張底片條 | `timecode`（選填，純裝飾）、`title`、`titleZone`（選填） |
+| `poster-grid` | 加拿大：兩檔展覽 | 2–6 張 | `title`（必填）、`sub`、`date`、`places`（示意地圖，選填） |
+| `scrap` | 104：公開貼文 | 3–8 張 | `tag`（必填，≤12 字）、`rotate`（−4°～4°，選填） |
+| `plate` | 大巨蛋：她重繪的圖（不放論文原圖、係數表） | 1–2 張 | `fig`（圖號，必填）、`note`（選填）；不加草寫、不套色 |
+
+4. 草寫大標只放在 `titleZone` 指定的角落，且不能壓到 `focus`（schema 擋下）；草寫只用英文、26px 以上；放在照片的暗部（雙色調淺端的對比只有 1.5:1）。
+5. 版型長什麼樣：`npm run dev` 後開 `/dev/photo-layouts`（假資料、畫佔位框）。這一頁只在開發模式輸出；`npm run build` 不輸出（要在 build 裡看，設 `SHOW_DEV_PAGES=1`，且不能放進正式版：E-DEV-01）。
 
 ## 骨架階段還沒做的
 
 工具區的主從式增強（toolkit.ts）、og 圖（`npm run og`）、Speculation Rules、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
 
-已做（字型，2026-10-16）：源流明體 2 TW B 在 build 時依實際用字子集化（`integrations/cjk-subset.ts`），Source Serif 4、Source Sans 3 的 Latin 子集（`npm run fonts:latin`）。2026-10-19：無襯線西文換成 Libre Franklin 400–600（Google Fonts 的 latin 切片，授權 `fonts-src/licenses/OFL-LibreFranklin.txt`）；它沒有 tnum（見 `tests/fonts-sources.test.ts` 的已知缺口），Windows 還沒量，G3 實機確認。
+已做（視覺方向定案，2026-10-19）：全站改成 Y2K 數位方向（AD 的 ab2 樣稿與委託人的三項修改）——色票與字體 tokens、封面、資料夾作品區、作品卡、距離環點圖視窗、案例頁視窗標題列、資料夾圖示與「打開成視窗」換頁轉場、五種照片版型（照片還沒給，案例頁不輸出）、索取履歷復古對話框。決策見 `docs/decisions.md` 的「視覺方向定案（2026-10-19）」D-C18–D-C26。字型改 Chiron GoRound TC＋Instrument Sans＋Ballet＋Departure Mono（見「字型」）。
 
 已做（2026-10-19，委託人回覆）：事實更新（大巨蛋期間與引用、104 三段、校內社團、加拿大 77 天時間條、語言列…）、索取履歷表單與 CSP、英文署名 Chu-Yun (Rita) Chen、網域 ritachen.vercel.app、公開 email 暫用學校信箱（上線前換）。決策見 `docs/decisions.md` 的「委託人回覆（2026-10-19）」。
 

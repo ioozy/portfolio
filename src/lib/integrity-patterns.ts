@@ -36,6 +36,20 @@ export const CAUSAL = new RegExp(
 );
 
 /**
+ * 完整引用裡的論文題名（D-C23：大標＝論文題名）。
+ *   中文：citation.text 裡的〈…〉（期刊的原文題名，不加書名號放進大標）。
+ *   英文：citation.titleEn（團隊翻譯的譯名，不是期刊官方英文題名；英文頁的引用後面用方括號 […] 標示為譯名）。
+ * 只有「與這些題名完全相同的 headline」可以不受因果詞掃描限制（題名不是她的文案）；其他地方、其他文字的規則不變。
+ * 目前 CAUSAL 的「impact of」會擋英文題名「The Impact of the Taipei Dome on Surrounding Housing Prices」，所以英文這條放行是用得到的；中文「影響」不在詞表裡。
+ */
+export const citationTitles = (c: { text?: string; titleEn?: string } | undefined): string[] => [
+  ...(c?.text ?? '').matchAll(/〈([^〉]+)〉/g),
+].map((m) => m[1].trim()).concat(c?.titleEn ? [c.titleEn.trim()] : []);
+
+/** build 出來的頁面上的引用段落（<p class="citation">）裡的題名：中文〈…〉、英文方括號 […]（譯名） */
+export const citationTitlesInText = (text: string): string[] => [...text.matchAll(/〈([^〉]+)〉|\[([^\]]+)\]/g)].map((m) => (m[1] ?? m[2]).trim());
+
+/**
  * 英文用詞（F-5）：只掃大巨蛋的英文文字（作品檔、study.yaml、介面字串的 dome 區）。
  *   - 畫面上的交易一律 sales：不寫 transaction／trade／deal
  *   - 期別名稱：Planning／Construction halt／Post-restart（名稱本身由 tests/model.test.ts 釘住）。連字號只在「修飾名詞」時用：

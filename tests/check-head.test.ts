@@ -1,5 +1,5 @@
 // build 後檢查（scripts/check-head.ts）的新增項目：用假的 dist 試，確認放過對的、擋下錯的。
-// 假的 dist 只有一頁最小的 HTML；<head> 的 SEO 項目在預覽模式只警告，所以只看 always 的項目（E-VENN-05、E-STRATA-01、E-FIG2-01、E-CSS-01、E-JS-01）。
+// 假的 dist 只有一頁最小的 HTML；<head> 的 SEO 項目在預覽模式只警告，所以只看 always 的項目（E-VENN-05、E-STRATA-01、E-FIG2-01、E-CSS-01、E-JS-01、E-IMG-01、E-DEV-01、E-INT-23）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { jpeg, png, webp } from './helpers/fake-images.ts';
 
 const N = 60;
 const VALUE = 45; // 2025.08
@@ -21,19 +22,20 @@ const good = {
   fig2: '<figure class="effects" data-fig="period-effects"><svg><g class="segs"><line class="seg effect" x1="4%" x2="19%" y1="130" y2="130"></line><line class="seg ref" x1="61%" x2="95%" y1="28" y2="28"></line></g></svg></figure>',
 };
 
-function run(parts: Partial<typeof good>, css = '', extra = '') {
+function run(parts: Partial<typeof good>, css = '', extra = '', files: Record<string, Buffer | string> = {}, env: Record<string, string> = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'check-head-'));
   try {
     const p = { ...good, ...parts };
     writeFileSync(join(dir, 'index.html'), `<!doctype html><html><head></head><body>${p.venn}${p.strata}${p.fig2}${extra}</body></html>`);
     if (css) { mkdirSync(join(dir, '_astro')); writeFileSync(join(dir, '_astro', 'a.css'), css); }
-    const r = spawnSync(process.execPath, ['scripts/check-head.ts'], { env: { ...process.env, CHECK_DIST: dir, STRICT: '', VERCEL_ENV: '' }, encoding: 'utf8' });
+    for (const [name, content] of Object.entries(files)) { mkdirSync(join(dir, name, '..'), { recursive: true }); writeFileSync(join(dir, name), content); }
+    const r = spawnSync(process.execPath, ['scripts/check-head.ts'], { env: { ...process.env, CHECK_DIST: dir, STRICT: '', VERCEL_ENV: '', SHOW_DEV_PAGES: '', ...env }, encoding: 'utf8' });
     return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
-const codesIn = (out: string) => new Set([...out.matchAll(/\b(E-(?:VENN|STRATA|FIG2|CSS|JS)-\d+)\b/g)].map((m) => m[1]));
+const codesIn = (out: string) => new Set([...out.matchAll(/\b(E-(?:VENN|STRATA|FIG2|CSS|JS|IMG|DEV|INT)-\d+)\b/g)].map((m) => m[1]));
 
 test('正確的文氏圖、地層、圖 2 與乾淨的 CSS：新增項目一個都不報', () => {
   const r = run({}, '.a{transition:fill-opacity .6s}');
@@ -81,11 +83,79 @@ test('E-FIG2-01：圖 2 有垂直的時期線段 → 擋下；沒有標準誤卻
   assert.equal(r.code, 1);
 });
 
-test('E-CSS-01：build 出來的 CSS 有 @keyframes 或 animation → 擋下（N18）', () => {
-  for (const css of ['@keyframes pulse{from{opacity:0}to{opacity:1}}', '.dot{animation:pulse 1s infinite}', '.dot{animation-name:pulse}']) {
+test('E-CSS-01：build 出來的 CSS 只准螢光筆的 swipe（不循環）；其他 @keyframes 或 animation、循環的動畫 → 擋下（Y2K 定案：不脈動、不閃爍）', () => {
+  for (const css of ['@keyframes pulse{from{opacity:0}to{opacity:1}}', '.dot{animation:pulse 1s infinite}', '.dot{animation-name:pulse}', '@keyframes swipe{from{opacity:0}}@keyframes blink{50%{opacity:0}}', '.hl.play::before{animation:swipe .7s ease infinite}', '.hl.play::before{animation:swipe .7s ease 3}', '.a{animation:spin .7s ease both}']) {
     const r = run({}, css);
     assert.ok(codesIn(r.out).has('E-CSS-01'), css);
     assert.equal(r.code, 1);
+  }
+  // 螢光筆的 swipe（y2k.css 的寫法，壓縮後）放行；換頁轉場只設 animation-duration，不算動畫宣告
+  const ok = run({}, '@keyframes swipe{0%{transform:skewX(-12deg) rotate(-1deg) scaleX(0)}}.hl.play:before{animation:swipe var(--dur-swipe) var(--ease-swipe) both}::view-transition-group(casewin){animation-duration:var(--dur-open)}');
+  assert.deepEqual([...codesIn(ok.out)], []);
+  assert.equal(ok.code, 0, ok.out);
+});
+
+test('E-IMG-01：dist 裡的照片帶 EXIF／GPS／XMP、寬度超過 2000px、_astro 裡的照片不是 webp → 擋下；乾淨的 webp 與 og 的 png 放行', () => {
+  const ok = run({}, '', '', { '_astro/photo.abc.webp': webp({ width: 1600 }), 'og/zh/home.png': png({ width: 1200, height: 630 }) });
+  assert.deepEqual([...codesIn(ok.out)], []);
+  assert.equal(ok.code, 0, ok.out);
+  const cases: [string, Record<string, Buffer>][] = [
+    ['webp 帶 GPS', { '_astro/a.webp': webp({ gps: true }) }],
+    ['webp 帶 EXIF', { '_astro/a.webp': webp({ exif: true }) }],
+    ['webp 帶 XMP', { '_astro/a.webp': webp({ xmp: true }) }],
+    ['webp 寬度 2400', { '_astro/a.webp': webp({ width: 2400 }) }],
+    ['_astro 裡的照片是 jpeg（不是 webp）', { '_astro/a.jpg': jpeg() }],
+    ['public 的 jpeg 帶 GPS', { 'photos/a.jpg': jpeg({ gps: true }) }],
+    ['og 的 png 帶 EXIF', { 'og/zh/home.png': png({ exif: true }) }],
+  ];
+  for (const [name, files] of cases) {
+    const r = run({}, '', '', files);
+    assert.ok(codesIn(r.out).has('E-IMG-01'), name);
+    assert.equal(r.code, 1, name);
+  }
+  // public 的 jpeg 不要求 webp（不是 Astro 管線的輸出），只要求乾淨與寬度
+  assert.deepEqual([...codesIn(run({}, '', '', { 'photos/a.jpg': jpeg() }).out)], []);
+});
+
+test('E-DEV-01：dist 裡有開發用頁面（/dev/…）→ 擋下；只有預覽版設了 SHOW_DEV_PAGES=1 才放行，正式版（STRICT）仍然擋下；dev 頁不做 SEO 與內容檢查', () => {
+  const dev = { 'dev/photo-layouts/index.html': '<!doctype html><html><head></head><body>第一作者 +</body></html>' };
+  const blocked = run({}, '', '', dev);
+  assert.ok(codesIn(blocked.out).has('E-DEV-01'));
+  assert.equal(blocked.code, 1);
+  const allowed = run({}, '', '', dev, { SHOW_DEV_PAGES: '1' });
+  assert.equal(allowed.code, 0, allowed.out);
+  assert.ok(codesIn(allowed.out).has('E-DEV-01'), '仍然警告');
+  assert.ok(!/E-INT-11|E-INT-10/.test(allowed.out), 'dev 頁不掃內容');
+  const strict = run({}, '', '', dev, { SHOW_DEV_PAGES: '1', STRICT: '1' });
+  assert.equal(strict.code, 1, '正式版一律擋下');
+});
+
+/* ───────── A1：因果用語；放行只有「與完整引用裡的論文題名完全相同的字串」（D-C23） ───────── */
+const TITLE_EN = 'The Impact of the Taipei Dome on Surrounding Housing Prices';
+const TITLE_ZH = '臺北大巨蛋對周邊房價的影響';
+const domePage = (headline: string, citation = `陳竹筠，〈${TITLE_ZH}〉，《土地問題研究季刊》。　[${TITLE_EN}]`, head = '') =>
+  `<!doctype html><html><head><title>${headline}</title>${head}</head><body><article class="case"><h1>${headline}</h1><div class="dome-interactive"></div><p class="citation">${citation}</p></article></body></html>`;
+
+test('A1 放行：英文頁的大標、meta 與引用的方括號譯名完全相同 → 不報（含詞表的 “Impact of”）；中文頁沒事', () => {
+  const r = run({}, '', '', { 'en/work/taipei-dome/index.html': domePage(TITLE_EN, undefined, `<meta name="description" content="${TITLE_EN}">`), 'work/taipei-dome/index.html': domePage(TITLE_ZH) });
+  assert.ok(!codesIn(r.out).has('E-INT-23'), r.out);
+  // 重點詞的 <span> 兩側的空白不影響比對
+  const marked = domePage(TITLE_EN).replace('Surrounding Housing Prices</h1>', '<span class="acc">Surrounding Housing Prices</span></h1>');
+  assert.ok(!codesIn(run({}, '', '', { 'en/work/taipei-dome/index.html': marked }).out).has('E-INT-23'));
+});
+
+test('A1 仍然擋：題名之外的因果用語、和題名差一個字的大標、引用裡沒有這個題名的頁面', () => {
+  const cases: [string, string][] = [
+    ['差一個字', domePage(`${TITLE_EN}s`)],
+    ['大標加上因果句', domePage(`${TITLE_EN} and caused prices to fall`)],
+    ['引用裡沒有這個譯名', domePage(TITLE_EN, `陳竹筠，〈${TITLE_ZH}〉，《土地問題研究季刊》。`)],
+    ['meta 的 description 另寫了因果句', domePage(TITLE_EN, undefined, '<meta name="description" content="The halt caused a fall in prices">')],
+    ['中文大標含詞表的詞', domePage('停工造成房價下跌', `〈${TITLE_ZH}〉`)],
+  ];
+  for (const [name, html] of cases) {
+    const r = run({}, '', '', { 'en/work/taipei-dome/index.html': html });
+    assert.ok(codesIn(r.out).has('E-INT-23'), name);
+    assert.equal(r.code, 1, name);
   }
 });
 

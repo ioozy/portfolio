@@ -7,6 +7,7 @@
 import { z } from 'astro/zod';
 import { displayWidth, charCount, PLUS, splitAsk, sentenceCount } from './text.ts';
 import { L, type Limit } from './limits.ts';
+import { LAYOUTS, ZONES } from './photos.ts';
 
 /* ───────── 雙語欄位 ───────── */
 export const zhText = (max: number) =>
@@ -77,6 +78,46 @@ export const Outcome = z
   .object({ text: bi(L.outcome), scope: Scope, ...checkedShape })
   .superRefine(needsSource);
 
+/* ───────── 照片故事（案例頁頁首與正文之間的照片區；委託人 2026-10-19；D-C24、D-C25） ───────── */
+/**
+ * 作品檔 frontmatter 的 `photos` 陣列的一筆。陣列是空的（目前五件作品都是）時案例頁整區完全不輸出（src/components/PhotoStory.astro）。
+ * 共用欄位（每張都有）：
+ *   src      照片檔（Astro 的 image()，放在 src/assets/photos/；build 時由 Astro 的 image 管線去掉 EXIF（尤其 GPS）、寬度上限 2000px、輸出 webp，見 src/lib/images.ts）
+ *   alt      替代文字（中英；不寫「照片」「圖片」之類，描述看得到的內容）
+ *   caption  圖說（中英；schema 選填，但正式版每張都要有，integrity E-INT-35）
+ *   credit   攝影者或提供者
+ *   team     是不是團隊作品的照片（true 時照片右下角自動出現「團隊作品」印章；CLAUDE.md：團隊作品一律標團隊與她的角色）
+ *   layout   版型：cover-script、rec-frame、poster-grid、scrap、plate（src/lib/photos.ts）
+ * 版型多出來的欄位（都是選填的形狀；哪個版型一定要寫、哪個不准寫由 photoIssues 檢查）：
+ *   title（英文草寫，≤18 字元，只用英文）、titleZone（tl／tr／bl／br，避開主體）、focus（主體的位置，百分比 x、y、w、h）、date、
+ *   timecode（hh:mm:ss，純裝飾）、sub（極小副標，中英）、places（示意地圖的點：name、x、y 百分比）、tag（膠囊標籤，≤12 字）、rotate（−4°–4°）、fig（圖號）、note（技術註記，中英）
+ * src 的型別由呼叫端傳入（content.config.ts 傳 image()；測試傳 z.string()）。
+ */
+const Pct = z.number().min(0).max(100);
+export const FocusBox = z
+  .object({ x: Pct, y: Pct, w: z.number().min(1).max(100), h: z.number().min(1).max(100) })
+  .refine((b) => b.x + b.w <= 100 && b.y + b.h <= 100, { error: 'focus 超出照片範圍（x＋w、y＋h 都要 ≤100）' });
+export const Photo = (src: z.ZodType) =>
+  z.object({
+    src,
+    alt: bi(L.photoAlt),
+    caption: bi(L.photoCaption).optional(),
+    credit: z.string().trim().min(1),
+    team: z.boolean(),
+    layout: z.enum(LAYOUTS),
+    title: z.string().trim().min(1).max(18).regex(/^[\x20-\x7E]+$/, { error: '草寫大標只用英文（Ballet 沒有中文），≤18 字元' }).optional(),
+    titleZone: z.enum(ZONES).optional(),
+    focus: FocusBox.optional(),
+    date: z.string().trim().min(1).max(20).optional(),
+    timecode: z.string().regex(/^\d{2}:\d{2}:\d{2}$/, { error: 'timecode 寫 hh:mm:ss' }).optional(),
+    sub: bi({ zh: 30, en: 60 }).optional(),
+    places: z.array(z.object({ name: bi({ zh: 8, en: 24 }), x: Pct, y: Pct })).min(1).max(4).optional(),
+    tag: bi({ zh: 12, en: 24 }).optional(),
+    rotate: z.number().min(-4).max(4).optional(),
+    fig: z.number().int().positive().optional(),
+    note: bi({ zh: 30, en: 60 }).optional(),
+  });
+
 /* ───────── 案例頁（spec 7；R-11 分成兩種模板） ───────── */
 const EvidenceLink = z.object({
   label: bi({ zh: 30, en: 80 }),
@@ -114,7 +155,7 @@ export const ResearchCase = z.object({
   next: bi(L.oneLine),
   figures: z.array(z.enum(['dome-dots', 'period-effects'])).default([]), // 刪除 dome-polar、los-effects（spec 9.2）
   footnotes: z.array(bi(L.footnote)).default([]),
-  citation: z.object({ text: z.string(), doi: z.string().optional(), url: z.url().optional() }).optional(), // A15
+  citation: z.object({ text: z.string(), titleEn: z.string().optional(), doi: z.string().optional(), url: z.url().optional() }).optional(), // A15；titleEn＝論文題名的英文譯名（不是期刊官方英文題名；英文頁的引用後面用方括號附上，D-C23）
 });
 
 /**

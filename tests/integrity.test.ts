@@ -1,7 +1,7 @@
 // build 時的誠信檢查（src/lib/integrity.ts）：用捏造的最小輸入逐條試，確認會擋下錯的、放過對的。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { collectIssues, assertIntegrity, isDomeWork, type Issue } from '../src/lib/integrity.ts';
+import { collectIssues, assertIntegrity, isDomeWork, scanCausal, markIssues, type Issue } from '../src/lib/integrity.ts';
 import { suspectCaps } from '../src/lib/proper-nouns.ts';
 import { ui } from '../src/i18n/ui.ts';
 
@@ -42,6 +42,43 @@ test('E-INT-23：大巨蛋作品的文字出現因果用語 → always；完整�
   assert.equal(codes(run([work('other', { headline: bi('造成討論') })]), 'E-INT-23').length, 0);
   // always：預覽版也擋
   assert.throws(() => assertIntegrity(bad, false), /E-INT-23/);
+});
+
+/* D-C23：大標＝論文題名。A1 的放行只有一個：headline 與完整引用的論文題名「完全相同」時不掃（題名不是她的文案）。
+ * 中文題名取自 citation.text 的〈…〉，英文是團隊譯名 citation.titleEn；其他任何文字、任何不完全相同的 headline 都照掃。 */
+test('E-INT-23 的放行：英文大標＝citation.titleEn（含詞表的 “Impact of”）→ 放行；差一個字就照掃；中文題名放行', () => {
+  const TITLE_ZH = '臺北大巨蛋對周邊房價的影響';
+  const TITLE_EN = 'The Impact of the Taipei Dome on Surrounding Housing Prices';
+  const dome = (headline: ReturnType<typeof bi>, over: Record<string, unknown> = {}, citation: Record<string, string> = { text: `陳竹筠等，〈${TITLE_ZH}〉，《土地問題研究季刊》。`, titleEn: TITLE_EN }) =>
+    work('dome', { plate: { type: 'dome-dots' }, headline, case: { template: 'research', figures: ['dome-dots'], myPart: [], question: bi('圖 1 表 1'), approach: bi('方法'), decisions: [bi('決策')], findings: [bi('發現')], limitation: bi('限制'), next: bi('下一步'), footnotes: [], citation, ...over } });
+  // 完全相同：放行
+  assert.equal(codes(run([dome(bi(TITLE_ZH, TITLE_EN))]), 'E-INT-23').length, 0);
+  // 沒有英文譯名（titleEn）時，英文大標含 “Impact of” 照擋：放行靠的是和引用題名相同，不是靠大標欄位本身
+  const noEn = codes(run([dome(bi(TITLE_ZH, TITLE_EN), {}, { text: `〈${TITLE_ZH}〉` })]), 'E-INT-23');
+  assert.equal(noEn.length, 1);
+  assert.match(noEn[0].where, /headline\.en/);
+  // 差一個字（多了「s」、少了 The、結尾多一個詞）：照掃
+  for (const near of [TITLE_EN + 's', TITLE_EN.replace('The ', ''), `${TITLE_EN} and caused a drop`]) {
+    const hit = codes(run([dome(bi(TITLE_ZH, near))]), 'E-INT-23');
+    assert.ok(hit.length >= 1 && hit.every((i) => i.severity === 'always'), near);
+  }
+  // 只有 headline 放行：同樣的字串放在 dek、發現句、question 仍然擋下
+  for (const where of ['dek', 'findings']) {
+    const over = where === 'dek' ? { dek: bi('導言', TITLE_EN) } : { case: undefined };
+    const issues = codes(run([where === 'dek' ? dome(bi(TITLE_ZH, TITLE_EN), over) : dome(bi(TITLE_ZH, TITLE_EN), { findings: [bi('發現', TITLE_EN)] })]), 'E-INT-23');
+    assert.ok(issues.length >= 1, `${where} 裡的題名字串不放行`);
+  }
+  // 中文：「影響」不在詞表，題名本身沒事；但大標若換成別的字、含詞表的詞，照擋
+  assert.equal(codes(run([dome(bi('停工造成周邊房價下跌', TITLE_EN))]), 'E-INT-23').filter((i) => /headline\.zh/.test(i.where)).length, 1);
+  // 非大巨蛋的作品不受這條影響
+  assert.equal(codes(run([work('other', { headline: bi('x', 'The Impact of nothing') })]), 'E-INT-23').length, 0);
+});
+
+test('E-INT-23 的放行不會跟著詞表擴大：詞表加了詞（causal 參數），只有題名字串放行', () => {
+  const data = { headline: bi('臺北大巨蛋對周邊房價的影響', 'The Impact of the Taipei Dome on Surrounding Housing Prices'), dek: bi('這個影響很大', 'A big impact'), case: { citation: { text: '〈臺北大巨蛋對周邊房價的影響〉', titleEn: 'The Impact of the Taipei Dome on Surrounding Housing Prices' } } };
+  const out: Issue[] = [];
+  scanCausal('t', data, out, /影響|impact/i);
+  assert.deepEqual(out.map((i) => i.where.replace('t: ', '')), ['dek.zh', 'dek.en'], 'headline 兩種語言放行；dek 照掃');
 });
 
 test('E-INT-23：study.yaml（期別名稱、抽樣說明）也掃', () => {
@@ -283,4 +320,27 @@ test('E-INT-19：作品、經歷、地層的類型不一致 → strict（D-C07 �
   const issues = codes(run([w], { roles, strata }), 'E-INT-19');
   assert.equal(issues.length, 1, '只有地層類型不一致');
   assert.match(issues[0].where, /strata\.yaml/);
+});
+
+/* ───────── 重點詞（E-INT-34）與照片圖說（E-INT-35） ───────── */
+test('E-INT-34：作品的 headlineMark、profile 的 claimMark 要是標題、主張句裡的一段連續文字（任何模式）', () => {
+  const ok = codes(run([work('w', { headline: bi('停工期低約一成', 'About 10% lower'), headlineMark: bi('約一成', '10% lower') })], { profile: { ...profile, claim: bi('用交易資料｜做分析', 'I analyze real estate｜from sales.'), claimMark: bi('用交易資料', 'real estate') } }), 'E-INT-34');
+  assert.deepEqual(ok, []);
+  const bad = codes(run([work('w', { headline: bi('停工期低約一成', 'About 10% lower'), headlineMark: bi('一成多', '12% lower') })], { profile: { ...profile, claim: bi('用交易資料｜做分析', 'I analyze real estate'), claimMark: bi('交易資料｜做', 'housing') } }), 'E-INT-34');
+  assert.equal(bad.length, 4);
+  assert.ok(bad.every((i) => i.severity === 'always'));
+  assert.throws(() => assertIntegrity(bad, false), /E-INT-34/);
+  assert.deepEqual(markIssues('x', 'headline', undefined, undefined), []);
+});
+
+test('E-INT-35：照片沒有圖說（caption）→ strict（預覽警告、正式版擋下）；有圖說放行；沒有 photos 的作品不受影響', () => {
+  const photo = (caption?: { zh: string }) => ({ src: 'a.jpg', alt: bi('替代文字'), credit: '待補', team: false, layout: 'plate', fig: 1, ...(caption ? { caption } : {}) });
+  assert.deepEqual(codes(run([work('w', { photos: [photo({ zh: '圖說' })] })]), 'E-INT-35'), []);
+  assert.deepEqual(codes(run([work('w', {})]), 'E-INT-35'), [], '沒有 photos');
+  const bad = codes(run([work('w', { photos: [photo()] })]), 'E-INT-35');
+  assert.equal(bad.length, 1);
+  assert.equal(bad[0].severity, 'strict');
+  assert.match(bad[0].where, /photos\[0\]\.caption/);
+  assert.doesNotThrow(() => assertIntegrity(bad, false), '預覽版只警告');
+  assert.throws(() => assertIntegrity(bad, true), /E-INT-35/);
 });

@@ -1,7 +1,7 @@
 // 中文標題字的收字（src/lib/glyphs.ts；spec 3.2、TS 6.2）：從 build 出來的 HTML 取 .ff-display 的文字，找出西文字面接不住的字。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { displayText, pageLang, cjkCodepoints, decodeEntities } from '../src/lib/glyphs.ts';
+import { displayText, pageText, pageLang, cjkCodepoints, decodeEntities } from '../src/lib/glyphs.ts';
 
 const page = (body: string, lang = 'zh-Hant-TW') => `<!doctype html><html lang="${lang}"><head><title>不是標題字</title><style>.ff-display{}</style></head><body>${body}</body></html>`;
 
@@ -44,4 +44,12 @@ test('哪些字要靠中文標題字：西文字面接不住的（漢字、全�
   assert.equal(sorted(en), sorted('陳竹筠大巨蛋（）\u2192\u3000'));
   // 零寬字元與變體選擇符不用字形
   assert.deepEqual(cjkCodepoints('\u200b\u200d\ufe0f\ufeff', () => false), []);
+});
+
+test('pageText：看得見的文字加上會被腳本寫進畫面的屬性（data-*、title、placeholder）；表單的 radio value（送出的選項文字，不顯示）不收，英文頁不必為它多載中文字', () => {
+  const html = page('<form data-err-text="請填寫「{label}」"><label><input type="radio" value="人資／招募 HR"><span>HR / recruiting</span></label><input placeholder="稱呼" title="標題屬性"></form><p>內文</p>', 'en');
+  const t = pageText(html);
+  for (const c of '請填寫稱呼標題屬性內文') assert.ok(t.includes(c), c);
+  for (const c of '人資招募') assert.ok(!t.includes(c), `value 裡的「${c}」不該收`);
+  assert.ok(!t.includes('不是標題字'), '<head> 不收');
 });

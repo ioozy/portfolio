@@ -1,38 +1,61 @@
 {
-  "_comment": "西文字型的輸入檔與出處（scripts/make-latin-fonts.ts 先核對 sha256 才處理；tests/fonts-sources.test.ts 也核對）。取得日期 2026-10-16（Source Serif 4）、2026-10-19（Libre Franklin）。",
+  "_comment": "字型的輸入檔與出處（scripts/make-latin-fonts.ts 先核對 sha256 才處理；integrations/cjk-subset.ts 讀 cjk 那一檔；tests/fonts-sources.test.ts 也核對）。取得日期 2026-10-19（視覺方向定案，D-C19、D-C22）。raw.githubusercontent.com 以外的來源（github.com/releases、codeload）被擋，沒有繞過。",
+  "cjk": {
+    "file": "ChironGoRoundTC-wght.ttf",
+    "family": "Chiron GoRound TC",
+    "upstream": "https://github.com/chiron-fonts/chiron-go-round-tc",
+    "retrievedFrom": "github.com/google/fonts（ofl/chirongoroundtc）；上游檔名 ChironGoRoundTC[wght].ttf，括號改成連字號方便在 shell 與網址使用",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/chirongoroundtc/ChironGoRoundTC%5Bwght%5D.ttf",
+    "sha256": "47cd5ff5153799d4c0d05bcc64da849e13b8eb842e46728a66bf2d52c480231f",
+    "axes": "wght 200–900（網站只用 400–900，build 時限縮）",
+    "license": "SIL OFL 1.1（全文 fonts-src/licenses/OFL-ChironGoRoundTC.txt）",
+    "copyright": "Copyright 2025 The Chiron GoRound TC Project Authors (https://github.com/chiron-fonts/chiron-go-round-tc)",
+    "inRepo": "不進 repo（51 MB）：npm run fonts:cjk 從 url 下載並核對 sha256（predev、prebuild、verify 會先跑；scripts/fetch-cjk-source.ts）"
+  },
   "latin": [
     {
-      "file": "SourceSerif4-Roman-latin.woff2",
-      "family": "Source Serif 4",
-      "upstream": "https://github.com/adobe-fonts/source-serif",
-      "retrievedFrom": "https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,200..900 的 latin 切片",
-      "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFI2_tTDB4M7-auWDN0ahZJW1gb8tc.woff2",
-      "sha256": "f2ea9c12d2fe9bd3a9589b02ad2c0909da88f30938c91adc838c4f4098f9f9e0",
-      "axes": "wght 200–900、opsz 8–60",
-      "license": "SIL OFL 1.1（字型內的授權網址 http://scripts.sil.org/OFL）",
-      "copyright": "© 2014–2021 Adobe Systems Incorporated, with Reserved Font Name ‘Source’."
+      "file": "InstrumentSans-wdth-wght.ttf",
+      "family": "Instrument Sans",
+      "upstream": "https://github.com/Instrument/instrument-sans",
+      "retrievedFrom": "github.com/google/fonts（ofl/instrumentsans）；上游檔名 InstrumentSans[wdth,wght].ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1",
+      "axes": "wdth 75–100、wght 400–700",
+      "license": "SIL OFL 1.1（全文 fonts-src/licenses/OFL-InstrumentSans.txt）",
+      "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
     },
     {
-      "file": "SourceSerif4-Italic-400-latin.woff2",
-      "family": "Source Serif 4",
-      "upstream": "https://github.com/adobe-fonts/source-serif",
-      "retrievedFrom": "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@1,8..60,400 的 latin 切片",
-      "url": "https://fonts.gstatic.com/s/sourceserif4/v15/vEFH2_tTDB4M7-auWDN0ahZJW1ge6NmXq2ZbF8zBfb98SUr6aX0.woff2",
-      "sha256": "e940d556347366d68322f128c89b05a1840da4622c9872b5c2352e3a3410fe25",
-      "axes": "opsz 8–60（wght 固定 400）",
-      "license": "SIL OFL 1.1（字型內的授權網址 http://scripts.sil.org/OFL）",
-      "copyright": "© 2014–2021 Adobe Systems Incorporated, with Reserved Font Name ‘Source’."
+      "file": "InstrumentSans-Italic-wdth-wght.ttf",
+      "family": "Instrument Sans",
+      "upstream": "https://github.com/Instrument/instrument-sans",
+      "retrievedFrom": "github.com/google/fonts（ofl/instrumentsans）；上游檔名 InstrumentSans-Italic[wdth,wght].ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/InstrumentSans-Italic%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "a74203cc5066a3b2f8de1a7b0887ef897773c2319dc86c911f8e85350cde0d07",
+      "axes": "wdth 75–100、wght 400–700",
+      "license": "SIL OFL 1.1（全文 fonts-src/licenses/OFL-InstrumentSans.txt）",
+      "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
     },
     {
-      "file": "LibreFranklin-Roman-latin.woff2",
-      "family": "Libre Franklin",
-      "upstream": "https://github.com/googlefonts/Libre-Franklin",
-      "retrievedFrom": "https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..600 的 latin 切片（Google 供應整個 wght 100–900 的可變檔；取得日期 2026-10-19，取代 Source Sans 3：字體樣張量測，委託人 Mac／iPhone，M1 大小差 3.3%／1.9% 通過）",
-      "url": "https://fonts.gstatic.com/s/librefranklin/v20/jizDREVItHgc8qDIbSTKq4XkRiUf2zc.woff2",
-      "sha256": "52e605852c72cc2df1473df1fb7f26a3a0be58e31835bc8f33f29b1918c82cbd",
-      "axes": "wght 100–900",
-      "license": "SIL OFL 1.1（字型內的授權網址 https://openfontlicense.org；全文 fonts-src/licenses/OFL-LibreFranklin.txt）",
-      "copyright": "Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin)"
+      "file": "Ballet-opsz.ttf",
+      "family": "Ballet",
+      "upstream": "https://github.com/Omnibus-Type/Ballet",
+      "retrievedFrom": "github.com/google/fonts（ofl/ballet）；上游檔名 Ballet[opsz].ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ballet/Ballet%5Bopsz%5D.ttf",
+      "sha256": "6500b6abb6dd31c3389e8f32a21ae3c66e3257d0afefecf7688aa23f742cb677",
+      "axes": "opsz 16–72",
+      "license": "SIL OFL 1.1（全文 fonts-src/licenses/OFL-Ballet.txt）",
+      "copyright": "Copyright 2020 The Ballet Project Authors (https://github.com/Omnibus-Type/Ballet)"
+    },
+    {
+      "file": "DepartureMono-subset.woff2",
+      "family": "Departure Mono",
+      "upstream": "https://github.com/rektdeckard/departure-mono",
+      "retrievedFrom": "AD 的 ab2 樣稿（108-directions/fonts/departure-mono.woff2，已是子集：ASCII 與 ° ± · × – — • … ← → ↗ ≈ 等 109 個碼位，4.4 KB）。上游原檔的 raw 路徑沒找到（GitHub API 與樹狀頁被擋），所以不重新子集化，原樣複製到 src/fonts；技術註記用到的字超出這個範圍時，字會落到下一個字體（西文 Instrument Sans、中文 Chiron）",
+      "url": null,
+      "sha256": "078111a5e95546412683b1e7641b45d8ae0699c68e9df24947a23bebc60a1452",
+      "axes": "靜態字型",
+      "license": "MIT（全文 fonts-src/licenses/MIT-DepartureMono.txt）",
+      "copyright": "Copyright (c) 2024 Helena Zhang & Tobias Fried"
     }
   ]
 }

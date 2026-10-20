@@ -5,3 +5,5 @@ dist/
 .DS_Store
 .vercel/
 .stress/
+/fonts-src/ChironGoRoundTC-wght.ttf
+/fonts-src/*.download

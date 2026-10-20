@@ -52,7 +52,7 @@ const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : 
   .tool-name { display: flex; align-items: baseline; font-weight: 400; font-size: var(--fs-ui); }
   .leader { flex: 1; border-bottom: 1px dotted var(--line); } /* AD 5.8：1px 點線前導，--line */
   /* 件數只是視覺上的點線前導尾端；aria-hidden：不然標題被念成「實價登錄資料清理2」。下面的清單本身會報讀項目數 */
-  .n { font-family: var(--font-latin-sans); font-variant-numeric: tabular-nums; } /* AD 5.8 */
+  .n { font-family: var(--font-latin); font-variant-numeric: tabular-nums; } /* AD 5.8 */
   .tool-uses { list-style: none; padding: 0; font-size: var(--fs-small); }
   .tool:target .tool-name { text-decoration: underline var(--underline-hover); } /* TS 4.4：沒有 JS 時用 :target 標出 */
 </style>

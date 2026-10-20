@@ -1,0 +1,70 @@
+---
+/**
+ * 作品資料夾區（視覺方向定案 ab2 的「作品資料夾視窗」；展示區，有變化的設計集中在這裡，D-C21）。
+ * 區塊大標（設計層）：Chiron 900 的「作品」疊在視窗標題列上，旁邊草寫 Work（Ballet）、像素星、技術註記；
+ * 視窗：標題列（C:\作品　5 個資料夾）＋ 5 個資料夾（FolderIcon lg，露出裡面的東西：大巨蛋是真的點圖、KPMG 是文件、其餘是藍色雙色調照片位）＋ 狀態列。
+ * 每個資料夾是一個連結，開啟該作品的案例頁（案例頁是「案例視窗」，跨頁轉場從資料夾的位置放大，Head.astro；D-C26）。
+ * 資料夾下的短名取自作品檔的 short（沒有就用 title），No. 是技術註記。整區的 <h2> 是「作品」；視窗有 aria-labelledby 指向它。
+ */
+import Display from './Display.astro';
+import FolderIcon from './FolderIcon.astro';
+import Pixel from './Pixel.astro';
+import { graph, type Work } from '~/lib/graph';
+import { localePath, t, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  works: Work[];
+}
+const { locale, works } = Astro.props;
+const u = ui[locale];
+const { dome } = await graph();
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const peekOf = (w: Work) => (w.data.plate.type === 'dome-dots' ? 'dots' : w.data.plate.type === 'work-types' ? 'sheet' : 'duo');
+const label = (w: Work) => t(w.data.short ?? w.data.title, locale);
+const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : `#w-${w.id}`);
+---
+<h2 class="sec-h" id="work-h">
+  <Display class="sec-zh rgb">{u.work.heading}</Display>
+  {u.work.accent && <span class="sec-en" lang="en" aria-hidden="true">{u.work.accent}</span>}
+  <Pixel kind="star" tone="ui" class="sec-star" />
+  <span class="tnote" aria-hidden="true">{works.length} folders · No. 01–{pad2(works.length)}</span>
+</h2>
+<section class="win folders-win" aria-labelledby="work-h">
+  <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">C:\{u.work.heading}　{works.length} {u.work.folders}</span></div>
+  <div class="wbody">
+    <ul class="folders">
+      {works.map((w) => (
+        <li>
+          <a class="fold-link folder-host" href={href(w)} data-folder={w.id}>
+            <FolderIcon size="lg" peek={peekOf(w)} dots={dome.layout.dots} label={`No.${pad2(w.data.featured!)}`} />
+            <span class="fold-lbl"><small>No. {pad2(w.data.featured!)}</small>{label(w)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <p class="status">{u.work.folderStatus}</p>
+</section>
+
+<style>
+  /* 區塊大標（ab2 的 .sec-h）：疊在視窗標題列上方 16px */
+  .sec-h { position: relative; z-index: 2; margin: 30px 0 -16px; display: flex; flex-wrap: wrap; align-items: flex-end; line-height: 1; padding-left: 4px; gap: 0 6px; }
+  .sec-zh { font-size: var(--fs-section); color: var(--ink); }
+  .sec-en { font-family: var(--font-accent); font-weight: 400; font-size: var(--fs-section-en); color: var(--ink); display: inline-block; transform: rotate(-8deg) translate(-.1em, -.4em); }
+  .sec-h :global(.sec-star) { width: 18px; height: 18px; align-self: flex-start; margin-top: 4px; }
+  .sec-h .tnote { align-self: flex-end; margin: 0 0 22px 10px; }
+  @media (max-width: 600px) { .sec-h .tnote { display: none; } .sec-h { margin-bottom: -2px; } }
+
+  .folders-win { transform: rotate(-.6deg); }
+  .wbody { padding: 24px 16px 18px; }
+  .folders { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 10px; }
+  @media (min-width: 768px) { .folders { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; } }
+  .fold-link { position: relative; display: grid; justify-items: center; gap: 10px; text-decoration: none; padding: 8px 4px; border-radius: var(--radius-m); }
+  .fold-lbl { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-ui); line-height: 1.35; text-align: center; padding: 2px 8px; border-radius: var(--radius-s); word-break: keep-all; }
+  .fold-lbl small { display: block; font-family: var(--font-tech); font-weight: 400; font-size: var(--fs-tnote-s); color: var(--ink-2); }
+  .fold-link:hover .fold-lbl, .fold-link:focus-visible .fold-lbl { background: var(--ui); color: var(--paper); }
+  .fold-link:hover .fold-lbl small, .fold-link:focus-visible .fold-lbl small { color: inherit; }
+  @media (max-width: 767px) { .folders-win { transform: none; } }
+</style>
