@@ -72,7 +72,7 @@
 .ctl i { width: 14px; height: 12px; background: var(--dlg); border: 1.5px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); }
 .status { border-top: var(--rule) solid var(--line); background: var(--ui-tint); padding: 7px 14px; font-size: var(--fs-tnote); line-height: 1.6; color: var(--ink-2); margin: 0; }
 
-/* ---------- 復古對話框（索取履歷：首頁封面的對話框與首頁下方的表單區；ab2 的 .dlg、.b95） ---------- */
+/* ---------- 復古對話框（索取履歷：首頁下方的表單區；ab2 的 .dlg、.b95。封面的對話框 2026-10-20 拿掉，D-C48） ---------- */
 .dlg { position: relative; margin-top: 34px; max-width: 440px; background: var(--dlg); border: 2px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); box-shadow: 0 0 0 1px var(--ink-2), 6px 6px 0 var(--ui-soft); }
 .dlg-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: linear-gradient(90deg, var(--ui-deep), var(--ui)); color: var(--paper); padding: 4px 5px 4px 10px; font-family: var(--font-tech); font-size: var(--fs-label); line-height: 1.4; }
 .dlg-bar h2 { margin: 0; font: inherit; }

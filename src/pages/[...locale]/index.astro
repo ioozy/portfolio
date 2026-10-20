@@ -18,7 +18,6 @@ import { nowItems } from '~/lib/now';
 import { LOCALES, paramOf, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { homeMeta } from '~/lib/seo';
-import { resumeLink } from '~/lib/resume';
 import { month } from '~/i18n/format';
 import { pick, displayTitle } from '~/lib/pending';
 
@@ -44,7 +43,7 @@ const groups = WORK_GROUPS.map((id) => ({ id, works: shown.filter((w) => w.data.
 <Base {locale} path="/" {meta} sources>
   <Cover
     {locale} name={p.name} claim={p.claim} claimMark={p.claimMark} claimNote={p.claimNote} now={nowItems(p, g.roles, g.asOf, locale)} leads={shown.filter((w) => w.data.cover)}
-    resume={resumeLink(locale)} linkedin={p.linkedin} availableFrom={p.status.kind === 'seeking' ? p.status.availableFrom : undefined} exchange={exchange}
+    availableFrom={p.status.kind === 'seeking' ? p.status.availableFrom : undefined} exchange={exchange}
   />
 
   <div id="work">
