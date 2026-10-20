@@ -39,6 +39,7 @@ export const L = {
   footnote: { zh: 160, en: 320 },
   long: { zh: 400, en: 900 }, //         TS 2.2 的 bi() 預設
   workType: { zh: 10, en: 30 }, //       TS 2.2
+  typeLabel: { zh: 12, en: 30 }, //      類型欄改寫的字（D-C31：104 寫「104人力銀行」，不歸入 4 個類型）
   assetType: { zh: 8, en: 24 },
   shortLabel: { zh: 8, en: 24 },
   folderLabel: { zh: 12, en: 24 }, //    首頁作品區資料夾下的短名（ab2：「大巨蛋」「KPMG 兼職實習」「104 高中生帳號」）

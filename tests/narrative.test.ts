@@ -118,23 +118,33 @@ test('N-1：規格列的角色是完整 role；大巨蛋的 role 寫出三個動
   assert.doesNotMatch(read('README.md'), /roleSummary/);
 });
 
-test('N-3：卡片的 DOM 順序是 發現句 → 圖 → 資料列；資料列 3 行：角色、團隊、期間 類型 視角（第 3 行欄名 .vh）；手機篩選不再藏角色、團隊', () => {
+test('D-C28：精簡作品卡＝No.＋團隊標籤 → 發現句（h4，連到案例頁）→ 作品標題 →（只有大巨蛋）點圖 → 我的角色 → 閱讀案例；團隊列、期間類型視角列、數據、其他主圖都不在首頁', () => {
   const card = body('src/components/WorkCard.astro');
   inOrder(card, ['class="card-head"', 'class="card-figure"', 'class="card-data"']);
-  inOrder(card.slice(card.indexOf('class="card-head"'), card.indexOf('class="card-figure"')), ['<Display as="h3"', 'class="title"']);
+  inOrder(card.slice(card.indexOf('class="card-head"'), card.indexOf('class="card-figure"')), ['u.work.teamTag', '<Display as="h4"', 'class="title"']);
   const meta = card.slice(card.indexOf('<dl class="meta'), card.indexOf('</dl>'));
-  assert.equal((meta.match(/<div/g) ?? []).length, 3, '資料列 3 行');
-  inOrder(meta, ['u.meta.role', 'u.meta.team', 'class="facts"', '<dt class="vh">', '<Period', 'u.context[d.context]', '<LensMark', 'u.work.notInLensShort']);
-  const css = read('src/components/WorkCard.astro');
-  assert.doesNotMatch(css, /\.meta div:not\(:last-child\)/, '舊的「手機篩選藏角色、團隊」規則要刪掉');
-  assert.match(css, /\.meta \{[^}]*grid-template-columns: max-content minmax\(0, 1fr\)[^}]*column-gap: var\(--gap-text\)/);
-  assert.match(css, /\.meta > div \{[^}]*grid-template-columns: subgrid/);
-  assert.match(css, /\.meta dt \{[^}]*color: var\(--ink-2\)[^}]*font-size: var\(--fs-label\)/);
-  assert.match(css, /\.meta dd \{[^}]*color: var\(--ink\)/);
-  assert.match(css, /\.facts dd \{[^}]*grid-column: 2[^}]*column-gap: var\(--gap-text\)[^}]*color: var\(--ink-2\)/);
-  assert.match(css, /\[data-dim\] \.card-figure, \[data-dim\] \.headline, \[data-dim\] \.metrics, \[data-dim\] \.read \{ display: none; \}/, '只摺圖、發現句、數據、閱讀鈕');
-  assert.match(css, /\[data-dim\] \.dim-short \{ display: inline; \}/);
+  assert.equal((meta.match(/<div/g) ?? []).length, 1, '資料列只剩「我的角色」一行');
+  assert.match(meta, /u\.meta\.role/);
   assert.match(card, /<dd class="role">/);
+  for (const gone of ['u.meta.team', 'class="facts"', '<Period', 'LensMark', 'class="metrics"', 'data-dim', 'data-lenses', 'card-caption']) assert.ok(!card.includes(gone), `首頁卡片不該再有 ${gone}（D-C28、D-C29）`);
+  const src = read('src/components/WorkCard.astro');
+  assert.match(src, /const hasFigure = d\.plate\.type === 'dome-dots';/, '首頁只保留大巨蛋點圖');
+  assert.doesNotMatch(src, /transition/, '篩選淡化拿掉後，卡片沒有 transition');
+});
+
+test('D-C29：作品分兩組（不動產分析｜溝通與企劃），拿掉視角篩選與文氏圖；資料夾與作品卡用同一套分組', () => {
+  const home = read('src/pages/[...locale]/index.astro');
+  assert.doesNotMatch(home, /LensFilter|venn/i);
+  assert.match(home, /WORK_GROUPS\.map\(\(id\) => \(\{ id, works: shown\.filter\(\(w\) => w\.data\.group === id\) \}\)\)/);
+  inOrder(body('src/pages/[...locale]/index.astro'), ['<WorkFolders', '<h3 class="grp-h"', '<WorkCard', '<IndexTable']);
+  const folders = body('src/components/WorkFolders.astro');
+  assert.match(folders, /groups\.map/);
+  assert.match(folders, /aria-labelledby=\{`fold-grp-\$\{g\.id\}`\}/);
+  for (const f of ['src/components/LensFilter.astro', 'src/components/Venn.astro', 'src/components/LensMark.astro', 'src/scripts/lens.ts', 'src/lib/venn.ts']) assert.ok(!existsSync(f), `${f} 應已刪除`);
+  const groupOf = (slug: string) => read(`src/content/work/${slug}.md`).match(/^group: (\w+)/m)?.[1];
+  assert.deepEqual(['taipei-dome', 'kpmg-advisory'].map(groupOf), ['realestate', 'realestate']);
+  assert.deepEqual(['yushan-2025', 'teen-audience-104', 'curating-taiwan-canada'].map(groupOf), ['communication', 'communication', 'communication']);
+  assert.doesNotMatch(read('src/components/IndexTable.astro'), /LensMark|c\.lens/, '其他作品表沒有視角欄');
 });
 
 test('N-4：Now 表在所有寬度都是兩欄（欄名｜值，subgrid 對齊），不再手機堆疊', () => {

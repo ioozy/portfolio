@@ -13,7 +13,7 @@
 | `npm run fonts:latin` | 換西文字型檔（`fonts-src/latin/`）或改字集時才跑：重新產生 `src/fonts/*.woff2` 與 `src/styles/fonts.css`；`-- --check` 只比對不寫檔（`npm test` 也會比對） |
 | `npm run verify` | `check`、`test`、`build` 依序跑 |
 
-Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測試（最長、最短內容；320／375／768／1440 寬）與資料圖、故事線的版面檢查（地層列對齊與尺規、文氏圖深淺與不可點、卡片 3 行、圖 2 標籤、首屏導讀列數）見 `scripts/stress.ts` 與 `scripts/stress-check.mjs` 檔頭的步驟，需要瀏覽器（先跑 `npm run build`），不在 `verify` 裡。
+Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測試（最長、最短內容；320／375／768／1440 寬）與資料圖、故事線的版面檢查（地層列對齊與尺規、精簡作品卡與分組、圖 2 標籤、首屏導讀列數）見 `scripts/stress.ts` 與 `scripts/stress-check.mjs` 檔頭的步驟，需要瀏覽器（先跑 `npm run build`），不在 `verify` 裡。
 
 環境變數：
 
@@ -92,20 +92,17 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-INT-36 | build 後檢查：HTML 裡出現內部字樣（待補、未查證、委託人、spec、EN pending、TODO／TBD；任何模式；畫面文字、屬性、註解、meta、地層的 data 都掃；`/dev/` 頁不掃；D-R01） | 待補欄位本來就整行不輸出：這個錯誤代表某個元件沒有用 `pick()` 取字，或模板／註解裡寫了內部用語；HTML 註解用 `{/* */}` |
 | E-INT-37 | build 後檢查：英文頁第一次出現 “actual-price registration” 沒有寫成 “Taiwan's actual-price registration (實價登錄)”（任何模式；D-R17） | 把最先出現的那一處改成全稱並附中文 |
 | E-INT-38 | 資料夾短名（`short`）不是作品 `title` 的截短，或沒有 `nameFrom: title` 的地層層名不是 title 的截短（只刪字、不改字；只在 title 沒有待補時比；D-R05） | 一件作品一個名字：改短名或層名，或給地層加 `nameFrom: title` |
+| E-INT-39 | 精選作品沒有寫 `group`（任何模式；D-C29） | 在作品檔加 `group: realestate`（不動產分析）或 `group: communication`（溝通與企劃） |
 | E-FORM-01 | `resume-form.yaml` 的 `formId` 有值，但必填欄位的 `entry` 是空的（任何模式）；選填欄位的 `entry` 空著只警告 | 到 Google 表單「取得預先填入的連結」找 `entry.` 後面的數字，填進對應欄位 |
 | E-FORM-02 | build 後檢查：索取履歷表單的結構不對（`action` 不是 docs.google.com 的 formResponse、不是 POST、欄位名稱不是 `entry.數字`、缺隱藏 iframe、欄位沒有 label；任何模式） | 看 `src/components/ResumeRequest.astro` |
 | E-RESUME-01 | build 後檢查：頁面上有 `.pdf` 連結（履歷 PDF 不公開放在網頁上，D-C10；任何模式） | 拿掉連結，改用「索取履歷」 |
-| E-VENN-01 | 文氏圖：沒有共同作品的兩個視角畫成重疊（或離得不到 4px），或有共同作品卻沒有重疊 | 預覽版自動不畫文氏圖；確認 `lenses` 沒寫錯，否則 `site.config.ts` 的 `venn: 'off'` |
-| E-VENN-02 | 文氏圖：某件作品在圖上沒有對應的區域，或它的數字落在別的視角裡 | 同上 |
-| E-VENN-03 | 文氏圖：圓面積和件數不成比例 | 同上 |
-| E-VENN-04 | 文氏圖：某個區域太小，放不下數字（仍會畫，只警告；正式版擋下） | 同上；build log 的 `[venn]` 列出各區件數與面積誤差 |
-| E-VENN-05 | build 後檢查：文氏圖不是 `aria-hidden`、或裡面有連結／tabindex／role（任何模式） | 文氏圖不可點，篩選只靠按鈕 |
+| E-VENN-05 | build 後檢查：文氏圖（`svg.venn`）不是 `aria-hidden`、或裡面有連結／tabindex／role（任何模式）。文氏圖已隨 D-C29 拿掉，這條留著當裝飾圖的守門 | 裝飾圖不可點 |
 | E-STRATA-01 | build 後檢查：地層的尺規不是 0–59 的 range、預設讀數／游標對不上、地表線不是階梯、讀數裡有連結（任何模式） | 看 `src/components/Strata.astro` 與 `src/lib/strata.ts` |
 | E-STRATA-02 | build 後檢查：地層分段（`data-segments`）的色帶數、手機清單的段數、迷你時間條的段數對不上，或同一列的兩段色帶重疊（任何模式） | 看 `src/components/Strata.astro` 與 `src/lib/strata.ts` |
 | E-FIG2-01 | build 後檢查：圖 2 有垂直連接線，或沒有標準誤（`study.yaml` 沒有 `se`）卻畫了信賴區間（任何模式） | 圖 2 不畫垂直連接線；信賴區間只在有 `se` 時畫 |
 | E-FIG2-02 | build 後檢查：圖 2 有百分比刻度數字（−5%…）或格線（任何模式；D-R15） | 縱軸只留 0 基準線與「約一成」標籤 |
 | E-CASE-01 | build 後檢查：案例頁規格列有「同時進行／同時期／Concurrent」（任何模式；D-C27） | 案例頁不顯示同時進行的作品（首頁經歷區照舊） |
-| E-CSS-01 | build 後檢查：CSS 有螢光筆 `swipe` 以外的 `@keyframes`／`animation`，或動畫循環（任何模式；D-C22） | 動態只有 spec §11 的清單（螢光筆 0.7 秒、資料夾 0.18 秒、距離環 0.15 秒、文氏圖與卡片的 transition、資料夾打開成視窗的換頁轉場）；不脈動、不閃爍 |
+| E-CSS-01 | build 後檢查：CSS 有螢光筆 `swipe` 以外的 `@keyframes`／`animation`，或動畫循環（任何模式；D-C22） | 動態只有 spec §11 的清單（螢光筆 0.7 秒、資料夾 0.18 秒、距離環 0.15 秒、資料夾打開成視窗的換頁轉場）；不脈動、不閃爍 |
 | E-IMG-01 | build 後檢查：`dist` 裡的圖檔帶 EXIF／GPS／XMP／IPTC、寬度超過 2000px，或 `_astro` 裡的照片不是 webp（任何模式；規則在 `src/lib/images.ts`） | 原檔先去除 EXIF（尤其 GPS）、寬度 ≤2000px 再放進 `src/assets/photos/`；用 `<Image>`（`StoryShot.astro` 已經是）輸出 webp |
 | E-DEV-01 | build 後檢查：`dist` 裡有開發用頁面（`/dev/…`，照片版型展示頁）。一般與正式版一律失敗；只有預覽時設了 `SHOW_DEV_PAGES=1` 才放行（正式版仍失敗） | 要看版型展示頁用 `npm run dev`（`/dev/photo-layouts`）；不要把 `SHOW_DEV_PAGES` 設在 Vercel |
 | E-JS-01 | build 後檢查：某一頁瀏覽器端 JS 超過 8 KB gzip（任何模式；spec 12） | 看 `src/scripts/` |

@@ -14,10 +14,10 @@ const motion = strip(read('src/styles/motion.css'));
 const head = read('src/components/Head.astro');
 const script = head.match(/<script is:inline>([\s\S]*?)<\/script>/)![1];
 
-test('動態 tokens：七個時長與兩條曲線（spec 2.7＋Y2K 定案的動畫清單）；減少動態時七個時長全是 0ms；舊的 --dur-morph（大巨蛋版畫形變）已刪', () => {
+test('動態 tokens：六個時長與兩條曲線（spec 2.7＋Y2K 定案的動畫清單）；減少動態時六個時長全是 0ms；舊的 --dur-morph（大巨蛋版畫形變）與 --dur-fuse（文氏圖，D-C29）已刪', () => {
   assert.match(tokens, /--dur-micro: 120ms;/);
   assert.match(tokens, /--dur-state: 200ms;/);
-  assert.match(tokens, /--dur-fuse:\s+600ms;/);
+  assert.doesNotMatch(tokens, /--dur-fuse\s*:/);
   assert.match(tokens, /--dur-open:\s+280ms;/, '資料夾打開成案例視窗 0.28 秒（case-open ②）');
   assert.match(tokens, /--dur-swipe:\s+700ms;/, '螢光筆 0.7 秒（ab2）');
   assert.match(tokens, /--dur-fold:\s+180ms;/, '資料夾掀開 0.18 秒（ab2）');
@@ -26,21 +26,19 @@ test('動態 tokens：七個時長與兩條曲線（spec 2.7＋Y2K 定案的動�
   assert.equal((tokens.match(/--ease-out:/g) ?? []).length, 1, 'ease-out 全站唯一一條（螢光筆另有 --ease-swipe）');
   assert.equal((tokens.match(/--ease-swipe:/g) ?? []).length, 1);
   const reduced = tokens.match(/@media \(prefers-reduced-motion: reduce\) \{\s*:root \{([^}]*)\}/)![1];
-  for (const k of ['micro', 'state', 'open', 'fuse', 'swipe', 'fold', 'ring']) assert.match(reduced, new RegExp(`--dur-${k}: 0ms`), `--dur-${k}`);
+  for (const k of ['micro', 'state', 'open', 'swipe', 'fold', 'ring']) assert.match(reduced, new RegExp(`--dur-${k}: 0ms`), `--dur-${k}`);
 });
 
-test('清單裡的 transition 只出現在固定的檔案，時長與曲線都是 tokens：連結底線 micro、卡片淡化 state、點圖 state 與距離環 ring、文氏圖 fuse、資料夾掀開 fold', () => {
+test('清單裡的 transition 只出現在固定的檔案，時長與曲線都是 tokens：連結底線 micro、點圖 state 與距離環 ring、資料夾掀開 fold（卡片淡化與文氏圖隨視角篩選拿掉，D-C29）', () => {
   const found: Record<string, string[]> = {};
   for (const f of files('src').filter((x) => /\.(css|astro)$/.test(x))) {
     const css = f.endsWith('.css') ? read(f) : [...read(f).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
     const hits = [...strip(css).matchAll(/transition\s*:([^;}]*)/g)].map((m) => m[1].trim());
     if (hits.length) found[f.split('\\').join('/')] = hits;
   }
-  assert.deepEqual(Object.keys(found).sort(), ['src/components/FolderIcon.astro', 'src/components/Venn.astro', 'src/components/WorkCard.astro', 'src/components/figures/DomeSvg.astro', 'src/styles/base.css']);
+  assert.deepEqual(Object.keys(found).sort(), ['src/components/FolderIcon.astro', 'src/components/figures/DomeSvg.astro', 'src/styles/base.css']);
   const one = '[\\w-]+ var\\(--dur-(micro|state|fuse|fold|ring)\\) var\\(--ease-out\\)';
   for (const [f, hits] of Object.entries(found)) for (const h of hits) assert.match(h, new RegExp(`^${one}(, ${one})*$`), `${f}：${h}`);
-  assert.ok(found['src/components/Venn.astro'].every((h) => /fill-opacity var\(--dur-fuse\)/.test(h)), '文氏圖深淺 600ms');
-  assert.ok(found['src/components/WorkCard.astro'].every((h) => /var\(--dur-state\)/.test(h)), '卡片淡化 200ms');
   assert.ok(found['src/components/FolderIcon.astro'].every((h) => /var\(--dur-fold\)/.test(h)), '資料夾掀開 180ms');
   assert.ok(found['src/components/figures/DomeSvg.astro'].some((h) => /opacity var\(--dur-state\)/.test(h)), '點圖換期 200ms');
   assert.ok(found['src/components/figures/DomeSvg.astro'].some((h) => /stroke-width var\(--dur-ring\)/.test(h)), '距離環 150ms');

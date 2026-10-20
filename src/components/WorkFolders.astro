@@ -3,22 +3,25 @@
  * 作品資料夾區（視覺方向定案 ab2 的「作品資料夾視窗」；展示區，有變化的設計集中在這裡，D-C21）。
  * 區塊大標（設計層）：Chiron 900 的「作品」疊在視窗標題列上，旁邊草寫 Work（Ballet）、像素星、技術註記；
  * 視窗：標題列（C:\作品　5 個資料夾）＋ 5 個資料夾（FolderIcon lg，露出裡面的東西：大巨蛋是真的點圖、KPMG 是文件、其餘是藍色雙色調照片位）＋ 狀態列。
- * 每個資料夾是一個連結，開啟該作品的案例頁（案例頁是「案例視窗」，跨頁轉場從資料夾的位置放大，Head.astro；D-C26）。
+ * 每個資料夾是一個連結，開啟該作品的案例頁（案例頁是「案例視窗」，跨頁轉場從資料夾的位置放大，Head.astro；D-C26）。資料夾區是作品的入口（D-C28）。
+ * 分兩組（D-C29）：不動產分析｜溝通與企劃。桌面 5 欄：兩組並排（組 1 佔 2 欄、組 2 佔 3 欄，用 subgrid 讓 5 個資料夾同寬）；手機 3 欄：一組一列。
+ *   組名寫在每組的資料夾上方（.grp），每組的 <ul> 用 aria-labelledby 指向組名；組名不是標題（作品卡區的分組標題 h3 才是，免得標題重複）。
  * 資料夾下的短名取自作品檔的 short（沒有就用 title、再沒有用角色或類型；短名只能是 title 的截短，審查 IA#4），No. 是技術註記。整區的 <h2> 是「作品」；視窗有 aria-labelledby 指向它。
  */
 import Display from './Display.astro';
 import FolderIcon from './FolderIcon.astro';
 import Pixel from './Pixel.astro';
-import { graph, type Work } from '~/lib/graph';
+import { graph, type Work, type WorkGroup } from '~/lib/graph';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { folderName } from '~/lib/pending';
 
 interface Props {
   locale: Locale;
-  works: Work[];
+  groups: { id: WorkGroup; works: Work[] }[];
 }
-const { locale, works } = Astro.props;
+const { locale, groups } = Astro.props;
+const works = groups.flatMap((g) => g.works);
 const u = ui[locale];
 const { dome } = await graph();
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -35,16 +38,23 @@ const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : 
 <section class="win folders-win" aria-labelledby="work-h">
   <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">C:\{u.work.heading}　{works.length} {u.work.folders}</span></div>
   <div class="wbody">
-    <ul class="folders">
-      {works.map((w) => (
-        <li>
-          <a class="fold-link folder-host" href={href(w)} data-folder={w.id}>
-            <FolderIcon size="lg" peek={peekOf(w)} dots={dome.layout.dots} label={`No.${pad2(w.data.featured!)}`} />
-            <span class="fold-lbl"><small>No. {pad2(w.data.featured!)}</small>{label(w)}</span>
-          </a>
-        </li>
+    <div class="groups">
+      {groups.map((g) => (
+        <div class="group" data-n={g.works.length}>
+          <p class="grp ff-ui" id={`fold-grp-${g.id}`}>{u.work.groups[g.id]}</p>
+          <ul class="folders" aria-labelledby={`fold-grp-${g.id}`}>
+            {g.works.map((w) => (
+              <li>
+                <a class="fold-link folder-host" href={href(w)} data-folder={w.id}>
+                  <FolderIcon size="lg" peek={peekOf(w)} dots={dome.layout.dots} label={`No.${pad2(w.data.featured!)}`} />
+                  <span class="fold-lbl"><small>No. {pad2(w.data.featured!)}</small>{label(w)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </div>
   </div>
   <p class="status">{u.work.folderStatus}</p>
 </section>
@@ -60,9 +70,20 @@ const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : 
 
   .folders-win { transform: rotate(-.6deg); }
   .wbody { padding: 24px 16px 18px; }
-  .folders { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 10px; }
-  @media (min-width: 768px) { .folders { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; } }
-  .fold-link { position: relative; display: grid; justify-items: center; gap: 10px; text-decoration: none; padding: 8px 4px; border-radius: var(--radius-m); }
+  /* 分組（D-C29）：外層是資料夾的欄（手機 3、桌面 5），每組與它的 <ul> 用 subgrid 共用這些欄，資料夾一樣寬。組間距＝資料夾的欄距 */
+  .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 10px; }
+  .group { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: 10px; align-content: start; }
+  .grp { grid-column: 1 / -1; margin: 0; padding: 0 4px 6px; font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); border-bottom: var(--rule) solid var(--line); }
+  .folders { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: subgrid; row-gap: 22px; }
+  @media (min-width: 768px) {
+    .groups { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+    .group[data-n='1'] { grid-column: span 1; } /* CSP 不允許 style 屬性：每組佔幾欄用 data-n */
+    .group[data-n='2'] { grid-column: span 2; }
+    .group[data-n='3'] { grid-column: span 3; }
+    .group[data-n='4'] { grid-column: span 4; }
+  }
+  /* 欄寬固定在格子裡（minmax(0, 1fr)）：短名比格子寬時只往兩側溢出（置中），不把資料夾圖示撐大（375 寬「加拿大臺灣節」曾把 No. 05 撐到 108px）；短名照舊只在空白處折行（keep-all），不留單字孤行 */
+  .fold-link { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; text-decoration: none; padding: 8px 4px; border-radius: var(--radius-m); }
   .fold-lbl { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-ui); line-height: 1.35; text-align: center; padding: 2px 8px; border-radius: var(--radius-s); word-break: keep-all; }
   .fold-lbl small { display: block; font-family: var(--font-tech); font-weight: 400; font-size: var(--fs-tnote-s); color: var(--ink-2); }
   .fold-link:hover .fold-lbl, .fold-link:focus-visible .fold-lbl { background: var(--ui); color: var(--paper); }

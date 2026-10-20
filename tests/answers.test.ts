@@ -75,9 +75,7 @@ test('大巨蛋：180 筆是樣本說明（scope: data，不標「（團隊）�
   assert.ok(displayWidth('樣本：實價登錄') <= L.metricLabel.zh);
   // 沒有 team 標記：integrity 的「加上（團隊）後超過版位」不會對 data 項目發作，也不會被當成團隊成果
   assert.deepEqual(codes(run([base({ metrics: [{ value: '180', label: bi('樣本：實價登錄'), scope: 'data', verified: true, source: 's' }] })]), 'E-INT-21'), []);
-  const card = read('src/components/WorkCard.astro');
-  assert.match(card, /m\.scope === 'data' \?/);
-  assert.match(card, /m\.scope === 'team' && teamMark\(locale, u\.meta\.team\)/, '團隊成果仍緊貼「（團隊）」（英文頁寫 (team)；src/lib/team.ts 的 teamMark）');
+  // 首頁卡片不再印數據（D-C28 精簡版）；團隊成果在案例頁的成果段緊貼「（團隊）」（Case.astro 的 outcomes）
   // 英文頁的說明用統一的術語 actual-price registration（審查 IA#15）；不用 price registry
   assert.match(m, /en: "Sample: actual-price registration"/);
 });
@@ -317,7 +315,7 @@ test('resume-form.yaml：formId 與七個 entry 取自她的「預先填入的�
   assert.match(form, /^  fallbackUrl: "https:\/\/forms\.gle\/RoLTmoUbCw3KXqW99"$/m);
   assert.deepEqual([...form.matchAll(/^      entry: "(\d+)"$/gm)].map((m) => m[1]), ['906868234', '2028351724', '244053649', '1015631021', '2137724748', '1076602884', '2078495698']);
   for (const k of fieldNames) assert.match(form, new RegExp(`^    ${k}:$`, 'm'));
-  assert.deepEqual([...form.matchAll(/^      required: (\w+)$/gm)].map((m) => m[1]), ['true', 'true', 'true', 'true', 'false', 'true', 'true'], '稱呼、公司或單位、身分、索取目的、email、履歷語言必填；想了解的職缺或方向選填');
+  assert.deepEqual([...form.matchAll(/^      required: (\w+)/gm)].map((m) => m[1]), ['true', 'false', 'false', 'false', 'false', 'true', 'true'], '稱呼、email、履歷語言必填；公司或單位、身分、索取目的、想了解的職缺或方向選填（D-C32）');
   const opts = (key: string) => [...form.match(new RegExp(`^    ${key}:[\\s\\S]*?(?=^    \\w+:$|(?![\\s\\S]))`, 'm'))![0].matchAll(/- \{ value: (.*?), en: /g)].map((m) => m[1]);
   // value＝Google 表單上的原文（會送出）；預先填入的連結裡第一個選項的原文是「人資／招募 HR / recruiting」「職缺評估 Evaluating for an opening」「中文 Chinese」
   const sent = (key: string) => opts(key).map((v) => v.replace(/, zh: .*$/, ''));

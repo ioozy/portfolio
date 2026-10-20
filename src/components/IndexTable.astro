@@ -1,19 +1,19 @@
 ---
 /**
- * 其他作品（spec 6.6；AD 5.7）。三線表：年份｜作品｜類型｜我的角色｜成果｜視角。
+ * 其他作品（spec 6.6；AD 5.7）。三線表：年份｜作品｜類型｜我的角色｜成果（視角欄拿掉，D-C29）。
  * 不寫「表 1」、不寫件數（D-P07）。表的名稱是 h2「其他作品」：≥768 只給報讀器（表頭看得到），<768 畫成表名，緊貼在表頂線上方（R-05）。
- * 手機（<768）沒有欄：每筆四行＝年份、類型、視角（空 1 字）／作品／我的角色／成果（有才出現，行首寫欄名「成果」）；不用「——」「・」（R-13）。
+ * 手機（<768）沒有欄：每筆四行＝年份、類型（空 1 字）／作品／我的角色／成果（有才出現，行首寫欄名「成果」）；不用「——」「・」（R-13）。
  * 嘉義土管放第一列（indexOrder）。
  * 位置（審查 IA#3）：在 #work 區塊裡、5 張作品卡之後（index.astro）；「課外活動與社團」留在經歷區。
  * 團隊作品的角色格寫「團隊作品：{我的角色}」（審查 IA#1，CLAUDE.md）；期間還沒查證的不印年份，也不印〔未查證〕（審查 HR#3）；待補的欄位整格不輸出。
  * 連結只放在「作品」那一格，不把 tr 包進連結；有案例頁的列，hover 時底色改成 --ui-tint。
  */
-import LensMark from './LensMark.astro';
 import TypeSwatch from './TypeSwatch.astro';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import type { Work } from '~/lib/graph';
 import { indexRows } from '~/lib/index-rows';
+import { typeName } from '~/lib/pending';
 
 interface Props {
   locale: Locale;
@@ -30,17 +30,16 @@ const rows = indexRows(works, locale, { teamTagShort: u.work.teamTagShort, team:
   <h2 id="index-h" class="index-name z-main">{u.index.heading}</h2>
   <table class="z-main" aria-labelledby="index-h">
     <thead class="ff-ui">
-      <tr><th scope="col">{c.year}</th><th scope="col">{c.work}</th><th scope="col">{c.type}</th><th scope="col">{c.role}</th><th scope="col">{c.outcome}</th><th scope="col">{c.lens}</th></tr>
+      <tr><th scope="col">{c.year}</th><th scope="col">{c.work}</th><th scope="col">{c.type}</th><th scope="col">{c.role}</th><th scope="col">{c.outcome}</th></tr>
     </thead>
     <tbody>
       {rows.map(({ work: w, title, year, role, outcome }) => (
         <tr id={`w-${w.id}`} class:list={{ 'has-page': w.data.page }}>
           <td class="year ff-ui">{year}</td>
           <th scope="row">{w.data.page ? <a href={localePath(locale, `/work/${w.id}/`)}>{title}</a> : title}</th>
-          <td class="type"><TypeSwatch type={w.data.context} />{' '}{u.context[w.data.context]}</td>
+          <td class="type">{!w.data.typeLabel && <Fragment><TypeSwatch type={w.data.context} />{' '}</Fragment>}{typeName(w.data, locale, u.context)}</td>
           <td class="role">{role}</td>
           <td class="outcome">{outcome && <Fragment><span class="out-label" aria-hidden="true">{c.outcome}</span>{outcome}</Fragment>}</td>
-          <td class="lens ff-ui"><LensMark lenses={w.data.lenses} {locale} /></td>
         </tr>
       ))}
     </tbody>
@@ -73,16 +72,14 @@ const rows = indexRows(works, locale, { teamTagShort: u.work.teamTagShort, team:
     table, tbody, tr, td, th { display: block; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     tbody { border-top: var(--rule-heavy) solid var(--ink); }
-    tr { display: grid; grid-template-columns: auto auto 1fr; column-gap: var(--gap-text); padding-block: calc(var(--gap-tight) / 2); }
+    tr { display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-text); padding-block: calc(var(--gap-tight) / 2); }
     td, th { padding-block: 0; }
     .year { grid-row: 1; grid-column: 1; }
     .type { grid-row: 1; grid-column: 2; }
-    .lens { grid-row: 1; grid-column: 3; }
     tbody th { grid-row: 2; grid-column: 1 / -1; }
     .role { grid-row: 3; grid-column: 1 / -1; }
     .year:empty, .role:empty { display: none; } /* 未查證的年份、待補的角色不留空位 */
     .year:empty ~ .type { grid-column: 1; }
-    .year:empty ~ .lens { grid-column: 2; }
     .outcome { grid-row: 4; grid-column: 1 / -1; }
     .outcome:empty { display: none; }
     .out-label { display: inline; margin-inline-end: var(--gap-text); font-size: var(--fs-label); color: var(--ink-2); } /* 欄名 13px ink-2＋1 字＋成果 */

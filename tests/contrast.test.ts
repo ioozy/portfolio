@@ -1,5 +1,5 @@
 // CI 對比檢查（spec 2.1、9.4）：文字 <4.6、圖形 <3.1 就失敗。顏色直接從 tokens.css 讀，不另外抄一份。
-// G2（R-08）：灰階改成兩個錨點的等比階梯，文氏圖選取深度改 --wash-on；這裡把三重交集也算進去。
+// G2（R-08）：灰階改成兩個錨點的等比階梯。文氏圖與它的 --wash／--wash-on／--wash-off 隨視角篩選拿掉（D-C29）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -135,51 +135,4 @@ test('元件的 CSS：同一條規則裡，水洗底和視角色的文字不能�
   assert.deepEqual(hits, []);
   // 掃描本身擋得住
   assert.ok(bad.test('.hl { background: var(--place-wash); color: var(--place); }') && TEXT_LENS.test('.hl { background: var(--place-wash); color: var(--place); '));
-});
-
-/* 文氏圖（spec 6.4；AD R-08）：不透明度讀 tokens.css 的 --wash（平常 20%）、--wash-on（選取 26%）、--wash-off（未選 8%），不另外抄一份 */
-const opacity = (name: string): number => {
-  const m = root.match(new RegExp(`--${name}:\\s*(\\.?\\d*\\.\\d+|\\d+)\\s*;`));
-  assert.ok(m, `tokens.css 找不到 --${name}`);
-  return Number(m[1]);
-};
-const VENN = { wash: opacity('wash'), washOn: opacity('wash-on'), washOff: opacity('wash-off') };
-
-test('--ink 在三個水洗色、兩兩交集、三重交集上都 ≥ 4.6（文氏圖標籤，spec 6.4；token 的平常與選取深度）', () => {
-  const paper = rgb(color('paper'));
-  const ink = rgb(color('ink'));
-  for (const [l, bg] of WASH) assert.ok(ratioRGB(ink, bg) >= 4.6, `--ink 在 --${l}-wash 上`);
-  for (const a of [VENN.wash, VENN.washOn]) {
-    let all = paper;
-    for (const l of LENS) all = layer(all, rgb(color(l)), a);
-    const triple = ratioRGB(ink, all);
-    assert.ok(triple >= 4.6, `不透明度 ${a}：三重交集 --ink 只有 ${triple.toFixed(2)}`);
-    for (const [x, y] of [['place', 'people'], ['place', 'story'], ['people', 'story']]) {
-      const pair = ratioRGB(ink, layer(layer(paper, rgb(color(x)), a), rgb(color(y)), a));
-      assert.ok(pair >= 4.6, `不透明度 ${a}：${x}∩${y} 只有 ${pair.toFixed(2)}`);
-    }
-  }
-});
-
-test('舊的選取深度（36%）會讓三重交集低於門檻：這個檢查真的擋得住', () => {
-  const paper = rgb(color('paper'));
-  let all = paper;
-  for (const l of LENS) all = layer(all, rgb(color(l)), 0.36);
-  assert.ok(ratioRGB(rgb(color('ink')), all) < 4.6);
-});
-
-test('文氏圖 token：選取 26%（G2 改的，spec 舊值 36%）、平常 20%、未選 8%；選取比平常深、未選比平常淡、選取與未選差 3 倍以上', () => {
-  assert.equal(VENN.washOn, 0.26);
-  assert.equal(VENN.wash, 0.2);
-  assert.equal(VENN.washOff, 0.08);
-  assert.ok(VENN.washOff < VENN.wash && VENN.wash < VENN.washOn);
-  assert.ok(VENN.washOn / VENN.washOff >= 3, '一眼看得出哪個被選（共識 P4）');
-});
-
-test('選取深度比 36% 低的原因被守住：token 若改回 36%，上面的 4.6 檢查會失敗', () => {
-  const paper = rgb(color('paper'));
-  let all = paper;
-  for (const l of LENS) all = layer(all, rgb(color(l)), 0.36);
-  assert.ok(ratioRGB(rgb(color('ink')), all) < 4.6);
-  assert.ok(VENN.washOn < 0.36);
 });

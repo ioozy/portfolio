@@ -26,14 +26,8 @@ const zh = {
   },
   work: {
     heading: '作品', // spec 6.3（P-04）
-    filter: '依視角篩選', // spec 6.4
-    all: '全部', // AD 5.5
-    notInLens: '不在目前視角', // spec 6.3
-    notInLensShort: '不在此視角', // spec 6.3（手機摺疊列）
+    groups: { realestate: '不動產分析', communication: '溝通與企劃' }, // D-C29（委託人 2026-10-20）：取代視角篩選
     read: '閱讀案例 →', // AD 5.4
-    status: '顯示 {n} 件：{lenses}（共 {total} 件）', // TS 4.3
-    statusAll: '顯示全部 {total} 件',
-    or: ' 或 ',
     teamTag: '團隊作品＋我的角色', // 團隊作品一律標（CLAUDE.md）
     teamTagShort: '團隊作品', // 案例頁頁首、照片的團隊印章
     folders: '個資料夾', // 資料夾視窗標題列：C:\作品　5 個資料夾
@@ -47,17 +41,11 @@ const zh = {
     photoLabel: '大頭照位置，授權後放入，套藍色雙色調',
     photoPending: 'photo pending · 授權後放入', // 照片位上的註記（技術註記，兩種語言都這樣寫）
   },
-  lens: {
-    place: { name: 'Place', sub: '空間與市場' }, // TS 4.3
-    people: { name: 'People', sub: '使用者與受眾' },
-    story: { name: 'Story', sub: '活動與展覽' },
-  },
   meta: {
     role: '我的角色', // 「角色」與「我的角色」統一（審查 IA#13）
     team: '團隊',
     period: '參與期間', // 案例頁規格列：她的參與期間，不是研究或作品的期間（審查 IA#13）
     type: '類型',
-    lens: '視角',
     tools: '工具',
     place: '地點',
     origin: '起源',
@@ -79,7 +67,7 @@ const zh = {
   },
   index: {
     heading: '其他作品', // AD 4.3
-    cols: { year: '年份', work: '作品', type: '類型', role: '我的角色', outcome: '成果', lens: '視角' }, // spec 6.6
+    cols: { year: '年份', work: '作品', type: '類型', role: '我的角色', outcome: '成果' }, // spec 6.6（視角欄拿掉，D-C29）
     note: '註：只列公開數據；標「（團隊）」的是團隊成果。', // AD 40-G2 R-05：手機沒有欄，不提「成果欄」
   },
   /** 首頁的「課外活動與社團」小區塊（委託人 2026-10-19 建議；Campus.astro）：地層「課外活動與社團」一層連到這裡 */
@@ -93,7 +81,7 @@ const zh = {
    */
   resumeRequest: {
     heading: '索取履歷',
-    intro: '履歷不公開放在網頁上。請填寫表單，我會在 1–3 個工作天內寄送履歷。',
+    intro: '履歷不公開放在網頁上。請填寫表單，我會在 1–3 個工作天內寄送履歷。也歡迎透過 LinkedIn 私訊索取。', // D-C33、D-C34（委託人 2026-10-20）
     privacy: '填寫的資料只用來寄送履歷。',
     preparing: '表單準備中。',
     fallback: '填寫索取表單（Google 表單）', // formId 還沒有時的主按鈕；有了之後放在表單下方當備援（fallbackUrl）
@@ -270,14 +258,8 @@ const en: typeof zh = {
   },
   work: {
     heading: 'Work',
-    filter: 'Filter by lens',
-    all: 'All',
-    notInLens: 'Not in the current lens',
-    notInLensShort: 'Not in this lens',
+    groups: { realestate: 'Real estate analysis', communication: 'Communication & planning' }, // D-C29；英文介面字串上線前請委託人簽核（D-C09）
     read: 'Read the case →',
-    status: 'Showing {n}: {lenses} (of {total})',
-    statusAll: 'Showing all {total}',
-    or: ' or ',
     teamTag: 'Team project + my role', teamTagShort: 'Team project', folders: 'folders', accent: '', folderStatus: 'Open a folder to read the case.',
   },
   cover: {
@@ -287,17 +269,11 @@ const en: typeof zh = {
     photoLabel: 'Portrait placeholder; photo to be added, in blue duotone',
     photoPending: 'photo pending · to be added',
   },
-  lens: {
-    place: { name: 'Place', sub: 'Space and markets' },
-    people: { name: 'People', sub: 'Users and audiences' },
-    story: { name: 'Story', sub: 'Events and exhibitions' },
-  },
   meta: {
     role: 'My role',
     team: 'Team',
     period: 'My involvement',
     type: 'Type',
-    lens: 'Lens',
     tools: 'Tools',
     place: 'Location',
     origin: 'Origin',
@@ -323,7 +299,7 @@ const en: typeof zh = {
   },
   resumeRequest: {
     heading: 'Request my résumé',
-    intro: 'My résumé is not posted on this site. Fill in the form and I will send it within 1–3 working days.',
+    intro: 'My résumé is not posted on this site. Fill in the form and I will send it within 1–3 working days. You can also request it by LinkedIn message.', // D-C33、D-C34
     privacy: 'What you enter is used only to send the résumé.',
     preparing: 'The form is being set up.',
     fallback: 'Fill in the request form (Google Form)',
@@ -335,7 +311,7 @@ const en: typeof zh = {
     sent: 'Received. I will send my résumé within 1–3 working days.',
     errors: { text: 'Please fill in “{label}”', choose: 'Please choose “{label}”', email: 'Please enter a valid email, for example name@example.com' },
   },
-  index: { heading: 'Other work', cols: { year: 'Year', work: 'Work', type: 'Type', role: 'My role', outcome: 'Outcome', lens: 'Lens' }, note: 'Public figures only; those marked (team) are team results.' }, // note：AD 40-G2 R-05（UX 的建議句）
+  index: { heading: 'Other work', cols: { year: 'Year', work: 'Work', type: 'Type', role: 'My role', outcome: 'Outcome' }, note: 'Public figures only; those marked (team) are team results.' }, // note：AD 40-G2 R-05（UX 的建議句）
   tools: {
     heading: 'Methods & tools',
     groups: { 're-analysis': 'Real estate analysis', data: 'Data and analysis', design: 'Design', collab: 'Collaboration', marketing: P, 'ai-build': P },

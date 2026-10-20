@@ -75,7 +75,9 @@ const workFields = (image: () => z.ZodType) => ({
   dek: bi(L.dek),
   period: Period,
   context: Context,
-  lenses: z.array(Lens).min(1),
+  typeLabel: bi(L.typeLabel).optional(), //            類型欄改寫的字：有寫就取代類型名稱、不畫類型圖樣（D-C31：104 寫「104人力銀行」）
+  lenses: z.array(Lens).min(1), //                     視角不再上畫面（D-C29 拿掉視角篩選）；只剩資料圖的主色（Plate.astro）用第一個
+  group: z.enum(['realestate', 'communication']).optional(), // 首頁作品分組（D-C29）：realestate＝不動產分析、communication＝溝通與企劃；精選作品必填（E-INT-39）
   role: bi(L.role), //                                 必填，永遠顯示（J9）
   team: z.object({
     size: z.union([z.number().int().positive(), z.literal('withheld')]).optional(), // M2 必填，正式版缺值由 integrity 擋下；'withheld' 只給 professional（S5，T-17）
@@ -146,6 +148,7 @@ const strata = defineCollection({
     label: bi(L.stratum), //                  層名；nameFrom: title 的層優先用作品的 title（label 是 title 還沒定、或放不進上限時的備用，src/lib/strata.ts 的 layerName）
     nameFrom: z.literal('title').optional(),
     type: Context, //                          類型圖樣（spec 6.5：4 種，對應 4 個類型）
+    typeLabel: bi(L.typeLabel).optional(), //  類型欄改寫的字：有寫就取代類型名稱、不畫類型圖樣（D-C31）
     highlight: z.boolean().default(false), //  只有 kpmg、dome（spec 9.2）
     link: reference('work').optional(),
     anchor: z.string().regex(/^[a-z][a-z0-9-]*$/).optional(), // 沒有作品頁的層（校內社團）：層名連到首頁內的這個區塊（#anchor）。link 與 anchor 不同時寫

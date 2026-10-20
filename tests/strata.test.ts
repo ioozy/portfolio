@@ -130,12 +130,12 @@ test('沒有動畫（減少動態時瞬間切換）：地層沒有 transition、
   assert.doesNotMatch(script, /animate\(|requestAnimationFrame|setTimeout|mousemove|pointermove/);
 });
 
-test('0 行或極少 JS：地層只有 src/scripts/strata.ts，≤ 40 行程式（不含註解與空行）；Venn、PeriodEffects 沒有 <script>', () => {
+test('0 行或極少 JS：地層只有 src/scripts/strata.ts，≤ 40 行程式（不含註解與空行）；PeriodEffects 沒有 <script>', () => {
   const code = script.split('\n').filter((l) => l.trim() && !l.trim().startsWith('//')).length;
   assert.ok(code <= 40, `strata.ts 有 ${code} 行`);
   assert.equal((comp.match(/<script>/g) ?? []).length, 1);
   assert.match(comp, /<script>\s*import '~\/scripts\/strata\.ts';\s*<\/script>/);
-  for (const f of ['src/components/Venn.astro', 'src/components/figures/PeriodEffects.astro']) assert.doesNotMatch(readFileSync(f, 'utf8'), /<script/, f);
+  for (const f of ['src/components/figures/PeriodEffects.astro']) assert.doesNotMatch(readFileSync(f, 'utf8'), /<script/, f);
 });
 
 test('顏色只用 token；類型圖樣用 --ink-2（定案後 --ink-3 刪除），只有 highlight 用 --place／--place-wash；未查證的段畫虛線外框', () => {
