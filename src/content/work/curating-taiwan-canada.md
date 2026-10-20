@@ -1,5 +1,5 @@
 ---
-# 加拿大：77 天時間條（2026.07.01–2026.09.15），標出兩地臺灣節的展期（多倫多 8/28–30、溫哥華 9/5–7）。
+# 加拿大：77 天時間條（2026.07.01–2026.09.15），標出兩地臺灣節的展期（多倫多 8/29–30、溫哥華 9/5–7；照官方網站，D-C45）。
 # 事實來源（委託人 2026-10-20 提供計畫簡章與成果報告；D-C41）：
 #   計畫：教育部青年發展署「青年百億海外圓夢基金計畫」海外翱翔組，I-5-4 加拿大藝文特攻；見習機構 加拿大亞裔活動協會（ACSEA）；見習名額 3 名。
 #   兩檔展覽是兩個主題，兩檔都在多倫多（Harbourfront Centre）與溫哥華（溫哥華美術館周邊、Granville Street）兩地的臺灣節展出（以前的「多倫多展覽／溫哥華展覽」是誤解）：
@@ -27,8 +27,8 @@ plate:
   start: "2026-07-01"
   end: "2026-09-15"
   events:
-    - { label: { zh: 多倫多臺灣節, en: Toronto TAIWANfest }, start: "2026-08-28", end: "2026-08-30" } # 兩檔展覽兩地都有展出（D-C41）：標的是臺灣節的展期，不是某一檔展覽
-    - { label: { zh: 溫哥華臺灣節, en: Vancouver TAIWANfest }, start: "2026-09-05", end: "2026-09-07" }
+    - { label: { zh: 多倫多臺灣節, en: Toronto TAIWANfest }, start: "2026-08-29", end: "2026-08-30" } # 兩檔展覽兩地都有展出（D-C41）。日期照官方展覽頁 programs.torontotaiwanfest.ca/?p=4333（2026-08-29–30；委託人 2026-10-20：照官方網站，D-C45）
+    - { label: { zh: 溫哥華臺灣節, en: Vancouver TAIWANfest }, start: "2026-09-05", end: "2026-09-07" } # 官方網站 vancouvertaiwanfest.ca：Sep 5–7, 2026
   caption:
     zh: 實習 77 天（2026.07.01–2026.09.15）。兩檔展覽都在多倫多（Harbourfront Centre）與溫哥華（市中心封街的臺灣節現場）展出；《北台灣的紅磚年代》由她獨立策展，另一檔與另一位實習生共同策展。
     en: "A 77-day internship (Jul 1–Sep 15, 2026). Both exhibitions were shown at TAIWANfest in Toronto (Harbourfront Centre) and in downtown Vancouver; she was the sole curator of The Red Brick Era of Northern Taiwan and co-curated the other with a fellow intern."
