@@ -3,7 +3,7 @@
  * 讀檔的是 scripts/font-report.ts（報告）、scripts/make-latin-fonts.ts（西文子集）與 integrations/cjk-subset.ts（中文字）。
  *
  * 四套字體（D-C19，組 2）：中文大字與內文 Chiron GoRound TC（昭源環方，build 時依全站實際用字子集化）；英文 Instrument Sans（正體、斜體）；
- * 草寫 Ballet（只用在 ≥26px）；技術註記 Departure Mono。
+ * 草寫 Allura（只用在 ≥26px；D-C36 取代 Ballet）；技術註記 Departure Mono。
  *
  * 中文字檔分兩份、字集不重疊：
  *   "en" 檔＝英文頁用到的、西文字面（Instrument Sans）接不住的字（她的中文名、少數全形標點）；體積很小，兩種語言的頁面都載入它；
@@ -12,10 +12,10 @@
  *
  * 預算（CDev 提案，待 PM、AD 確認；視覺方向定案前是「標題字 ≤80 KB、首頁字型合計 ≤140 KB」，內文改用 Chiron 後不可能維持）：
  *   中文字 "zh" 檔：AD 的 ab2 樣稿用 3 頁的 626 字就是 337 KB，全站用字更多；上限 480 KB、400 KB 起警告（可變字重軸已限縮到實際用的 400–900）。
- *   其餘：Instrument Sans 單檔 ≤90 KB（含寬度與字重兩軸）、Ballet ≤40 KB、Departure Mono ≤10 KB。
+ *   其餘：Instrument Sans 單檔 ≤90 KB（含寬度與字重兩軸）、Allura ≤40 KB、Departure Mono ≤10 KB。
  *   頁面合計：中文頁 ≤640 KB、英文頁 ≤260 KB。
  */
-export const FONT_BUDGET_KB = { cjkZh: 480, cjkZhWarn: 400, cjkEn: 40, instrument: 90, ballet: 40, departure: 10, pageZh: 640, pageEn: 260 } as const;
+export const FONT_BUDGET_KB = { cjkZh: 480, cjkZhWarn: 400, cjkEn: 40, instrument: 90, allura: 40, departure: 10, pageZh: 640, pageEn: 260 } as const;
 
 export interface FontFileInfo {
   file: string;
@@ -27,7 +27,7 @@ const ROLE = [
   ['cjkZh', /chiron.*-zh\b/i],
   ['cjkEn', /chiron.*-en\b/i],
   ['instrument', /instrument/i],
-  ['ballet', /ballet/i],
+  ['allura', /allura/i],
   ['departure', /departure/i],
 ] as const;
 export type FontRole = (typeof ROLE)[number][0];
@@ -36,8 +36,8 @@ export const roleOf = (file: string): FontRole | undefined => ROLE.find(([, re])
 /** 單檔的預算。level＝error（超過）或 warn */
 export function checkFileBudgets(files: FontFileInfo[]): { level: 'error' | 'warn'; message: string }[] {
   const out: { level: 'error' | 'warn'; message: string }[] = [];
-  const limit: Record<FontRole, number> = { cjkZh: FONT_BUDGET_KB.cjkZh, cjkEn: FONT_BUDGET_KB.cjkEn, instrument: FONT_BUDGET_KB.instrument, ballet: FONT_BUDGET_KB.ballet, departure: FONT_BUDGET_KB.departure };
-  const label: Record<FontRole, string> = { cjkZh: '中文字（zh 檔）', cjkEn: '中文字（en 檔）', instrument: 'Instrument Sans', ballet: 'Ballet', departure: 'Departure Mono' };
+  const limit: Record<FontRole, number> = { cjkZh: FONT_BUDGET_KB.cjkZh, cjkEn: FONT_BUDGET_KB.cjkEn, instrument: FONT_BUDGET_KB.instrument, allura: FONT_BUDGET_KB.allura, departure: FONT_BUDGET_KB.departure };
+  const label: Record<FontRole, string> = { cjkZh: '中文字（zh 檔）', cjkEn: '中文字（en 檔）', instrument: 'Instrument Sans', allura: 'Allura', departure: 'Departure Mono' };
   for (const f of files) {
     const role = roleOf(f.file);
     if (!role) continue;
@@ -64,8 +64,8 @@ export function checkBudget(files: FontFileInfo[]): { level: 'error' | 'warn'; m
 /* ───────── 哪一頁載入哪些檔 ───────── */
 
 export type PageKind = 'homeZh' | 'homeEn' | 'caseZh' | 'caseEn';
-/** 中文頁載入全部（Instrument Sans 的斜體與 Ballet、Departure Mono 在每一頁的首屏都用到）；英文頁不載入 "zh" 檔 */
-const ENGLISH = [/chiron.*-en\b/i, /instrument/i, /ballet/i, /departure/i];
+/** 中文頁載入全部（Instrument Sans 的斜體與 Allura、Departure Mono 在每一頁的首屏都用到）；英文頁不載入 "zh" 檔 */
+const ENGLISH = [/chiron.*-en\b/i, /instrument/i, /allura/i, /departure/i];
 const USES: Record<PageKind, RegExp[]> = {
   homeZh: [/chiron/i, ...ENGLISH.slice(1)],
   homeEn: ENGLISH,
@@ -108,7 +108,13 @@ export const LATIN_RANGES: readonly CodeRange[] = [
 ];
 
 /**
- * 裝飾用字面（Instrument Sans 斜體、Ballet）的字集：基本拉丁加英文標點與箭頭。這兩個字面只用在英文大字（英文主張句、案例頁的英文副標、草寫的詞），
+ * 瀏覽器預設就開啟的 OpenType 功能（沒有任何 CSS 也會套用）：草寫的連筆（curs、calt）、字距（kern）、合字（liga、clig、rlig）、組字與附加符號（ccmp、mark、mkmk）、在地字形（locl）、必要的上下文替換（rclt）。
+ * Allura 只保留這些（make-latin-fonts.ts）：花飾與替代字（salt、swsh、ss01…）網站不用，留著會讓檔案大三倍。
+ */
+export const DEFAULT_FEATURES = ['kern', 'liga', 'clig', 'calt', 'rlig', 'rclt', 'curs', 'ccmp', 'locl', 'mark', 'mkmk'] as const;
+
+/**
+ * 裝飾用字面（Instrument Sans 斜體、Allura）的字集：基本拉丁加英文標點與箭頭。這兩個字面只用在英文大字（英文主張句、案例頁的英文副標、草寫的詞），
  * 不放重音字母與符號，檔案小一半；缺的字落到堆疊的下一個字體。
  */
 export const DECOR_RANGES: readonly CodeRange[] = [[0x20, 0x7e], [0xa0, 0xa0], [0xd7, 0xd7], [0x2013, 0x2014], [0x2018, 0x201d], [0x2022, 0x2022], [0x2026, 0x2026], [0x2190, 0x2199]];

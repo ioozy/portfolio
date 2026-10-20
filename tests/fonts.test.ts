@@ -1,4 +1,4 @@
-// 字型預算、字集、unicode-range、備用字型的度量（D-C19：Chiron GoRound TC＋Instrument Sans＋Ballet＋Departure Mono）。
+// 字型預算、字集、unicode-range、備用字型的度量（D-C19：Chiron GoRound TC＋Instrument Sans＋Allura＋Departure Mono；D-C36 草寫 Ballet 換成 Allura）。
 // 讀檔的腳本是 scripts/font-report.ts；這裡測純函式，不需要字型檔。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,29 +8,29 @@ import {
   CJK_FAMILY, CJK_WEIGHTS, CJK_SOURCE,
 } from '../src/lib/fonts.ts';
 
-test('字型檔依檔名歸類：中文 zh／en 檔、Instrument Sans（含斜體）、Ballet、Departure Mono', () => {
+test('字型檔依檔名歸類：中文 zh／en 檔、Instrument Sans（含斜體）、Allura、Departure Mono', () => {
   assert.equal(roleOf('ChironGoRoundTC-zh.abcd1234.woff2'), 'cjkZh');
   assert.equal(roleOf('ChironGoRoundTC-en.abcd1234.woff2'), 'cjkEn');
   assert.equal(roleOf('InstrumentSans.woff2'), 'instrument');
   assert.equal(roleOf('InstrumentSans-Italic.woff2'), 'instrument');
-  assert.equal(roleOf('Ballet.woff2'), 'ballet');
+  assert.equal(roleOf('Allura.woff2'), 'allura');
   assert.equal(roleOf('DepartureMono.woff2'), 'departure');
   assert.equal(roleOf('GenRyuMin2TW-B.woff2'), undefined); // 已移除的舊字型不再歸類
 });
 
-test('預算：中文字（zh 檔）超過 480 KB 是錯、400 KB 起警告；英文檔、Instrument、Ballet、Departure 各有上限', () => {
+test('預算：中文字（zh 檔）超過 480 KB 是錯、400 KB 起警告；英文檔、Instrument、Allura、Departure 各有上限', () => {
   assert.deepEqual(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 206 }, { file: 'InstrumentSans.woff2', kb: 76 }]), []);
   assert.equal(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 420 }])[0].level, 'warn');
   assert.equal(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 481 }])[0].level, 'error');
   assert.equal(checkFileBudgets([{ file: 'ChironGoRoundTC-en.woff2', kb: 41 }])[0].level, 'error');
   assert.equal(checkFileBudgets([{ file: 'InstrumentSans.woff2', kb: 91 }])[0].level, 'error');
-  assert.equal(checkFileBudgets([{ file: 'Ballet.woff2', kb: 41 }])[0].level, 'error');
+  assert.equal(checkFileBudgets([{ file: 'Allura.woff2', kb: 41 }])[0].level, 'error');
   assert.equal(checkFileBudgets([{ file: 'DepartureMono.woff2', kb: 10.5 }])[0].level, 'error');
-  assert.deepEqual(checkFileBudgets([{ file: 'ChironGoRoundTC-en.woff2', kb: 31.1 }, { file: 'Ballet.woff2', kb: 27.7 }, { file: 'DepartureMono.woff2', kb: 4.4 }]), []);
-  const total = checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 480 }, { file: 'InstrumentSans.woff2', kb: 90 }, { file: 'Ballet.woff2', kb: 40 }]); // 合計 610 KB 在 640 KB 內；只有 zh 檔接近上限的警告
+  assert.deepEqual(checkFileBudgets([{ file: 'ChironGoRoundTC-en.woff2', kb: 31.1 }, { file: 'Allura.woff2', kb: 14.6 }, { file: 'DepartureMono.woff2', kb: 4.4 }]), []);
+  const total = checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 480 }, { file: 'InstrumentSans.woff2', kb: 90 }, { file: 'Allura.woff2', kb: 40 }]); // 合計 610 KB 在 640 KB 內；只有 zh 檔接近上限的警告
   assert.deepEqual(total.map((x) => x.level), ['warn']);
-  assert.ok(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 480 }, { file: 'InstrumentSans.woff2', kb: 90 }, { file: 'Ballet.woff2', kb: 40 }, { file: 'DepartureMono.woff2', kb: 10 }, { file: 'x.woff2', kb: 30 }]).some((x) => x.level === 'error' && /640 KB/.test(x.message))); // 合計 650 KB
-  assert.deepEqual(FONT_BUDGET_KB, { cjkZh: 480, cjkZhWarn: 400, cjkEn: 40, instrument: 90, ballet: 40, departure: 10, pageZh: 640, pageEn: 260 });
+  assert.ok(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 480 }, { file: 'InstrumentSans.woff2', kb: 90 }, { file: 'Allura.woff2', kb: 40 }, { file: 'DepartureMono.woff2', kb: 10 }, { file: 'x.woff2', kb: 30 }]).some((x) => x.level === 'error' && /640 KB/.test(x.message))); // 合計 650 KB
+  assert.deepEqual(FONT_BUDGET_KB, { cjkZh: 480, cjkZhWarn: 400, cjkEn: 40, instrument: 90, allura: 40, departure: 10, pageZh: 640, pageEn: 260 });
 });
 
 test('腳本讀字型用的 fontkitten 還在（Astro 換掉它時這裡先報錯）', async () => {
@@ -59,7 +59,7 @@ test('中文頁字面排除的標點（R-02）：U+00B7、U+2014、U+2018–201D
   assert.equal(expandRanges([[1, 3], [7, 7]]).join(), '1,2,3,7');
 });
 
-test('箭頭 U+2190–2199 在西文字集裡（導讀、上一件／下一件、外部連結用）；裝飾字面（斜體、Ballet）只收基本拉丁與英文標點', () => {
+test('箭頭 U+2190–2199 在西文字集裡（導讀、上一件／下一件、外部連結用）；裝飾字面（斜體、Allura）只收基本拉丁與英文標點', () => {
   for (const cp of [0x2190, 0x2192, 0x2197, 0x2199]) {
     assert.equal(inRanges(cp, LATIN_RANGES), true, `latin U+${cp.toString(16)}`);
     assert.equal(inRanges(cp, DECOR_RANGES), true, `decor U+${cp.toString(16)}`);
@@ -83,7 +83,7 @@ test('各頁載入的字型：中文頁載入全部、英文頁不載入 zh 檔�
     { file: 'ChironGoRoundTC-en.abcd1234.woff2', kb: 31 },
     { file: 'InstrumentSans.woff2', kb: 76 },
     { file: 'InstrumentSans-Italic.woff2', kb: 61 },
-    { file: 'Ballet.woff2', kb: 28 },
+    { file: 'Allura.woff2', kb: 28 },
     { file: 'DepartureMono.woff2', kb: 4 },
   ];
   const names = (k: 'homeZh' | 'homeEn' | 'caseZh' | 'caseEn') => pageFonts(files, k).map((f) => f.file);

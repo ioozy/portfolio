@@ -3,7 +3,7 @@
  * 字族名與堆疊的用法見 tokens.css 的 --font-*；字型的取得、授權見 fonts-src/sources.json。
  *   "Instrument Sans"：完整字面（英文頁）。"Instrument Sans ZH"：中文頁字面，unicode-range 排除 U+00B7、U+2014、U+2018–201D、U+2026（AD R-02），這些標點落到中文字（Chiron），維持全形、置中。
  *   "… fallback"：本機 Arial，用 size-adjust 與 ascent／descent／line-gap-override 對齊網頁字型的度量（capsize 算式；量在 wdth 100 的正體與斜體上），
- *   字型載入前後的版面不跳動；unicode-range 與對應的網頁字面相同。Ballet、Departure Mono 只用在裝飾與註記，沒有備用面。
+ *   字型載入前後的版面不跳動；unicode-range 與對應的網頁字面相同。Allura、Departure Mono 只用在裝飾與註記，沒有備用面。
  *   中文字（Chiron GoRound TC）的 @font-face 在 build 時由 integrations/cjk-subset.ts 產生，不在這裡。
  */
 
@@ -144,10 +144,10 @@
   unicode-range: U+0020-007E, U+00A0, U+00D7, U+2013, U+2022, U+2190-2199;
 }
 
-/* Ballet：草寫，只用在 ≥26px 的字（opsz 軸由 font-optical-sizing 依字級選） */
+/* Allura：草寫，只用在 ≥26px 的字（D-C36：取代 Ballet，字形較清楚） */
 @font-face {
-  font-family: "Ballet";
-  src: url("../fonts/Ballet.woff2") format("woff2");
+  font-family: "Allura";
+  src: url("../fonts/Allura.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

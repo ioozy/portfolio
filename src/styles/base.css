@@ -10,7 +10,7 @@ html {
   background: var(--paper);
   color: var(--ink);
   font-synthesis: none;          /* spec 3.1：不合成粗體、斜體 */
-  font-optical-sizing: auto;     /* spec 3.1；Ballet 的 opsz 軸依字級自動選 */
+  font-optical-sizing: auto;     /* spec 3.1；字型有 opsz 軸時依字級自動選（目前的字型都沒有：Ballet 換成 Allura 之後，D-C36） */
   text-autospace: no-autospace;  /* spec §4：原稿手動打半形空格 */
   line-break: strict;            /* AD 2.7 第 5 點：避頭點 */
   -webkit-text-size-adjust: 100%;

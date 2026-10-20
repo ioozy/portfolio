@@ -147,7 +147,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   .en-claim { margin: 30px 0 0 .8em; font-family: var(--font-en-display); font-style: italic; font-weight: 700; font-stretch: 75%; font-size: var(--fs-en-claim); line-height: 1.25; max-width: 17em; transform: rotate(-2deg); transform-origin: 0 50%; }
   @media (max-width: 600px) { .en-claim { margin-left: .3em; } }
 
-  /* 英文頁：主張句是英文大字，斜體窄體粗體；重點詞草寫（Ballet）放大 1.5 倍 */
+  /* 英文頁：主張句是英文大字，斜體窄體粗體；重點詞草寫（Allura）放大 1.5 倍 */
   :global(:root:lang(en)) .claim { font-style: italic; }
   :global(:root:lang(en)) .claim :global(.acc) { padding-inline: .1em; }
 
@@ -197,7 +197,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
     .now { order: 6; margin-top: 26px; }
     .cover :global(.portrait) { order: 7; width: 50%; margin: 26px 0 0 auto; }
     .cover :global(.portrait .meta) { display: none; }
-    .cover :global(.portrait .script) { font-size: calc(var(--fs-script) * 50 / 84); } /* 照片位從 84% 縮到 50%，簽名草寫照比例縮（46px → 27px，仍 ≥26px，Ballet 的下限），才不會被框裁掉 */
+    .cover :global(.portrait .script) { font-size: calc(var(--fs-script) * 50 / 84); } /* 照片位從 84% 縮到 50%，簽名草寫照比例縮（46px → 27px，仍 ≥26px，Allura 的下限），才不會被框裁掉 */
     .guides { order: 8; margin-top: 32px; }
     .cover :global(.dlg-wide) { display: none; }
     .cover :global(.dlg-narrow) { display: block; order: 9; margin-top: 32px; }

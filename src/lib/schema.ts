@@ -105,7 +105,7 @@ export const Photo = (src: z.ZodType) =>
     credit: z.string().trim().min(1),
     team: z.boolean(),
     layout: z.enum(LAYOUTS),
-    title: z.string().trim().min(1).max(18).regex(/^[\x20-\x7E]+$/, { error: '草寫大標只用英文（Ballet 沒有中文），≤18 字元' }).optional(),
+    title: z.string().trim().min(1).max(18).regex(/^[\x20-\x7E]+$/, { error: '草寫大標只用英文（Allura 沒有中文），≤18 字元' }).optional(),
     titleZone: z.enum(ZONES).optional(),
     focus: FocusBox.optional(),
     date: z.string().trim().min(1).max(20).optional(),

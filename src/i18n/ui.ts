@@ -31,7 +31,7 @@ const zh = {
     teamTag: '團隊作品＋我的角色', // 團隊作品一律標（CLAUDE.md）
     teamTagShort: '團隊作品', // 案例頁頁首、照片的團隊印章
     folders: '個資料夾', // 資料夾視窗標題列：C:\作品　5 個資料夾
-    accent: 'Work', // 區塊大標旁的草寫（Ballet）；英文頁沒有
+    accent: 'Work', // 區塊大標旁的草寫（Allura）；英文頁沒有
     folderStatus: '點一下資料夾，打開案例。', // 資料夾視窗的狀態列
   },
   cover: {
