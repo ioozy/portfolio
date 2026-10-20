@@ -12,6 +12,7 @@
 | `npm run build` | 產生 `dist/`，接著跑 `scripts/check-head.ts`（每頁的 head、og、畫面文字掃描）與 `scripts/font-report.ts`（字型檔大小與預算） |
 | `npm run fonts:latin` | 換西文字型檔（`fonts-src/latin/`）或改字集時才跑：重新產生 `src/fonts/*.woff2` 與 `src/styles/fonts.css`；`-- --check` 只比對不寫檔（`npm test` 也會比對） |
 | `npm run verify` | `check`、`test`、`build` 依序跑 |
+| `npm run og` | 產生 og 分享圖（1200×630，中英各頁一張）到 `public/og/`，雜湊寫進 `public/og/manifest.json`；改了發現句、主張句、作品標題、資料圖的資料或 `src/lib/og.ts` 之後要重跑並 commit 產生的圖（spec 5.4、P-15）。在本機跑：要先有中文字型原檔（會自動下載），網站的 build 不依賴它 |
 
 Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測試（最長、最短內容；320／375／768／1440 寬）與資料圖、故事線的版面檢查（地層列對齊與尺規、精簡作品卡與分組、圖 2 標籤、首屏導讀列數）見 `scripts/stress.ts` 與 `scripts/stress-check.mjs` 檔頭的步驟，需要瀏覽器（先跑 `npm run build`），不在 `verify` 裡。
 
@@ -111,6 +112,7 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-SEO-03 | hreflang 缺一組或指向不存在的頁 | 檢查路由 |
 | E-SEO-04 | og 缺漏或 og 圖檔不存在 | 本機先跑 `npm run og` |
 | E-SEO-05 | `<head>` 裡還有「待補」或〔EN pending〕 | 補內容 |
+| E-SEO-06 | 這一頁的 og 圖還沒產生，或 `public/og/manifest.json` 的雜湊和這一頁算出的 og SVG 不符（字、資料或版面改了；正式版 build 失敗，預覽版警告） | `npm run og`，再 commit `public/og/` |
 | E-FONT-01 | 中文字子集化後超過預算（`integrations/cjk-subset.ts`；zh 檔 480 KB、en 檔 40 KB，zh 檔 400 KB 起只警告） | 看 log 裡的字數；把太長的文字改短，或把 `site.config.ts` 的 `fonts.cjkSubset` 設成 `false`（中文改用系統黑體，版面不變） |
 | E-SEO-06 | 英文標題用了破折號、漏出斷行標記「｜」、標點後黏字 | 看 `src/lib/seo.ts` 與 `src/lib/text.ts` 的 `plain()` |
 
@@ -155,7 +157,7 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 
 ## 骨架階段還沒做的
 
-工具區的主從式增強（toolkit.ts）、og 圖（`npm run og`）、Speculation Rules、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook。
+工具區的主從式增強（toolkit.ts）、Speculation Rules、BudouX 斷行、sitemap、列印樣式、隱私掃描與 pre-push hook（spec 5.4 要 pre-push 先擋 og 雜湊，hook 還沒做；目前由 build 的 E-SEO-06 擋）。
 
 已做（視覺方向定案，2026-10-19）：全站改成 Y2K 數位方向（AD 的 ab2 樣稿與委託人的三項修改）——色票與字體 tokens、封面、資料夾作品區、作品卡、距離環點圖視窗、案例頁視窗標題列、資料夾圖示與「打開成視窗」換頁轉場、五種照片版型（照片還沒給，案例頁不輸出）、索取履歷復古對話框。決策見 `docs/decisions.md` 的「視覺方向定案（2026-10-19）」D-C18–D-C26。字型改 Chiron GoRound TC＋Instrument Sans＋Ballet＋Departure Mono（見「字型」）。
 

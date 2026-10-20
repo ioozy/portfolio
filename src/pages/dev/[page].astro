@@ -23,7 +23,7 @@ export function getStaticPaths() {
 const { page } = Astro.params;
 const locale = 'zh' as const;
 const text = page === 'pending' ? '每頁還缺哪些欄位：畫面上不輸出待補與缺英文的欄位，這裡全部列出。開發用，不對外。' : '照片故事的五種版型，用假資料畫佔位框。開發用，不對外。';
-const meta = { title: page === 'pending' ? '待補欄位（開發用）' : '照片版型（開發用）', description: text, ogText: text, ogAlt: text, ogPath: '' };
+const meta = { title: page === 'pending' ? '待補欄位（開發用）' : '照片版型（開發用）', description: text, ogText: text, ogAlt: text, ogPath: '', ogLines: [] }; // dev 頁沒有 og 圖（ogPath 空字串）
 if (page === 'photo-layouts') {
   for (const l of LAYOUTS) {
     const issues = photoIssues(DEMO[l]);

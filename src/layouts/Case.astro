@@ -31,6 +31,7 @@ import { ui } from '~/i18n/ui';
 import { month } from '~/i18n/format';
 import type { StoryPhoto } from '~/lib/photos';
 import { caseMeta } from '~/lib/seo';
+import { ogFigureOf } from '~/lib/og-figure';
 import { teamText, isTeamWork, teamMark } from '~/lib/team';
 import { splitAsk } from '~/lib/text';
 import { figureNumbers } from '~/lib/figures';
@@ -67,7 +68,7 @@ const sit = practice ? askOf(practice.situation) : undefined;
 // meta：發現大標待補時，標題只有作品名；導言待補時，description 用提問句或情境（都是定稿的字），再沒有就用角色（不發明字）
 const lead = q ?? sit;
 const description = dek ?? (lead && [lead.ask, lead.rest].filter(Boolean).join(locale === 'zh' ? '' : ' ')) ?? pick(d.role, locale) ?? title;
-const meta = caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, headline, dek: description });
+const meta = caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, headline, dek: description, no: d.featured, figure: ogFigureOf(d, locale, g.dome) });
 
 const toolLink = (id: string) => (g.usesByTool.get(id)?.length ? `${localePath(locale, '/')}#tool-${id}` : undefined);
 const tools = d.tools.flatMap((ref) => {
