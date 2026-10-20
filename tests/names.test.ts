@@ -38,7 +38,7 @@ test('isTruncationOf：只刪字、不改字、不調順序；忽略空白與大
   assert.ok(!isTruncationOf('', 'x'));
 });
 
-test('真實內容：每件作品的資料夾短名（中、英）都是 title 的截短；title 還待補的（加拿大）不比', () => {
+test('真實內容：每件作品的資料夾短名（中、英）都是 title 的截短；title 還待補的不比', () => {
   for (const w of works) {
     if (!w.short) continue;
     for (const l of ['zh', 'en'] as const) {
@@ -49,7 +49,8 @@ test('真實內容：每件作品的資料夾短名（中、英）都是 title �
     }
   }
   const canada = works.find((w) => w.id === 'curating-taiwan-canada')!;
-  assert.ok(isPendingText(canada.title.zh), '加拿大的 title 還待補（名稱由委託人確認）；補上之後短名「加拿大臺灣節」要是 title 的截短');
+  // 加拿大的 title 已補（D-C43）：短名「加拿大臺灣節／Canada TAIWANfest」是它的截短
+  for (const l of ['zh', 'en'] as const) assert.ok(isTruncationOf(canada.short![l]!, canada.title[l]!), `加拿大短名不是 title 的截短（${l}）`);
 });
 
 test('真實內容：精選作品都有中文與英文的 title（待補的除外）、title 放得進上限', () => {

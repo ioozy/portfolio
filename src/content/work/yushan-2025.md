@@ -44,7 +44,7 @@ case:
   template: practice
   # 動作 1 是委託人 2026-10-16 給的事實（18／18 字寬）。動作 2、3 要她自己寫；寫了之後 role 也要含這兩個動作（同詞），
   # 但 role 上限 24 字寬、目前已用 23：到時要把動作 1 縮短，或請 AD 重新分配 role 與動作的字數。
-  myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 待補：動作 2 }, { zh: 待補：動作 3 }]
+  myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 規劃現場動線, en: Planned on-site visitor flow }, { zh: 負責周邊商圈合作與跨組協調, en: Coordinated nearby-business partnerships and cross-team work }] # 動作 2、3 取自她的成果報告（「負責現場動線、周邊商圈合作與跨組協調」），委託人 2026-10-20 同意（D-C44）；英文團隊翻譯，上線前簽核
   evidence: # 攤位與店家件數的出處（委託人 2026-10-19；網址已去掉追蹤參數）
     - { label: { zh: 市集貼文（Instagram）, en: Market post (Instagram) }, href: "https://www.instagram.com/p/DF1n6ixIM_k/", kind: post }
     - { label: { zh: 一番賞貼文（Instagram）, en: Ichiban Kuji post (Instagram) }, href: "https://www.instagram.com/p/DGHpeqXpGEp/", kind: post }
