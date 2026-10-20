@@ -511,3 +511,11 @@ test('索取履歷表單的順序：必填三題（稱呼、Email、履歷語言
   assert.doesNotMatch(src, /<details/, '選填照樣展開');
 });
 
+test('學歷（D-C49）：Now 表「職位」之後一行；學程用官方中文名稱；英文只用有官方出處的系組名，學程用一般描述', () => {
+  const p = read('src/data/profile.yaml');
+  assert.match(p, /value: \{ zh: 國立政治大學地政學系土地管理組 五年級, en: "National Chengchi University, 5th year" \}/);
+  assert.match(p, /note: \{ zh: 修畢不動產估價師學分學程、人工智慧跨域微學程, en: "Department of Land Economics, Land Management Program; completed credit programs in real estate appraisal and in AI" \}/);
+  const now = read('src/lib/now.ts');
+  assert.ok(now.indexOf('u.role, value: seeking') < now.indexOf('u.education') && now.indexOf('u.education') < now.indexOf('u.exchange'), '順序：職位 → 學歷 → 交換');
+});
+

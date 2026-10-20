@@ -201,6 +201,8 @@ const profile = defineCollection({
     status: Status,
     graduation: Month,
     languages: bi(L.languages), //             進 Now 輸出（spec 9.2）；兩句話的保守寫法，上限比其他規格值寬（D-C12）
+    // 學歷（委託人 2026-10-20，D-C49）：Now 表「職位」之後一行；value＝學校、系組、年級，note＝修畢的學程（第二行）
+    education: z.object({ value: bi(L.seeking), note: bi(L.languages).optional() }).optional(),
     epigraph: bi(), //                         經歷題詞：她的提問（spec 6.5）；直排時不放拉丁字母
     reviewedAt: z.iso.date(), //               「更新於」：她確認內容的日期，不是 build 日期
     boreholeDefault: Month, //                 地層預設月份（spec 6.5：2025.08）

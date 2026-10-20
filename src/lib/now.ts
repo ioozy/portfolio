@@ -1,6 +1,6 @@
 /**
  * 封面的 Now 定義表（spec 6.2；TS 2.5）。完全由資料產生。
- * 順序：可到職（括號寫畢業）→ 職位 → 交換 → 語言 → 更新於。
+ * 順序：可到職（括號寫畢業）→ 職位 → 學歷（D-C49）→ 交換 → 語言 → 更新於。
  * 「2027.01 前可以兼職嗎？」確認前不加這一行（spec §17 #4）。
  */
 import type { CollectionEntry } from 'astro:content';
@@ -42,6 +42,8 @@ export function nowItems(p: Profile, roles: Role[], asOf: string, l: Locale): No
   ];
   const seeking = pick(s.seeking, l);
   if (seeking) items.push({ label: u.role, value: seeking });
+  const edu = p.education && pick(p.education.value, l);
+  if (edu) items.push({ label: u.education, value: edu, note: pick(p.education!.note, l) });
   for (const r of roles.filter((r) => r.data.type === 'exchange' && r.data.period.end >= asOf)) {
     const org = pick(r.data.org, l);
     if (!org) continue;

@@ -17,6 +17,7 @@ const zh = {
   now: {
     available: '可到職', // AD 5.2
     role: '職位',
+    education: '學歷', // D-C49
     exchange: '交換',
     languages: '語言',
     updated: '更新於',
@@ -246,6 +247,7 @@ const en: typeof zh = {
   now: {
     available: 'Available',
     role: 'Seeking',
+    education: 'Education',
     exchange: 'Exchange',
     languages: 'Languages',
     updated: 'Updated',
