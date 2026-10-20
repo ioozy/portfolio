@@ -1,15 +1,54 @@
 /*
- * 點圖的圖寬（Q-08、R-04；AD 40-G2）：首頁 No.1 卡片的靜態圖與案例頁的互動圖用同一條規則，所以兩頁同尺寸、形變只剩位移。
- * 數字都在 tokens.css：--plot-w-m（手機上限 375）、--plot-w-t（平板 520）、--plot-cols（桌面 5 欄）。
- * 手機的寬度用「內容寬加兩側外邊距」（出血），不用 100vw：100vw 會把捲軸算進去，320 寬的桌面（400% 縮放）會水平捲動。
- * dome.ts 的 plotWidth() 用同樣的算式；tests/tokens-sync.test.ts 核對數字，tests/dome.test.ts 在這些寬度檢查標籤。
+ * 點圖視窗（視覺方向定案 ab2 的「大巨蛋點圖視窗」；首頁 No.1 卡片與案例頁圖 1 共用）。
+ * 構造：外框（四角十字記號）→ 技術註記（center ≈ 25.04°N 121.56°E、n = 180）→ 距離環篩選（全部／0.5／1／1.25 km，原生 radio＋:has()，0 行 JS）
+ *   → 點圖（左）與圖例（右；視窗窄於 600px 時疊在下面）→ 狀態列。
+ * 圖寬（Q-08、R-04；AD 40-G2）：標籤位置在最窄的支援寬度 320px 算一次（dome.ts），所以點圖永遠 ≥320px 寬：
+ *   手機視窗滿版（出血到螢幕邊，不留左右內距），點圖 min(100%, --plot-w-m)；視窗內放不下「點圖＋圖例」兩欄時（<600px）圖例疊在下面，點圖用整個視窗寬。
+ * 數字在 tokens.css：--plot-w-m（手機上限 375）、--plot-w-t（平板與窄視窗 520）、--plot-cols（案例頁桌面 5 欄）。dome.ts 的 plotWidth() 用同樣的算式；tests/tokens-sync.test.ts 核對數字。
  */
-.plot-w { width: min(100%, var(--plot-w-t)); }
-@media (max-width: 767px) {
-  .plot-w {
-    width: min(calc(100% + 2 * var(--margin)), var(--plot-w-m));
-    margin-inline: calc((100% - min(calc(100% + 2 * var(--margin)), var(--plot-w-m))) / 2);
-  }
+.pw { container: pw / inline-size; position: relative; min-width: 0; }
+.pw-frame { position: relative; border: var(--rule) solid var(--line); border-radius: var(--radius-m); background: var(--paper); }
+.pw-frame > .xh { --xh: var(--ui); }
+.pw-frame > .xh.a { left: -8px; top: -8px; } .pw-frame > .xh.b { right: -8px; top: -8px; } .pw-frame > .xh.c { left: -8px; bottom: -8px; } .pw-frame > .xh.d { right: -8px; bottom: -8px; }
+.pw-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding: 10px 14px 0; }
+.pw-tool { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px 0; }
+.seg-lbl { font-size: var(--fs-label); color: var(--ink-2); }
+.seg { display: inline-flex; flex-wrap: wrap; border: var(--rule) solid var(--ui); border-radius: var(--radius-s); overflow: hidden; }
+.seg label { display: inline-flex; align-items: center; min-height: var(--target); padding: 0 12px; background: var(--paper); color: var(--ui-deep); font-family: var(--font-tech); font-size: var(--fs-label); cursor: pointer; }
+.seg label + label { border-left: var(--rule) solid var(--ui); }
+.seg label:has(input:checked) { background: var(--ui); color: var(--paper); }
+.seg label:has(input:focus-visible) { outline: var(--focus-w) solid var(--focus); outline-offset: calc(-1 * var(--focus-w)); }
+.pw-in { display: grid; gap: 12px; padding: 10px 0 14px; align-items: center; }
+.pw-plot { width: min(100%, var(--plot-w-m)); margin-inline: auto; }
+@media (min-width: 768px) { .pw-plot { width: min(100%, var(--plot-w-t)); } }
+.pw-legend { list-style: none; margin: 0; padding: 0 14px; display: grid; gap: 10px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink); }
+.pw-legend li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: 6px; }
+.pw-legend b { font-family: var(--font-tech); font-weight: 400; color: var(--ui-deep); }
+@container pw (min-width: 600px) {
+  .pw-in { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); padding-inline: 14px; }
+  .pw-plot { width: 100%; }
+  .pw-legend { padding-inline: 0; }
 }
-/* 桌面：欄位本身就是 --plot-cols 欄寬（見 DomeDots、WorkCard 的格線），圖填滿欄位 */
-@media (min-width: 1200px) { .plot-w { width: 100%; } }
+/* 手機：視窗出血到螢幕邊（內容欄左右各有 --margin），點圖才放得下 320px */
+@media (max-width: 767px) { .pw-frame { margin-inline: calc(-1 * var(--margin)); border-radius: 0; border-inline: 0; } .pw-frame > .xh.a, .pw-frame > .xh.c { left: 6px; } .pw-frame > .xh.b, .pw-frame > .xh.d { right: 6px; } }
+.pw-status { margin: 0; }
+.pw-status .st { display: none; }
+.pw-status .st-all { display: inline; }
+.pw-status .cap { display: block; }
+
+/* 距離環篩選（動畫清單第 3 項）：環外的點變淡、該環加粗，0.15 秒。狀態由 radio 決定（:has），不用 JS */
+.pw:has(input[name='dome-ring'][value='500']:checked) .st-all,
+.pw:has(input[name='dome-ring'][value='1000']:checked) .st-all,
+.pw:has(input[name='dome-ring'][value='1250']:checked) .st-all { display: none; }
+.pw:has(input[name='dome-ring'][value='500']:checked) .st-500,
+.pw:has(input[name='dome-ring'][value='1000']:checked) .st-1000,
+.pw:has(input[name='dome-ring'][value='1250']:checked) .st-1250 { display: inline; }
+.pw:has(input[name='dome-ring'][value='500']:checked) :is(.base .dot.ring-1000, .base .dot.ring-1250, .base .dot.ring-2500),
+.pw:has(input[name='dome-ring'][value='1000']:checked) :is(.base .dot.ring-1250, .base .dot.ring-2500),
+.pw:has(input[name='dome-ring'][value='1250']:checked) :is(.base .dot.ring-2500) { stroke-opacity: .12; }
+.pw:has(input[name='dome-ring'][value='500']:checked) :is(.top .dot.ring-1000, .top .dot.ring-1250, .top .dot.ring-2500),
+.pw:has(input[name='dome-ring'][value='1000']:checked) :is(.top .dot.ring-1250, .top .dot.ring-2500),
+.pw:has(input[name='dome-ring'][value='1250']:checked) :is(.top .dot.ring-2500) { fill-opacity: .12; stroke-opacity: .12; }
+.pw:has(input[name='dome-ring'][value='500']:checked) .ring.m500,
+.pw:has(input[name='dome-ring'][value='1000']:checked) .ring.m1000,
+.pw:has(input[name='dome-ring'][value='1250']:checked) .ring.m1250 { stroke-width: 3px; opacity: 1; }

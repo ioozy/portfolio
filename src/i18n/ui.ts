@@ -33,6 +33,17 @@ const zh = {
     status: '顯示 {n} 件：{lenses}（共 {total} 件）', // TS 4.3
     statusAll: '顯示全部 {total} 件',
     or: ' 或 ',
+    teamTag: '團隊作品＋我的角色', // 團隊作品一律標（CLAUDE.md）
+    teamTagShort: '團隊作品', // 案例頁頁首、照片的團隊印章
+    folders: '個資料夾', // 資料夾視窗標題列：C:\作品　5 個資料夾
+    accent: 'Work', // 區塊大標旁的草寫（Ballet）；英文頁沒有
+    folderStatus: '點一下資料夾，打開案例。', // 資料夾視窗的狀態列
+  },
+  cover: {
+    side: '現況', // 封面右欄的地標名稱
+    guides: '導讀',
+    photoLabel: '大頭照位置，授權後放入，套藍色雙色調',
+    photoPending: 'photo pending · 授權後放入', // 照片位上的註記（技術註記，兩種語言都這樣寫）
   },
   lens: {
     place: { name: 'Place', sub: '空間與市場' }, // TS 4.3
@@ -105,7 +116,10 @@ const zh = {
     domeSource: '大巨蛋交易：內政部實價登錄；座標以 Google Maps API 地理編碼', // AD 4.4
   },
   case: {
-    no: (n: number, total: number) => `作品 No. ${n}／${total}`, // spec 7
+    no: (n: number, total: number) => `No. ${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`, // ab2：技術註記的寫法
+    photoLabel: '照片位置，授權後放入，套藍色雙色調',
+    photoCenter: ['照片位置', '授權後放入 · 4:3'],
+    photoCaption: '照片授權後放入。',
     prev: '上一件',
     next: '下一件',
     sections: {
@@ -125,6 +139,14 @@ const zh = {
       outcomes: '成果',
       confidential: '依保密原則不揭露客戶與案名',
     },
+  },
+  /** 照片故事（案例頁頁首與正文之間；photos 非空才出現） */
+  photoStory: {
+    label: '照片',
+    mapAlt: (names: string) => `示意地圖：${names}；示意，不按比例`,
+    mapNote: '示意，不按比例',
+    scrapCenter: ['公開貼文', '截圖待提供'] as string[], // 沒有截圖時的佔位字（只有版型展示頁用到）
+    scrapNote: 'only public posts', // 貼紙上的技術註記，兩種語言都這樣寫
   },
   fig: (n: number) => `圖 ${n}`, // AD 7-3
   table: (n: number) => `表 ${n}`,
@@ -155,6 +177,20 @@ const zh = {
     summary: (parts: string[], range: string) => `${parts.join('、')}；距離 ${range}。`,
     summaryPart: (label: string, n: number, dates: string) => `${label} ${n} 筆（${dates}）`,
     tableTitle: `${P}：表題`,
+    /** 點圖視窗的距離環篩選（視覺方向定案）：按鈕、狀態列、圖例 */
+    rings: {
+      label: '距離環',
+      all: '全部',
+      ring: (m: number) => `${m / 1000} km`,
+      statusAll: (total: number) => `顯示全部 ${total} 筆樣本位置。`,
+      status: (m: number, n: number, total: number) => `標出 ${m / 1000} km 以內的 ${n} 筆樣本位置（共 ${total} 筆）。`,
+      legendCenter: '圓心：大巨蛋',
+      legendRings: '距離環 0.5／1／1.25 km；樣本集中在 1.25 km 內',
+      legendOuter: '外圈 2.5 km：抽樣範圍',
+      legendDot: '點＝樣本位置，不代表價格',
+      center: (lat: number, lng: number) => `center ≈ ${lat}°N ${lng}°E`, // 技術註記，兩種語言都這樣寫
+      n: (n: number) => `n = ${n}`,
+    },
   },
   /**
    * 圖 2：時期效果（spec 8.3）。期別名稱與線段位置來自 study.yaml，這裡只有圖上的固定字。
@@ -219,7 +255,16 @@ const en: typeof zh = {
     graduation: (m) => `${P}：${m}`,
     remote: P,
   },
-  work: { heading: 'Work', filter: P, all: P, notInLens: P, notInLensShort: P, read: P, status: P, statusAll: P, or: P },
+  work: {
+    heading: 'Work', filter: P, all: P, notInLens: P, notInLensShort: P, read: P, status: P, statusAll: P, or: P,
+    teamTag: 'Team project + my role', teamTagShort: 'Team project', folders: 'folders', accent: '', folderStatus: 'Open a folder to read the case.',
+  },
+  cover: {
+    side: 'At a glance',
+    guides: 'Guides',
+    photoLabel: 'Portrait placeholder; photo to be added, in blue duotone',
+    photoPending: 'photo pending · to be added',
+  },
   lens: {
     place: { name: 'Place', sub: P },
     people: { name: 'People', sub: P },
@@ -275,7 +320,10 @@ const en: typeof zh = {
     domeSource: P,
   },
   case: {
-    no: (n, total) => `${P}：${n}/${total}`,
+    no: (n, total) => `No. ${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`,
+    photoLabel: 'Photo placeholder; to be added, in blue duotone',
+    photoCenter: ['photo placeholder', 'to be added · 4:3'],
+    photoCaption: 'Photo to be added once cleared.',
     prev: P,
     next: P,
     sections: {
@@ -294,6 +342,13 @@ const en: typeof zh = {
       outcomes: P,
       confidential: P,
     },
+  },
+  photoStory: {
+    label: 'Photos',
+    mapAlt: (names) => `Sketch map: ${names}; schematic, not to scale`,
+    mapNote: 'schematic, not to scale',
+    scrapCenter: ['public post', 'screenshot to come'],
+    scrapNote: 'only public posts',
   },
   fig: (n) => `Fig. ${n}`, // AD 7-4
   table: (n) => `${P}：${n}`,
@@ -325,6 +380,19 @@ const en: typeof zh = {
     summary: () => P,
     summaryPart: () => P,
     tableTitle: P,
+    rings: {
+      label: 'Distance rings',
+      all: 'All',
+      ring: (m) => `${m / 1000} km`,
+      statusAll: (total) => `Showing all ${total} sale locations.`,
+      status: (m, n, total) => `Highlighting the ${n} sale locations within ${m / 1000} km (of ${total}).`,
+      legendCenter: 'Center: the Dome',
+      legendRings: 'Rings at 0.5 / 1 / 1.25 km; most sales lie within 1.25 km',
+      legendOuter: 'Outer ring 2.5 km: sampling radius',
+      legendDot: 'Dots mark sample locations, not prices',
+      center: (lat, lng) => `center ≈ ${lat}°N ${lng}°E`,
+      n: (n) => `n = ${n}`,
+    },
   },
   effects: {
     title: P,

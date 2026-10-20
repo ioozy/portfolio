@@ -59,8 +59,8 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
   [aria-pressed='true'] .key .place { fill: var(--place); }
   [aria-pressed='true'] .key .people { fill: var(--people); }
   [aria-pressed='true'] .key .story { fill: var(--story); }
-  [aria-pressed='true'] .name { border-bottom: var(--sel-rule) solid var(--ink); }
-  .count { font-family: var(--font-latin-sans); font-variant-numeric: tabular-nums; }
+  [aria-pressed='true'] .name { border-bottom: var(--sel-rule) solid var(--ui); } /* 選取＝鈷藍底線（介面色） */
+  .count { font-family: var(--font-latin); font-variant-numeric: tabular-nums; }
   .sub { grid-column: 2; font-size: var(--fs-label); color: var(--ink-2); }
   [data-lens-reset] .name { grid-column: 2; }
   /* 平板：按鈕橫向排列（AD 4.4）；桌面在 M 欄，維持直排 */

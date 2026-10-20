@@ -1,0 +1,18 @@
+---
+/**
+ * 像素點綴（ab2 的像素星星、游標、對話框的像素資料夾、「閱讀案例」前的三角；D-C22）。靜態、aria-hidden；不閃爍、不動。
+ * 點陣在 src/lib/pixels.ts；顏色類別（u 鈷藍、g 全息、w 紙、o 墨、t／b 資料夾）在 y2k.css 的 .px 規則。
+ * 全息星（tone="holo"）用 Base 裡的 <SvgDefs />（#holo 漸層）填色。
+ */
+import { runs, size, type PixelKind, type Tone } from '~/lib/pixels';
+
+interface Props {
+  kind?: PixelKind;
+  tone?: Tone;
+  class?: string;
+}
+const { kind = 'star', tone = 'ui', class: cls } = Astro.props;
+const { w, h } = size(kind);
+const rects = runs(kind, tone);
+---
+<svg class:list={['px', `px-${kind}`, cls]} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">{rects.map((r) => <rect class={r.cls} x={r.x} y={r.y} width={r.w} height="1" />)}</svg>

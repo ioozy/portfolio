@@ -14,6 +14,7 @@ assetTypes: # 委託人 2026-10-19（spec §17 #2）
   - { zh: 廠房, en: Factories }
   - { zh: 住宅, en: Residential }
   - { zh: 土地, en: Land }
+short: { zh: KPMG 兼職實習 } # 首頁作品區資料夾下的短名（ab2）
 title: { zh: KPMG 不動產顧問兼職實習 } # 暫用 spec 6.5 的地層名稱，待確認
 headline: { zh: 協助估價報告書複核｜彙整重大交易 } # 「協助」已確認（委託人 2026-10-16：她是協助的實習生，跟正職同事學習），拿掉〔未查證〕；動詞取自 spec §1 的工作類型
 dek: { zh: 待補：導言 }

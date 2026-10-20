@@ -1,0 +1,98 @@
+---
+/**
+ * Y2K 資料夾圖示（委託人 2026-10-19 定案，D-C26；AD 的 case-open.html ①）：全站唯一的資料夾外觀。
+ * 導讀列、首頁作品區、案例視窗的標題列都用它；外觀只寫在這個檔案，換圖示只改這裡，用到它的地方不動。
+ *
+ * 一個 inline SVG（viewBox 0 0 64 48）：像素位移陰影、淺藍後片（深色 1px 細描邊）、一張露出來的紙（slot 的內容放在紙上）、
+ * 前片（漸層、半透明光澤、細全息斜帶、深色細描邊、角落一顆像素星、大尺寸才有的等寬標籤）。描邊固定 1px，不隨尺寸變粗。
+ * 漸層與裁切在頁面共用的 <SvgDefs />（#fi-grad、#fi-gloss、#holo、#fi-clip）。
+ *
+ * size：
+ *   xs  視窗標題列（18×14px，沒有像素星與全息）
+ *   sm  導讀列（34×26px）
+ *   lg  首頁作品區（寬 ≤148px），露出裡面的內容（peek）與編號標籤（label，例：No.01）
+ * state：
+ *   default  闔著。滑過或鍵盤選到時，由所在的連結（加 class="folder-host"）決定：
+ *            hover  整個圖示上移 2px、紙往下 1px、光澤變亮；
+ *            focus  由連結的焦點框處理（base.css 的 :focus-visible，3px --ui-deep 外框加 6px 紙色暈圈）；
+ *            open   前片壓扁（scaleY .8、skewX −9°）、紙往上、角落的星變全息。連結加 class="is-open" 或 aria-current="page" 也是 open。
+ *   open     靜態的 open。
+ *   轉場 0.18 秒（--dur-fold）；系統設定「減少動態效果」時瞬間切換（tokens 的時長變 0）。
+ * peek（lg）：紙上露出的內容 — dots＝大巨蛋 180 點的縮圖（dots 是 0–100 的百分比座標，圓心 50,50）、sheet＝文件、duo＝藍色雙色調照片位（照片未授權前）。
+ * 用法：<FolderIcon size="lg" peek="duo" label="No.03" />
+ */
+import { runs } from '~/lib/pixels';
+
+interface Props {
+  size?: 'xs' | 'sm' | 'lg';
+  state?: 'default' | 'open';
+  peek?: 'dots' | 'sheet' | 'duo';
+  dots?: { x: number; y: number }[];
+  label?: string;
+  class?: string;
+}
+const { size = 'sm', state = 'default', peek, dots = [], label, class: cls } = Astro.props;
+const FRONT = 'M2 19a4 4 0 0 1 4-4h52a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z';
+const BACK = 'M2 8a4 4 0 0 1 4-4h15.5a3 3 0 0 1 2.2 1l3.6 4H58a4 4 0 0 1 4 4v27a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z';
+// 角落的像素星：7×7 的星，每格 1.1 單位，左上角 (51.0, 18.5)
+const star = runs('star').map((r) => ({ x: +(51 + r.x * 1.1).toFixed(1), y: +(18.5 + r.y * 1.1).toFixed(1), w: +(r.w * 1.1).toFixed(1) }));
+// 大巨蛋縮圖：圓心 (31, 21)；2.5 km 的圓（半徑 47%）縮成半徑 11
+const SC = 11 / 47;
+const dot = (d: { x: number; y: number }) => ({ x: +(31 + (d.x - 50) * SC).toFixed(1), y: +(21 + (d.y - 50) * SC).toFixed(1) });
+---
+<svg class:list={['fi', `fi-${size}`, { 'is-open': state === 'open' }, cls]} viewBox="0 0 64 48" aria-hidden="true" focusable="false">
+  <path class="fi-shadow" d={FRONT} />
+  <path class="fi-back" d={BACK} />
+  <g class="fi-paper">
+    <rect x="10" y="7" width="42" height="28" rx="1" />
+    {size === 'lg' && peek === 'dots' && <g class="fi-dots">{dots.map(dot).map((d) => <circle cx={d.x} cy={d.y} r=".55" />)}</g>}
+    {size === 'lg' && peek === 'sheet' && (
+      <g class="fi-sheet"><rect x="15" y="12" width="30" height="1.2" /><rect x="15" y="15.5" width="26" height=".7" /><rect x="15" y="18.5" width="28" height=".7" /><rect x="15" y="21.5" width="30" height="1.2" /></g>
+    )}
+    {size === 'lg' && peek === 'duo' && <rect class="fi-duo" x="12" y="9" width="38" height="16" />}
+  </g>
+  <g class="fi-front">
+    <path class="fi-fill" d={FRONT} />
+    {size !== 'xs' && <rect class="fi-gloss" x="2" y="15" width="60" height="11" clip-path="url(#fi-clip)" />}
+    {size !== 'xs' && <rect class="fi-holo" x="-12" y="29" width="92" height="2.6" transform="rotate(-12 32 30)" clip-path="url(#fi-clip)" />}
+    <path class="fi-line" d={FRONT} />
+    {size !== 'xs' && <g class="fi-star">{star.map((r) => <rect x={r.x} y={r.y} width={r.w} height="1.1" />)}</g>}
+    {size === 'lg' && label && <text class="fi-label" x="7" y="40.5" font-size="5.4">{label}</text>}
+  </g>
+</svg>
+
+<style>
+  .fi { display: block; overflow: visible; transition: transform var(--dur-fold) var(--ease-out); }
+  .fi-lg { width: min(100%, 148px); height: auto; }
+  .fi-sm { width: 34px; height: 26px; }
+  .fi-xs { width: 18px; height: 14px; flex: none; }
+  .fi-shadow { fill: var(--ui-deep); transform: translate(var(--fi-sh, 2px), var(--fi-sh, 2px)); }
+  .fi-sm .fi-shadow { --fi-sh: 3.6px; }
+  .fi-xs .fi-shadow { --fi-sh: 4px; }
+  .fi-lg .fi-shadow { --fi-sh: 1.6px; }
+  .fi-back { fill: var(--fold-back); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .fi-paper { transform: translate(0, 5px) rotate(-3deg); transform-box: fill-box; transform-origin: 50% 50%; transition: transform var(--dur-fold) var(--ease-out); }
+  .fi-paper rect { fill: var(--paper); stroke: var(--fold-edge); stroke-width: .8; vector-effect: non-scaling-stroke; }
+  .fi-dots circle { fill: var(--ink); }
+  .fi-sheet rect { fill: var(--ink-2); stroke: none; }
+  .fi-paper .fi-duo { fill: var(--duo-2); stroke: none; }
+  .fi-front { transform-box: fill-box; transform-origin: 50% 100%; transition: transform var(--dur-fold) var(--ease-out); }
+  .fi-fill { fill: url(#fi-grad); }
+  .fi-gloss { fill: url(#fi-gloss); opacity: .85; transition: opacity var(--dur-fold) var(--ease-out); }
+  .fi-holo { fill: url(#holo); opacity: .7; }
+  .fi-line { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .fi-star rect { fill: var(--ui-deep); }
+  .fi-label { font-family: var(--font-tech); fill: var(--ui-deep); } /* 字級是 SVG 屬性 font-size="5.4"（viewBox 64 寬的使用者單位，不是 px） */
+  /* 視窗標題列的小圖示：後片用前片的淺藍 */
+  :global(.tbar) .fi-back { fill: var(--fold-front); }
+
+  /* hover／focus：所在的連結（.folder-host）被滑過或被鍵盤選到 */
+  :global(.folder-host:hover) .fi, :global(.folder-host:focus-visible) .fi { transform: translateY(-2px); }
+  :global(.folder-host:hover) .fi-paper, :global(.folder-host:focus-visible) .fi-paper { transform: translate(0, 1px) rotate(-3deg); }
+  :global(.folder-host:hover) .fi-gloss, :global(.folder-host:focus-visible) .fi-gloss { opacity: 1; }
+  /* open：靜態的 state="open"，或所在的連結是 .is-open／aria-current */
+  .is-open .fi-front, :global(.folder-host.is-open) .fi-front, :global(.folder-host[aria-current]) .fi-front { transform: scaleY(.8) skewX(-9deg); }
+  .is-open .fi-paper, :global(.folder-host.is-open) .fi-paper, :global(.folder-host[aria-current]) .fi-paper { transform: translate(0, -2px) rotate(-1deg); }
+  .is-open .fi-star rect, :global(.folder-host.is-open) .fi-star rect, :global(.folder-host[aria-current]) .fi-star rect { fill: url(#holo); }
+  @media (forced-colors: active) { .fi-back, .fi-line { stroke: CanvasText; } .fi-fill, .fi-back { fill: Canvas; } .fi-shadow, .fi-star rect { fill: CanvasText; } }
+</style>

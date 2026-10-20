@@ -1,10 +1,11 @@
 ---
 /**
- * 案例頁 圖 1：180 筆交易點圖（spec 8.2）。
- * 控制項是原生 radio 加 :has()，0 行 JS；三個選項依時間排列，預設停工期。
+ * 案例頁 圖 1：180 筆交易點圖（spec 8.2；視覺方向定案的點圖視窗）。
+ * 控制項是原生 radio 加 :has()，0 行 JS：時期（三個選項依時間排列，預設停工期，在視窗外）與距離環（全部／0.5／1／1.25 km，在視窗裡，PlotWindow）。
  * 文字替代直接顯示在圖下方（摘要＋表 1），不收合；svg 用 aria-labelledby 指向摘要。
  */
 import DomeSvg from './DomeSvg.astro';
+import PlotWindow from './PlotWindow.astro';
 import '~/styles/plot.css';
 import { graph } from '~/lib/graph';
 import { PERIODS } from '~/lib/dome';
@@ -25,7 +26,7 @@ const periods = dome.stats.periods.map((p) => ({ ...p, label: label(p.id), dates
 const summaryId = 'dome-summary';
 const s = dome.stats;
 ---
-<figure class="dome dome-interactive" data-morph-hero>
+<figure class="dome dome-interactive">
   <fieldset class="periods ff-ui">
     <legend>{u.dome.legend}</legend>
     {periods.map((p) => (
@@ -40,8 +41,8 @@ const s = dome.stats;
   <p class="readout ff-ui">
     {periods.map((p) => <span class={p.id}>{u.dome.readout(p.label, p.n, meters(s.periods.find((x) => x.id === p.id)!.medianDist_m))}</span>)}
   </p>
-  <div class="plot plot-w">
-    <DomeSvg layout={dome.layout} {locale} labelledby={summaryId} />
+  <div class="plot">
+    <PlotWindow {locale}><DomeSvg layout={dome.layout} {locale} labelledby={summaryId} /></PlotWindow>
   </div>
   <figcaption class="caption">
     <span class="no">{u.fig(figNo)}</span>{'　'}{u.dome.caption(s.total, s.within1250, String(dome.layout.maxOffsetDeg))}
@@ -78,14 +79,14 @@ const s = dome.stats;
   .periods { border: 0; margin: 0; padding: 0; }
   .periods label { display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-icon); align-items: baseline; min-height: var(--target); } /* D-A24 */
   .periods .key { width: var(--key-d); height: var(--key-d); } /* AD 5.4 視角點 8px */
-  .periods .key circle { fill: none; stroke: var(--place); stroke-width: 1; }
-  .periods label:has(input:checked) .key circle { fill: var(--place); } /* spec 8.2：前面是實心藍點 */
-  .periods label:has(input:checked) .name { border-bottom: var(--sel-rule) solid var(--ink); } /* spec 8.2：2px 墨色底線 */
+  .periods .key circle { fill: none; stroke: var(--ui); stroke-width: 1; }
+  .periods label:has(input:checked) .key circle { fill: var(--ui); } /* spec 8.2：前面是實心藍點 */
+  .periods label:has(input:checked) .name { border-bottom: var(--sel-rule) solid var(--ui); } /* spec 8.2：2px 底線（鈷藍＝選取） */
   .periods label:has(input:focus-visible) { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
-  .periods .name { font-weight: 600; font-size: var(--fs-ui); } /* AD 5.9：黑體 600 15px */
-  .periods .sub { grid-column: 2; font-size: var(--fs-label); color: var(--ink-2); } /* AD 5.9：13px ink-2 等寬數字 */
+  .periods .name { font-weight: 700; font-size: var(--fs-ui); } /* AD 5.9：黑體 15px，粗體 */
+  .periods .sub { grid-column: 2; font-size: var(--fs-label); color: var(--ink-2); } /* AD 5.9：13px ink-2 */
   .caption, .summary { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); } /* AD 7-4 */
-  .no { font-weight: 600; color: var(--ink); } /* AD 7-4：編號黑體 600 ink */
+  .no { font-weight: 700; color: var(--ink); } /* AD 7-4：編號粗體 ink */
 
   /* 三線表（AD 5.7 的 booktabs 慣例）：表頂、表底 1.5px 墨線，欄名下 0.75px 墨線 */
   .bands { border-collapse: collapse; font-size: var(--fs-small); }
@@ -94,7 +95,7 @@ const s = dome.stats;
   .bands tfoot tr { border-bottom: var(--rule-heavy) solid var(--ink); }
   .bands td { text-align: end; }
 
-  /* 圖寬在 src/styles/plot.css（首頁卡片同一條規則）。桌面：圖 c3–7（--plot-cols 欄），控制項與讀數 c9–12（中間空 c8），
+  /* 圖寬在 src/styles/plot.css（首頁卡片同一條規則）。桌面：點圖視窗 c3–7（--plot-cols 欄），控制項與讀數 c9–12（中間空 c8），
      圖說、摘要、表 1 用 T 欄 c3–8（AD 40-G2 R-04、10-AD Q-08）；手機：控制項在圖的上方（spec 8.2） */
   @media (min-width: 1200px) {
     .dome-interactive { display: grid; grid-template-columns: subgrid; grid-column: 3 / -1; }

@@ -1,9 +1,9 @@
-// 西文字型的出處、產生方式與 @font-face（scripts/make-latin-fonts.ts、fonts-src/sources.json、src/styles/fonts.css）。
-// 這些檔進 repo 之後，不能默默漂掉：輸入檔的雜湊、輸出能不能重現、@font-face 和 tokens 的字族堆疊對不對、spec 要的 OpenType 功能還在不在。
+// 字型的出處、產生方式與 @font-face（scripts/make-latin-fonts.ts、fonts-src/sources.json、src/styles/fonts.css）。D-C19：組 2。
+// 這些檔進 repo 之後，不能默默漂掉：輸入檔的雜湊、輸出能不能重現、@font-face 和 tokens 的字族堆疊對不對、授權隨檔保留、spec 要的 OpenType 功能還在不在。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { create } from 'fontkitten';
 import * as fontverter from 'fontverter';
 import { buildLatin } from '../scripts/make-latin-fonts.ts';
@@ -20,18 +20,36 @@ interface TestFont {
 }
 const open = (f: string) => create(read(`src/fonts/${f}`)) as unknown as TestFont;
 
-interface Source { file: string; sha256: string; license: string; copyright: string; url: string; upstream: string }
-const manifest = JSON.parse(text('fonts-src/sources.json')) as { latin: Source[] };
+interface Source { file: string; sha256: string; license: string; copyright: string; url: string | null; upstream: string; family: string }
+const manifest = JSON.parse(text('fonts-src/sources.json')) as { cjk: Source; latin: Source[] };
 const OUT = readdirSync(new URL('../src/fonts/', import.meta.url)).filter((f) => f.endsWith('.woff2')).sort();
 
-test('輸入檔的 sha256＝fonts-src/sources.json；每個都有出處網址與 SIL OFL 1.1 的標示', () => {
-  assert.equal(manifest.latin.length, 3);
-  for (const s of manifest.latin) {
-    assert.equal(createHash('sha256').update(read(`fonts-src/latin/${s.file}`)).digest('hex'), s.sha256, s.file);
-    assert.match(s.license, /OFL 1\.1/);
-    assert.match(s.url, /^https:\/\/fonts\.gstatic\.com\//);
-    assert.match(s.upstream, /^https:\/\/github\.com\/(adobe-fonts|googlefonts)\//); // Source Serif 4：Adobe；Libre Franklin（2026-10-19 取代 Source Sans 3）：googlefonts
+test('輸入檔的 sha256＝fonts-src/sources.json；每個都有上游、授權標示（Chiron、Instrument Sans、Ballet：SIL OFL 1.1；Departure Mono：MIT）與隨附的授權全文', () => {
+  assert.equal(manifest.latin.length, 4);
+  for (const s of [manifest.cjk, ...manifest.latin]) {
+    const path = s === manifest.cjk ? `fonts-src/${s.file}` : `fonts-src/latin/${s.file}`;
+    assert.equal(createHash('sha256').update(read(path)).digest('hex'), s.sha256, s.file);
+    assert.match(s.license, /OFL 1\.1|MIT/);
+    assert.match(s.upstream, /^https:\/\/github\.com\//);
+    assert.ok(s.copyright.length > 20, `${s.file} 的版權聲明`);
+    // 授權全文在 fonts-src/licenses（字型檔進 repo、也隨 OFL 的要求保留聲明）
+    const licenseFile = s.license.match(/fonts-src\/licenses\/([\w.-]+\.txt)/)?.[1];
+    assert.ok(licenseFile && existsSync(new URL(`../fonts-src/licenses/${licenseFile}`, import.meta.url)), `${s.file} 的授權全文檔`);
   }
+  // 取得網址只能是 raw.githubusercontent.com（其餘來源被擋，沒有繞過）；Departure Mono 的原檔取得不到，url 是 null 並在 retrievedFrom 說明
+  for (const s of [manifest.cjk, ...manifest.latin].filter((x) => x.url)) assert.match(s.url!, /^https:\/\/raw\.githubusercontent\.com\//);
+  const dm = manifest.latin.find((s) => s.family === 'Departure Mono')!;
+  assert.equal(dm.url, null);
+  assert.match(dm.license, /MIT/);
+});
+
+test('舊字型（Source Serif 4、Libre Franklin、GenRyuMin）已移除：repo 裡沒有檔、字族名沒有出現在 src', () => {
+  const all = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? all(p) : [p]; });
+  const names = all('fonts-src').concat(all('src/fonts'));
+  assert.deepEqual(names.filter((f) => /GenRyuMin|SourceSerif|LibreFranklin|SourceSans/i.test(f)), []);
+  const srcText = all('src').filter((f) => /\.(css|astro|ts)$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
+  // 字族名只會以引號出現在 font-family／@font-face（說明文字裡提到舊字型的歷史不算）
+  assert.doesNotMatch(srcText, /["'](GenRyuMin2? ?TW|Source Serif 4|Libre Franklin|Source Sans 3)/);
 });
 
 test('輸出檔和 @font-face 能由輸入檔重現（npm run fonts:latin -- --check 的同一件事）', async () => {
@@ -41,18 +59,16 @@ test('輸出檔和 @font-face 能由輸入檔重現（npm run fonts:latin -- --c
   assert.equal(text('src/styles/fonts.css'), built.css);
 });
 
-test('輸出檔仍帶版權聲明與授權網址（OFL 要求隨檔保留）', () => {
+test('輸出檔仍帶版權聲明（OFL 要求隨檔保留；Instrument Sans、Ballet 另帶授權網址）', () => {
   for (const f of OUT) {
     const rec = open(f).name?.records ?? {};
     const en = (r: { en?: string } | undefined) => String(r?.en ?? '');
-    if (f.startsWith('LibreFranklin')) {
-      assert.match(en(rec.copyright), /Libre Franklin Project Authors/, `${f} 的版權欄位`);
-      assert.match(en(rec.licenseURL), /openfontlicense\.org/, `${f} 的授權網址`);
+    if (f.startsWith('Departure')) {
+      assert.match(en(rec.copyright), /Helena Zhang/, `${f} 的版權欄位`);
       continue;
     }
-    assert.match(en(rec.copyright), /Adobe/, `${f} 的版權欄位`);
-    assert.match(en(rec.copyright), /Reserved Font Name/, `${f} 的版權欄位要保留 Reserved Font Name 聲明`);
-    assert.match(en(rec.licenseURL), /scripts\.sil\.org\/OFL/, `${f} 的授權網址`);
+    assert.match(en(rec.copyright), f.startsWith('Ballet') ? /Ballet Project Authors/ : /Instrument Sans Project Authors/, `${f} 的版權欄位`);
+    assert.match(en(rec.licenseURL), /scripts\.sil\.org\/OFL|openfontlicense\.org/, `${f} 的授權網址`);
   }
 });
 
@@ -70,61 +86,44 @@ function featureTags(sfnt: Buffer, table: 'GSUB' | 'GPOS'): string[] {
   return [];
 }
 
-test('網站 CSS 依賴的數字功能：預設數字等寬等高（tabular-nums、lining-nums 不靠功能標籤）、有 pnum（比例數字）、有 kern', async () => {
+test('網站 CSS 依賴的數字功能：Instrument Sans（正體、斜體）有 tnum（等寬數字）、pnum、kern，預設數字等高；Departure Mono 是等寬', async () => {
   const sfnt = async (f: string) => (await fontverter.convert(read(`src/fonts/${f}`), 'sfnt')) as Buffer;
-  for (const f of OUT) {
+  for (const f of ['InstrumentSans.woff2', 'InstrumentSans-Italic.woff2']) {
     const b = await sfnt(f);
-    const franklin = f.startsWith('LibreFranklin'); // Google Fonts 版沒有 tnum／lnum／pnum：預設數字是比例、等高（見下面的已知缺口）
-    if (!franklin) assert.ok(featureTags(b, 'GSUB').includes('pnum'), `${f} 缺 pnum（base.css 的 proportional-nums）`);
+    assert.ok(featureTags(b, 'GSUB').includes('tnum'), `${f} 缺 tnum（base.css 的 .ff-ui tabular-nums：表 1、讀數、卡片數據的數字欄逐位對齊）`);
+    assert.ok(featureTags(b, 'GSUB').includes('pnum'), `${f} 缺 pnum（base.css 的 proportional-nums）`);
     assert.ok(featureTags(b, 'GPOS').includes('kern'), `${f} 缺 kern`);
-    // 預設數字：十個數字同寬（＝tabular）、「1」的高度和大寫 H 差不到 4%（＝lining）
     const font = open(f);
     const glyph = (c: string) => font.glyphForCodePoint(c.codePointAt(0)!);
-    const widths = new Set([...'0123456789'].map((c) => glyph(c).advanceWidth));
-    if (!franklin) assert.equal(widths.size, 1, `${f} 的預設數字不等寬`);
     const one = glyph('1').bbox.maxY;
     const cap = glyph('H').bbox.maxY;
     assert.ok(Math.abs(one - cap) / cap < 0.04, `${f} 的預設數字不是等高（1 高 ${one}，H 高 ${cap}）`);
   }
+  const dm = open('DepartureMono.woff2');
+  assert.equal(new Set([...'0123456789'].map((c) => dm.glyphForCodePoint(c.codePointAt(0)!).advanceWidth)).size, 1, 'Departure Mono 的數字要等寬');
 });
 
-// 已知缺口：Google Fonts 的 latin 切片把 Source Serif 4 的 onum（舊式數字）、Source Sans 3 的 tnum／lnum／onum 刪掉了（輸入檔本來就沒有，不是子集化弄丟的）。
-// Sans 的 tnum／lnum 是預設，所以沒有影響；Serif 的 onum 沒有預設可用：英文內文要的「舊式數字」（AD 2.6 第 5 點、base.css）會變成等高比例數字。
-// 補法：換成 Adobe 官方 release 的原檔（github.com/adobe-fonts/source-serif）當 fonts-src/latin 的輸入，重跑 npm run fonts:latin。
-test('英文內文的舊式數字（Source Serif 4 的 onum）', { todo: 'Google Fonts 的切片沒有 onum；需要 Adobe release 的原檔' }, async () => {
-  const b = (await fontverter.convert(read('src/fonts/SourceSerif4-en-400-600.woff2'), 'sfnt')) as Buffer;
-  assert.ok(featureTags(b, 'GSUB').includes('onum'));
-});
-
-// 已知缺口（2026-10-19，Sans 換成 Libre Franklin）：Google Fonts 供應的 Libre Franklin 沒有 tnum／lnum／pnum（latin 切片與靜態 TTF 都沒有），
-// 預設數字是比例（不等寬）、等高。CSS 的 tabular-nums 對它沒有作用：表 1、讀數、卡片數據的數字欄不會逐位對齊（Source Sans 3 的預設數字是等寬）。
-// 補法：換成含 tnum 的 Libre Franklin 原檔（github.com/googlefonts/Libre-Franklin 的 release）當輸入，重跑 npm run fonts:latin；G3 要看表 1 與讀數。
-test('Libre Franklin 的等寬數字（tnum）', { todo: 'Google Fonts 的 Libre Franklin 沒有 tnum；需要上游 release 的原檔' }, async () => {
-  const b = (await fontverter.convert(read('src/fonts/LibreFranklin-400-600.woff2'), 'sfnt')) as Buffer;
-  assert.ok(featureTags(b, 'GSUB').includes('tnum'));
-});
-
-test('可變軸：中文頁 Serif 是靜態（600，opsz 已鎖），英文頁 Serif 是 wght 400–600，Sans 是 wght 400–600；中文頁沒有大於預算的 opsz 檔', () => {
+test('可變軸：Instrument Sans 正體與斜體是 wdth 75–100＋wght 400–700；Ballet 是 opsz；Departure Mono 是靜態', () => {
   const axes = (f: string) => open(f).variationAxes;
-  assert.deepEqual(Object.keys(axes('SourceSerif4-zh-600.woff2') ?? {}), []);
-  assert.deepEqual(axes('SourceSerif4-en-400-600.woff2'), { wght: { name: 'Weight', min: 400, default: 400, max: 600 } });
-  assert.deepEqual(axes('LibreFranklin-400-600.woff2'), { wght: { name: 'Weight', min: 400, default: 400, max: 600 } });
-  assert.deepEqual(Object.keys(axes('SourceSerif4-Italic-400.woff2') ?? {}), []);
+  const sans = { wdth: { name: 'Width', min: 75, default: 100, max: 100 }, wght: { name: 'Weight', min: 400, default: 400, max: 700 } };
+  assert.deepEqual(axes('InstrumentSans.woff2'), sans);
+  assert.deepEqual(axes('InstrumentSans-Italic.woff2'), sans);
+  assert.deepEqual(Object.keys(axes('Ballet.woff2') ?? {}), ['opsz']);
+  assert.deepEqual(Object.keys(axes('DepartureMono.woff2') ?? {}), []);
 });
 
-test('預算：目前的檔案都在預算內；各頁合計（不含 build 才產生的中文標題字）', () => {
+test('預算：目前的檔案都在預算內；各頁合計（不含 build 才產生的中文字）', () => {
   const files = OUT.map((f) => ({ file: f, kb: Math.round((read(`src/fonts/${f}`).length / 1024) * 10) / 10 }));
   assert.deepEqual(checkFileBudgets(files), []);
-  const { totals, problems } = checkPageTotals(files);
+  const { problems } = checkPageTotals(files);
   assert.deepEqual(problems, []);
-  assert.ok(totals.homeZh < 140 && totals.homeEn < 140);
 });
 
 /* ───────── fonts.css 與 tokens.css 的對應 ───────── */
 const css = text('src/styles/fonts.css');
 const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => {
   const get = (k: string) => m[1].match(new RegExp(`${k}:\\s*([^;]+);`))?.[1].trim();
-  return { family: get('font-family')!.replace(/"/g, ''), src: get('src')!, weight: get('font-weight')!, style: get('font-style')!, range: get('unicode-range')!, display: get('font-display'), sizeAdjust: get('size-adjust') };
+  return { family: get('font-family')!.replace(/"/g, ''), src: get('src')!, weight: get('font-weight')!, style: get('font-style')!, range: get('unicode-range'), display: get('font-display'), sizeAdjust: get('size-adjust') };
 });
 
 const cps = (range: string): number[] => range.split(',').flatMap((p) => {
@@ -135,14 +134,14 @@ const cps = (range: string): number[] => range.split(',').flatMap((p) => {
 test('fonts.css：每個網頁字面都是 swap、指向 src/fonts 裡存在的檔；備用字面有度量覆寫、unicode-range 和對應的網頁字面一樣', () => {
   const web = faces.filter((f) => f.src.startsWith('url('));
   const fallback = faces.filter((f) => f.src.startsWith('local('));
-  assert.equal(web.length, 5, '網頁字面：Sans、Sans ZH、Serif（Roman）、Serif（Italic）、Serif ZH');
+  assert.equal(web.length, 6, '網頁字面：Instrument Sans（正體、斜體）、Instrument Sans ZH（正體、斜體）、Ballet、Departure Mono');
   for (const f of web) {
     assert.equal(f.display, 'swap', `${f.family} 要 font-display: swap`);
     const file = f.src.match(/url\("\.\.\/fonts\/([^"]+)"\)/)?.[1];
     assert.ok(file && OUT.includes(file), `${f.family} 指向不存在的檔 ${file}`);
   }
+  assert.deepEqual([...new Set(fallback.map((f) => f.family))].sort(), ['Instrument Sans ZH fallback', 'Instrument Sans fallback']); // Ballet、Departure Mono 只用在裝飾與註記，沒有備用面
   for (const f of fallback) {
-    assert.match(f.family, / fallback$/);
     assert.ok(f.sizeAdjust, `${f.family} 要有 size-adjust`);
     const owner = web.find((w) => w.family === f.family.replace(/ fallback$/, '') && w.style === f.style);
     assert.ok(owner, `${f.family} 找不到對應的網頁字面`);
@@ -150,20 +149,19 @@ test('fonts.css：每個網頁字面都是 swap、指向 src/fonts 裡存在的�
   }
 });
 
-test('中文頁字面（… ZH）排除 U+00B7、U+2014、U+2018–201D、U+2026；完整字面保留它們；U+2013、U+2212 兩邊都有', () => {
-  for (const fam of ['Libre Franklin', 'Source Serif 4']) {
-    const full = new Set(cps(faces.find((f) => f.family === fam && f.style === 'normal')!.range));
-    const zh = new Set(cps(faces.find((f) => f.family === `${fam} ZH`)!.range));
-    for (const cp of [0xb7, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2026]) {
-      assert.ok(full.has(cp), `${fam} 完整字面應有 U+${cp.toString(16)}`);
-      assert.ok(!zh.has(cp), `${fam} ZH 不該有 U+${cp.toString(16)}`);
-    }
-    for (const cp of [0x2013, 0x2212, 0x41, 0x30]) assert.ok(full.has(cp) && zh.has(cp), `${fam} 兩邊都該有 U+${cp.toString(16)}`);
-    assert.ok([...zh].every((cp) => full.has(cp) && !inRanges(cp, ZH_EXCLUDED_RANGES)));
+test('中文頁字面（Instrument Sans ZH）排除 U+00B7、U+2014、U+2018–201D、U+2026；完整字面保留它們；U+2013、U+2212 不在排除範圍', () => {
+  const rangeOf = (family: string) => faces.find((f) => f.family === family && f.style === 'normal')!.range!;
+  const full = new Set(cps(rangeOf('Instrument Sans')));
+  const zh = new Set(cps(rangeOf('Instrument Sans ZH')));
+  for (const cp of [0xb7, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2026]) {
+    assert.ok(full.has(cp), `完整字面應有 U+${cp.toString(16)}`);
+    assert.ok(!zh.has(cp), `ZH 字面不該有 U+${cp.toString(16)}`);
   }
+  for (const cp of [0x2013, 0x41, 0x30, 0xe9]) assert.ok(full.has(cp) && zh.has(cp), `兩邊都該有 U+${cp.toString(16)}`);
+  assert.ok([...zh].every((cp) => full.has(cp) && !inRanges(cp, ZH_EXCLUDED_RANGES)));
 });
 
-test('tokens.css 的西文字族堆疊：每個字族名都在 fonts.css 宣告過，網頁字面後面接同名的 fallback；中文頁的 --font-latin-* 指向中文頁字面，英文頁用完整字面', () => {
+test('tokens.css 的字族堆疊：每個字族名都在 fonts.css 或中文字 CSS 宣告過，網頁字面後面接同名的 fallback；中文頁用 ZH 字面，英文頁用完整字面', () => {
   const tokens = text('src/styles/tokens.css');
   const split = tokens.indexOf(':root:lang(en)');
   const zhBlock = tokens.slice(0, split);
@@ -171,25 +169,24 @@ test('tokens.css 的西文字族堆疊：每個字族名都在 fonts.css 宣告�
   const declared = new Set(faces.map((f) => f.family));
   const stack = (block: string, name: string) => block.match(new RegExp(`--font-${name}:\\s*([^;]+);`))?.[1] ?? '';
   const families = (value: string) => [...value.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  const check = (block: string, name: string, web: string) => {
-    const fams = families(stack(block, name));
-    assert.deepEqual(fams, [web, `${web} fallback`], `--font-${name}`);
-    for (const fam of fams) assert.ok(declared.has(fam), `--font-${name} 的 "${fam}" 沒有 @font-face`);
-  };
-  check(zhBlock, 'latin-serif-zh', 'Source Serif 4 ZH');
-  check(zhBlock, 'latin-sans-zh', 'Libre Franklin ZH');
-  // 元件直接用 --font-latin-serif／sans（署名英文、封面數字、email…）：中文頁也要走中文頁字面，否則中文頁多載一份英文頁的 Serif
-  assert.equal(stack(zhBlock, 'latin-serif').trim(), 'var(--font-latin-serif-zh)');
-  assert.equal(stack(zhBlock, 'latin-sans').trim(), 'var(--font-latin-sans-zh)');
-  check(enBlock, 'latin-serif', 'Source Serif 4');
-  check(enBlock, 'latin-sans', 'Libre Franklin');
-  // 中文標題字的 @font-face 不在這裡（build 時才產生），但堆疊要以它開頭，後面接 fallback 面
-  assert.match(tokens, /--font-zh-display:\s*"GenRyuMin2 TW",\s*"GenRyuMin2 TW fallback",/);
+  assert.deepEqual(families(stack(zhBlock, 'latin')), ['Instrument Sans ZH', 'Instrument Sans ZH fallback']);
+  assert.deepEqual(families(stack(enBlock, 'latin')), ['Instrument Sans', 'Instrument Sans fallback']);
+  for (const fam of [...families(stack(zhBlock, 'latin')), ...families(stack(enBlock, 'latin')), ...families(stack(zhBlock, 'accent')).slice(0, 1), ...families(stack(zhBlock, 'tech')).slice(0, 1)]) {
+    assert.ok(declared.has(fam), `"${fam}" 沒有 @font-face`);
+  }
+  // 中文字的 @font-face 不在這裡（build 時才產生），但堆疊要有它與它的備用面，後面接系統黑體
+  assert.match(stack(zhBlock, 'cjk'), /^"Chiron GoRound TC",\s*"Chiron GoRound TC fallback",\s*"PingFang TC"/);
+  assert.match(stack(zhBlock, 'accent'), /^"Ballet"/);
+  assert.match(stack(zhBlock, 'tech'), /^"Departure Mono"/);
+  // 元件不直接寫字族名（要用 token）：除了 fonts.css 與 tokens.css，src 裡沒有 font-family: "…"
+  const all = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? all(p) : [p]; });
+  const direct = all('src').filter((f) => /\.(css|astro)$/.test(f) && !/(fonts|tokens)\.css$/.test(f)).filter((f) => /font-family:\s*["']/.test(readFileSync(f, 'utf8')));
+  assert.deepEqual(direct, []);
 });
 
-test('preload 只給首屏用得到的檔：中文頁＝中文標題字＋Libre Franklin；英文頁＝Source Serif 4（en）＋Libre Franklin；中文頁 Serif 與斜體不 preload', () => {
+test('preload 只給首屏用得到的檔：中文頁＝中文字（zh 檔）＋Instrument Sans 正體；英文頁＝中文字（en 檔）＋Instrument Sans 正體；斜體、Ballet、Departure Mono 不 preload', () => {
   const src = text('src/components/FontLinks.astro');
   const preloads = [...src.matchAll(/rel="preload" href=\{([^}]+)\}/g)].map((m) => m[1]);
-  assert.deepEqual(preloads, ['CJK_PLACEHOLDER.woff2', 'serifEnUrl', 'sansUrl']);
-  assert.ok(!/SourceSerif4-zh|SourceSerif4-Italic/.test(src), '中文頁 Serif 與斜體不 preload');
+  assert.deepEqual(preloads, ['CJK_PLACEHOLDER.woff2', 'CJK_PLACEHOLDER.woff2En', 'sansUrl']);
+  assert.ok(!/Italic|Ballet|Departure/.test(src.replace(/\/\*[\s\S]*?\*\//, '')), '斜體、Ballet、Departure Mono 不 preload');
 });

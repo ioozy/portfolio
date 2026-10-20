@@ -10,3 +10,11 @@ export function teamText(team: { size?: number | 'withheld'; note: Bi }, l: Loca
   if (team.size !== 'withheld') return note;
   return l === 'zh' ? `${note}（${withheldLabel}）` : `${note} (${withheldLabel})`;
 }
+
+/**
+ * 團隊作品（CLAUDE.md：一律標「團隊作品＋我的角色」，只寫公開成果和她個人負責的部分）：專案作品，而且團隊不只她一人（人數是數字 > 1、不公開、或還沒填）。
+ * 專業工作（KPMG：她是協助的實習生）不標團隊作品；個人作品（team.size: 1）不標。卡片與案例頁頁首共用。
+ */
+export function isTeamWork(w: { kind: 'project' | 'professional'; team: { size?: number | 'withheld' } }): boolean {
+  return w.kind === 'project' && w.team.size !== 1;
+}

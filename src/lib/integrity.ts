@@ -75,7 +75,7 @@ export function formIssues(f: ResumeFormInput): Issue[] {
 
 /** 佔位：「待補」，或標著〔未查證〕的文字（內容欄位裡手寫的未查證標記，正式版擋下；KPMG 的「協助」已確認、標記已拿掉，這條規則留著給之後的事實問題用） */
 const PLACEHOLDER = /待補|TODO|TBD|\*|〔未查證〕/;
-import { AUTHOR, CAUSAL, TRADE_TERM, hyphenIssues, FIRST_PERSON_ZH, FIRST_PERSON_EN, AD_DEMO_ASKS, normalizeAsk, coefficientPattern, SCHOOL_MAIL } from './integrity-patterns.ts';
+import { AUTHOR, CAUSAL, citationTitles, TRADE_TERM, hyphenIssues, FIRST_PERSON_ZH, FIRST_PERSON_EN, AD_DEMO_ASKS, normalizeAsk, coefficientPattern, SCHOOL_MAIL } from './integrity-patterns.ts';
 import { suspectCaps } from './proper-nouns.ts';
 
 /** 英文欄位裡的「YYYY.MM」：英文頁期間一律寫成 Jul 2025（R-07）。完整日期 YYYY.MM.DD（D-C06）不算 */
@@ -109,11 +109,17 @@ function* missingEn(v: unknown, path = ''): Generator<string> {
 export const isDomeWork = (d: { plate: { type: string }; case?: { template: string; figures?: string[] } }): boolean =>
   d.plate.type === 'dome-dots' || (d.case?.template === 'research' && (d.case.figures ?? []).length > 0);
 
-/** A1：大巨蛋的雙語欄位不能有因果用語。完整引用（citation.text）不掃：期刊與論文題名照原樣列出 */
-function scanCausal(where: string, data: unknown, out: Issue[]) {
+/**
+ * A1：大巨蛋的雙語欄位不能有因果用語。完整引用（citation.text）不掃：期刊與論文題名照原樣列出。
+ * 例外只有一個（D-C23）：headline 與 citation 裡的論文題名完全相同時不掃（大標＝論文題名）。causal 參數只給測試用（驗證詞表加了詞之後放行規則仍然只對題名有效）。
+ */
+export function scanCausal(where: string, data: unknown, out: Issue[], causal: RegExp = CAUSAL) {
+  const d = data as { case?: { citation?: { text?: string; titleEn?: string } } };
+  const titles = citationTitles(d?.case?.citation);
   for (const [path, s] of texts(data)) {
     if (path.endsWith('citation.text')) continue;
-    const hit = s.match(CAUSAL);
+    if (/^headline\.(zh|en)$/.test(path) && titles.includes(s.trim())) continue;
+    const hit = s.match(causal);
     if (hit) out.push({ code: 'E-INT-23', severity: 'always', where: `${where}: ${path}`, message: `大巨蛋的文字出現因果用語「${hit[0]}」；只能寫相關，並寫出參照期（A1）` });
   }
 }
@@ -147,6 +153,7 @@ export function domeUiStrings(): [string, string][] {
 }
 
 function scanContent(where: string, data: unknown, out: Issue[]) {
+  const paperTitleEn = (data as { case?: { citation?: { titleEn?: string } } })?.case?.citation?.titleEn?.trim();
   for (const [path, s] of texts(data)) {
     const at = `${where}: ${path}`;
     if (AUTHOR.test(s)) out.push({ code: 'E-INT-11', severity: 'always', where: at, message: '出現「第一作者」或 first author；網站一律寫「共同作者」（D-C01）' });
@@ -154,7 +161,7 @@ function scanContent(where: string, data: unknown, out: Issue[]) {
     if (PLACEHOLDER.test(s)) out.push({ code: 'E-INT-01', severity: 'strict', where: at, message: `還是佔位或標著〔未查證〕：「${s}」` });
     if (path.endsWith('.en')) {
       if (DOT_MONTH.test(s)) out.push({ code: 'E-INT-25', severity: 'strict', where: at, message: `英文頁的期間寫成「Jul 2025–Jun 2026」，不用「2025.07」（R-07）：「${s}」` });
-      if (TITLE_LIKE.test(path)) {
+      if (TITLE_LIKE.test(path) && !(path === 'headline.en' && s.trim() === paperTitleEn)) { // 大標＝論文題名的譯名（D-C23）：論文題名照 Title Case，不算違規
         const caps = suspectCaps(s);
         if (caps.length) out.push({ code: 'E-INT-24', severity: 'warn', where: at, message: `英文標題用 sentence case，中段大寫的詞：${caps.join('、')}；是專有名詞就加進 src/lib/proper-nouns.ts` });
       }
@@ -182,6 +189,24 @@ function scanCoefficients(works: IntegrityInput['works'], study: IntegrityInput[
   scan('src/data/dome/study.yaml', { ...study, effects: [] });
 }
 
+/**
+ * E-INT-34：重點詞（headlineMark、claimMark）必須是對應文字（headline、claim）裡的一段連續文字；中英各自檢查（有寫才檢查）。
+ * 斷行標記「｜」不能夾在重點詞中間（那會是兩行）。always：寫錯時重點標示不會出現，沒有任何錯誤訊息。
+ */
+export function markIssues(where: string, field: string, text: { zh: string; en?: string } | undefined, mark: { zh?: string; en?: string } | undefined): Issue[] {
+  const out: Issue[] = [];
+  if (!mark) return out;
+  for (const l of ['zh', 'en'] as const) {
+    const m = mark[l];
+    if (!m) continue;
+    if (m.includes('｜')) out.push({ code: 'E-INT-34', severity: 'always', where: `${where}: ${field}Mark.${l}`, message: `重點詞「${m}」含斷行標記「｜」：重點詞不能跨行，只標其中一行的一段文字` });
+    const source = text?.[l];
+    if (source === undefined) out.push({ code: 'E-INT-34', severity: 'always', where: `${where}: ${field}Mark.${l}`, message: `有重點詞「${m}」，但 ${field}.${l} 沒有文字` });
+    else if (!source.includes(m)) out.push({ code: 'E-INT-34', severity: 'always', where: `${where}: ${field}Mark.${l}`, message: `重點詞「${m}」不是 ${field}.${l} 裡的一段連續文字（${source}）；重點標示不會出現` });
+  }
+  return out;
+}
+
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
 export function collectIssues(input: IntegrityInput): Issue[] {
@@ -197,6 +222,12 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     }
     if (!w.data.period.verified) out.push({ code: 'E-INT-03', severity: 'strict', where: `${where}: period`, message: '期間還沒查證（verified: false）' });
     if (w.data.team.size === undefined) out.push({ code: 'E-INT-04', severity: 'strict', where: `${where}: team.size`, message: '缺團隊人數（M2）' });
+    // E-INT-34：標題的重點詞（headlineMark）要是該語言標題裡的一段連續文字；寫錯時螢光筆／草寫靜靜地不出現，所以直接擋
+    out.push(...markIssues(where, 'headline', w.data.headline, w.data.headlineMark));
+    // E-INT-35：照片（photos）正式版每張都要有圖說；alt、credit 由 schema 擋（沒有就 build 失敗）
+    (w.data.photos ?? []).forEach((p, i) => {
+      if (!p.caption?.zh) out.push({ code: 'E-INT-35', severity: 'strict', where: `${where}: photos[${i}].caption`, message: '照片沒有圖說（caption）：正式版每張照片都要有圖說與來源（credit）' });
+    });
     // 圖表編號只在案例頁使用，每一個都要在內文中被引用（spec 7）
     const c = w.data.case;
     if (c?.template === 'research' && c.figures.length) {
@@ -350,6 +381,7 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     if (v.includes('example.invalid')) out.push({ code: 'E-INT-07', severity: 'strict', where: `src/data/profile.yaml: ${k}`, message: '還是佔位' });
   }
   // 公開 email 暫用學校信箱（委託人 2026-10-19，D-C15）：預覽版只警告，正式版擋下（S8）
+  out.push(...markIssues('src/data/profile.yaml', 'claim', profile.claim, profile.claimMark));
   if (SCHOOL_MAIL.test(profile.email)) out.push({ code: 'E-INT-07', severity: 'strict', where: 'src/data/profile.yaml: email', message: '上線前請換成長期個人信箱（S8）' });
   if (hasLatin(profile.epigraph.zh)) out.push({ code: 'E-INT-14', severity: 'strict', where: 'src/data/profile.yaml: epigraph.zh', message: '中文題詞在桌面直排，裡面不放拉丁字母（spec 6.5）' });
   const age = daysBetween(profile.reviewedAt, input.today);

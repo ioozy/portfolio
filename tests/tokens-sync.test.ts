@@ -99,7 +99,7 @@ test('錨點偏移：全站只有 base.css 的 html { scroll-padding-top }，沒
 });
 
 /* ───────── token 的出處（N11）與用途 ───────── */
-const MARK = /〔(資料|參考案例[^〕]*|功能|無障礙|她的素材)〕/;
+const MARK = /〔(資料|參考案例[^〕]*|功能|無障礙|她的素材|定案樣稿)〕/;
 
 test('每個 token 在同一行註明出處類別（N11）；同名覆寫也要寫', () => {
   const missing: string[] = [];

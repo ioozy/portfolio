@@ -1,0 +1,76 @@
+---
+/**
+ * 開發用頁面：照片版型展示（/dev/photo-layouts）。委託人 2026-10-19 定案的五種照片版型（D-C25），用假資料畫佔位框，之後她給照片時用來對照。
+ * 只在開發模式（astro dev）輸出；production build 不輸出（getStaticPaths 回傳空陣列）。要在 build 裡看（例如截圖）時設 SHOW_DEV_PAGES=1，
+ * 這個變數絕不能出現在 Vercel 的環境（scripts/check-head.ts 的 E-DEV-01：正式版 dist 裡有 /dev/ 就失敗）。
+ * 頁面加 noindex，不在任何導覽裡。
+ */
+import Base from '~/layouts/Base.astro';
+import FolderIcon from '~/components/FolderIcon.astro';
+import PhotoStory from '~/components/PhotoStory.astro';
+import { DEMO, SPEC } from '~/lib/photos-demo';
+import { LAYOUTS, photoIssues } from '~/lib/photos';
+import { ui } from '~/i18n/ui';
+
+export function getStaticPaths() {
+  const show = import.meta.env.DEV || process.env.SHOW_DEV_PAGES === '1';
+  return show ? [{ params: { page: 'photo-layouts' } }] : [];
+}
+const locale = 'zh' as const;
+const text = '照片故事的五種版型，用假資料畫佔位框。開發用，不對外。';
+const meta = { title: '照片版型（開發用）', description: text, ogText: text, ogAlt: text, ogPath: '' };
+for (const l of LAYOUTS) {
+  const issues = photoIssues(DEMO[l]);
+  if (issues.length) throw new Error(`photos-demo 的 ${l} 不符合規則：${issues.map((i) => i.message).join('；')}`);
+}
+---
+<Base {locale} path="/dev/photo-layouts/" {meta} noindex>
+  <div class="dev wrap">
+    <h1>照片版型：五種（開發用）</h1>
+    <p class="lead">委託人 2026-10-19 選定藍色雙色調，版型都先保存，之後上傳照片時使用（D-C24、D-C25）。這一頁只在 dev 輸出，用假資料畫佔位框；photos 是空陣列時案例頁完全不輸出這一區。所有照片套同一組藍色雙色調（plate 是她重繪的圖，不套色）。</p>
+
+    {LAYOUTS.map((l) => (
+      <section class="win demo" aria-label={`版型 ${l}`}>
+        <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t"><FolderIcon size="xs" state="open" />layout = {l}</span></div>
+        <div class="wbody">
+          <dl class="spec">
+            <div><dt>適用</dt><dd>{SPEC[l].use}</dd></div>
+            <div><dt>張數</dt><dd>{SPEC[l].count}</dd></div>
+            <div><dt>手機 375</dt><dd>{SPEC[l].mobile}</dd></div>
+            <div><dt>額外欄位</dt><dd>{SPEC[l].fields}</dd></div>
+          </dl>
+          <PhotoStory photos={DEMO[l]} {locale} />
+        </div>
+      </section>
+    ))}
+
+    <section class="win demo" aria-label="photos 欄位對照">
+      <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">photos 欄位對照</span></div>
+      <div class="wbody">
+        <div class="tw"><table class="t">
+          <thead><tr><th>layout</th><th>適用</th><th>張數</th><th>共用欄位</th><th>這個版型多用的欄位</th></tr></thead>
+          <tbody>
+            {LAYOUTS.map((l, i) => <tr><td>{l}</td><td>{SPEC[l].use}</td><td>{SPEC[l].count}</td>{i === 0 && <td rowspan={LAYOUTS.length}>src、alt（中英）、caption（中英）、credit、team、layout</td>}<td>{SPEC[l].fields}</td></tr>)}
+          </tbody>
+        </table></div>
+        <p>KPMG 沒有 photos（保密原則，schema 擋下）。team: true 時照片右下角自動出現「{ui.zh.work.teamTagShort}」印章。每張照片一定有 caption 與 credit，沒有就不能上線（正式版 build 擋下，E-INT-35）。草寫只放在 titleZone（不壓 focus，schema 擋下）；草寫只用英文、26px 以上；手繪筆畫每張最多三筆。</p>
+        <p>照片處理：放進 src/assets/photos/；原檔要先去除 EXIF（尤其 GPS）、寬度 ≤2000px（tests/images.test.ts 掃 repo）；頁面用 Astro 內建 &lt;Image&gt; 輸出 webp，build 後 scripts/check-head.ts 再檢查 dist（E-IMG-01）。</p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .dev { padding-block: var(--gap-group) var(--gap-card); display: grid; gap: var(--gap-card); }
+  .dev h1 { margin: 0; font-size: var(--fs-finding-xl); line-height: var(--lh-title); }
+  .lead { margin: 0; max-width: 46em; color: var(--ink-2); }
+  .demo > .wbody { padding: var(--win-pad); display: grid; gap: 22px; }
+  .spec { margin: 0; max-width: 760px; border-top: var(--rule) solid var(--line); }
+  .spec div { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); column-gap: 12px; padding: 9px 0; border-bottom: var(--rule) solid var(--line); }
+  .spec dt { color: var(--ink-2); font-size: var(--fs-label); padding-top: .12em; }
+  .spec dd { margin: 0; font-size: var(--fs-ui); }
+  .tw { overflow-x: auto; }
+  .t { width: 100%; border-collapse: collapse; font-size: var(--fs-small); min-width: 600px; }
+  .t th, .t td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: var(--rule) solid var(--line); }
+  .t th { font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+</style>

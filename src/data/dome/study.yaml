@@ -1,6 +1,7 @@
 # 大巨蛋研究的期別與時期效果（spec 8.2、8.3）。不放道路服務水準（spec 8.3）。
 - id: study
   samplingRadius_m: 2500
+  center: { lat: 25.04, lng: 121.56 } # 大巨蛋的位置（約略值，ab2 點圖視窗的技術註記 center ≈ 25.04°N 121.56°E）；不是交易座標，交易只有距離與方位
   sampling: { zh: 待補：一句話說明抽樣範圍 2.5 km、樣本集中在 1.25 km 內 }
   periods:
     # 英文期別名稱全站一致（R-10）：Planning（註腳：論文用語，spec 8.3）、Construction halt、Post-restart（參照期）

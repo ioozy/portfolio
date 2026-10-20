@@ -7,13 +7,16 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "predev": "npm run fonts:cjk",
     "dev": "astro dev",
+    "prebuild": "npm run fonts:cjk",
     "build": "astro build && node scripts/check-head.ts && node scripts/font-report.ts",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test tests/*.test.ts",
-    "verify": "npm run check && npm test && npm run build",
-    "fonts:latin": "node scripts/make-latin-fonts.ts"
+    "verify": "npm run fonts:cjk && npm run check && npm test && npm run build",
+    "fonts:latin": "node scripts/make-latin-fonts.ts",
+    "fonts:cjk": "node scripts/fetch-cjk-source.ts"
   },
   "dependencies": {
     "astro": "7.3.8"

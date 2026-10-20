@@ -3,7 +3,9 @@
  * 輸入：dist/ 的 HTML。輸出：問題清單（錯誤代碼、檔案、說明）。
  * 失敗：
  *   always（任何模式）  E-INT-11 畫面文字出現「第一作者」類用語；E-INT-10 「+」湊整；
- *                        E-INT-23 因果用語（A1）：大巨蛋案例頁（扣掉完整引用）、首頁 No.1 卡片、每一頁的 meta／og 文字
+ *                        E-INT-23 因果用語（A1）：大巨蛋案例頁（扣掉完整引用）、首頁 No.1 卡片、每一頁的 meta／og 文字；
+ *                                 放行只有一種：和「完整引用裡的論文題名」（中文〈…〉、英文方括號譯名）完全相同的字串（D-C23：大標＝論文題名；題名不是她的文案），其餘照掃；
+ *                        E-DEV-01 dist 裡有開發用頁面（/dev/…，照片版型展示頁）：正式版（STRICT）一律失敗；預覽版只有設了 SHOW_DEV_PAGES=1 才放行；
  *   strict（正式版）    E-SEO-01 title／description 缺漏或重複；E-SEO-02 canonical 不對；
  *                        E-SEO-03 hreflang 缺一組或指向不存在的頁；E-SEO-04 og 缺漏或 og 圖檔不存在；
  *                        E-SEO-05 <head> 裡還有「待補」或〔EN pending〕；
@@ -13,7 +15,8 @@
  *                        E-STRATA-01 地層：尺規不是 0–59 的 range、預設值與讀數對不上、地表線不是階梯（只有水平與垂直）；
  *                        E-STRATA-02 地層升遷分段（data-segments）：手機清單的段數、迷你時間條與桌面色帶的段數對不上，或同一列的色帶重疊（D-A55）；
  *                        E-FIG2-01 圖 2：有垂直連接線，或沒有標準誤卻畫了信賴區間（spec 8.3）；
- *                        E-CSS-01 build 出來的 CSS 有 @keyframes 或 animation（N18：除 spec §11 的 transition 之外不得有動態）；
+ *                        E-CSS-01 build 出來的 CSS：@keyframes 只准螢光筆的 swipe、animation 只准 swipe 且不循環（Y2K 定案 D-C22：不脈動、不閃爍；其餘動態只有 transition 與換頁轉場）；
+ *                        E-IMG-01 dist 裡的圖檔（照片）帶 EXIF／GPS／XMP／IPTC、寬度超過 2000px，或 _astro 裡的照片不是 webp（委託人 2026-10-19；規則在 src/lib/images.ts）；
  *                        E-RESUME-01 頁面上有 .pdf 連結（履歷 PDF 不公開放在網頁上，D-C10）；
  *                        E-INT-33 畫面文字、alt、meta 出現論文的精確係數（study.yaml 的報告值，D-C11：只寫「約一成」）；
  *                        E-FORM-02 索取履歷表單（D-C16）的結構：action 只能是 docs.google.com 的 formResponse、method POST、欄位名稱 entry.數字、有隱藏的接收 iframe、每個輸入欄都有 <label>；
@@ -23,7 +26,8 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join, relative } from 'node:path';
 import { PLUS } from '../src/lib/text.ts';
-import { AUTHOR, CAUSAL, coefficientPattern } from '../src/lib/integrity-patterns.ts';
+import { AUTHOR, CAUSAL, coefficientPattern, citationTitlesInText } from '../src/lib/integrity-patterns.ts';
+import { imageProblems } from '../src/lib/images.ts';
 import { GEOMETRY, dotRadii } from '../src/lib/dome.ts';
 import { STRATA } from '../src/lib/sizes.ts';
 
@@ -31,7 +35,10 @@ const SITE = 'https://ritachen.vercel.app'; // 與 astro.config.ts 的 site 相�
 const STRICT = process.env.VERCEL_ENV === 'production' || process.env.STRICT === '1';
 const DIST = process.env.CHECK_DIST ?? 'dist'; // tests/check-head.test.ts 用假的 dist 試這支腳本擋不擋得住
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
-const pages = walk(DIST).filter((f) => f.endsWith('index.html'));
+const allFiles = walk(DIST);
+// 開發用頁面（/dev/…）不是網站的一部分：不做 SEO 與內容檢查，只由 E-DEV-01 管它能不能出現在 dist
+const isDev = (f: string) => relative(DIST, f).split(/[\\/]/)[0] === 'dev';
+const pages = allFiles.filter((f) => f.endsWith('index.html') && !isDev(f));
 // D-C11：study.yaml 的報告值（只用來畫圖 2 的位置）不能出現在畫面文字裡
 const COEFF = coefficientPattern([...(existsSync('src/data/dome/study.yaml') ? readFileSync('src/data/dome/study.yaml', 'utf8') : '').matchAll(/\breported:\s*(-?[\d.]+)/g)].map((m) => Number(m[1])));
 
@@ -50,6 +57,17 @@ const withoutCitation = (html: string) => html.replace(/<p\b[^>]*\bclass="[^"]*\
 /** 大巨蛋案例頁：整個 <article class="case …">（含點圖的圖說與表）；首頁 No.1 卡片：<article class="card card-1 …"> */
 const caseArticle = (html: string) => html.match(/<article\b[^>]*\bclass="[^"]*\bcase\b[^"]*"[\s\S]*<\/article>/)?.[0];
 const card1 = (html: string) => html.match(/<article\b[^>]*\bclass="[^"]*\bcard-1\b[^"]*"[\s\S]*?<\/article>/)?.[0];
+
+// 完整引用裡的論文題名（D-C23）：先掃全部頁面的 <p class="citation">，收集中文〈…〉與英文頁方括號 […] 的題名。
+// 大標、卡片、meta 裡和題名完全相同的字串不受因果詞掃描限制（英文譯名「The Impact of …」含詞表的 impact of）；其他文字照掃。
+const CITATION_TITLES = new Set<string>();
+for (const file of pages) {
+  for (const p of readFileSync(file, 'utf8').matchAll(/<p\b[^>]*\bclass="[^"]*\bcitation\b[^"]*"[^>]*>([\s\S]*?)<\/p>/g)) for (const title of citationTitlesInText(textOf(p[1]))) CITATION_TITLES.add(title);
+}
+// 標籤拿掉後，重點詞的 <span> 兩側會多出空白（「on  Surrounding Housing Prices 」），所以比對時字與字之間容許空白；除此之外要完全相同。
+// 前後不能緊貼字母或數字（「…Pricess」「Re…」不算同一個題名）。
+const titlePattern = (title: string) => new RegExp(`(?<![A-Za-z0-9])${[...title.replace(/\s+/g, '')].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*')}(?![A-Za-z0-9])`, 'g');
+const withoutTitles = (text: string) => [...CITATION_TITLES].sort((a, b) => b.length - a.length).reduce((out, title) => out.replace(titlePattern(title), ' '), text);
 
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
@@ -193,7 +211,7 @@ for (const file of pages) {
   const c1 = card1(html);
   if (c1 && /\bdome-static\b/.test(c1)) scopes.push(['首頁 No.1 卡片', textOf(c1)]);
   for (const [name, text] of scopes) {
-    const hit = text.match(CAUSAL);
+    const hit = withoutTitles(text).match(CAUSAL);
     if (hit) add('E-INT-23', 'always', where, `${name}出現因果用語「${hit[0]}」；只能寫相關，並寫出參照期（A1）`);
   }
 
@@ -207,12 +225,24 @@ for (const file of pages) {
   }
 }
 
-// build 出來的 CSS：沒有 @keyframes 與 animation（N18）；瀏覽器端 JS 合計 ≤ 8 KB gzip（spec 12）
+// build 出來的 CSS：@keyframes 只有螢光筆的 swipe、animation 只有 swipe 且不循環（Y2K 定案：不脈動、不閃爍）；瀏覽器端 JS 合計 ≤ 8 KB gzip（spec 12）
 const assets = existsSync(join(DIST, '_astro')) ? walk(join(DIST, '_astro')) : [];
 for (const f of assets.filter((x) => x.endsWith('.css'))) {
   const css = readFileSync(f, 'utf8');
-  if (/@keyframes|animation(-name)?\s*:/.test(css)) add('E-CSS-01', 'always', relative(DIST, f), 'CSS 裡有 @keyframes 或 animation（N18：沒有任何動畫）');
+  const frames = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
+  const anims = [...css.matchAll(/animation(?:-name)?\s*:\s*([^;}]*)/g)].map((m) => m[1].trim());
+  if (frames.some((n) => n !== 'swipe') || anims.some((a) => !/^swipe\b/.test(a) || /infinite|\b[2-9]\s*(?:;|$)/.test(a))) add('E-CSS-01', 'always', relative(DIST, f), `CSS 裡有清單外的 @keyframes 或 animation（${[...frames, ...anims].join('；')}）：只准螢光筆的 swipe，不循環`);
 }
+
+// 圖檔（照片）：不帶 EXIF／GPS、寬度 ≤2000px；_astro 裡（Astro 圖片管線的輸出）一律 webp。public 的 og 圖等不是照片，不要求格式（E-IMG-01）
+for (const f of allFiles.filter((x) => /\.(jpe?g|png|webp|avif|heic|tiff?)$/i.test(x))) {
+  const inAstro = relative(DIST, f).split(/[\\/]/)[0] === '_astro';
+  for (const problem of imageProblems(readFileSync(f), inAstro ? 'output' : 'asset')) add('E-IMG-01', 'always', relative(DIST, f), problem);
+}
+
+// 開發用頁面不進正式版（E-DEV-01）
+const devFiles = allFiles.filter(isDev);
+if (devFiles.length) add('E-DEV-01', STRICT || process.env.SHOW_DEV_PAGES !== '1' ? 'always' : 'strict', 'dev/', `dist 裡有開發用頁面（${devFiles.length} 個檔）：正式版與一般預覽不輸出；要看版型展示頁時設 SHOW_DEV_PAGES=1 並且不要放進正式版`);
 console.log(`[check-head] 瀏覽器端 JS：每頁最多 ${(maxJsGz / 1024).toFixed(2)} KB gzip（內嵌與外部 script 合計；上限 8 KB）`);
 
 const fatal = issues.filter((i) => i.sev === 'always' || STRICT);

@@ -1,6 +1,7 @@
 ---
 /**
  * 首頁的「索取履歷」區塊（D-C10、D-C16）。履歷 PDF 不公開放在網頁上；頂列與頁尾的「索取履歷」按鈕都連到這裡（#resume-request）。
+ * 視覺方向定案：復古對話框（ab2 的 .dlg）：標題列（h2）、表單在視窗內容裡、按鈕是 .btn（y2k.css 裡 .dlg .btn 畫成 .b95 主要按鈕）；只換外觀，表單邏輯與 E-FORM 檢查不變。
  * 網站自己的原生表單（用現有 tokens），背後送到委託人的 Google 表單：POST https://docs.google.com/forms/d/e/{formId}/formResponse，欄位 name="entry.xxx"。
  * 資料全在 src/data/resume-form.yaml（formId、entry 編號、選項文字；選項文字要和 Google 表單逐字一致）。
  *   - 沒有 JS：照樣可以送出（原生驗證；送到 Google 的確認頁）。有 JS（src/scripts/resume-form.ts）：自己驗證、送到隱藏 iframe、頁面上顯示「已收到，我會在 1–3 個工作天內寄送履歷」。
@@ -29,8 +30,9 @@ const choice = (o: { value: string; zh?: string; en: string }) => (locale === 'z
 const SINK = 'resume-sink';
 ---
 <section id={RESUME_ANCHOR} class="request grid" aria-labelledby="request-h">
-  <h2 id="request-h" class="z-m">{u.heading}</h2>
-  <div class="body z-t">
+  <div class="dlg z-all">
+    <div class="dlg-bar"><h2 id="request-h">{u.heading}</h2><span class="dlg-x" aria-hidden="true">×</span></div>
+  <div class="body">
     <p class="intro">{u.intro}</p>
     {ready ? (
       <Fragment>
@@ -92,6 +94,7 @@ const SINK = 'resume-sink';
       <p class="preparing">{u.preparing}</p>
     )}
   </div>
+  </div>
 </section>
 
 <script>
@@ -100,34 +103,31 @@ const SINK = 'resume-sink';
 
 <style>
   .request { margin-top: calc(var(--gap-tools) * var(--row)); } /* 和工具區同一級（AD 4.3） */
-  .request h2 { margin: 0 0 var(--gap-tight); font-size: var(--fs-sub); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); } /* Q-02：黑體 600、--fs-sub，同其他區塊名 */
-  @media (min-width: 1200px) { .request h2 { margin: 0; } }
-  .intro { margin-top: 0; }
-  .form { display: grid; gap: var(--gap-group); max-width: 28rem; }
+  .z-all { grid-column: 1 / -1; }
+  .request .dlg { margin-top: 0; max-width: 34rem; box-shadow: 0 0 0 1px var(--ink-2), 6px 6px 0 var(--ui-soft); }
+  .body { padding: 16px 16px 20px; }
+  .intro { margin-top: 0; font-size: var(--fs-ui); line-height: var(--lh-ui); }
+  .form { display: grid; gap: var(--gap-group); }
   .form[hidden] { display: none; } /* 送出後腳本把表單收起來；display: grid 會蓋過瀏覽器預設的 [hidden] */
   .field { margin: 0; padding: 0; border: 0; min-width: 0; }
-  label, legend { display: block; padding: 0; font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); }
-  .mark { margin-inline-start: var(--gap-icon); font-size: var(--fs-label); font-weight: 400; color: var(--ink-3); } /* 「必填」「選填」寫成字，不靠星號或顏色 */
+  label, legend { display: block; padding: 0; font-size: var(--fs-ui); font-weight: 700; line-height: var(--lh-ui); color: var(--ink); }
+  .mark { margin-inline-start: var(--gap-icon); font-size: var(--fs-label); font-weight: 400; color: var(--ink-2); } /* 「必填」「選填」寫成字，不靠星號或顏色 */
+  /* 輸入欄：凹下去的斜面（ab2 對話框的暗邊在上、亮邊在下），白底 */
   input[type='text'], input[type='email'], textarea {
     box-sizing: border-box; display: block; width: 100%; min-height: var(--target); margin-top: var(--gap-icon); padding: calc(var(--gap-tight) / 2) var(--gap-text);
-    border: var(--rule) solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: var(--fs-ui); line-height: var(--lh-ui);
+    border: 2px solid; border-color: var(--bev-lo) var(--bev-hi) var(--bev-hi) var(--bev-lo); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: var(--fs-ui); line-height: var(--lh-ui);
   }
   textarea { resize: vertical; }
-  /* 錯誤：除了訊息文字，欄位框線加粗到 --stroke-key，不只靠顏色 */
-  input[aria-invalid='true'], textarea[aria-invalid='true'] { border-width: var(--stroke-key); }
+  /* 錯誤：除了訊息文字，欄位框線加成深藍的粗框，不只靠顏色 */
+  input[aria-invalid='true'], textarea[aria-invalid='true'] { border: var(--stroke-key) solid var(--ui-deep); }
   .opt { display: flex; align-items: center; gap: var(--gap-text); min-height: var(--target); font-weight: 400; cursor: pointer; } /* 整列都是觸控目標 */
-  .opt input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
-  .err { margin: var(--gap-icon) 0 0; padding-inline-start: var(--gap-text); border-inline-start: var(--stroke-key) solid var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink); }
-  .privacy { margin: 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-3); }
-  /* 按鈕外觀同頂列的「索取履歷」（全站唯一的按鈕外觀，AD 5.1）：1px 墨框、直角、黑體 600、高 44px；hover 反白 */
-  .btn {
-    display: inline-flex; align-items: center; justify-self: start; min-height: var(--target); padding-inline: var(--gap-text);
-    border: var(--rule) solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-ui); font-weight: 600; text-decoration: none; cursor: pointer;
-  }
-  .btn:hover { background: var(--ink); color: var(--paper); }
-  .btn:disabled { color: var(--ink-3); border-color: var(--ink-3); background: transparent; cursor: default; }
-  .sent { margin: 0; font-weight: 600; }
+  .opt input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ui); }
+  .err { margin: var(--gap-icon) 0 0; padding-inline-start: var(--gap-text); border-inline-start: var(--stroke-key) solid var(--ui-deep); font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink); }
+  .privacy { margin: 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); }
+  /* 按鈕：復古對話框的主要按鈕（y2k.css 的 .dlg .btn：鈷藍、斜面） */
+  .btn { justify-self: start; }
+  .sent { margin: 0; font-weight: 700; }
   .fallback { margin: var(--gap-group) 0 0; font-size: var(--fs-small); color: var(--ink-2); }
-  .preparing { color: var(--ink-3); }
-  @media (forced-colors: active) { input[type='text'], input[type='email'], textarea, .btn { border-color: CanvasText; } .err { border-color: CanvasText; } }
+  .preparing { color: var(--ink-2); }
+  @media (forced-colors: active) { input[type='text'], input[type='email'], textarea { border-color: CanvasText; } .err { border-color: CanvasText; } }
 </style>

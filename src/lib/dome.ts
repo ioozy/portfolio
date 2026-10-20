@@ -181,10 +181,20 @@ export function validate(raw: unknown[]): Tx[] {
 
 /* ───────── 幾何 ───────── */
 
+/**
+ * 距離環篩選（視覺方向定案：點圖視窗的 0.5／1／1.25 km 按鈕）：每個點屬於「最小的、包得住它的環」。
+ * 輸出只有環的代號（500／1000／1250／2500＝環外），不送出距離本身（spec §8.2：HTML 只輸出位置與期別）。
+ */
+export const RING_STEPS = [500, 1000, 1250] as const;
+export type RingId = (typeof RING_STEPS)[number] | 2500;
+export const ringOf = (dist_m: number): RingId => RING_STEPS.find((m) => dist_m <= m) ?? 2500;
+
 export interface Dot {
   x: number;
   y: number;
   period: PeriodId;
+  /** 最小的、包得住這個點的距離環（m） */
+  ring: RingId;
 }
 
 /** 偏移超過 collapseDeg 的同址組：畫成一個點加「×N」 */
@@ -193,6 +203,7 @@ export interface Stack {
   y: number;
   n: number;
   periods: PeriodId[];
+  ring: RingId;
 }
 
 export interface Ring {
@@ -527,7 +538,7 @@ export function layout(rows: Tx[], g: Geometry = GEOMETRY, texts: LabelText[] = 
     const halfSpan = ((grp.length - 1) / 2) * stepDeg;
     if (grp.length > 1 && halfSpan > g.collapseDeg) {
       const [x, y] = polar(c, r, grp[0].bearing);
-      stacks.push({ x: round2(x), y: round2(y), n: grp.length, periods: [...new Set(grp.map((t) => t.period))] });
+      stacks.push({ x: round2(x), y: round2(y), n: grp.length, periods: [...new Set(grp.map((t) => t.period))], ring: ringOf(grp[0].dist_m) });
       for (const t of grp) at.set(t.id, [x, y]);
       continue;
     }
@@ -568,7 +579,7 @@ export function layout(rows: Tx[], g: Geometry = GEOMETRY, texts: LabelText[] = 
   for (const p of pts) {
     const [x, y] = polar(c, p.r, p.ang);
     at.set(p.tx.id, [x, y]);
-    dots.push({ x: round2(x), y: round2(y), period: p.tx.period });
+    dots.push({ x: round2(x), y: round2(y), period: p.tx.period, ring: ringOf(p.tx.dist_m) });
     maxOffsetDeg = Math.max(maxOffsetDeg, Math.abs(angDiff(p.ang, p.tx.bearing)));
     relaxMaxDeg = Math.max(relaxMaxDeg, Math.abs(angDiff(p.ang, p.ang0)));
     if (Math.abs(angDiff(p.ang, p.tx.bearing)) > 1e-6) movedCount++;
@@ -775,6 +786,8 @@ export interface Stats {
   maxDist_m: number;
   /** 1.25 km 內的筆數（spec §1：178 筆） */
   within1250: number;
+  /** 距離環篩選：各環以內的筆數（累計；點圖視窗的狀態列用） */
+  within: Record<(typeof RING_STEPS)[number], number>;
   /** 表 1：距離帶 × 時期（AD 5.9）；區間是 [from, to)，最後一帶含 2.5 km */
   bands: Band[];
 }
@@ -814,6 +827,7 @@ export function stats(rows: Tx[]): Stats {
     minDist_m: Math.min(...d),
     maxDist_m: Math.max(...d),
     within1250: d.filter((x) => x <= 1250).length,
+    within: Object.fromEntries(RING_STEPS.map((m) => [m, d.filter((x) => x <= m).length])) as Record<(typeof RING_STEPS)[number], number>,
     bands,
   };
 }

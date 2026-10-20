@@ -76,7 +76,7 @@ export function segmentOf(w: Win, s: Span): { i0: number; i1: number } | undefin
 
 /**
  * 段首的角色字放不放得進這一段（地層桌面圖；字寫在色帶內，左端起，距左緣 5px）。build 時量不到字寬，所以用估計：
- * 13px 的字，一個字寬單位（全形 1、半形 0.5）約 17.5px（Libre Franklin 的 Member 51.4px＝3 個單位，約 17.1；中文字用系統黑體，組員 28px＝2 個單位，估計偏寬、不會漏掉溢出）；左 5px、右留 3px，共 8px；
+ * 13px 的字，一個字寬單位（全形 1、半形 0.5）約 17.5px（Instrument Sans 的 Member 51.2px＝3 個單位，約 17.1；中文字 Chiron 全形 1em，組員 26px＝2 個單位，估計偏寬、不會漏掉溢出）；左 5px、右留 3px，共 8px；
  * 時間窗最窄時一個月約 6.8px（桌面 1200 寬，經歷區在 M 欄右邊、plot 寬 408px；768 寬是 7.98px，其餘更寬）。
  * 放不下就不寫（讀數與手機清單仍寫得出角色）；估計是否可靠由 scripts/stress-check.mjs 在 768／1024／1200／1440 實測字有沒有超出色帶。
  */

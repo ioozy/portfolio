@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   validate, layout, stats, sectorCounts, stepOf, inspect, boxAt, emWidth, dotRadii, dotDiameterAt, plotWidth, checkPlotWidths, haloRuns,
-  DomeError, GEOMETRY, FACTS, ZH_TEXT, LABEL_BOX, type Tx, type LabelText, type Layout,
+  DomeError, GEOMETRY, FACTS, ZH_TEXT, LABEL_BOX, ringOf, type Tx, type LabelText, type Layout,
 } from '../src/lib/dome.ts';
 import { ui } from '../src/i18n/ui.ts';
 import { meters, km } from '../src/i18n/format.ts';
@@ -294,7 +294,8 @@ test('F-2 標籤的紙色描邊：一般瀏覽器用 paint-order；og（explicit
   const svg = readFileSync(new URL('../src/components/figures/DomeSvg.astro', import.meta.url), 'utf8');
   assert.match(svg, /\.labels text\s*\{[^}]*stroke:\s*var\(--paper\);[^}]*stroke-width:\s*var\(--label-halo\);[^}]*paint-order:\s*stroke/);
   assert.match(svg, /\.leader\s*\{[^}]*stroke:\s*var\(--ink-2\)/, '引線和字同色（AD 60 第 2 點）');
-  assert.match(svg, /\.ring, \.tick\s*\{[^}]*stroke:\s*var\(--ink-4\)/, '環線仍是較淡的 ink-4');
+  assert.match(svg, /\.ring\s*\{[^}]*stroke:\s*var\(--ui\);[^}]*opacity:\s*\.55/, '距離環是鈷藍、半透明（ab2；定案後 --ink-4 刪除），比引線的 ink-2 淡，不會被讀成半徑');
+  assert.match(svg, /\.tick\s*\{[^}]*stroke:\s*var\(--fold-edge\)/, '北方刻度用 --fold-edge（白底上 3.12:1）');
   assert.match(svg, /\.explicit \.labels text\.under\s*\{[^}]*fill:\s*none/);
 });
 
@@ -397,6 +398,19 @@ test('手機點徑＋間隙到 11px 都不會出現「×N」；12px 起 7 筆那
   assert.ok(G.dotPx.mobile + G.gapPx <= 11, '現行的點徑加間隙要在這個上限內');
 });
 
-test('HTML 只會拿到 x、y、期別', () => {
-  assert.deepEqual(Object.keys(zhOnly.dots[0]).sort(), ['period', 'x', 'y']);
+test('HTML 只會拿到 x、y、期別，以及距離環代號 ring（距離環篩選用；只有 500／1000／1250／2500 四個值，不是距離本身）', () => {
+  assert.deepEqual(Object.keys(zhOnly.dots[0]).sort(), ['period', 'ring', 'x', 'y']);
+  for (const d of zhOnly.dots) assert.ok([500, 1000, 1250, 2500].includes(d.ring), `ring ${d.ring}`);
+  for (const st of zhOnly.stacks) assert.ok([500, 1000, 1250, 2500].includes(st.ring));
+});
+
+test('距離環篩選：ringOf 取最小的、包得住的環；各環以內的筆數是累計，1.25 km 內 178 筆（spec §1）', () => {
+  assert.deepEqual([500, 501, 1000, 1001, 1250, 1251, 2500].map(ringOf), [500, 1000, 1000, 1250, 1250, 2500, 2500]);
+  const s = stats(rows);
+  assert.equal(s.within[1250], s.within1250);
+  assert.equal(s.within[1250], 178);
+  assert.ok(s.within[500] <= s.within[1000] && s.within[1000] <= s.within[1250]);
+  // 畫出來的點（含「×N」合併處的每一筆）依 ring 分組，累計起來和統計一致
+  const drawn = (max: number) => zhOnly.dots.filter((d) => d.ring <= max).length + zhOnly.stacks.filter((x) => x.ring <= max).reduce((n, x) => n + x.n, 0);
+  for (const m of [500, 1000, 1250] as const) assert.equal(drawn(m), s.within[m], `${m} m 以內`);
 });

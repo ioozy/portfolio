@@ -124,13 +124,13 @@ test('標示：日期刻度標「依樣本日期」、圖說寫「各期是相�
   assert.match(ui, /noSamples: '無樣本'/);
 });
 
-test('顏色只用 token：計畫期、停工期 --place 2px（--stroke-key）、參照期 --ink-3 虛線、零線 --ink', () => {
+test('顏色只用 token：計畫期、停工期 --place 2px（--stroke-key）、參照期 --ink-2 虛線（定案後 --ink-3 刪除）、零線 --ink', () => {
   const comp = readFileSync('src/components/figures/PeriodEffects.astro', 'utf8');
   const style = [...comp.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
   assert.doesNotMatch(style, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
   assert.match(style, /\.seg \{[^}]*stroke-width:\s*var\(--stroke-key\)/);
   assert.match(style, /\.seg\.effect \{[^}]*stroke:\s*var\(--place\)/);
-  assert.match(style, /\.seg\.ref \{[^}]*stroke:\s*var\(--ink-3\)[^}]*stroke-dasharray/);
+  assert.match(style, /\.seg\.ref \{[^}]*stroke:\s*var\(--ink-2\)[^}]*stroke-dasharray/);
   assert.match(style, /\.zero \{[^}]*stroke:\s*var\(--ink\)/);
   assert.doesNotMatch(style, /transition|animation|@keyframes/);
 });

@@ -336,7 +336,7 @@ export function layoutVenn(counts: VennCounts, opts: { width?: number; labelText
   // 集合名稱＋總件數：圓外，上方的基線在圓頂上 6px，下方的基線在圓底下 16px（13px 字高約 10px）。貼近圖邊時改成靠邊對齊，字不出界
   const labels: VennLabel[] = circles.map((c, i) => {
     const text = opts.labelText ? opts.labelText(c.id) : c.id;
-    const w = (text.length + 2) * 7.2; // 概估字寬：13px 的 Libre Franklin，一個字元平均約 7px，加上全形空格與件數
+    const w = (text.length + 2) * 7.2; // 概估字寬：13px 的 Instrument Sans，一個字元平均約 7px，加上全形空格與件數
     const anchor: VennLabel['anchor'] = c.cx - w / 2 < 0 ? 'start' : c.cx + w / 2 > W ? 'end' : 'middle';
     return { id: c.id, text, total: c.total, x: anchor === 'start' ? 0 : anchor === 'end' ? W : c.cx, y: above[i] ? c.cy - c.r - 6 : c.cy + c.r + 16, anchor };
   });

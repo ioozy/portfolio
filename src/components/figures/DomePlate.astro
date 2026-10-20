@@ -1,9 +1,10 @@
 ---
 /**
- * 首頁 No.1 卡片的靜態點圖（spec 8.2「首頁靜態版」）。
- * 同一份幾何，固定停工期，沒有控制項，不寫圖號；整張圖包在卡片連結裡，aria-hidden。
+ * 首頁 No.1 卡片的點圖（spec 8.2「首頁靜態版」＋視覺方向定案的點圖視窗）。
+ * 同一份幾何，固定停工期；控制項只有距離環篩選（PlotWindow）。點圖本身 aria-hidden（資料與文字摘要在案例頁圖 1）；篩選按鈕與狀態列是真的控制項，不在連結裡。
  */
 import DomeSvg from './DomeSvg.astro';
+import PlotWindow from './PlotWindow.astro';
 import '~/styles/plot.css';
 import { graph } from '~/lib/graph';
 import { t, type Locale } from '~/i18n/locale';
@@ -11,18 +12,23 @@ import { ui } from '~/i18n/ui';
 
 interface Props {
   locale: Locale;
+  /** 圖說（作品檔的 plate.caption），放在狀態列 */
+  caption?: string;
 }
-const { locale } = Astro.props;
+const { locale, caption } = Astro.props;
 const { dome } = await graph();
 const halt = dome.stats.periods.find((p) => p.id === 'halt')!;
 const label = t(dome.study.periods.find((p) => p.id === 'halt')!.label, locale);
 ---
-<div class="dome dome-static" aria-hidden="true">
-  <div class="plot-w"><DomeSvg layout={dome.layout} {locale} /></div>
+<div class="dome dome-static">
+  <PlotWindow {locale}>
+    <DomeSvg layout={dome.layout} {locale} />
+    {caption && <Fragment slot="caption">{caption}</Fragment>}
+  </PlotWindow>
   <p class="legend ff-ui">{ui[locale].dome.plateLegend(label, halt.n, dome.stats.total - halt.n)}</p>
 </div>
 
 <style>
   .dome-static :global(.top .dot.halt) { opacity: 1; }
-  .legend { font-size: var(--fs-small); color: var(--ink-2); } /* AD 7-4：圖說 14px ink-2 */
+  .legend { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); color: var(--ink-2); } /* AD 7-4：圖說 14px ink-2 */
 </style>

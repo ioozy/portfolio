@@ -1,0 +1,119 @@
+---
+/**
+ * 照片位置（ab2 的藍色雙色調照片位；委託人特別喜歡封面這一個，照原樣做進首頁）。目前沒有授權的照片，所以畫的是同樣大小的雙色調框；
+ * 照片進來後套同一組藍色（下面的 .duo：灰階照片疊在 --duo-1 上，再乘上 --duo-3）。
+ *
+ * variant：
+ *   portrait  首頁封面右欄：準星（距離環形狀，比例取自她的研究：0.5／1／1.25 km 對 2 km）、影像軟體的選取框與 8 個控制點、4:5 的雙色調框，
+ *             框裡有全息斜帶、"subject is found" 技術註記、三個十字記號、白色像素星、草寫簽名（Ballet）、掃描線、底部的 meta（真資料：可到職、交換）。
+ *   case      案例頁頁首：像相片一樣微傾的相紙，4:3 的雙色調框，四個十字記號、中央說明、底部 meta。
+ *   peek      資料夾裡露出來的小框（3:2 左右），只有掃描線、左上角的 "pending"（peek.text）；peek.tone＝phone 時是手機框。
+ * 裝飾一律 aria-hidden；框本身是 role="img"，aria-label 說明「照片位置，授權後放入」。位置用 class，不寫 style 屬性（CSP）。
+ * 左上角的字用 --on-duo-top（深端 --duo-1）：ab2 的白字壓在淺端上只有 1.8:1，不合門檻；其餘白字都在中段以深。
+ */
+import Pixel from './Pixel.astro';
+
+interface Props {
+  variant: 'portrait' | 'case' | 'peek';
+  /** role="img" 的說明 */
+  label: string;
+  /** 左上角的字（portrait：subject is found；case：IMG pending；peek：pending） */
+  top?: string;
+  /** 左上角右邊的字（portrait：4:5；case：No. 01 / 05） */
+  topRight?: string;
+  /** 簽名草寫（portrait；Ballet，≥46px） */
+  script?: string;
+  /** 中央的說明（case） */
+  center?: string[];
+  /** 底部 meta，每個元素一行（portrait、case；技術註記，用她的真資料） */
+  meta?: string[];
+  /** peek 的形狀：sheet＝橫的紙、phone＝手機框 */
+  shape?: 'sheet' | 'phone';
+}
+const { variant, label, top, topRight, script, center = [], meta = [], shape = 'sheet' } = Astro.props;
+---
+{variant === 'portrait' && (
+  <figure class="portrait">
+    <svg class="reticle" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <circle cx="50" cy="50" r="12.5" /><circle cx="50" cy="50" r="25" /><circle cx="50" cy="50" r="31.25" /><circle cx="50" cy="50" r="50" />
+      <path d="M50 0 V100 M0 50 H100" />
+      <text class="lab" x="86.5" y="14.5" font-size="1.7">2 km</text><text class="lab" x="51.5" y="17.8" font-size="1.7">1.25</text>
+    </svg>
+    <div class="sel">
+      <i class="hd a"></i><i class="hd b"></i><i class="hd c"></i><i class="hd d"></i><i class="hd e"></i><i class="hd f"></i><i class="hd g"></i><i class="hd h"></i>
+      <div class="duo-ph ph-portrait" role="img" aria-label={label}>
+        <span class="holo" aria-hidden="true"></span>
+        <span class="topnote" aria-hidden="true"><span>{top}</span><span>{topRight}</span></span>
+        <span class="xh x1" aria-hidden="true"></span><span class="xh x2" aria-hidden="true"></span><span class="xh x3" aria-hidden="true"></span>
+        <Pixel kind="star" tone="white" class="ph-star" />
+        {script && <span class="script" lang="en" aria-hidden="true">{script}</span>}
+        <span class="meta" aria-hidden="true">{meta.map((m, i) => <Fragment>{i > 0 && <br />}{m}</Fragment>)}</span>
+      </div>
+    </div>
+  </figure>
+)}
+{variant === 'case' && (
+  <figure class="case-photo">
+    <div class="print">
+      <div class="duo-ph ph-case" role="img" aria-label={label}>
+        <span class="topnote" aria-hidden="true"><span>{top}</span><span>{topRight}</span></span>
+        <span class="xh x1" aria-hidden="true"></span><span class="xh x2" aria-hidden="true"></span><span class="xh x3" aria-hidden="true"></span><span class="xh x4" aria-hidden="true"></span>
+        <span class="center">{center.map((c, i) => <Fragment>{i > 0 && <br />}{c}</Fragment>)}</span>
+        <span class="meta" aria-hidden="true">{meta.map((m, i) => <Fragment>{i > 0 && <br />}{m}</Fragment>)}</span>
+      </div>
+    </div>
+    <figcaption><slot /></figcaption>
+  </figure>
+)}
+{variant === 'peek' && (shape === 'phone' ? (
+  <span class="peek-phone"><span class="duo-ph ph-peek"></span></span>
+) : (
+  <span class="duo-ph ph-peek peek-duo">{top && <span class="peek-text">{top}</span>}</span>
+))}
+
+<style>
+  /* 雙色調框：--duo-3 → --duo-2 → --duo-1（165°），掃描線（1px 線＋2px 空） */
+  .duo-ph { position: relative; max-width: 100%; overflow: hidden; background: linear-gradient(165deg, var(--duo-3) 0%, var(--duo-2) 50%, var(--duo-1) 100%); color: var(--on-duo); }
+  .duo-ph::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, var(--scan) 0 1px, transparent 1px 3px); z-index: 1; }
+  .duo-ph > * { position: absolute; z-index: 2; }
+  .duo-ph .xh { --xh: var(--on-duo); }
+  .topnote { left: 7%; top: 5%; right: 7%; display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-tech); font-size: var(--fs-photo); line-height: var(--lh-tnote); color: var(--on-duo-top); }
+  .meta { left: 7%; bottom: 5%; right: 7%; font-family: var(--font-tech); font-size: var(--fs-photo); line-height: var(--lh-tnote); color: var(--on-duo-2); }
+
+  /* portrait */
+  .portrait { position: relative; margin: 0 auto; width: min(84%, 360px); transform: rotate(1.5deg); }
+  .reticle { position: absolute; left: 50%; top: 50%; width: 150%; max-width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(-1.5deg); pointer-events: none; z-index: 0; }
+  .reticle circle, .reticle path { fill: none; stroke: var(--fold-back); stroke-width: .35; }
+  .reticle .lab { font-family: var(--font-tech); fill: var(--fold-edge); stroke: none; }
+  .sel { position: relative; z-index: 1; outline: 1px dashed var(--ui); outline-offset: 6px; }
+  .sel .hd { position: absolute; width: 9px; height: 9px; background: var(--paper); border: 1.5px solid var(--ui); z-index: 3; }
+  .hd.a { left: -11px; top: -11px; } .hd.b { left: calc(50% - 4.5px); top: -11px; } .hd.c { right: -11px; top: -11px; } .hd.d { right: -11px; top: calc(50% - 4.5px); }
+  .hd.e { right: -11px; bottom: -11px; } .hd.f { left: calc(50% - 4.5px); bottom: -11px; } .hd.g { left: -11px; bottom: -11px; } .hd.h { left: -11px; top: calc(50% - 4.5px); }
+  .ph-portrait { aspect-ratio: 4 / 5; }
+  .holo { left: -30%; right: -30%; top: 24%; height: 20%; background: linear-gradient(100deg, transparent 0%, var(--h1) 22%, var(--h2) 36%, var(--h3) 50%, var(--h4) 64%, var(--h5) 78%, transparent 100%); opacity: .5; transform: rotate(-18deg); mix-blend-mode: screen; }
+  .ph-portrait .x1 { left: 22%; top: 30%; } .ph-portrait .x2 { right: 20%; top: 52%; } .ph-portrait .x3 { left: 46%; top: 70%; }
+  .ph-portrait :global(.ph-star) { right: 9%; top: 14%; width: 20px; height: 20px; }
+  .script { left: 7%; bottom: 21%; font-family: var(--font-accent); font-size: var(--fs-script); line-height: 1; transform: rotate(-8deg); color: var(--on-duo); white-space: nowrap; }
+  .ph-portrait .meta { bottom: 5%; }
+
+  /* case */
+  .case-photo { position: relative; margin-inline: 0; transform: rotate(1.8deg); }
+  .print { background: var(--paper); padding: 8px; box-shadow: 0 1px 2px var(--shadow-1), 0 12px 28px var(--shadow-2); }
+  .ph-case { aspect-ratio: 4 / 3; }
+  .ph-case .x1 { left: 12%; top: 24%; } .ph-case .x2 { right: 14%; top: 30%; } .ph-case .x3 { left: 20%; bottom: 20%; } .ph-case .x4 { right: 22%; bottom: 16%; }
+  .center { left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--font-tech); font-size: var(--fs-label); text-align: center; color: var(--on-duo); line-height: 1.6; white-space: nowrap; }
+  figcaption { margin-top: 12px; font-size: var(--fs-label); color: var(--ink-2); }
+
+  /* peek（資料夾裡露出的內容） */
+  .peek-duo { width: 100%; height: 100%; }
+  .peek-text { left: 8%; top: 9%; font-family: var(--font-tech); font-size: var(--fs-peek); color: var(--on-duo-top); white-space: nowrap; }
+  .peek-phone { display: block; width: 38%; height: 88%; border: 2px solid var(--ink); border-radius: var(--radius-m); overflow: hidden; }
+  .peek-phone .ph-peek { width: 100%; height: 100%; display: block; }
+
+  /* 照片進來後（目前沒有照片，備用）：灰階照片疊在深藍上，再乘上淺藍，變成藍色雙色調 */
+  .duo { position: relative; background: var(--duo-1); overflow: hidden; }
+  .duo :global(img) { display: block; width: 100%; filter: grayscale(1) contrast(1.1); mix-blend-mode: screen; }
+  .duo::after { content: ''; position: absolute; inset: 0; background: var(--duo-3); mix-blend-mode: multiply; pointer-events: none; }
+
+  @media (forced-colors: active) { .duo-ph { background: Canvas; border: 1px solid CanvasText; color: CanvasText; } .topnote, .meta, .center, .script { color: CanvasText; } }
+</style>

@@ -6,10 +6,12 @@
 import '~/styles/fonts.css';
 import '~/styles/tokens.css';
 import '~/styles/base.css';
+import '~/styles/y2k.css';
 import '~/styles/motion.css';
 import Head from '~/components/Head.astro';
 import Masthead from '~/components/Masthead.astro';
 import Footer from '~/components/Footer.astro';
+import SvgDefs from '~/components/SvgDefs.astro';
 import { graph } from '~/lib/graph';
 import { htmlLang, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -21,17 +23,20 @@ interface Props {
   path: string;
   meta: Meta;
   isCase?: boolean;
+  /** 開發用頁面（/dev/…）：任何模式都加 noindex（正式版 build 根本不輸出這些頁） */
+  noindex?: boolean;
 }
-const { locale, path, meta, isCase } = Astro.props;
+const { locale, path, meta, isCase, noindex } = Astro.props;
 const g = await graph();
 const p = g.profile;
 ---
 <!doctype html>
 <html lang={htmlLang[locale]}>
   <head>
-    <Head {locale} {path} {meta} {isCase} person={p} />
+    <Head {locale} {path} {meta} {isCase} {noindex} person={p} />
   </head>
   <body>
+    <SvgDefs />
     <a class="skip" href="#main">{ui[locale].skip}</a>
     <Masthead {locale} {path} name={p.name} nameShort={p.nameShort} resume={resumeLink(locale)} featured={g.featured} />
     <main id="main">
@@ -40,6 +45,7 @@ const p = g.profile;
     <Footer {locale} {path} profile={p} year={g.asOf.slice(0, 4)} />
     <script>
       import '~/scripts/lang.ts';
+      import '~/scripts/reveal.ts';
     </script>
   </body>
 </html>

@@ -41,6 +41,15 @@
 
 **共用的小模組**（不在 T-7 的清單裡，列出來讓總量完整）：`src/lib/graph.ts`（90，反向連結）、`src/lib/now.ts`（60，Now 列）、`src/i18n/*`（80）。這幾個是純資料轉換，幾乎不會壞。
 
+**視覺方向定案後新增的部分**（2026-10-19，D-C18–D-C26；都在 `src/` 裡，沒有新套件）：
+| 部分 | 檔案 | 什麼時候要碰 | 怎麼壞、怎麼處理 |
+|---|---|---|---|
+| 字體 | `fonts-src/`（Chiron 完整檔 51 MB、西文來源檔、`sources.json`、`licenses/`）、`scripts/make-latin-fonts.ts`、`integrations/cjk-subset.ts` | 換字型、改字集時跑 `npm run fonts:latin`；文字大量增加時看 `E-FONT-01` | zh 檔超過 480 KB、en 檔超過 40 KB 會擋下：把太長的文字改短，或 `site.config.ts` 的 `fonts.cjkSubset: false`（中文改用系統黑體，版面不變） |
+| 資料夾圖示與打開轉場 | `components/FolderIcon.astro`（外觀只在這一個檔）、`Head.astro` 的 inline script、`styles/motion.css` | 換圖示：只改 `FolderIcon.astro`；用到它的地方（導讀、作品區、案例視窗標題列）不動 | 不支援跨頁 View Transitions 的瀏覽器就是一般換頁；轉場出問題時把 `motion.css` 的 `@view-transition` 改成 `navigation: none` 即可（資料不受影響） |
+| 照片故事 | `components/PhotoStory.astro`、`StoryShot.astro`、`lib/photos.ts`、`lib/images.ts`、`lib/schema.ts` 的 `Photo` | 每次新增照片：放進 `src/assets/photos/`（先去 EXIF、寬 ≤2000px），在作品檔寫 `photos`（README「照片」有欄位表） | `E-IMG-01`（dist 的圖帶 EXIF／太寬／不是 webp）、`E-INT-35`（缺圖說）、schema 錯誤（版型的張數與欄位）；`photos` 是空陣列時整區不輸出 |
+| 版型展示頁 | `pages/dev/[page].astro`、`lib/photos-demo.ts` | 想看五種版型長什麼樣：`npm run dev` 開 `/dev/photo-layouts` | 只在 dev 輸出；`E-DEV-01` 保證不進正式版（不要在 Vercel 設 `SHOW_DEV_PAGES`） |
+| 距離環篩選 | `components/figures/PlotWindow.astro`、`styles/plot.css`、`lib/dome.ts` 的 `RING_STEPS` | 改環的距離時改 `RING_STEPS` 與 `plot.css`（兩處同步，`tests/dome.test.ts` 核對） | 純 CSS（radio＋`:has()`），沒有 JS 可壞；不支援 `:has()` 的瀏覽器只是沒有篩選效果 |
+
 **瀏覽器端 JS**：`lens.ts`（60）、`strata.ts`（約 30，只移動游標線、換讀數）、`toolkit.ts`（50）、`lang.ts`（10）、View Transitions inline（25），合計約 190 行，每支都獨立，壞掉只影響那一個互動；沒有 JS 時，網站本來就要能用（U13）。
 
 **測試**（約 340 行，實測遠多於估計）：`venn.test.ts`（真實內容、隨機視角組合、擋得住的反例）、`strata.test.ts`、`effects.test.ts`、`overlap.test.ts`、`narrative.test.ts`、`check-head.test.ts`（用假的 dist 試 build 後檢查）、`dome.test.ts`（60，筆數、外框、最大位移）、`integrity.test.ts`（60）、`i18n.test.ts`（60）。每次 build 前自動執行；失敗時，訊息會直接指出是哪一個組合。

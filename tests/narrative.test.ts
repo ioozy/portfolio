@@ -62,10 +62,11 @@ test('N-8：KPMG 的三線表有表名：<caption>（黑體 600、--fs-label、-
   assert.match(caseSrc, /<Plate work=\{work\}/);
 });
 
-test('N-7：提問句的 token 與位置：--fs-question＝--fs-epigraph、--lh-question＝--lh-finding；明體（Display）、靠左；位置＝「問題」（實務「情境」）T 欄第一塊，接內文前空 --gap-tight', () => {
+test('N-7：提問句的 token 與位置：--fs-question 17–20px、--lh-question 1.6（ab2 .q p；定案前是＝--fs-epigraph、--lh-finding）；明體（Display）、靠左；位置＝「問題」（實務「情境」）T 欄第一塊，接內文前空 --gap-tight', () => {
   const tokens = read('src/styles/tokens.css');
-  assert.match(tokens, /--fs-question:\s*var\(--fs-epigraph\);/);
-  assert.match(tokens, /--lh-question:\s*var\(--lh-finding\);/);
+  assert.match(tokens, /--fs-question:\s*clamp\(17px, 1\.8vw, 20px\);/);
+  assert.match(tokens, /--lh-question: 1\.6;/);
+  assert.match(tokens, /--lh-question: 1\.45;/, '英文頁的行高');
   const css = read('src/layouts/Case.astro');
   assert.match(css, /\.ask \{[^}]*margin: 0 0 var\(--gap-tight\)[^}]*font-size: var\(--fs-question\)[^}]*line-height: var\(--lh-question\)/);
   assert.match(css, /text-align: start/, '提問句不左右對齊');
@@ -127,7 +128,7 @@ test('N-3：卡片的 DOM 順序是 發現句 → 圖 → 資料列；資料列 
   assert.doesNotMatch(css, /\.meta div:not\(:last-child\)/, '舊的「手機篩選藏角色、團隊」規則要刪掉');
   assert.match(css, /\.meta \{[^}]*grid-template-columns: max-content minmax\(0, 1fr\)[^}]*column-gap: var\(--gap-text\)/);
   assert.match(css, /\.meta > div \{[^}]*grid-template-columns: subgrid/);
-  assert.match(css, /\.meta dt \{[^}]*color: var\(--ink-3\)[^}]*font-size: var\(--fs-label\)/);
+  assert.match(css, /\.meta dt \{[^}]*color: var\(--ink-2\)[^}]*font-size: var\(--fs-label\)/);
   assert.match(css, /\.meta dd \{[^}]*color: var\(--ink\)/);
   assert.match(css, /\.facts dd \{[^}]*grid-column: 2[^}]*column-gap: var\(--gap-text\)[^}]*color: var\(--ink-2\)/);
   assert.match(css, /\[data-dim\] \.card-figure, \[data-dim\] \.headline, \[data-dim\] \.metrics, \[data-dim\] \.read \{ display: none; \}/, '只摺圖、發現句、數據、閱讀鈕');
@@ -137,7 +138,7 @@ test('N-3：卡片的 DOM 順序是 發現句 → 圖 → 資料列；資料列 
 
 test('N-4：Now 表在所有寬度都是兩欄（欄名｜值，subgrid 對齊），不再手機堆疊', () => {
   const css = read('src/components/Cover.astro');
-  assert.match(css, /\.now \{[^}]*display: grid[^}]*grid-template-columns: max-content minmax\(0, 1fr\)/);
+  assert.match(css, /\.now \{[^}]*display: grid[^}]*grid-template-columns: 4\.6em minmax\(0, 1fr\)/);
   assert.match(css, /\.now > div \{[^}]*grid-template-columns: subgrid/);
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\.now div \{ display: grid; grid-template-columns: max-content 1fr/, '兩欄不再只在 ≥768');
 });

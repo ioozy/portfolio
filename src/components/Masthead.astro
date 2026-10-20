@@ -1,7 +1,8 @@
 ---
 /**
- * 頂列（spec 6.1；AD 5.1）。桌面、平板不固定；手機固定 48px。不做書眉（P-04）。
- * 「索取履歷」是全站唯一的按鈕外觀，連到首頁的索取履歷區塊（D-C10、D-C16；履歷 PDF 不公開放在網頁上）。
+ * 頁首選單列（spec 6.1；AD 5.1；視覺方向定案 ab2 的 .menubar）。桌面、平板不固定；手機固定 48px。不做書眉（P-04）。
+ * 左：像素星星＋名字（Chiron 700）；中：導覽；右：語言切換、「索取履歷」鈕（鈷藍底、白字、3px 圓角；觸控目標維持 44px，ab2 的 36px 不合 spec 2.5 的 U6）。
+ * 「索取履歷」是全站唯一的主要按鈕外觀，連到首頁的索取履歷區塊（D-C10、D-C16；履歷 PDF 不公開放在網頁上）。
  * 導覽只有一個 <nav>：桌面是文字連結；手機是「選單」鈕加 popover 全螢幕選單（spec 5.5），所以手機也有導覽地標（Q-16）。
  * 手機（<768）頂列只放三樣，永遠一行、高 48px（AD 60 第 1 點）：名字、選單、索取履歷。名字只寫該頁語言的那一個（中文頁陳竹筠，英文頁 Rita Chen）。
  * 英文署名是 Chu-Yun (Rita) Chen（D-C13）：≥768 頂列寫全名；<768 放不下（320 寬要一行），英文頁改用短名 Rita Chen（profile 的 nameShort），全名在封面署名、頁尾、<title>。
@@ -9,6 +10,7 @@
  * 英文頁 ≤359px 履歷鈕只顯示「Résumé」，「 request」留給報讀器（仍是「Résumé request」）。
  */
 import Display from './Display.astro';
+import Pixel from './Pixel.astro';
 import LangSwitch from './LangSwitch.astro';
 import WorkNo from './WorkNo.astro';
 import { localePath, inlineLang, t, type Locale } from '~/i18n/locale';
@@ -40,6 +42,7 @@ const sections = [
 <header class="masthead">
   <div class="wrap masthead-row">
     <a class="masthead-name" href={home}>
+      <Pixel kind="star" tone="ui" class="name-star" />
       {locale === 'zh' ? (
         <Fragment><Display>{name.zh}</Display>{' '}<span class="name-en" lang={inlineLang.en}>{name.en}</span></Fragment>
       ) : (
@@ -92,35 +95,38 @@ const sections = [
 </script>
 
 <style>
-  .masthead { background: var(--paper); }
+  .masthead { background: var(--paper); border-bottom: var(--rule) solid var(--line); }
   /* 組與組之間＝欄間（D-A24）。頂列的每一項都不折行（nowrap）。≥768 空間夠，放不下時整組換行；
      <768 永遠一行（AD 60 第 1 點：語言切換移進選單，剩名字、選單、履歷鈕），所以頂列高度恆為 --header-h，錨點偏移才算得準 */
   .masthead-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--gutter); min-height: var(--header-h); white-space: nowrap; }
   .masthead-nav { margin-inline-start: auto; }
-  .masthead-name { text-decoration: none; }
-  .masthead-name .ff-display { font-size: var(--fs-ui); }           /* R-09：頂列同一行同一字級（--fs-ui），名字靠字體區分 */
-  .name-en { font-family: var(--font-latin-serif); font-weight: 600; font-size: var(--fs-ui); } /* R-09 */
+  .masthead-name { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: var(--fs-menubar); }
+  .masthead-name :global(.name-star) { width: 14px; height: 14px; flex: none; }
+  .masthead-name .ff-display { font-weight: 700; font-size: var(--fs-menubar); }  /* ab2 .mb-name：名字 700（大字用 900） */
+  .name-en { font-family: var(--font-latin); font-weight: 600; font-size: var(--fs-ui); color: var(--ink-2); }
   .nav-links, .menu-sections, .menu-works { list-style: none; margin: 0; padding: 0; }
-  .nav-links a { color: var(--ink-2); font-size: var(--fs-ui); text-decoration: none; } /* AD 5.1：黑體 15px ink-2 */
-  .nav-links a:hover, .nav-links a:focus-visible { text-decoration: underline; }
+  .nav-links a { color: var(--ink); font-size: var(--fs-ui); text-decoration: none; }
+  .nav-links a:hover, .nav-links a:focus-visible { color: var(--ui); }
   .masthead-tools { display: flex; align-items: center; gap: var(--gap-text); } /* D-A24 */
+  .masthead-tools :global(a:not(.button)) { text-decoration: none; }
+  .masthead-tools :global(a:not(.button):hover) { color: var(--ui); }
 
-  /* 索取履歷：全站唯一的按鈕外觀（AD 5.1）：1px 墨框、直角、黑體 600、高 44px；hover 反白 */
+  /* 索取履歷：全站唯一的主要按鈕（ab2 .mb-res）：鈷藍底、白字、粗體、3px 圓角，高 44px；hover 加深 */
   .button {
     position: relative; display: inline-flex; align-items: center; min-height: var(--target); padding-inline: var(--gap-text); /* 內距一個字（D-A24） */
-    border: var(--rule) solid var(--ink); font-weight: 600; font-size: var(--fs-ui); text-decoration: none;
+    background: var(--ui); color: var(--paper); border-radius: var(--radius-s); font-weight: 700; font-size: var(--fs-ui); text-decoration: none;
   }
-  .button:hover { background: var(--ink); color: var(--paper); }
+  .button:hover { background: var(--ui-deep); }
 
   /* AD 60 第 1 點：選單鈕沒有左右內距，至少 44px 寬（觸控目標） */
   .menu-toggle { min-height: var(--target); min-width: var(--target); padding-inline: 0; font: inherit; background: none; border: 0; color: inherit; }
   /* F-7：選單內容左右留 --gutter（popover 預設只有 4px 內距，內容貼邊）；選單裡的按鈕與連結文字靠同一條左緣 */
-  .site-menu { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0 var(--gutter); background: var(--paper); overflow-y: auto; }
+  .site-menu { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0 var(--gutter); background: var(--paper); color: var(--ink); overflow-y: auto; }
   .site-menu > button { min-height: var(--target); padding-inline: 0; font: inherit; color: inherit; background: none; border: 0; }
   /* 語言切換在選單最上面（關閉鈕之下），320×568 不捲動就看得到（UX 複審條件 2）；連結本身 44px 高（LangSwitch） */
   .menu-lang { margin: 0; font-size: var(--fs-ui); }
   /* 每列 ≥44px（spec 5.5）。用 block 加上下內距，不用 flex：flex 會吃掉「No. 4」和標題之間的空格（No. 4104） */
-  .site-menu li a { display: block; min-height: var(--target); padding-block: calc((var(--target) - var(--lh-body) * 1em) / 2); }
+  .site-menu li a { display: block; min-height: var(--target); padding-block: calc((var(--target) - var(--lh-body) * 1em) / 2); text-decoration: none; }
 
   /* 手機：頂列固定 48px（spec 6.1）；導覽收進選單。錨點偏移在 base.css 的 html（R-06） */
   @media (max-width: 767px) {

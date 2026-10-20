@@ -34,7 +34,7 @@ const tlAlt = tl && plate.type === 'timeline'
   ? u.timeline.alt(tl.days, u.timeline.day(+plate.start.slice(5, 7), +plate.start.slice(8)), u.timeline.day(+plate.end.slice(5, 7), +plate.end.slice(8)), tlEvents.map((e) => eventLabel(e.text, e.scope, u.soloCurated)).join(locale === 'zh' ? '、' : ', '))
   : '';
 ---
-{plate.type === 'dome-dots' && <DomePlate {locale} />}
+{plate.type === 'dome-dots' && <DomePlate {locale} caption={plate.caption ? t(plate.caption, locale) : undefined} />}
 {plate.type === 'work-types' && d.kind === 'professional' && (
   /* KPMG 的主圖是三線表（spec 8.4；AD 96）：表名是 <caption>，在表頂線上方，黑體 600、--fs-label、--ink-2、離線 0.25 行（R-05），不編號；卡片與案例頁共用。
      資產類型（委託人提供後才有，spec §17 #2）是另外一欄，不和工作類型逐列對應，所以合併成一格 */
@@ -98,25 +98,25 @@ const tlAlt = tl && plate.type === 'timeline'
   .work-types { border-collapse: collapse; font-size: var(--fs-ui); line-height: var(--lh-ui); }
   .work-types caption { caption-side: top; text-align: start; padding-bottom: calc(var(--row) / 4); font-weight: 600; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); } /* 表名：黑體 600、--fs-label、--ink-2、離線 0.25 行 */
   .work-types thead tr { border-top: var(--rule-heavy) solid var(--ink); border-bottom: var(--stroke-aux) solid var(--ink); }
-  .work-types thead th { text-align: start; padding-block: calc(var(--gap-tight) / 2); padding-inline-end: var(--gutter); font-weight: 400; font-size: var(--fs-label); color: var(--ink-3); }
+  .work-types thead th { text-align: start; padding-block: calc(var(--gap-tight) / 2); padding-inline-end: var(--gutter); font-weight: 400; font-size: var(--fs-label); color: var(--ink-2); }
   .work-types tbody { border-bottom: var(--rule-heavy) solid var(--ink); }
   .work-types:not(:has(thead)) tbody { border-top: var(--rule-heavy) solid var(--ink); }
   .work-types td { padding-block: calc(var(--gap-tight) / 2); padding-inline-end: var(--gutter); vertical-align: top; }
   .counts { display: flex; flex-wrap: wrap; gap: var(--gap-group) var(--gutter); }
   .band { display: grid; gap: var(--gap-icon); align-content: start; }
   .count-label { font-size: var(--fs-label); color: var(--ink-2); } /* AD 6.1：圖內標籤 13px ink-2 */
-  .dot { fill: none; stroke: var(--ink-4); stroke-width: 1px; }
+  .dot { fill: none; stroke: var(--fold-edge); stroke-width: 1px; }
   .dot.led.story { fill: var(--story); stroke: var(--story); }
   .dot.led.place { fill: var(--place); stroke: var(--place); }
   .dot.led.people { fill: var(--people); stroke: var(--people); }
   @media (max-width: 767px) { .dot { r: 2.5px; } } /* 手機點徑 5px，同點圖 */
   @media (forced-colors: active) { .dot { stroke: CanvasText; } .dot.led { fill: CanvasText; } }
-  .pending { color: var(--ink-3); font-size: var(--fs-small); }
+  .pending { color: var(--ink-2); font-size: var(--fs-small); }
   /* 77 天時間條：線寬三級（AD 6.1）— 軸 1.25px（--stroke-obj）、展覽 2px（--stroke-key）、引線與刻度 1px（--rule） */
   .timeline { display: block; overflow: visible; max-width: 100%; }
   .timeline text { font-size: var(--fs-label); fill: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
   .timeline .base { stroke: var(--ink); stroke-width: var(--stroke-obj); }
-  .timeline .tick, .timeline .lead { stroke: var(--ink-4); stroke-width: var(--rule); }
+  .timeline .tick, .timeline .lead { stroke: var(--fold-edge); stroke-width: var(--rule); }
   .timeline .event { stroke: var(--story); stroke-width: var(--stroke-key); stroke-linecap: butt; }
   .timeline .ev { fill: var(--ink); }
   .timeline .halo { stroke: var(--paper); stroke-width: var(--label-halo); stroke-linejoin: round; paint-order: stroke; }

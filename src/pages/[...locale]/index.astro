@@ -7,6 +7,7 @@ import Base from '~/layouts/Base.astro';
 import Cover from '~/components/Cover.astro';
 import LensFilter from '~/components/LensFilter.astro';
 import WorkCard from '~/components/WorkCard.astro';
+import WorkFolders from '~/components/WorkFolders.astro';
 import Strata from '~/components/Strata.astro';
 import Campus from '~/components/Campus.astro';
 import IndexTable from '~/components/IndexTable.astro';
@@ -17,6 +18,7 @@ import { nowItems } from '~/lib/now';
 import { LOCALES, paramOf, t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { homeMeta } from '~/lib/seo';
+import { resumeLink } from '~/lib/resume';
 import { month } from '~/i18n/format';
 
 export function getStaticPaths() {
@@ -30,16 +32,21 @@ const u = ui[locale];
 // <title>、description、og 文字（Q-20）：src/lib/seo.ts
 const seeking = p.status.kind === 'seeking' ? t(p.status.seeking, locale) : '';
 const available = p.status.kind === 'seeking' ? u.now.availableValue(month(p.status.availableFrom, locale)) : '';
+const exch = g.roles.find((r) => r.data.type === 'exchange' && r.data.period.end >= g.asOf);
+const exchange = exch ? { start: exch.data.period.start, end: exch.data.period.end } : undefined;
 const meta = homeMeta(locale, { name: t(p.name, locale), claim: t(p.claim, locale), seeking, available });
 ---
 <Base {locale} path="/" {meta}>
-  <Cover {locale} name={p.name} claim={p.claim} now={nowItems(p, g.roles, g.asOf, locale)} leads={g.featured.filter((w) => w.data.cover)} />
+  <Cover
+    {locale} name={p.name} claim={p.claim} claimMark={p.claimMark} claimNote={p.claimNote} now={nowItems(p, g.roles, g.asOf, locale)} leads={g.featured.filter((w) => w.data.cover)}
+    resume={resumeLink(locale)} linkedin={p.linkedin} reviewedAt={p.reviewedAt} availableFrom={p.status.kind === 'seeking' ? p.status.availableFrom : undefined} exchange={exchange} total={g.featured.length}
+  />
 
-  <section id="work" class="works grid" aria-labelledby="work-h">
-    <h2 id="work-h" class="z-main">{u.work.heading}</h2>
-    <LensFilter class="z-m" {locale} counts={g.lensCount} total={g.featured.length} venn={g.venn} />
+  <section id="work" class="works grid" aria-label={u.work.heading}>
+    <div class="z-all"><WorkFolders {locale} works={g.featured} /></div>
+    <LensFilter class="z-m filter" {locale} counts={g.lensCount} total={g.featured.length} venn={g.venn} />
     <div class="cards z-main">
-      {g.featured.map((work) => <WorkCard {work} {locale} />)}
+      {g.featured.map((work) => <WorkCard {work} {locale} total={g.featured.length} />)}
     </div>
   </section>
 
@@ -52,8 +59,9 @@ const meta = homeMeta(locale, { name: t(p.name, locale), claim: t(p.claim, local
 
 <style>
   .works { margin-top: calc(var(--gap-work) * var(--row)); } /* AD 4.3 */
+  .z-all { grid-column: 1 / -1; }
+  .works > :global(.filter), .cards { margin-top: var(--gap-card); } /* 展示區（資料夾視窗）和資訊區（篩選、作品卡）之間隔 2 行 */
   .cards > :global(* + *) { margin-top: var(--gap-card); } /* D-A24 */
-  .works h2 { margin: 0 0 var(--gap-group); font-size: var(--fs-sub); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); } /* Q-02、R-09：黑體 600、--fs-sub（原本用瀏覽器預設的 h2，約 25px，規格外） */
   @media (min-width: 768px) {
     .cards { display: grid; grid-template-columns: subgrid; align-items: start; }
   }

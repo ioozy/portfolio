@@ -1,15 +1,16 @@
 /*
- * 全站基礎樣式。只用 tokens.css 的值；版面細節在各元件裡。
- * 禁用（spec 2.6、§11；research）：圓角、陰影、漸層、backdrop-filter、全大寫加寬字距、@keyframes。
+ * 全站基礎樣式。只用 tokens.css 的值；版面細節在各元件裡；Y2K 的設計層（技術註記、十字記號、RGB 色偏、螢光筆、像素）在 y2k.css。
+ * 仍然禁用（tests/forbidden-css.test.ts）：模糊（backdrop-filter、blur）、全大寫加寬字距、網點與顆粒（D-C20）、平滑捲動、清單以外的動畫；
+ * 圓角、陰影、漸層、斜體只出現在視覺方向定案（D-C22）用到的地方，值取自 tokens.css。
  */
 
-*, *::before, *::after { box-sizing: border-box; border-radius: 0; } /* spec 2.6：全站 border-radius: 0 */
+*, *::before, *::after { box-sizing: border-box; }
 
 html {
   background: var(--paper);
   color: var(--ink);
-  font-synthesis: none;          /* spec 3.1 */
-  font-optical-sizing: auto;     /* spec 3.1 */
+  font-synthesis: none;          /* spec 3.1：不合成粗體、斜體 */
+  font-optical-sizing: auto;     /* spec 3.1；Ballet 的 opsz 軸依字級自動選 */
   text-autospace: no-autospace;  /* spec §4：原稿手動打半形空格 */
   line-break: strict;            /* AD 2.7 第 5 點：避頭點 */
   -webkit-text-size-adjust: 100%;
@@ -28,15 +29,14 @@ body {
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   letter-spacing: var(--ls-body);
-  font-variant-numeric: lining-nums proportional-nums; /* AD 2.6 第 5 點：中文內文用等高數字 */
+  font-variant-numeric: lining-nums proportional-nums; /* 等高數字：Instrument Sans 的預設就是等高 */
 }
-:root:lang(en) body { font-variant-numeric: oldstyle-nums proportional-nums; } /* AD 2.6 第 5 點：英文內文用舊式數字 */
 
 :lang(en) { hyphens: auto; }     /* AD 2.7 第 7 點：hyphens 只用在 lang="en" */
 p, dd, li { text-wrap: pretty; }   /* AD 2.7 第 6 點；dd、li 同理（定義表、清單折行時不留單字，N7） */
 h1, h2, h3 { text-wrap: balance; }
 
-::selection { background: var(--selection-bg); color: var(--selection-fg); } /* AD 7 第 10 點 */
+::selection { background: var(--selection-bg); color: var(--selection-fg); }
 
 /* 連結（AD 7 第 7 點；spec §11：hover／focus 底線 1px → 2px，--dur-micro） */
 a {
@@ -48,14 +48,14 @@ a {
 }
 :lang(zh) a { text-underline-position: under; }
 a:hover, a:focus-visible { text-decoration-thickness: var(--underline-hover); }
-a[href*="/work/"]:visited { text-decoration-color: var(--ink-3); } /* 看過的案例連結 */
+a[href*="/work/"]:visited { text-decoration-color: var(--ink-2); } /* 看過的案例連結 */
 
-/* 焦點（AD 7 第 8 點；TS 7） */
-:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
+/* 焦點（ab2 的 :focus-visible；TS 7）：3px --ui-deep 外框，外推 2px，再加 6px 的紙色暈圈，在鈷藍、雙色調上也看得出焦點 */
+:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); box-shadow: 0 0 0 var(--focus-halo) var(--paper); }
 
-/* 字體角色：明體只能經由 <Display> 套用（TS 6.2 第 1 點） */
-.ff-display { font-family: var(--font-display); font-weight: var(--weight-display); }
-.ff-ui { font-family: var(--font-ui); font-variant-numeric: tabular-nums lining-nums; } /* spec 3.1：tnum lnum */
+/* 字體角色：「她的判斷」的大字只能經由 <Display> 套用（TS 6.2 第 1 點）；中文頁 Chiron 900、英文頁 Instrument Sans 窄體粗體 */
+.ff-display { font-family: var(--font-display); font-weight: var(--weight-display); font-stretch: var(--stretch-display); }
+.ff-ui { font-family: var(--font-ui); font-variant-numeric: tabular-nums lining-nums; } /* spec 3.1：tnum lnum（Instrument Sans 的預設數字就是等高；tnum 由字型提供） */
 
 /* 數字和量詞不斷行（spec §4） */
 .nb { white-space: nowrap; }

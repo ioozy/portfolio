@@ -1,6 +1,6 @@
 ---
 /**
- * 經歷（spec 6.5；AD 5.6；G1 K08–K10）。整區出血、換 --paper-2 底（AD 4.3、5.6）。
+ * 經歷（spec 6.5；AD 5.6；G1 K08–K10）。整區出血、換 --ui-tint 底（AD 4.3、5.6）。
  * 桌面（≥768）：一層一列的地層圖。左欄是每層的標籤（名稱連結＋類型字），右欄是同一條時間軸上的 SVG：
  *   一層一列、列高 44px（--target）、新的在上；上方是地表線（1.25px 墨色階梯線＝同時進行的項目數，左側小字標註）；
  *   每層只在它的期間出現；只有 KPMG、大巨蛋上色（--place-wash 底＋--place 線）；4 種類型圖樣（和 TypeSwatch 同一套）；
@@ -163,7 +163,7 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
               }),
             )}
           </g>
-          {/* 段首的角色（升遷分段，D-A55）：有角色名的段，在色帶內的左端寫角色；字有 --paper-2 的描邊，蓋住底下的圖樣。放不下的段不寫（segLabelFits；讀數與手機清單仍寫得出） */}
+          {/* 段首的角色（升遷分段，D-A55）：有角色名的段，在色帶內的左端寫角色；字有 --ui-tint 的描邊，蓋住底下的圖樣。放不下的段不寫（segLabelFits；讀數與手機清單仍寫得出） */}
           <g class="seg-labels">
             {strata.layers.map((l, row) =>
               l.spans.map((s) => {
@@ -198,7 +198,7 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
 </script>
 
 <style>
-  .experience { margin-top: calc(var(--gap-experience) * var(--row)); background: var(--paper-2); } /* AD 4.3：出血、描圖紙底色 */
+  .experience { margin-top: calc(var(--gap-experience) * var(--row)); background: var(--ui-tint); } /* AD 4.3：出血、描圖紙底色 */
   .epigraph { font-size: var(--fs-epigraph); line-height: var(--lh-epigraph); letter-spacing: var(--ls-epigraph); }
   /* <1200：讀數行，行首是 h2（黑體 600、--fs-ui、--ink），空 1 字接讀數（--fs-ui、--ink-2），同一行（R-01） */
   .head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--gap-text); }
@@ -209,15 +209,15 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
   /* ───── 手機清單（<768）：類型｜名稱｜期間，下面一條迷你時間條 ───── */
   .layers li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--gap-text); align-items: baseline; min-height: var(--target); align-content: center; } /* spec 6.5：列高 44px；D-A24 */
   .layers .name { font-weight: 600; font-size: var(--fs-ui); text-wrap: balance; } /* AD 5.6 手機：名稱黑體 600；balance：折行時不留單字（N7、T6） */
-  .layers .type, .layers .period { font-size: var(--fs-label); color: var(--ink-3); } /* AD 5.6 手機：期間 13px */
+  .layers .type, .layers .period { font-size: var(--fs-label); color: var(--ink-2); } /* AD 5.6 手機：期間 13px */
   .layers .period { text-align: end; }
   .layers .period .span { display: block; } /* 升遷分段：一段一行，「組員 2023.02–2023.09」「組長 2024.06–2025.06」（D-A55） */
   .layers .period .sep { display: none; }
   .state { display: none; }
   .mini { grid-column: 1 / -1; width: 100%; margin-top: var(--gap-icon); overflow: visible; }
   .mini-base { stroke: var(--line); stroke-width: var(--rule); } /* 軸：純分隔 */
-  .mini-seg { fill: var(--ink-3); } /* AD 5.6：4px 迷你時間條 */
-  .mini-seg.unverified { fill: none; stroke: var(--ink-3); stroke-width: var(--rule); stroke-dasharray: 3 2; }
+  .mini-seg { fill: var(--ink-2); } /* AD 5.6：4px 迷你時間條 */
+  .mini-seg.unverified { fill: none; stroke: var(--ink-2); stroke-width: var(--rule); stroke-dasharray: 3 2; }
   [data-highlight] .mini-seg { fill: var(--place); } /* 只有 KPMG、大巨蛋上色（spec 6.5） */
   [data-highlight] .mini-seg.unverified { fill: none; stroke: var(--place); }
   .mini-now { stroke: var(--ink); stroke-width: var(--rule); } /* 1px 的預設月份線：看得到「同時」（AD 90） */
@@ -227,7 +227,7 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
   /* ───── 桌面與平板（≥768）：地層圖 ───── */
   @media (min-width: 768px) {
     .body { display: grid; grid-template-columns: var(--strata-label) minmax(0, 1fr); grid-template-rows: var(--strata-top) auto var(--target); font-size: var(--fs-ui); } /* --strata-label 是 em：15 個 --fs-ui */
-    .ground-label { display: block; grid-column: 1; grid-row: 1; align-self: end; margin: 0; padding-bottom: calc(var(--fs-label) * 0.25); font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-3); } /* AD 5.6：地表線左側小字 */
+    .ground-label { display: block; grid-column: 1; grid-row: 1; align-self: end; margin: 0; padding-bottom: calc(var(--fs-label) * 0.25); font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); } /* AD 5.6：地表線左側小字 */
     .layers { grid-column: 1; grid-row: 2; margin: 0; }
     .plot { display: block; grid-column: 2; grid-row: 1 / span 3; position: relative; min-width: 0; }
     /* 左欄一列＝一層：名稱（連結）在上、類型字在下，列高 --target 不折行（名稱上限 12 字／30 字元，--strata-label 放得下） */
@@ -241,22 +241,22 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
     .mini { display: none; }
   }
   .strata-svg { display: block; overflow: visible; }
-  .strata-svg text { font-family: var(--font-ui); font-size: var(--fs-label); fill: var(--ink-3); font-variant-numeric: tabular-nums lining-nums; }
+  .strata-svg text { font-family: var(--font-ui); font-size: var(--fs-label); fill: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
   .years line { stroke: var(--line); stroke-width: var(--rule); } /* 年份格線：純分隔 */
   .ground path { fill: none; stroke: var(--ink); stroke-width: var(--stroke-obj); stroke-linejoin: miter; } /* AD 5.6：1.25px 墨色階梯線 */
   .levels text { fill: var(--ink-2); } /* 階梯上的件數，直接標註 */
-  .bar { stroke: var(--ink-3); stroke-width: var(--rule); } /* 圖樣線 --ink-3（spec 6.5）；外框同色 */
+  .bar { stroke: var(--ink-2); stroke-width: var(--rule); } /* 圖樣線 --ink-2（spec 6.5）；外框同色 */
   .bar.hl { stroke: var(--place); } /* 只有 KPMG、大巨蛋上色：--place-wash 底＋--place 線（spec 6.5） */
   .bar.unverified { stroke-dasharray: 3 2; } /* 未查證的段只畫虛線外框，不算進地表線（N-5） */
-  .seg-labels text { fill: var(--ink); paint-order: stroke; stroke: var(--paper-2); stroke-width: 4px; stroke-linejoin: round; } /* 段首角色：墨色字，--paper-2 的描邊把底下的圖樣讓出來 */
-  pattern path { fill: none; stroke: var(--ink-3); stroke-width: var(--rule); }
-  pattern circle { fill: var(--ink-3); }
+  .seg-labels text { fill: var(--ink); paint-order: stroke; stroke: var(--ui-tint); stroke-width: 4px; stroke-linejoin: round; } /* 段首角色：墨色字，--ui-tint 的描邊把底下的圖樣讓出來 */
+  pattern path { fill: none; stroke: var(--ink-2); stroke-width: var(--rule); }
+  pattern circle { fill: var(--ink-2); }
   pattern.hl path { stroke: var(--place); }
   pattern.hl circle { fill: var(--place); }
   pattern .wash { fill: var(--place-wash); }
-  .axis-line { stroke: var(--ink-4); stroke-width: var(--rule); }
-  #strata-months rect { fill: var(--ink-4); }
-  .year-tick { stroke: var(--ink-4); stroke-width: var(--rule); }
+  .axis-line { stroke: var(--fold-edge); stroke-width: var(--rule); }
+  #strata-months rect { fill: var(--fold-edge); }
+  .year-tick { stroke: var(--fold-edge); stroke-width: var(--rule); }
   .cursor line { stroke: var(--ink); stroke-width: var(--rule); } /* 1px 墨色垂直線（AD 5.6）；沒有跟隨游標的線（spec 6.5） */
   .cursor text { fill: var(--ink); }
   @media (forced-colors: active) {

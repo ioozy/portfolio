@@ -40,6 +40,11 @@ export const L = {
   workType: { zh: 10, en: 30 }, //       TS 2.2
   assetType: { zh: 8, en: 24 },
   shortLabel: { zh: 8, en: 24 },
+  folderLabel: { zh: 12, en: 24 }, //    首頁作品區資料夾下的短名（ab2：「大巨蛋」「KPMG 兼職實習」「104 高中生帳號」）
+  mark: { zh: 12, en: 30 }, //           標題裡的重點詞（中文頁螢光筆、英文頁草寫；必須是標題的一段連續文字）
+  claimNote: { zh: 30, en: 90 }, //      主張句下面的技術註記（ab2：交易資料＝實價登錄的成交紀錄）
+  photoAlt: { zh: 80, en: 180 }, //      照片的替代文字（照片故事）
+  photoCaption: { zh: 80, en: 200 }, //  照片的圖說
 } satisfies Record<string, Limit>;
 
 

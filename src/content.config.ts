@@ -8,7 +8,8 @@ import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { PERIODS } from './lib/dome.ts';
 import { L } from './lib/limits.ts';
-import { bi, Scope, Metric, Stakeholder, Outcome, CaseSchema, caseRuleIssues } from './lib/schema.ts';
+import { bi, Scope, Metric, Stakeholder, Outcome, Photo, CaseSchema, caseRuleIssues } from './lib/schema.ts';
+import { photoIssues, type StoryPhoto } from './lib/photos.ts';
 
 /* ───────── 共用型別 ───────── */
 const Month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, '格式：YYYY-MM');
@@ -69,6 +70,8 @@ const Venue = z.object({ type: z.enum(['campus-open-space', 'street', 'exhibitio
 const workFields = (image: () => z.ZodType) => ({
   title: bi(L.title),
   headline: bi(L.headline), //                         斷行標記用「｜」（P-13）
+  headlineMark: bi(L.mark).optional(), //              標題裡的重點詞（必須是該語言標題的一段連續文字，integrity E-INT-34）：中文頁畫螢光筆、英文頁用草寫（D-C22）
+  short: bi(L.folderLabel).optional(), //              首頁作品區資料夾下的短名（沒寫就用 title）
   dek: bi(L.dek),
   period: Period,
   context: Context,
@@ -87,7 +90,7 @@ const workFields = (image: () => z.ZodType) => ({
   indexOrder: z.number().int().positive().optional(), // Index 釘選順序（spec 6.6：嘉義土管放第一列）
   page: z.boolean().default(false),
   plate: Plate.default({ type: 'type-only' }),
-  photos: z.array(z.object({ src: image(), alt: bi({ zh: 80, en: 180 }) })).default([]),
+  photos: z.array(Photo(image())).default([]), //      照片故事（案例頁頁首與正文之間）；空陣列＝整區不輸出。欄位見 src/lib/schema.ts 的 Photo
   locations: z.array(Place).min(1),
   stakeholders: z.array(Stakeholder).optional(),
   venue: Venue.optional(),
@@ -119,6 +122,9 @@ const work = defineCollection({
           ctx.addIssue({ code: 'custom', message: 'stakeholder-dots 需要 stakeholders[]（P-10）' });
         if (w.plate.type === 'work-types' && w.kind !== 'professional')
           ctx.addIssue({ code: 'custom', message: 'work-types 只給 professional 作品' });
+        // 照片故事（D-C24、D-C25）：KPMG（專業工作，不揭露客戶）沒有照片；版型的張數與專屬欄位、草寫大標不壓主體
+        if (w.kind === 'professional' && w.photos.length > 0) ctx.addIssue({ code: 'custom', path: ['photos'], message: '專業工作（KPMG）不放照片（保密原則，不揭露客戶）' });
+        for (const i of photoIssues(w.photos as unknown as StoryPhoto[])) ctx.addIssue({ code: 'custom', path: ['photos', ...i.path], message: i.message });
         if (w.team.size === 'withheld' && w.kind !== 'professional')
           ctx.addIssue({ code: 'custom', path: ['team', 'size'], message: "'withheld'（不公開人數）只給 professional 作品（S5）" });
         // 案例頁的跨欄位規則（模板與 kind、角色摘要）在 src/lib/schema.ts，測試也直接呼叫
@@ -185,6 +191,8 @@ const profile = defineCollection({
     name: bi({ zh: 6, en: 30 }), //            英文署名 Chu-Yun (Rita) Chen（D-C13）
     nameShort: bi({ zh: 6, en: 20 }).optional(), // 手機頂列放不下全名時用的短名（英文頁 <768：Rita Chen）；JSON-LD 的 alternateName 也用它
     claim: bi(L.claim), //                     主張句（首屏最大的字）
+    claimMark: bi(L.mark).optional(), //       主張句裡的重點詞（必須是該語言主張句的一段連續文字，integrity E-INT-34）：中文頁螢光筆、英文頁草寫
+    claimNote: bi(L.claimNote).optional(), //  主張句下面的技術註記（ab2：交易資料＝實價登錄的成交紀錄）；沒寫就不輸出
     status: Status,
     graduation: Month,
     languages: bi(L.languages), //             進 Now 輸出（spec 9.2）；兩句話的保守寫法，上限比其他規格值寬（D-C12）
@@ -216,6 +224,7 @@ const domeStudy = defineCollection({
   loader: file('./src/data/dome/study.yaml'), // 只有一筆：id = study
   schema: z.object({
     samplingRadius_m: z.literal(2500),
+    center: z.object({ lat: z.number(), lng: z.number() }).optional(), // 大巨蛋的位置（約略值，只用在點圖視窗的技術註記 center ≈ 25.04°N 121.56°E；不是交易座標）
     sampling: bi(), //                          一句話說明抽樣範圍（spec 9.2）
     periods: z
       .array(
