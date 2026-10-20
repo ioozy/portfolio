@@ -132,7 +132,7 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 視覺方向定案（2026-10-19，D-C19）：中文大字與內文 Chiron GoRound TC（昭源環方）；英文 Instrument Sans（正體、斜體）；草寫 Ballet（只用在 ≥26px）；技術註記 Departure Mono。舊的源流明體、Source Serif 4、Libre Franklin 已移除。
 
 - 來源檔都在 `fonts-src/`，出處、網址、sha256 與授權在 `fonts-src/sources.json`，授權全文在 `fonts-src/licenses/`（Chiron、Instrument Sans、Ballet 是 SIL OFL 1.1，Departure Mono 是 MIT）。Chiron 完整檔 51 MB，只在 build 時讀、不進 `dist`。
-- 西文（Instrument Sans、Ballet、Departure Mono）：子集 woff2 在 `src/fonts/`，`@font-face` 與備用字型（Arial）的度量在 `src/styles/fonts.css`；兩者都由 `npm run fonts:latin` 產生。Departure Mono 的原檔取得不到，樣稿裡的子集（109 個碼位）原樣複製，超出的字會落到下一個字體。
+- 西文（Instrument Sans、Allura、Departure Mono）：子集 woff2 在 `src/fonts/`，`@font-face` 與備用字型（Arial）的度量在 `src/styles/fonts.css`；兩者都由 `npm run fonts:latin` 產生。Departure Mono 的原檔取得不到，樣稿裡的子集（109 個碼位）原樣複製，超出的字會落到下一個字體。
 - 中文字（Chiron GoRound TC）：`npm run build` 依 `dist` 裡實際用到的字子集化成兩檔（`dist/fonts/`）：en 檔＝英文頁需要、Instrument Sans 接不住的字（她的中文名、少數標點）；zh 檔＝中文頁其餘的字。英文頁不下載 zh 檔。可變字重軸限縮到 400–900。沒有 `fonts-src/ChironGoRoundTC-wght.ttf` 時 build 會警告，中文暫時用系統黑體（和 `fonts.cjkSubset: false` 同一條退路）。
 - `scripts/font-report.ts` 在 build 最後印出每個檔的大小、四種頁面的合計與預算，缺授權檔也會警告。
 

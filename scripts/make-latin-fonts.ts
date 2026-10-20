@@ -7,7 +7,8 @@
  *   1. 核對輸入檔的 sha256（fonts-src/sources.json）。
  *   2. 子集化到 LATIN_RANGES（subset-font，harfbuzz）；保留全部 OpenType 功能與 name 表的版權、授權欄位。
  *      Instrument Sans（正體、斜體）：保留 wdth 75–100、wght 400–700 兩軸（正文 100／400–700，英文大字與標籤用 75 的窄體）。
- *      Ballet：保留 opsz 軸（瀏覽器依字級自動選光學尺寸；只用在 ≥26px 的草寫）。
+ *      Allura：靜態字型，只取裝飾字集（只用在 ≥26px 的草寫；D-C36 取代 Ballet）。只保留瀏覽器預設開啟的 OpenType 功能（DEFAULT_FEATURES）：
+ *        Allura 的花飾、替代字（salt、swsh、ss01…）佔了檔案的七成（48 KB → 14 KB），網站沒有任何 CSS 會叫出它們（tests/fonts-sources.test.ts 守住）。
  *      Departure Mono：輸入檔已經是子集（ab2 樣稿的檔，上游原檔沒抓到），原樣複製。
  *   3. 量備用字型（Arial）的度量覆寫，寫進 fonts.css；中文頁字面（"… ZH"）的 unicode-range 排除 ZH_EXCLUDED_RANGES。
  *   中文字（Chiron GoRound TC）不在這裡：build 時依全站實際用字子集化（integrations/cjk-subset.ts）。
@@ -19,7 +20,7 @@ import { join } from 'node:path';
 import { create } from 'fontkitten';
 import { fromBuffer } from '@capsizecss/unpack';
 import subsetFont from 'subset-font';
-import { LATIN_RANGES, DECOR_RANGES, ZH_EXCLUDED_RANGES, SYSTEM_METRICS, expandRanges, inRanges, unicodeRange, fallbackOverrides, type FaceMetrics } from '../src/lib/fonts.ts';
+import { LATIN_RANGES, DECOR_RANGES, DEFAULT_FEATURES, ZH_EXCLUDED_RANGES, SYSTEM_METRICS, expandRanges, inRanges, unicodeRange, fallbackOverrides, type FaceMetrics } from '../src/lib/fonts.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const IN_DIR = join(ROOT, 'fonts-src/latin');
@@ -65,19 +66,19 @@ export async function buildLatin(): Promise<Built> {
   const log: string[] = [];
   const files = new Map<string, Buffer>();
 
-  /** 子集化並輸出 woff2；axes 是 subset-font 的 variationAxes（{min,max}＝限縮） */
-  const make = async (input: Buffer, axes?: Record<string, number | { min: number; max: number }>, format: 'woff2' | 'sfnt' = 'woff2', chars = text) =>
-    subsetFont(input, chars, { targetFormat: format, preserveNameIds: KEEP_NAMES, ...(axes ? { variationAxes: axes } : {}) }) as Promise<Buffer>;
+  /** 子集化並輸出 woff2；axes 是 subset-font 的 variationAxes（{min,max}＝限縮）；features 有給就只保留這些 OpenType 功能 */
+  const make = async (input: Buffer, axes?: Record<string, number | { min: number; max: number }>, format: 'woff2' | 'sfnt' = 'woff2', chars = text, features?: readonly string[]) =>
+    subsetFont(input, chars, { targetFormat: format, preserveNameIds: KEEP_NAMES, ...(axes ? { variationAxes: axes } : {}), ...(features ? { keepFeatures: [...features] } : {}) }) as Promise<Buffer>;
 
   const sansRoman = need('InstrumentSans-wdth-wght.ttf');
   const sansItalic = need('InstrumentSans-Italic-wdth-wght.ttf');
-  const ballet = need('Ballet-opsz.ttf');
+  const allura = need('Allura-Regular.ttf');
   const departure = need('DepartureMono-subset.woff2');
   const SANS_AXES = { wght: { min: 400, max: 700 }, wdth: { min: 75, max: 100 } };
 
   files.set('InstrumentSans.woff2', await make(sansRoman, SANS_AXES));
   files.set('InstrumentSans-Italic.woff2', await make(sansItalic, SANS_AXES, 'woff2', decor));
-  files.set('Ballet.woff2', await make(ballet, undefined, 'woff2', decor));
+  files.set('Allura.woff2', await make(allura, undefined, 'woff2', decor, DEFAULT_FEATURES));
   files.set('DepartureMono.woff2', departure);
   for (const [name, buf] of files) log.push(`${name}：${kb(buf.length)} KB`);
 
@@ -99,9 +100,9 @@ export async function buildLatin(): Promise<Built> {
   const askedDecor = new Set(expandRanges(DECOR_RANGES));
   const romanCp = cmap('InstrumentSans.woff2');
   const italicCp = cmap('InstrumentSans-Italic.woff2');
-  const balletCp = cmap('Ballet.woff2');
+  const alluraCp = cmap('Allura.woff2');
   const monoCp = cmap('DepartureMono.woff2');
-  for (const [name, set, ask] of [['InstrumentSans', romanCp, asked], ['InstrumentSans-Italic', italicCp, askedDecor], ['Ballet', balletCp, askedDecor]] as const) {
+  for (const [name, set, ask] of [['InstrumentSans', romanCp, asked], ['InstrumentSans-Italic', italicCp, askedDecor], ['Allura', alluraCp, askedDecor]] as const) {
     for (const cp of set) if (!ask.has(cp)) throw new Error(`${name} 有申請範圍外的碼位 U+${cp.toString(16)}`);
     if (![...'AZaz09'].every((c) => set.has(c.codePointAt(0)!))) throw new Error(`${name} 缺基本拉丁字母或數字`);
   }
@@ -133,7 +134,7 @@ export async function buildLatin(): Promise<Built> {
     ' * 字族名與堆疊的用法見 tokens.css 的 --font-*；字型的取得、授權見 fonts-src/sources.json。',
     ' *   "Instrument Sans"：完整字面（英文頁）。"Instrument Sans ZH"：中文頁字面，unicode-range 排除 U+00B7、U+2014、U+2018–201D、U+2026（AD R-02），這些標點落到中文字（Chiron），維持全形、置中。',
     ' *   "… fallback"：本機 Arial，用 size-adjust 與 ascent／descent／line-gap-override 對齊網頁字型的度量（capsize 算式；量在 wdth 100 的正體與斜體上），',
-    ' *   字型載入前後的版面不跳動；unicode-range 與對應的網頁字面相同。Ballet、Departure Mono 只用在裝飾與註記，沒有備用面。',
+    ' *   字型載入前後的版面不跳動；unicode-range 與對應的網頁字面相同。Allura、Departure Mono 只用在裝飾與註記，沒有備用面。',
     ' *   中文字（Chiron GoRound TC）的 @font-face 在 build 時由 integrations/cjk-subset.ts 產生，不在這裡。',
     ' */',
   ].join('\n');
@@ -152,8 +153,8 @@ export async function buildLatin(): Promise<Built> {
       fb('Instrument Sans ZH fallback', LOCAL.italic, '400', m.italic, S.Arial, rItalicZh, 'italic'),
       fb('Instrument Sans ZH fallback', LOCAL.italicBold, '700', m.italicBold, S['Arial Bold'], rItalicZh, 'italic'),
     ]],
-    ['/* Ballet：草寫，只用在 ≥26px 的字（opsz 軸由 font-optical-sizing 依字級選） */', [
-      web('Ballet', 'Ballet.woff2', unicodeRange(balletCp), { weight: '400' }),
+    ['/* Allura：草寫，只用在 ≥26px 的字（D-C36：取代 Ballet，字形較清楚） */', [
+      web('Allura', 'Allura.woff2', unicodeRange(alluraCp), { weight: '400' }),
     ]],
     ['/* Departure Mono：技術註記、視窗標題列、按鈕上的數字 */', [
       web('Departure Mono', 'DepartureMono.woff2', unicodeRange(monoCp), { weight: '400' }),

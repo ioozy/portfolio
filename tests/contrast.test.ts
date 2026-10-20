@@ -70,7 +70,7 @@ test('雙色調照片位上的字：白字在中段（--duo-2）與深端（--du
   assert.ok(ratio(color('on-duo'), color('duo-3')) < 3, '白字在淺端不夠，所以左上角的字改深色');
 });
 
-test('照片上的草寫大標（--neon，Ballet ≥26px 屬大字，門檻 3）：在深端與中段 ≥ 3；在淺端不夠（草寫要放在照片的暗部）', () => {
+test('照片上的草寫大標（--neon，Allura ≥26px 屬大字，門檻 3）：在深端與中段 ≥ 3；在淺端不夠（草寫要放在照片的暗部）', () => {
   assert.ok(ratio(color('neon'), color('duo-1')) >= 3);
   assert.ok(ratio(color('neon'), color('duo-2')) >= 3);
   assert.ok(ratio(color('neon'), color('duo-3')) < 3, '淺端 1.46:1：草寫不能放在雙色調的淺色區域（待 AD 決定要不要加深色襯底）');

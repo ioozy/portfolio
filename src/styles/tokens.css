@@ -14,7 +14,7 @@
  * 和視覺方向定案前的差異（D-C18–D-C23）：
  *   色彩：單一淺色主題（樣稿沒有深色版）。墨改成深藍墨（#19263F），強調色不再是墨：鈷藍＝介面，藍色雙色調＝照片位，黃＝只畫重點，RGB 色偏與全息只在小面積。
  *         --paper-2、--ink-3、--ink-4 刪除（樣稿沒有；次要文字一律 --ink-2，圖形線用 --fold-edge）；三個視角色改由樣稿的全息色票同色相降明度而來。
- *   字體：中文大字與內文 Chiron GoRound TC（昭源環方）；英文 Instrument Sans（含斜體）；草寫 Ballet（只用在 ≥26px）；技術註記 Departure Mono。
+ *   字體：中文大字與內文 Chiron GoRound TC（昭源環方）；英文 Instrument Sans（含斜體）；草寫 Allura（只用在 ≥26px；D-C36 取代 Ballet）；技術註記 Departure Mono。
  *         GenRyuMin、Source Serif 4、Libre Franklin 移除。
  *   動態：新增螢光筆、資料夾、距離環三個（時長取樣稿的 0.7／0.18／0.15 秒）；一律尊重 prefers-reduced-motion，不脈動、不閃爍。
  *   形式：圓角、陰影、漸層、斜體只出現在樣稿裡用到的地方（視窗、資料夾、按鈕、雙色調照片位、英文大字）；不用網點與顆粒（D-C20）。
@@ -99,7 +99,7 @@
   --font-zh-display: var(--font-latin), var(--font-cjk);  /* 〔定案樣稿〕中文大字；西文在前、中文在後：大字裡的英文與數字也用 Instrument Sans（D-C19：英文 Instrument Sans），中文字檔因此只收接不住的字 */
   --font-en-display: var(--font-latin), var(--font-cjk);  /* 〔定案樣稿〕英文大字：Instrument Sans，窄體（font-stretch）、粗體；斜體只用在英文主張句與案例頁英文副標（D-C19） */
   --font-display: var(--font-zh-display);  /* 〔定案樣稿〕「她的判斷」的字（主張句、發現大標、名字）：中文頁用中文大字，英文頁在下面換成英文大字 */
-  --font-accent: "Ballet", "Snell Roundhand", cursive;  /* 〔定案樣稿〕草寫 Ballet（ab2 的 --en-acc）：只用在 ≥26px 的字（區塊大標、照片位的簽名、英文大字裡的重點詞） */
+  --font-accent: "Allura", "Snell Roundhand", cursive;  /* 〔功能〕草寫 Allura（委託人 D-C36，2026-10-20：取代 ab2 的 Ballet；同樣的正式書寫體質感，字形較清楚）：只用在 ≥26px 的字（區塊大標、照片位的簽名、英文大字裡的重點詞） */
   --font-body: var(--font-latin), var(--font-cjk);  /* 〔定案樣稿〕ab2 的 --body：英文與數字在前、中文在後 */
   --font-ui:   var(--font-body);  /* 〔定案樣稿〕標籤、表格、圖表、UI：同內文 */
   --font-tech: "Departure Mono", var(--font-latin), var(--font-cjk);  /* 〔定案樣稿〕ab2 的 --tech：技術註記、視窗標題列、按鈕上的數字；Departure Mono 沒有的字落到西文與中文字 */
@@ -109,12 +109,12 @@
   /* ── 字級（中文頁；375 取最小、1440 取最大，中間線性） ── */
   --fs-claim:      clamp(44px, 12.4vw, 100px);  /* 〔定案樣稿〕ab2 .claim：主張句 2 行（5 字、6 字）；375 寬 46.5px、1440 寬封頂 100px */
   --fs-section:    clamp(48px, 8vw, 84px);      /* 〔定案樣稿〕ab2 .sec-zh：區塊大標「作品」 */
-  --fs-section-en: clamp(44px, 7vw, 76px);      /* 〔定案樣稿〕ab2 .sec-en：區塊大標旁的草寫 Work（Ballet，最小 44px，≥26px） */
+  --fs-section-en: clamp(44px, 7vw, 76px);      /* 〔定案樣稿〕ab2 .sec-en：區塊大標旁的草寫 Work（Allura，最小 44px，≥26px） */
   --fs-finding-xl: clamp(34px, 5vw, 60px);      /* 〔定案樣稿〕ab2 .case-h：案例頁大標 */
   --fs-finding:    clamp(30px, 4.2vw, 50px);    /* 〔定案樣稿〕ab2 .finding：卡片大標 */
-  --fs-en-claim:   clamp(26px, 4.4vw, 46px);    /* 〔定案樣稿〕ab2 .en-claim：中文頁封面的英文主張句；Ballet 的重點詞是它的 1.5 倍（≥39px） */
-  --fs-case-en:    clamp(20px, 2.4vw, 28px);    /* 〔定案樣稿〕ab2 .case-en：案例頁大標下的英文副標；Ballet 的重點詞是它的 1.5 倍（≥30px） */
-  --fs-script:     clamp(46px, 5.4vw, 66px);    /* 〔定案樣稿〕ab2 .duo-ph .script：照片位上的簽名草寫（Ballet，≥46px） */
+  --fs-en-claim:   clamp(26px, 4.4vw, 46px);    /* 〔定案樣稿〕ab2 .en-claim：中文頁封面的英文主張句；Allura 的重點詞是它的 1.5 倍（≥39px） */
+  --fs-case-en:    clamp(20px, 2.4vw, 28px);    /* 〔定案樣稿〕ab2 .case-en：案例頁大標下的英文副標；Allura 的重點詞是它的 1.5 倍（≥30px） */
+  --fs-script:     clamp(46px, 5.4vw, 66px);    /* 〔定案樣稿〕ab2 .duo-ph .script：照片位上的簽名草寫（Allura，≥46px） */
   --fs-lead-role:  clamp(18px, 2vw, 22px);      /* 〔定案樣稿〕ab2 .g-role：封面導讀角色是該列最大的字（X21、P-07） */
   --fs-name:       clamp(22px, 2.4vw, 26px);    /* 〔定案樣稿〕ab2 .who：封面署名 */
   --fs-email:      clamp(24px, 1.5vw + 18.4px, 40px);   /* 〔功能〕頁尾最大的字（spec 6.8），一行放得下 24 字元的 email：24 × 0.5em × 24px ≈ 288 ≤ 335；桌面 28 字元 × 0.5 × 40 ≈ 560 ≤ T 欄 637 */
@@ -132,7 +132,7 @@
   --fs-peek:    10px;    /* 〔定案樣稿〕ab2 .peek-duo span：資料夾露出的照片位上的 "pending"（裝飾，aria-hidden） */
   --fs-now-key: 17px;  /* 〔定案樣稿〕ab2 .now .key dd：Now 的「可到職」放大一級（15px → 17px） */
   --fs-menubar: 17px;  /* 〔定案樣稿〕ab2 .mb-name：頁首選單列的名字 */
-  --fs-title-cover:  clamp(44px, 7vw, 92px);   /* 〔定案樣稿〕case-open .ly-cover-main .title：cover-script 的草寫大標（Ballet，手機 44px；≥26px） */
+  --fs-title-cover:  clamp(44px, 7vw, 92px);   /* 〔定案樣稿〕case-open .ly-cover-main .title：cover-script 的草寫大標（Allura，手機 44px；≥26px） */
   --fs-title-rec:    clamp(28px, 5vw, 60px);   /* 〔定案樣稿〕case-open .ly-rec-main .title：rec-frame 的草寫大標（手機 28px） */
   --fs-title-poster: clamp(34px, 5vw, 64px);   /* 〔定案樣稿〕case-open .poster .title：poster-grid 每格的草寫標題（手機 34px） */
   --fs-arrow:   20px;  /* 〔定案樣稿〕ab2 .g .arrow：封面導讀的箭頭 */
@@ -256,7 +256,7 @@
   --fs-sub:        clamp(18px, .19vw + 17.3px, 20px);   /* 〔功能〕英文內文＋1 級（17 → 18、18 → 20） */
   --fs-lede:       clamp(19px, .28vw + 17.9px, 22px);   /* 〔功能〕英文內文＋2 級 */
   --fs-body:       clamp(17px, .09vw + 16.65px, 18px);  /* 〔功能〕英文行長 45–75 字元：T 欄 637 ÷ (18 × 0.47em) ≈ 75、手機 335 ÷ (17 × 0.47) ≈ 42；比中文頁大 1px，因為拉丁字母的 x 高只有漢字字面的一半左右 */
-  --lh-claim: 1.1;     /* 〔功能〕兩行英文大字：拉丁字母的字面只佔約 0.7em（升部到基線），行高可以比中文低；斜體的 Ballet 重點詞放大 1.5 倍，多留 0.04em */
+  --lh-claim: 1.1;     /* 〔功能〕兩行英文大字：拉丁字母的字面只佔約 0.7em（升部到基線），行高可以比中文低；Allura 重點詞放大 1.5 倍，多留 0.04em */
   --lh-finding: 1.15;  /* 〔功能〕同上，字級較小 */
   --lh-title: 1.12;    /* 〔功能〕案例頁大標的英文版 */
   --lh-question: 1.45; /* 〔功能〕英文提問句：介於標題（1.12）與內文（1.55）之間 */

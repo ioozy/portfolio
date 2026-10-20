@@ -5,7 +5,7 @@
  *
  * variant：
  *   portrait  首頁封面右欄：準星（距離環形狀，比例取自她的研究：0.5／1／1.25 km 對 2 km）、影像軟體的選取框與 8 個控制點、4:5 的雙色調框，
- *             框裡有全息斜帶、"subject is found" 技術註記、三個十字記號、白色像素星、草寫簽名（Ballet）、掃描線、底部的 meta（真資料：可到職、交換）。
+ *             框裡有全息斜帶、"subject is found" 技術註記、三個十字記號、白色像素星、草寫簽名（Allura）、掃描線、底部的 meta（真資料：可到職、交換）。
  *   case      案例頁頁首：像相片一樣微傾的相紙，4:3 的雙色調框，四個十字記號、中央說明、底部 meta。
  *   peek      資料夾裡露出來的小框（3:2 左右），只有掃描線、左上角的 "pending"（peek.text）；peek.tone＝phone 時是手機框。
  * 裝飾一律 aria-hidden；框本身是 role="img"，aria-label 說明「照片位置，授權後放入」。位置用 class，不寫 style 屬性（CSP）。
@@ -21,7 +21,7 @@ interface Props {
   top?: string;
   /** 左上角右邊的字（portrait：4:5；case：No. 01 / 05） */
   topRight?: string;
-  /** 簽名草寫（portrait；Ballet，≥46px） */
+  /** 簽名草寫（portrait；Allura，≥46px） */
   script?: string;
   /** 中央的說明（case） */
   center?: string[];

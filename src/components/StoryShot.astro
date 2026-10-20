@@ -4,7 +4,7 @@
  *   - 有 src：用 Astro 內建的 <Image>（去掉 EXIF、寬度 ≤2000、webp，src/lib/images.ts），套藍色雙色調（D-C24：灰階照片疊在 --duo-1 上，再乘上 --duo-3；案例頁也一樣）。
  *     plate 版型是她自己重繪的圖，不套色。
  *   - 沒有 src（只有開發用的版型展示頁 /dev/photo-layouts）：畫佔位框，質感同封面照片位（雙色調漸層、掃描線、十字記號、虛線的主體框 "subject is found"）。
- * 照片上的設計層：十字記號、手繪筆畫（每張最多三筆，放在空白處，photos.ts 的 doodles）、霓虹黃草寫大標（Ballet，英文、≥26px，只放在 titleZone）、
+ * 照片上的設計層：十字記號、手繪筆畫（每張最多三筆，放在空白處，photos.ts 的 doodles）、霓虹黃草寫大標（Allura，英文、≥26px，只放在 titleZone）、
  *   team: true 時右下角的「團隊作品」印章。草寫大標是裝飾（aria-hidden）；意思都在圖說裡。草寫大標加一圈 --duo-1 暈影：它壓在淺色照片上也讀得出來。
  * 位置與大小全用 class 與 SVG 屬性（CSP 不允許 style 屬性）：比例 class（r-16-9…）、草寫角落 class（z-tl…）、傾斜角度 class（rot-…）、主體位置 data 屬性。
  * 圖說（figcaption）＝caption＋credit；沒有 caption 時只留 credit（正式版 integrity 要求每張都有 caption）。

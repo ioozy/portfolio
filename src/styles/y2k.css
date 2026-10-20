@@ -32,7 +32,7 @@
 }
 @keyframes swipe { from { transform: skewX(-12deg) rotate(-1deg) scaleX(0); } }
 
-/* ---------- 草寫重點詞（Ballet）：只用在 ≥26px 的字，所以一律 1.5 倍放大（父層字級最小 17px 的地方不用它） ---------- */
+/* ---------- 草寫重點詞（Allura，D-C36）：只用在 ≥26px 的字，所以一律 1.5 倍放大（父層字級最小 17px 的地方不用它） ---------- */
 .acc {
   font-family: var(--font-accent); font-style: normal; font-weight: 400; font-stretch: 100%; font-size: 1.5em; line-height: .9;
   display: inline-block; transform: rotate(-4deg); padding-inline: .06em; color: var(--ink); letter-spacing: 0;

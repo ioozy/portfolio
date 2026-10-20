@@ -38,7 +38,7 @@
 | 2.1 色彩 | 道林紙＋墨、`--paper-2`、`--ink-3`／`--ink-4`、三視角色（普魯士藍／磚紅／赭黃） | ab2 的色票：白底、深藍墨 `--ink`、`--ink-2`、鈷藍 `--ui`（介面）、藍色雙色調 `--duo-1`～`--duo-3`（照片位）、黃 `--hl`（只畫螢光筆）；單一淺色主題；視角色改取樣稿全息色票同色相降明度（D-C20、D-C22） |
 | 2.6 形狀與線 | 全站 `border-radius: 0`；沒有膠囊、陰影、漸層 | 圓角（`--radius-s／m／l`）、陰影、漸層只出現在樣稿用到的地方（視窗、資料夾、按鈕、雙色調照片位）；沒有紙紋、網點、顆粒（D-C20）；`tests/forbidden-css.test.ts` 以檔案白名單守住 |
 | 2.7、11 動態 | 四個時長；清單外不得有動態 | 七個時長：micro 120、state 200、fuse 600、open 280（資料夾→視窗）、swipe 700（螢光筆）、fold 180（資料夾）、ring 150（距離環）ms；一律尊重 `prefers-reduced-motion`；不脈動、不閃爍（D-C22、D-C26） |
-| 3 字體 | 源流明體 2 TW B、Source Serif 4、Libre Franklin | 中文 Chiron GoRound TC（大字 900、內文 400–700）；英文 Instrument Sans（含斜體）；草寫 Ballet（只用在 ≥26px）；技術註記 Departure Mono。中文字 build 時子集化（zh、en 兩檔），預算見 `src/lib/fonts.ts`（D-C19） |
+| 3 字體 | 源流明體 2 TW B、Source Serif 4、Libre Franklin | 中文 Chiron GoRound TC（大字 900、內文 400–700）；英文 Instrument Sans（含斜體）；草寫 Allura（只用在 ≥26px；2026-10-20 由 Ballet 換成 Allura，D-C36）；技術註記 Departure Mono。中文字 build 時子集化（zh、en 兩檔），預算見 `src/lib/fonts.ts`（D-C19） |
 | 6.2 封面 | 卷宗式第一屏 | 署名、RGB 色偏的主張句、復古對話框「索取履歷」、藍色雙色調照片位、Now、三條導讀（`FolderIcon`）（D-C18、D-C22） |
 | 6.3 作品 | 五張錯落的卡 | 5 個資料夾（露出內容）＋平整的作品卡；有變化的設計集中在展示區，資訊區平整（D-C18、D-C21） |
 | 7 案例頁 | 頁首是發現大標與規格列 | 打開的視窗（標題列、`FolderIcon`、視窗內的規格列與正文）；大巨蛋大標＝論文題名（D-C23）；頁首與正文之間新增「照片故事」：五種版型，`photos` 空陣列時整區不輸出（D-C24、D-C25） |

@@ -7,9 +7,11 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { create } from 'fontkitten';
 import * as fontverter from 'fontverter';
 import { buildLatin } from '../scripts/make-latin-fonts.ts';
-import { checkFileBudgets, checkPageTotals, ZH_EXCLUDED_RANGES, inRanges } from '../src/lib/fonts.ts';
+import { checkFileBudgets, checkPageTotals, ZH_EXCLUDED_RANGES, inRanges, DEFAULT_FEATURES } from '../src/lib/fonts.ts';
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url));
+/** src 底下所有會寫 CSS 的檔（.css、.astro） */
+const walkCss = (d = 'src'): string[] => readdirSync(d).flatMap((f) => (statSync(`${d}/${f}`).isDirectory() ? walkCss(`${d}/${f}`) : /\.(css|astro)$/.test(f) ? [`${d}/${f}`] : []));
 const text = (f: string) => read(f).toString('utf8');
 
 /** fontkitten 的型別只宣告 Font | FontCollection；測試用到的欄位 */
@@ -24,7 +26,7 @@ interface Source { file: string; sha256: string; license: string; copyright: str
 const manifest = JSON.parse(text('fonts-src/sources.json')) as { cjk: Source; latin: Source[] };
 const OUT = readdirSync(new URL('../src/fonts/', import.meta.url)).filter((f) => f.endsWith('.woff2')).sort();
 
-test('輸入檔的 sha256＝fonts-src/sources.json；每個都有上游、授權標示（Chiron、Instrument Sans、Ballet：SIL OFL 1.1；Departure Mono：MIT）與隨附的授權全文', () => {
+test('輸入檔的 sha256＝fonts-src/sources.json；每個都有上游、授權標示（Chiron、Instrument Sans、Allura：SIL OFL 1.1；Departure Mono：MIT）與隨附的授權全文', () => {
   assert.equal(manifest.latin.length, 4);
   for (const s of [manifest.cjk, ...manifest.latin]) {
     const path = s === manifest.cjk ? `fonts-src/${s.file}` : `fonts-src/latin/${s.file}`;
@@ -59,7 +61,7 @@ test('輸出檔和 @font-face 能由輸入檔重現（npm run fonts:latin -- --c
   assert.equal(text('src/styles/fonts.css'), built.css);
 });
 
-test('輸出檔仍帶版權聲明（OFL 要求隨檔保留；Instrument Sans、Ballet 另帶授權網址）', () => {
+test('輸出檔仍帶版權聲明（OFL 要求隨檔保留；Instrument Sans、Allura 另帶授權網址）', () => {
   for (const f of OUT) {
     const rec = open(f).name?.records ?? {};
     const en = (r: { en?: string } | undefined) => String(r?.en ?? '');
@@ -67,7 +69,7 @@ test('輸出檔仍帶版權聲明（OFL 要求隨檔保留；Instrument Sans、B
       assert.match(en(rec.copyright), /Helena Zhang/, `${f} 的版權欄位`);
       continue;
     }
-    assert.match(en(rec.copyright), f.startsWith('Ballet') ? /Ballet Project Authors/ : /Instrument Sans Project Authors/, `${f} 的版權欄位`);
+    assert.match(en(rec.copyright), f.startsWith('Allura') ? /Allura Project Authors/ : /Instrument Sans Project Authors/, `${f} 的版權欄位`);
     assert.match(en(rec.licenseURL), /scripts\.sil\.org\/OFL|openfontlicense\.org/, `${f} 的授權網址`);
   }
 });
@@ -103,12 +105,12 @@ test('網站 CSS 依賴的數字功能：Instrument Sans（正體、斜體）有
   assert.equal(new Set([...'0123456789'].map((c) => dm.glyphForCodePoint(c.codePointAt(0)!).advanceWidth)).size, 1, 'Departure Mono 的數字要等寬');
 });
 
-test('可變軸：Instrument Sans 正體與斜體是 wdth 75–100＋wght 400–700；Ballet 是 opsz；Departure Mono 是靜態', () => {
+test('可變軸：Instrument Sans 正體與斜體是 wdth 75–100＋wght 400–700；Allura、Departure Mono 是靜態', () => {
   const axes = (f: string) => open(f).variationAxes;
   const sans = { wdth: { name: 'Width', min: 75, default: 100, max: 100 }, wght: { name: 'Weight', min: 400, default: 400, max: 700 } };
   assert.deepEqual(axes('InstrumentSans.woff2'), sans);
   assert.deepEqual(axes('InstrumentSans-Italic.woff2'), sans);
-  assert.deepEqual(Object.keys(axes('Ballet.woff2') ?? {}), ['opsz']);
+  assert.deepEqual(Object.keys(axes('Allura.woff2') ?? {}), []);
   assert.deepEqual(Object.keys(axes('DepartureMono.woff2') ?? {}), []);
 });
 
@@ -134,13 +136,13 @@ const cps = (range: string): number[] => range.split(',').flatMap((p) => {
 test('fonts.css：每個網頁字面都是 swap、指向 src/fonts 裡存在的檔；備用字面有度量覆寫、unicode-range 和對應的網頁字面一樣', () => {
   const web = faces.filter((f) => f.src.startsWith('url('));
   const fallback = faces.filter((f) => f.src.startsWith('local('));
-  assert.equal(web.length, 6, '網頁字面：Instrument Sans（正體、斜體）、Instrument Sans ZH（正體、斜體）、Ballet、Departure Mono');
+  assert.equal(web.length, 6, '網頁字面：Instrument Sans（正體、斜體）、Instrument Sans ZH（正體、斜體）、Allura、Departure Mono');
   for (const f of web) {
     assert.equal(f.display, 'swap', `${f.family} 要 font-display: swap`);
     const file = f.src.match(/url\("\.\.\/fonts\/([^"]+)"\)/)?.[1];
     assert.ok(file && OUT.includes(file), `${f.family} 指向不存在的檔 ${file}`);
   }
-  assert.deepEqual([...new Set(fallback.map((f) => f.family))].sort(), ['Instrument Sans ZH fallback', 'Instrument Sans fallback']); // Ballet、Departure Mono 只用在裝飾與註記，沒有備用面
+  assert.deepEqual([...new Set(fallback.map((f) => f.family))].sort(), ['Instrument Sans ZH fallback', 'Instrument Sans fallback']); // Allura、Departure Mono 只用在裝飾與註記，沒有備用面
   for (const f of fallback) {
     assert.ok(f.sizeAdjust, `${f.family} 要有 size-adjust`);
     const owner = web.find((w) => w.family === f.family.replace(/ fallback$/, '') && w.style === f.style);
@@ -176,7 +178,7 @@ test('tokens.css 的字族堆疊：每個字族名都在 fonts.css 或中文字 
   }
   // 中文字的 @font-face 不在這裡（build 時才產生），但堆疊要有它與它的備用面，後面接系統黑體
   assert.match(stack(zhBlock, 'cjk'), /^"Chiron GoRound TC",\s*"Chiron GoRound TC fallback",\s*"PingFang TC"/);
-  assert.match(stack(zhBlock, 'accent'), /^"Ballet"/);
+  assert.match(stack(zhBlock, 'accent'), /^"Allura"/);
   assert.match(stack(zhBlock, 'tech'), /^"Departure Mono"/);
   // 元件不直接寫字族名（要用 token）：除了 fonts.css 與 tokens.css，src 裡沒有 font-family: "…"
   const all = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = `${dir}/${f}`; return statSync(p).isDirectory() ? all(p) : [p]; });
@@ -184,9 +186,16 @@ test('tokens.css 的字族堆疊：每個字族名都在 fonts.css 或中文字 
   assert.deepEqual(direct, []);
 });
 
-test('preload 只給首屏用得到的檔：中文頁＝中文字（zh 檔）＋Instrument Sans 正體；英文頁＝中文字（en 檔）＋Instrument Sans 正體；斜體、Ballet、Departure Mono 不 preload', () => {
+test('preload 只給首屏用得到的檔：中文頁＝中文字（zh 檔）＋Instrument Sans 正體；英文頁＝中文字（en 檔）＋Instrument Sans 正體；斜體、Allura、Departure Mono 不 preload', () => {
   const src = text('src/components/FontLinks.astro');
   const preloads = [...src.matchAll(/rel="preload" href=\{([^}]+)\}/g)].map((m) => m[1]);
   assert.deepEqual(preloads, ['CJK_PLACEHOLDER.woff2', 'CJK_PLACEHOLDER.woff2En', 'sansUrl']);
-  assert.ok(!/Italic|Ballet|Departure/.test(src.replace(/\/\*[\s\S]*?\*\//, '')), '斜體、Ballet、Departure Mono 不 preload');
+  assert.ok(!/Italic|Allura|Departure/.test(src.replace(/\/\*[\s\S]*?\*\//, '')), '斜體、Allura、Departure Mono 不 preload');
+});
+
+test('Allura 只保留瀏覽器預設開啟的 OpenType 功能（D-C36：花飾、替代字佔七成檔案）；網站沒有 CSS 叫出替代字，所以畫面和完整字型一樣', async () => {
+  const b = (await fontverter.convert(read('src/fonts/Allura.woff2'), 'sfnt')) as Buffer;
+  const tags = [...new Set([...featureTags(b, 'GSUB'), ...featureTags(b, 'GPOS')])];
+  for (const t of tags) assert.ok((DEFAULT_FEATURES as readonly string[]).includes(t), `Allura 多了非預設的功能 ${t}`);
+  for (const f of walkCss()) assert.doesNotMatch(readFileSync(f, 'utf8'), /font-feature-settings|font-variant-alternates/, `${f}：叫出替代字之前，先把 make-latin-fonts.ts 的 DEFAULT_FEATURES 加上那個功能`);
 });

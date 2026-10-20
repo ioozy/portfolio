@@ -22,7 +22,7 @@ interface FontLike {
 const arg = process.argv[2];
 const dirs = arg ? [arg] : ['src/fonts', 'dist/fonts'];
 const NEEDED = [
-  'src/fonts：npm run fonts:latin 的輸出（Instrument Sans 正體與斜體、Ballet、Departure Mono，Latin 子集 woff2）',
+  'src/fonts：npm run fonts:latin 的輸出（Instrument Sans 正體與斜體、Allura、Departure Mono，Latin 子集 woff2）',
   'fonts-src/ChironGoRoundTC-wght.ttf：昭源環方 Chiron GoRound TC 可變字重完整字型檔（SIL OFL 1.1），build 時依全站實際用字子集化成 dist/fonts 的兩檔（en、zh）',
 ];
 const found = dirs.filter((d) => existsSync(d));
@@ -48,10 +48,10 @@ const { totals, problems } = checkPageTotals(files);
 console.log(`[font-report] 各頁載入的字型合計：${(Object.keys(totals) as PageKind[]).map((k) => `${PAGE_KIND_LABEL[k]} ${totals[k]} KB`).join('、')}（${files.length} 檔）`);
 if (!files.some((f) => /chiron/i.test(f.file))) console.log('[font-report] 沒有中文字檔（build 時沒有 fonts-src/ChironGoRoundTC-wght.ttf，或 fonts.cjkSubset 是 false）：上面的合計不含它，中文用系統黑體');
 
-// 授權檔（CLAUDE.md／任務要求：授權檔和字型一起放進 repo；Instrument Sans、Ballet、Chiron 是 SIL OFL 1.1，Departure Mono 是 MIT）。缺檔只警告
+// 授權檔（CLAUDE.md／任務要求：授權檔和字型一起放進 repo；Instrument Sans、Allura、Chiron 是 SIL OFL 1.1，Departure Mono 是 MIT）。缺檔只警告
 const LICENSES = [
   ['OFL-InstrumentSans.txt', /instrument/i],
-  ['OFL-Ballet.txt', /ballet/i],
+  ['OFL-Allura.txt', /allura/i],
   ['MIT-DepartureMono.txt', /departure/i],
   ['OFL-ChironGoRoundTC.txt', /chiron/i],
 ] as const;
