@@ -406,11 +406,12 @@ test('README 有給委託人的一段：改了 Google 表單的題目或選項�
   assert.match(r, /E-FORM-02/);
 });
 
-/* ───────── 11：LinkedIn、email（D-C15） ───────── */
-test('LinkedIn 寫進 profile；email 暫用學校信箱：預覽版警告、正式版（STRICT）build 失敗，訊息「上線前請換成長期個人信箱（S8）」', () => {
+/* ───────── 11：LinkedIn、email（D-C15 → D-C50） ───────── */
+test('LinkedIn 寫進 profile；email 換成長期個人信箱（D-C50）；學校信箱仍是預覽版警告、正式版（STRICT）build 失敗，訊息「上線前請換成長期個人信箱（S8）」', () => {
   const p = read('src/data/profile.yaml');
   assert.match(p, /^  linkedin: https:\/\/www\.linkedin\.com\/in\/chu-yun-chen-22774725b\/ /m);
-  assert.match(p, /^  email: 111207325@g\.nccu\.edu\.tw$/m);
+  assert.match(p, /^  email: ioozy\.yun@gmail\.com$/m);
+  assert.ok(!SCHOOL_MAIL.test('ioozy.yun@gmail.com'));
   assert.ok(SCHOOL_MAIL.test('111207325@g.nccu.edu.tw') && SCHOOL_MAIL.test('a@nccu.edu.tw'));
   assert.ok(!SCHOOL_MAIL.test('rita@gmail.com') && !SCHOOL_MAIL.test('a@nccu.edu.tw.example.com'));
   const school = codes(run([], { profile: profile({ email: '111207325@g.nccu.edu.tw' }) }), 'E-INT-07');
@@ -511,10 +512,10 @@ test('索取履歷表單的順序：必填三題（稱呼、Email、履歷語言
   assert.doesNotMatch(src, /<details/, '選填照樣展開');
 });
 
-test('學歷（D-C49）：Now 表「職位」之後一行；學程用官方中文名稱；英文只用有官方出處的系組名，學程用一般描述', () => {
+test('學歷（D-C49、D-C51）：Now 表「職位」之後一行；學程用官方中文名稱；學程沒有官方英文名稱，用團隊譯名（委託人 2026-10-21）', () => {
   const p = read('src/data/profile.yaml');
   assert.match(p, /value: \{ zh: 國立政治大學地政學系土地管理組 五年級, en: "National Chengchi University, 5th year" \}/);
-  assert.match(p, /note: \{ zh: 修畢不動產估價師學分學程、人工智慧跨域微學程, en: "Department of Land Economics, Land Management Program; completed credit programs in real estate appraisal and in AI" \}/);
+  assert.match(p, /note: \{ zh: 修畢不動產估價師學分學程、人工智慧跨域微學程, en: "Dept\. of Land Economics, Land Management; completed Real Estate Appraiser Program and Interdisciplinary AI Micro-Program" \}/);
   const now = read('src/lib/now.ts');
   assert.ok(now.indexOf('u.role, value: seeking') < now.indexOf('u.education') && now.indexOf('u.education') < now.indexOf('u.exchange'), '順序：職位 → 學歷 → 交換');
 });

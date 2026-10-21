@@ -83,7 +83,8 @@ test('N-7：提問句是 PM 定稿（AD 105，委託人 2026-10-16 授權團隊�
     'taipei-dome.md': { zh: /^大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。$/, en: /^How did construction-halt prices near the Taipei Dome compare with post-restart levels\? After controlling for property characteristics, construction-halt prices ran about a tenth lower, and planning-period prices did too\.$/ },
     // KPMG：工作類型併入「市場趨勢研究資料蒐集」後是四類（委託人 2026-10-19）
     'kpmg-advisory.md': { zh: /^兼職實習期間，跟著正職同事協助四類工作。$/, en: /^As a part-time intern, I assisted full-time colleagues with four types of work\.$/ },
-    'yushan-2025.md': { zh: /^雨山祭活動組招商時，攤商與店家要看到什麼？$/, en: /^When the events team recruited vendors, what did stalls and shops need to see\?$/ },
+    // 雨山祭：提問句之後接情境句（D-C54，2026-10-21），所以只比提問句那一句
+    'yushan-2025.md': { zh: /^雨山祭活動組招商時，攤商與店家要看到什麼？/, en: /^When the events team recruited vendors, what did stalls and shops need to see\?/ },
     'teen-audience-104.md': { zh: /^104 該對還不用找工作的高中生說什麼？$/, en: /^What should 104 Job Bank say to high school students not yet job hunting\?$/ },
     // 加拿大：提問句之後接情境句（兩檔中有一檔由她獨立策展，不指定城市；2026-10-19），所以只比提問句那一句
     'curating-taiwan-canada.md': { zh: /^臺灣節的兩檔展覽，寫給誰看？/, en: /^Who were the two TAIWANfest exhibitions written for\?/ },

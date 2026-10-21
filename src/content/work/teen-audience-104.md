@@ -5,7 +5,7 @@
 kind: project
 short: { zh: 104 高中生帳號, en: 104 high school account } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
 title: { zh: 104 高中生帳號經營, en: 104 Job Bank high school account management } # 暫用 AD 4.4 草稿，待確認
-headline: { zh: 待補：發現句 }
+headline: { zh: 先陪高中生｜預習大學生活, en: Helping high schoolers｜preview college life } # D-C53：回答提問句；取自 104 公開的帳號定位（104職場力 2026-05-28：「透過104seniorhigh IG陪高中生，預習大學生活」）。帳號是不是 104seniorhigh 待委託人確認
 dek: { zh: 待補：導言 }
 period: { start: 2023-01, end: 2026-07, verified: true } # 校園大使＋大使領頭羊（委託人 2026-10-19）。2026.07 起的社群合作夥伴（接案）是不是同一個帳號的工作，還沒確認，所以作品期間先到 2026.07
 context: internship # D-C02（資料上仍歸實習，和 roles／strata 一致，E-INT-19）
