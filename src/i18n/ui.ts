@@ -213,7 +213,7 @@ const zh = {
     summaryRef: (label: string, dates: string, n: number) => `${label}（參照期，定義為 0） ${dates}，${n} 筆`,
     summary: (parts: string[]) => `${parts.join('；')}。`,
   },
-  stakeholder: { crew: '組員', stall: '市集攤位', shop: '一番賞店家' }, // spec 6.2、9.2；委託人 2026-10-19：攤位 74 是「市集」、店家 29 是「一番賞」，兩個是各自獨立的活動；志工不寫
+  stakeholder: { crew: '組員', stall: '前導市集攤位', shop: '一番賞店家' }, // spec 6.2、9.2；委託人 2026-10-19：攤位 74 是「市集」、店家 29 是「一番賞」，兩個是各自獨立的活動；志工不寫
   plate: {
     workTypes: '工作類型', // KPMG 三線表的表名（<caption>）：黑體 600、--fs-label、--ink-2，離表頂線 0.25 行，不編號（AD 96；R-05）
     assetTypes: '資產類型', // 委託人提供資產類型後才加的一欄（spec 8.4）
@@ -415,7 +415,7 @@ const en: typeof zh = {
     summaryRef: (label, dates, n) => `${label} (reference = 0) ${dates}, n = ${n}`,
     summary: (parts) => `${parts.join('; ')}.`,
   },
-  stakeholder: { crew: 'Team members', stall: 'Market stalls', shop: 'Ichiban Kuji shops' },
+  stakeholder: { crew: 'Team members', stall: 'Pre-festival stalls', shop: 'Ichiban Kuji shops' },
   plate: { workTypes: 'Work types', assetTypes: 'Asset types' },
   soloCurated: ' (solo curator)',
   timeline: {

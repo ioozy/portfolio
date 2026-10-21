@@ -6,7 +6,7 @@ kind: project
 short: { zh: 104 高中生帳號, en: 104 high school account } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
 title: { zh: 104 高中生帳號經營, en: 104 Job Bank high school account management } # 暫用 AD 4.4 草稿，待確認
 headline: { zh: 先陪高中生｜預習大學生活, en: Helping high schoolers｜preview college life } # D-C53：回答提問句；取自 104 公開的帳號定位（104職場力 2026-05-28：「透過104seniorhigh IG陪高中生，預習大學生活」）。委託人確認校園大使那一年經營的就是 104seniorhigh（2026-10-21）
-dek: { zh: 待補：導言 }
+dek: { zh: 校園大使那一年經營 104seniorhigh；升上大使領頭羊後，帶領高中生、高職生、大學生三個帳號。, en: "A year running 104seniorhigh as a campus ambassador, then Ambassador Lead for the high school, vocational school and college accounts." } # D-C56（委託人 2026-10-21）
 period: { start: 2023-01, end: 2026-07, verified: true } # 校園大使＋大使領頭羊（委託人 2026-10-19）。2026.07 起的接案階段也寫這三個帳號（委託人 2026-10-21），但這件作品講的是校園大使計畫（角色、動作都是大使與領頭羊），接案是地層的另一段，作品期間維持到 2026.07（D-C56）
 context: internship # D-C02（資料上仍歸實習，和 roles／strata 一致，E-INT-19）
 typeLabel: { zh: 104人力銀行, en: 104 Job Bank } # D-C31（委託人 2026-10-20）：類型欄不寫「實習」，改寫機構名，不畫實習圖樣
@@ -28,8 +28,8 @@ locations:
 case:
   # 實務模板（R-11）：我做的部分、情境、主圖、成果（選填，逐條標團隊與查證）；沒有月度數據欄位（不對外公開）
   template: practice
-  # 動作 1、2 取自她的青年百億成果報告（「在 104 人力銀行校園大使計畫中經營社群、產製新媒體內容」；委託人 2026-10-20 同意，D-C47）。動作 3（委託人 2026-10-21，D-C56）：校園大使那一年經營 104seniorhigh；領頭羊階段帶領高中生、高職生、大學生三個帳號。帳號是團隊經營的（成果標團隊）
-  myPart: [{ zh: 經營 104 高中生社群帳號, en: Managed the 104 Job Bank high school social media account }, { zh: 產製新媒體內容, en: Produced new-media content }, { zh: 帶領高中生、高職生、大學生三個帳號, en: "Led the high school, vocational school and college accounts" }]
+  # 動作 1、2 取自她的青年百億成果報告（「在 104 人力銀行校園大使計畫中經營社群、產製新媒體內容」；委託人 2026-10-20 同意，D-C47）。動作 3 是委託人 2026-10-21 從 PM 的選項挑的（D-C56）；三個帳號寫在導言。帳號是團隊經營的（成果標團隊）
+  myPart: [{ zh: 經營 104 高中生社群帳號, en: Managed the 104 Job Bank high school social media account }, { zh: 產製新媒體內容, en: Produced new-media content }, { zh: 帶領校園大使分工產出內容, en: Led the campus ambassadors and assigned content work }]
   # 提問句定稿（PM、AD 105，2026-10-19）：答案是已公開的貼文主題，不需要受眾數據或月度數據。提問句之後的情境句還沒寫；不寫客戶、案名
   situation: { zh: 104 該對還不用找工作的高中生說什麼？, en: "What should 104 Job Bank say to high school students not yet job hunting?" } # 「104 Job Bank」以官網為準
   # 成果：總量數字，團隊經營的帳號，不寫月度數據（委託人 2026-10-19）

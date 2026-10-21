@@ -7,8 +7,8 @@
 kind: project
 short: { zh: 雨山祭, en: Yushan Fest } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
 title: { zh: 雨山祭 2025 活動企劃, en: Yushan Fest 2025 event planning } # 暫用 AD 4.4 草稿，待確認
-headline: { zh: 用一番賞把學生｜帶進政大周邊店家, en: A prize draw that brought students into local shops } # D-C54：雨山一番賞（2025-02-17–03-08，消費換小卡、集三張抽獎），合作店家 29 家，是她負責的周邊商圈合作（我做的部分第 3 條）。出處：雨山祭 IG 公開貼文
-dek: { zh: 待補：導言 }
+headline: { zh: 讓音樂節走出校園｜走進街道, en: Taking the festival off campus and into the neighborhood } # D-C57：她自己的話（青年百億計畫申請書 1.6.3 的小標「讓音樂節走出校園，走進街道」，委託人 2026-10-21 提供）。英文不手動斷行（og 圖重折時會在｜補逗號）
+dek: { zh: 擔任第二屆雨山祭活動組長，和另一位組長規劃交換歌單、金曲 DJ 晚會、前導市集與一番賞等前導活動。, en: "Co-led the events team for the second Yushan Fest and planned its pre-festival events: a song swap, a DJ night, a market and a prize draw." } # D-C57：前導活動取自她的計畫申請書（1.6.4）與雨山祭 IG
 period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆活動組長的任期（roles.yaml yushan-lead 同）
 context: extracurricular
 lenses: [story, place] # TS 10.2：先用 v1 的指派
@@ -24,8 +24,8 @@ plate:
   type: stakeholder-dots
   # 圖說寫出件數與出處（spec 8.4）。委託人 2026-10-19：攤位 74 是「市集」、店家 29 是「一番賞」，是兩場各自獨立的活動，件數不加總
   caption:
-    zh: 市集攤位與一番賞店家是兩場各自獨立的活動，件數不加總；皆為雨山祭活動組的團隊成果。來源：雨山祭 Instagram 公開貼文（見證據）。
-    en: "The market and the Ichiban Kuji prize draw were two separate events, so the counts are not added together. Both are team results of the Yushan Fest events team. Source: public Yushan Fest Instagram posts (see Evidence)."
+    zh: 前導市集的攤位與一番賞店家是兩場各自獨立的活動，件數不加總；皆為雨山祭活動組的團隊成果。來源：雨山祭 Instagram 公開貼文（見證據）。
+    en: "The pre-festival market and the Ichiban Kuji prize draw were two separate events, so the counts are not added together. Both are team results of the Yushan Fest events team. Source: public Yushan Fest Instagram posts (see Evidence)."
 stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數，不加總（D-T16）。志工 21 刪掉（只有活動當天，委託人 2026-10-19）
   # 組員 9：她與另一位組長帶領的人數（委託人 2026-10-19）。團隊的數字，所以 scope: team；D-A46：組員人數放封面導讀與團隊列，不進點陣
   - { type: crew, count: 9, scope: team, verified: true, source: "委託人 2026-10-19 回覆（個人紀錄）：雨山祭活動組帶的組員人數" }
@@ -45,10 +45,13 @@ case:
   # 動作 1 是委託人 2026-10-16 給的事實（18／18 字寬）。動作 2、3 要她自己寫；寫了之後 role 也要含這兩個動作（同詞），
   # 但 role 上限 24 字寬、目前已用 23：到時要把動作 1 縮短，或請 AD 重新分配 role 與動作的字數。
   myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 規劃現場動線, en: Planned on-site visitor flow }, { zh: 負責周邊商圈合作與跨組協調, en: Coordinated nearby-business partnerships and cross-team work }] # 動作 2、3 取自她的成果報告（「負責現場動線、周邊商圈合作與跨組協調」），委託人 2026-10-20 同意（D-C44）；英文團隊翻譯，上線前簽核
+  # 成果（D-C57）：音樂節當天的市集由活動組談成大兵市集（委託人 2026-10-21；計畫申請書 1.6.2）。公開的只有 IG 貼文的「市集統籌：大兵市集」：報價與合作條件是私下談判，不寫（CLAUDE.md）。大兵市集沒有官方英文名，英文不寫名字
+  outcomes:
+    - { text: { zh: 談成音樂節當天的合作市集, en: Signed a festival-day market partner }, basis: { zh: 大兵市集（市集統籌）, en: A market brand from Taichung }, scope: team, verified: true, source: "委託人 2026-10-21；https://www.instagram.com/p/DGHpeqXpGEp/（市集統籌：大兵市集）" }
   evidence: # 攤位與店家件數的出處（委託人 2026-10-19；網址已去掉追蹤參數）
-    - { label: { zh: 市集貼文（Instagram）, en: Market post (Instagram) }, href: "https://www.instagram.com/p/DF1n6ixIM_k/", kind: post }
+    - { label: { zh: 前導市集貼文（Instagram）, en: Pre-festival market post (Instagram) }, href: "https://www.instagram.com/p/DF1n6ixIM_k/", kind: post }
     - { label: { zh: 一番賞貼文（Instagram）, en: Ichiban Kuji post (Instagram) }, href: "https://www.instagram.com/p/DGHpeqXpGEp/", kind: post }
   # 提問句定稿（PM、AD 105，2026-10-19）：主詞是活動組，不寫誰負責招商，也不寫 74、29。
-  # 情境句（D-C54）：委託人 2026-10-21「2025 雨山祭的所有前導活動都是我們辦的」；日期、地點取自雨山祭 IG 公開貼文（雨山軼市 2/25–26 四維道與四維堂；雨山一番賞 2/17 起）
-  situation: { zh: 雨山祭活動組招商時，攤商與店家要看到什麼？雨山祭是政大學生自己辦的音樂祭，2025 年的前導活動都由活動組規劃：2 月中起和周邊店家合辦一番賞，2 月底在四維堂辦兩天市集。, en: "When the events team recruited vendors, what did stalls and shops need to see? Yushan Fest is a student-run music festival at National Chengchi University. The events team planned its 2025 pre-festival events: a prize draw with local shops from mid-February and a two-day market." }
+  # 情境句（D-C54 → D-C57）：三件招商的事——前導市集 74 攤由活動組招（委託人 2026-10-21）、一番賞走訪文山區店家、音樂節當天的市集由活動組談成大兵市集（計畫申請書 1.6.2；IG 貼文「市集統籌：大兵市集」）
+  situation: { zh: 雨山祭活動組招商時，攤商與店家要看到什麼？雨山祭是政大學生自己辦的音樂祭。前導市集要招攤商，一番賞要說服文山區店家加入，音樂節當天的市集也要找品牌合作。, en: "When the events team recruited vendors, what did stalls and shops need to see? Yushan Fest is a student-run music festival at National Chengchi University. The pre-festival market needed vendors, the prize draw needed local shops, and festival day needed a market partner." }
 ---
