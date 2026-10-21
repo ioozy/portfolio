@@ -51,7 +51,7 @@
   stratum: job104
 - id: job104-partner
   org: { zh: "104", en: 104 Job Bank }
-  title: { zh: 社群合作夥伴 } # 接案性質，進行中
+  title: { zh: 社群合作夥伴, en: Social media partner } # 接案性質，進行中。中文和 LinkedIn 一字不差（委託人 2026-10-21，D-C58）；英文是團隊翻譯，用 sentence case（E-INT-24）
   segment: { zh: 合作夥伴, en: Partner }
   type: internship
   period: { start: 2026-07, end: present, verified: true }

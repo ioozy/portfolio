@@ -148,7 +148,7 @@ test('104：校園大使 2023.01–2024.01、大使領頭羊 2024.01–2026.07�
     assert.match(roleBlock(id), /org: \{ zh: "104", en: 104 Job Bank \}/);
     assert.match(roleBlock(id), /segment: \{ zh: \S+, en: [^}]+ \}/);
   }
-  assert.match(roleBlock('job104-partner'), /title: \{ zh: 社群合作夥伴 \}/);
+  assert.match(roleBlock('job104-partner'), /title: \{ zh: 社群合作夥伴, en: Social media partner \}/);
   const strata = read('src/data/strata.yaml');
   assert.match(strata, /label: \{ zh: "104", en: 104 Job Bank \}/);
   assert.doesNotMatch(strata, /大使 → 領頭羊/);
