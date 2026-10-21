@@ -7,7 +7,7 @@
 kind: project
 short: { zh: 雨山祭, en: Yushan Fest } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
 title: { zh: 雨山祭 2025 活動企劃, en: Yushan Fest 2025 event planning } # 暫用 AD 4.4 草稿，待確認
-headline: { zh: 待補：發現句 }
+headline: { zh: 用一番賞把學生｜帶進政大周邊店家, en: A prize draw that brought students into local shops } # D-C54：雨山一番賞（2025-02-17–03-08，消費換小卡、集三張抽獎），合作店家 29 家，是她負責的周邊商圈合作（我做的部分第 3 條）。出處：雨山祭 IG 公開貼文
 dek: { zh: 待補：導言 }
 period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆活動組長的任期（roles.yaml yushan-lead 同）
 context: extracurricular
@@ -48,6 +48,7 @@ case:
   evidence: # 攤位與店家件數的出處（委託人 2026-10-19；網址已去掉追蹤參數）
     - { label: { zh: 市集貼文（Instagram）, en: Market post (Instagram) }, href: "https://www.instagram.com/p/DF1n6ixIM_k/", kind: post }
     - { label: { zh: 一番賞貼文（Instagram）, en: Ichiban Kuji post (Instagram) }, href: "https://www.instagram.com/p/DGHpeqXpGEp/", kind: post }
-  # 提問句定稿（PM、AD 105，2026-10-19）：主詞是活動組，不寫誰負責招商，也不寫 74、29。提問句之後的情境句還沒寫
-  situation: { zh: 雨山祭活動組招商時，攤商與店家要看到什麼？, en: "When the events team recruited vendors, what did stalls and shops need to see?" }
+  # 提問句定稿（PM、AD 105，2026-10-19）：主詞是活動組，不寫誰負責招商，也不寫 74、29。
+  # 情境句（D-C54）：委託人 2026-10-21「2025 雨山祭的所有前導活動都是我們辦的」；日期、地點取自雨山祭 IG 公開貼文（雨山軼市 2/25–26 四維道與四維堂；雨山一番賞 2/17 起）
+  situation: { zh: 雨山祭活動組招商時，攤商與店家要看到什麼？雨山祭是政大學生自己辦的音樂祭，2025 年的前導活動都由活動組規劃：2 月中起和周邊店家合辦一番賞，2 月底在四維堂辦兩天市集。, en: "When the events team recruited vendors, what did stalls and shops need to see? Yushan Fest is a student-run music festival at National Chengchi University. The events team planned its 2025 pre-festival events: a prize draw with local shops from mid-February and a two-day market." }
 ---

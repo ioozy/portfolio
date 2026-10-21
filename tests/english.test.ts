@@ -122,7 +122,7 @@ test('團隊數字標示（審查 IA#8）：導讀 No. 03「9 人（團隊）」
   assert.doesNotMatch(read('src/components/WorkCard.astro'), /teamText\([^)]*, true\)/, '卡片的團隊列不帶 detail');
 });
 
-test('官方英文不自己翻：有官方出處的才寫（D-C42：計畫＝青年發展署官網、ACSEA＝acsea.ca、李乾朗＝她策展的展覽頁署名），期刊英文刊名仍待補', () => {
+test('官方英文不自己翻：有官方出處的才寫（D-C42：計畫＝青年發展署官網、ACSEA＝acsea.ca、李乾朗＝她策展的展覽頁署名）；沒有官方英文的期刊刊名由委託人授權翻譯（D-C51）', () => {
   const canada = frontmatter('curating-taiwan-canada');
   assert.doesNotMatch(canada, /Youth Billion/, '不用自己翻的「Youth Billion」');
   assert.match(canada, /^team: \{ size: 5, note: \{ zh: 青年百億同梯 5 人（兩梯次）, en: 5 Taiwan Global Pathfinders peers \(2 cohorts\) \} \} # [^\n]*twpathfinder\.yda\.gov\.tw/m);
@@ -130,10 +130,11 @@ test('官方英文不自己翻：有官方出處的才寫（D-C42：計畫＝青
   assert.match(canada, /Asian-Canadian Special Events Association \(ACSEA\)/);
   assert.match(canada, /- \{ zh: 與李乾朗教授合作, en: Collaborated with Professor Li Chien-lang \} # [^\n]*Li Chien-lang/);
   assert.match(canada, /- \{ zh: 獨立策展《北台灣的紅磚年代》, en: Sole curator of The Red Brick Era of Northern Taiwan \}/);
-  assert.match(frontmatter('taipei-dome'), /note: \{ zh: 土地問題研究季刊 96 期 \}/);
+  // 期刊沒有官方英文刊名（期刊頁面、華藝都查不到）：委託人 2026-10-21 請團隊翻譯（D-C51），譯名只用這一種、只在封面導讀的說明
+  assert.match(frontmatter('taipei-dome'), /note: \{ zh: 土地問題研究季刊 96 期, en: "Land Issues Research Quarterly, No\. 96" \} # [^\n]*D-C51/);
   const all = [...walk('src/content'), ...walk('src/data')].filter((x) => /\.(md|yaml)$/.test(x)).map(read).join('\n');
-  // 期刊英文刊名沒有官方出處（期刊頁面、華藝都查不到）：不寫
-  assert.doesNotMatch(all.replace(/#.*$/gm, ''), /Land Issues|Land Problems|Quarterly Journal of Land/i, '沒有自己翻的期刊英文刊名');
+  assert.doesNotMatch(all.replace(/#.*$/gm, ''), /Land Problems|Quarterly Journal of Land/i, '期刊譯名只用 Land Issues Research Quarterly');
+  assert.equal((all.replace(/#.*$/gm, '').match(/Land Issues Research Quarterly/g) ?? []).length, 1, '期刊譯名只出現在大巨蛋的封面導讀說明');
   // 李乾朗的拼法只用展覽頁的那一種
   assert.doesNotMatch(all.replace(/#.*$/gm, ''), /Lee Chien|Lee Chian|Lee Qian/, '李乾朗只用 Li Chien-lang');
 });
