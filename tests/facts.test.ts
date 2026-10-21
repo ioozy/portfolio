@@ -120,7 +120,7 @@ test('攤位 74＝市集、店家 29＝一番賞：各自獨立的活動，scope
   const y = frontmatter('yushan-2025');
   for (const url of [stall.source!, shop.source!]) assert.ok(y.includes(`href: "${url}"`), `證據連結要有 ${url}`);
   assert.deepEqual(stakeholders.map((s) => s.type), ['crew', 'stall', 'shop'], '志工 21 刪掉（只有活動當天），不再有 volunteer');
-  assert.match(y, /市集攤位與一番賞店家是兩場各自獨立的活動，件數不加總/);
+  assert.match(y, /前導市集的攤位與一番賞店家是兩場各自獨立的活動，件數不加總/);
 });
 
 test('組員 9：她與另一位組長帶領的人數，團隊的數字、已查證；放封面導讀與團隊列，不進點陣（D-A46）', () => {
@@ -131,7 +131,7 @@ test('組員 9：她與另一位組長帶領的人數，團隊的數字、已查
   assert.match(y, /^  figure: \{ zh: 9 人（團隊）, en: 9 people \(team\) \}/m, '封面導讀第 3 列的數字欄：團隊的數字標（團隊）（審查 IA#8）');
   assert.deepEqual(PLATE_TYPES, ['stall', 'shop']);
   assert.ok(!stakeholders.filter((s) => (PLATE_TYPES as readonly string[]).includes(s.type)).some((s) => s.type === 'crew'));
-  assert.equal(ui.zh.stakeholder.stall, '市集攤位');
+  assert.equal(ui.zh.stakeholder.stall, '前導市集攤位'); // 74 攤是前導市集（雨山軼市），不是音樂節當天的市集（委託人 2026-10-21，D-C57）
   assert.equal(ui.zh.stakeholder.shop, '一番賞店家');
   assert.ok(!('volunteer' in ui.zh.stakeholder) && !('volunteer' in ui.en.stakeholder));
 });
