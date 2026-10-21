@@ -42,7 +42,7 @@ case:
   question: { zh: 大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。, en: "How did construction-halt prices near the Taipei Dome compare with post-restart levels? After controlling for property characteristics, construction-halt prices ran about a tenth lower, and planning-period prices did too." }
   # 方法段主詞是團隊，不用「我」（N-6）；圖 1（樣本位置，不代表價格）與表 1 放在這一節，要在內文被引用
   # D-C46：依刊登版論文的研究方法用自己的話寫（不抄原文、不放係數表與敘述統計表）；資料來源寫在圖 1 圖說，英文這裡不重複
-  approach: { zh: "研究團隊從實價登錄取出大巨蛋 2.5 km 內、2012.08–2025.03 的 180 筆住宅交易，分布在信義、松山、大安三區（圖 1、表 1）。以總價取對數為依變數建立特徵價格模型，控制面積、屋齡、房廳衛數、車位、行政區、到大巨蛋與最近捷運站的直線距離，以及鄰近路口的道路服務水準；三個時期以虛擬變數比較，參照期是復工至營運期。", en: "The team took 180 home sales within 2.5 km of the Dome (Aug 2012–Mar 2025) in Xinyi, Songshan and Da'an (Fig. 1, Table 1). A hedonic model on log total price controls for area, age, rooms, parking, district, distance to the Dome and the nearest MRT station, and intersection level of service; the post-restart period is the reference." }
+  approach: { zh: "研究團隊從實價登錄取出大巨蛋 2.5 km 內、2012.08–2025.03 的 180 筆住宅交易，分布在信義、松山、大安三區（圖 1、表 1）。以總價取對數為依變數建立特徵價格模型，控制面積、屋齡、房廳衛數、車位、行政區、到大巨蛋與最近捷運站的直線距離，以及鄰近路口的道路服務水準；三個時期以虛擬變數比較，參照期是復工至營運期。", en: "The team used 180 home sales within 2.5 km of the Dome (Aug 2012–Mar 2025) in Xinyi, Songshan and Da'an (Fig. 1, Table 1). A hedonic model on log total price controls for area, age, rooms, parking, district, distance to the Dome and the nearest MRT station, and intersection level of service; the post-restart period is the reference." }
   myPart: # spec 7、D-C01。規格列的角色寫完整 role（身分＋這三個動作，N-1），動作要和 role 同詞（E-INT-20；英文不分大小寫）。tools：她做這個動作用到的工具（N-9，首頁工具區的反查讀這裡）
     - { zh: 實價登錄清理, en: Data cleaning, tools: [re-cleaning] }
     - { zh: 地理編碼與距離計算, en: Geocoding & distance, tools: [geocoding] } # 論文：Google Maps Geocoding API 轉座標、Places API 確認位置、Haversine 公式算直線距離（JavaScript）；不是 Excel（D-C46）
@@ -56,7 +56,7 @@ case:
     - { zh: "相對於復工至營運期，停工期與計畫期的成交價都低約一成（圖 2）。", en: "Against the post-restart period, prices were about a tenth lower in both the construction-halt period and the planning period (Fig. 2)." }
     - { zh: "三期中停工期最低，比時間更早的計畫期還低。", en: "The construction halt was the lowest of the three periods, below the earlier planning period." }
   implication: { zh: "重大建設停擺的期間，周邊成交價可能偏低；估價或開發評估遇到建設延宕時，可以把這段期間分開看。這是相關，不是因果，不能直接拿來預測或當作投資建議。", en: "Prices near a major project may sit lower while it is stalled, so a valuation or feasibility study can treat a delay period separately. This shows an association only; it is not a forecast or investment advice." }
-  limitation: { zh: "沒有對照區，也沒有控制整體房市走勢，期別差異不能全歸給大巨蛋。", en: "No comparison area and no market-trend control, so the gaps are not all down to the Dome." } # 論文本身寫到「房價受通膨與自然增值影響應隨時間上升」，但模型沒有控制市場走勢；也沒有對照區
+  limitation: { zh: "沒有對照區，也沒有控制整體房市走勢，期別差異不能全歸給大巨蛋。", en: "No comparison area and no market-trend control, so the gaps may also reflect wider market changes." } # 論文本身寫到「房價受通膨與自然增值影響應隨時間上升」，但模型沒有控制市場走勢；也沒有對照區
   next: { zh: "加入對照區與房價指數，分開大巨蛋與整體市場的變化。", en: "Add a comparison area and a price index to separate the Dome from the wider market." }
   figures: [dome-dots, period-effects]
   # 論文刊登月份（審查 HR#8）：規格列的「參與期間」旁寫「論文刊登 2025.12」，避免把參與期間讀成研究期間；要和 citation.text 的（2025.12）一致（tests/answers.test.ts）

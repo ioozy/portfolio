@@ -205,7 +205,7 @@ const zh = {
     n: (n: number) => `n = ${n}`,
     zero: '0', // 縱軸只標 0 基準線；不標百分比刻度（審查 HM#6，D-C11 只寫「約一成」）
     reportedAs: {
-      hidden: '線段位置依論文的估計值繪製，各期只標「約一成」；精確數值與顯著性不在這裡列出，完整結果見出處', // D-C11
+      hidden: '線段位置依論文的估計值繪製，各期只標「約一成」；精確數值與顯著性不在這裡列出，完整結果見出處。', // D-C11
       tbc: '', // 數值怎麼標還沒確認時不印這一行（E-INT-12 在正式版擋下）
     },
     journalPage: '期刊頁面', // 完整引用後面的外部連結（委託人 2026-10-19）
@@ -282,7 +282,7 @@ const en: typeof zh = {
   context: { internship: 'Internship', research: 'Research', coursework: 'Coursework', extracurricular: 'Extracurricular' }, // spec 6.6
   experience: {
     heading: 'Experience',
-    readout: (m, n, list) => `${m}: ${n} concurrent: ${list}`,
+    readout: (m, n, list) => `${m}: ${n} at the same time: ${list}`,
     readoutOne: (m, list) => `${m}: in progress: ${list}`,
     readoutNone: (m) => `${m}: nothing in progress`,
     readoutPending: (list) => `(period not verified, not counted: ${list})`,
@@ -367,7 +367,7 @@ const en: typeof zh = {
     sampling: '2.5 km｜radius｜(no samples)', // F-4（UX 定稿）：「｜」是圖內換行處，三行由上到下 6／6／12 字元
     nearest: (d) => `Nearest ${d}`, // F-4：“Nearest 252 m”
     farthest: (d) => `Far ${d}`, // F-4：“Far 1,900 m”（“Farthest” 16 字元放不下）
-    plateLegend: (label, n, rest) => `● ${label} ${n} sales  ○ other two periods ${rest} sales`,
+    plateLegend: (label, n, rest) => `● ${label} ${n} sales  ○ Other two periods ${rest} sales`,
     band: 'Distance band',
     total: 'Total',
     caption: (n, within, maxDeg, lo = '0.25', hi = '1.25') =>
@@ -407,7 +407,7 @@ const en: typeof zh = {
     n: (n) => `n = ${n}`,
     zero: '0',
     reportedAs: {
-      hidden: 'Segment positions follow the paper’s estimates and each period is labeled only “about a tenth lower”; exact values and significance are not listed here, and the full results are in the citation',
+      hidden: 'Segment positions follow the paper’s estimates and each period is labeled only “about a tenth lower”; exact values and significance are not listed here, and the full results are in the citation.',
       tbc: '',
     },
     journalPage: 'Journal page',

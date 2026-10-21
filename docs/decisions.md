@@ -704,4 +704,17 @@ B01–B17 見章程 1.5 節。狀態：鎖定，只有委託人能推翻。
 |---|---|---|---|---|---|---|
 | D-R34 | 大巨蛋英文的連字號照 F-5 改寫：“post-restart is the reference period” → “the post-restart period is the reference”；發現第 1 條改成 “Against the post-restart period, prices were about a tenth lower in both the construction-halt period and the planning period (Fig. 2).” | 正式版 E-INT-26 會擋（連字號的詞後面要接名詞） | PM（integrity 警告） | `taipei-dome.md` 的 `approach.en`、`findings[0].en`；導言也照這條寫 | 2026-10-21 | 鎖定 |
 | — | Gemini 英文文案審查：2026-10-21 14:56 第一次跑時當天免費額度已用完（每模型每天 20 次，429，沒有費用）；額度在台灣時間 15:00 重置後重跑，結果對照 CLAUDE.md 與本檔再採用 | 委託人同意跑（「go」） | — | 只讀；範圍縮到 `ui.ts` 與 6 個作品檔（`--max-calls 12`） | 2026-10-21 | — |
-| D-R35 | Vercel 專案（ioozy/portfolio，Hobby）：Framework Preset 設 Astro（建置 `npm run build`、輸出 `dist`，都用預設）；這台電腦的 repo 內 git 作者 email 改成 GitHub 匿名信箱 `212129676+ioozy@users.noreply.github.com` | 匯入時沒選 Astro，main（只有文件）被當成靜態檔部署；部署網址要登入 Vercel 才看得到，委託人刪除那筆部署。PR 分支的預覽被擋（“Deployment was blocked”）：Hobby 的 private repo 只部署作者對得上帳號本人的 commit，原本的作者 email 不是她 GitHub 帳號的 | PM | 只改這個 repo 的 `.git/config`，不改全域設定；之後的 commit 都用匿名信箱。舊 commit 的作者 email 還在 PR 分支的歷史裡，合併到 main 時用 Squash and merge，main 的歷史就不會有它 | 2026-10-21 | 鎖定 |
+| D-R35 | Vercel 專案（ioozy/portfolio，Hobby）：Framework Preset 設 Astro（建置 `npm run build`、輸出 `dist`，都用預設）；這台電腦的 repo 內 git 作者 email 改成 GitHub 匿名信箱 `212129676+ioozy@users.noreply.github.com` | 匯入時沒選 Astro，main（只有文件）被當成靜態檔部署；部署網址要登入 Vercel 才看得到，委託人刪除那筆部署。PR 分支的預覽被擋（“Deployment was blocked”）：Hobby 的 private repo 只部署作者對得上帳號本人的 commit，原本的作者 email 不是她 GitHub 帳號的 | PM | 只改這個 repo 的 `.git/config`，不改全域設定；之後的 commit 都用匿名信箱。舊 commit 的作者 email 還在 PR 分支的歷史裡，合併到 main 時用 Squash and merge，main 的歷史就不會有它。main 那筆靜態部署的正式網域（自動產生的 `….vercel.app`）是公開的、看得到 `CLAUDE.md` 與 `docs/`：正在使用的正式部署不能刪，委託人改成移除那個網域（2026-10-21），PM 實測全部 404。正式上線時再加 `ritachen.vercel.app`（D-C14） | 2026-10-21 | 鎖定 |
+
+### Gemini 英文文案審查（2026-10-21）
+> 範圍：`ui.ts` 與 6 個作品檔（唯讀，免費額度內）。23 條建議，PM 逐條對照畫面實際的組字與既有決定。
+
+| 編號 | 決定 | 理由 | 提出者 | 影響 | 日期 | 狀態 |
+|---|---|---|---|---|---|---|
+| D-R36 | 採用 10 條：大巨蛋方法 “took” → “used”（不用 Gemini 的 “sampled”：不是隨機抽樣）；限制改成 “…so the gaps may also reflect wider market changes.”（原本的 “not all down to” 是口語，Gemini 的 “attributed to” 偏因果語氣，改寫成中性的說法）；加拿大成果的依據 “The solo-curated exhibition”（中文沒有人稱）；證據連結 “Toronto TAIWANfest …”（和時間條一致）；經歷讀數 “n at the same time”（原本 “n concurrent:” 缺名詞）；點圖圖例 “Other two periods”（和期別名稱一樣首字大寫）；圖 2 精確數值的註腳補句點（中英，和計畫期註腳一致）；雨山祭圖說 “Ichiban Kuji prize draw”（一句三個 event；和大標的 prize draw 一致）；雨山祭導讀 “Co-led the team”（crew 只在這裡出現）；104 動作 1 “Managed … social media account” | 翻譯腔、用詞不一致、缺標點 | Gemini；PM 判定 | `taipei-dome.md`、`curating-taiwan-canada.md`、`yushan-2025.md`、`teen-audience-104.md`、`ui.ts` | 2026-10-21 | 鎖定；英文上線前委託人簽核（D-C09） |
+| — | 不採用：大標的「｜」換成半形直線、後半句首字大寫（3 條） | 「｜」是斷行標記，畫面上不出現（P-13）；英文標題用 sentence case（D-A50） | Gemini | 不改 | 2026-10-21 | — |
+| — | 不採用：`unverified` 的全形括號、104 的數據說明（Account、In total） | 畫面上不出現：數字都已查證；作品卡不再顯示數據（D-C28） | Gemini | 不改 | 2026-10-21 | — |
+| — | 不採用：嘉義角色首字大寫、`teamWithheld` 大寫、圖 2 圖說首字大寫 | 都接在冒號或括號後面組成一句（「Team project: led…」「(size not public)」「Fig. 2 …: each period ….」），小寫是對的 | Gemini | 不改 | 2026-10-21 | — |
+| — | 不採用：圖 1 資料出處補「(實價登錄)」 | 規則是每頁第一次出現用全稱附中文（審查 IA#15），由 `tests/names.test.ts` 與 check-head 檢查 | Gemini | 不改 | 2026-10-21 | — |
+| — | 不採用：隱私說明改成 “The information provided is used solely…”；KPMG 工作類型改名詞片語 | 原句比較直白，改了反而像範本；“Compiling major transactions” 和 KPMG 大標的動詞一致，名詞片語版本超過 30 字元或意思變窄 | Gemini | 不改 | 2026-10-21 | — |
+| — | 待 AD：加拿大圖說用第三人稱（「由她獨立策展」／“she was the sole curator”），情境句用第一人稱 | 中英一致，是圖說（R-12：方法事實）與她的文案的分工；要不要統一人稱是全站的語氣決定 | Gemini（術語第 2 點） | 不改 | 2026-10-21 | 待 AD |

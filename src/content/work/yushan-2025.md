@@ -25,7 +25,7 @@ plate:
   # 圖說寫出件數與出處（spec 8.4）。委託人 2026-10-19：攤位 74 是「市集」、店家 29 是「一番賞」，是兩場各自獨立的活動，件數不加總
   caption:
     zh: 市集攤位與一番賞店家是兩場各自獨立的活動，件數不加總；皆為雨山祭活動組的團隊成果。來源：雨山祭 Instagram 公開貼文（見證據）。
-    en: "The market and the Ichiban Kuji event were two separate events, so the counts are not added together. Both are team results of the Yushan Fest events team. Source: public Yushan Fest Instagram posts (see Evidence)."
+    en: "The market and the Ichiban Kuji prize draw were two separate events, so the counts are not added together. Both are team results of the Yushan Fest events team. Source: public Yushan Fest Instagram posts (see Evidence)."
 stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數，不加總（D-T16）。志工 21 刪掉（只有活動當天，委託人 2026-10-19）
   # 組員 9：她與另一位組長帶領的人數（委託人 2026-10-19）。團隊的數字，所以 scope: team；D-A46：組員人數放封面導讀與團隊列，不進點陣
   - { type: crew, count: 9, scope: team, verified: true, source: "委託人 2026-10-19 回覆（個人紀錄）：雨山祭活動組帶的組員人數" }
@@ -36,7 +36,7 @@ stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數
 cover:
   figure: { zh: 9 人（團隊）, en: 9 people (team) } # 組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19，D-A46 的條件：確定是她帶領的人數才放這一列）；團隊的數字標（團隊）（審查 IA#8，D-A55 N-2）；志工不寫
   role: { zh: 雨山祭活動組長, en: Yushan Fest Events Lead }
-  note: { zh: 與另一位組長帶領組員, en: Co-led the crew with another lead } # 團隊代寫稿，她上線前簽核（D-C09）
+  note: { zh: 與另一位組長帶領組員, en: Co-led the team with another lead } # 團隊代寫稿，她上線前簽核（D-C09）
 locations:
   - { name: { zh: 臺北市文山區, en: "Wenshan District, Taipei" }, city: Taipei, country: TW, precision: district } # AD 4.4「文山區店家」；待確認
 case:
