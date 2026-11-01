@@ -43,7 +43,7 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
       <i class="hd a"></i><i class="hd b"></i><i class="hd c"></i><i class="hd d"></i><i class="hd e"></i><i class="hd f"></i><i class="hd g"></i><i class="hd h"></i>
       <div class="duo-ph ph-portrait" role="img" aria-label={label}>
         <span class="holo" aria-hidden="true"></span>
-        <span class="topnote" aria-hidden="true"><span>{top}</span><span>{topRight}</span></span>
+        {(top || topRight) && <span class="topnote" aria-hidden="true"><span>{top}</span><span>{topRight}</span></span>}
         <span class="xh x1" aria-hidden="true"></span><span class="xh x2" aria-hidden="true"></span><span class="xh x3" aria-hidden="true"></span>
         <Pixel kind="star" tone="white" class="ph-star" />
         {script && <span class="script" lang="en" aria-hidden="true">{script}</span>}
@@ -56,7 +56,7 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
   <figure class="case-photo">
     <div class="print">
       <div class="duo-ph ph-case" role="img" aria-label={label}>
-        <span class="topnote" aria-hidden="true"><span>{top}</span><span>{topRight}</span></span>
+        {(top || topRight) && <span class="topnote" aria-hidden="true"><span>{top}</span><span>{topRight}</span></span>}
         <span class="xh x1" aria-hidden="true"></span><span class="xh x2" aria-hidden="true"></span><span class="xh x3" aria-hidden="true"></span><span class="xh x4" aria-hidden="true"></span>
         <span class="center">{center.map((c, i) => <Fragment>{i > 0 && <br />}{c}</Fragment>)}</span>
         <span class="meta" aria-hidden="true">{meta.map((m, i) => <Fragment>{i > 0 && <br />}{m}</Fragment>)}</span>
@@ -78,7 +78,7 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
   .duo-ph > * { position: absolute; z-index: 2; }
   .duo-ph .xh { --xh: var(--on-duo); }
   .topnote { left: 7%; top: 5%; right: 7%; display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-tech); font-size: var(--fs-photo); line-height: var(--lh-tnote); color: var(--on-duo-top); }
-  .meta { left: 7%; bottom: 5%; right: 7%; font-family: var(--font-tech); font-size: var(--fs-photo); line-height: var(--lh-tnote); color: var(--on-duo-2); }
+  .meta { left: 7%; bottom: 5%; right: 7%; font-family: var(--font-tech); font-size: var(--fs-tnote-s); /* 可到職、交換是真資料，不小於 12px（impeccable tiny-text；D-C60） */ line-height: var(--lh-tnote); color: var(--on-duo-2); }
 
   /* portrait */
   .portrait { position: relative; margin: 0 auto; width: min(84%, 360px); transform: rotate(1.5deg); }
