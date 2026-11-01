@@ -33,7 +33,7 @@ import type { StoryPhoto } from '~/lib/photos';
 import { caseMeta } from '~/lib/seo';
 import { ogFigureOf } from '~/lib/og-figure';
 import { teamText, isTeamWork, teamMark } from '~/lib/team';
-import { splitAsk } from '~/lib/text';
+import { splitAsk, plain } from '~/lib/text';
 import { figureNumbers } from '~/lib/figures';
 import { pick, displayTitle, typeName } from '~/lib/pending';
 
@@ -57,6 +57,10 @@ const workHref = (w: Work) => localePath(locale, `/work/${w.id}/`);
 const nameOf = (w: Work) => displayTitle(w.data, locale, u.context)!;
 const title = nameOf(work);
 const headline = pick(d.headline, locale);
+// 大標（D-C61，委託人 2026-11-01：大標一直喊口號有 AI 味）：研究頁的大標是論文題名（headline＝題名，D-C23）；實務頁的大標是作品名稱，
+// 發現句（headline）改成大標下面一句內文大小的完整句子，不拆行
+const h1IsHeadline = Boolean(research && headline);
+const findingLine = !research && headline ? plain(headline, locale) : undefined;
 const dek = pick(d.dek, locale);
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
@@ -68,7 +72,7 @@ const sit = practice ? askOf(practice.situation) : undefined;
 // meta：發現大標待補時，標題只有作品名；導言待補時，description 用提問句或情境（都是定稿的字），再沒有就用角色（不發明字）
 const lead = q ?? sit;
 const description = dek ?? (lead && [lead.ask, lead.rest].filter(Boolean).join(locale === 'zh' ? '' : ' ')) ?? pick(d.role, locale) ?? title;
-const meta = caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, headline, dek: description, no: d.featured, figure: ogFigureOf(d, locale, g.dome) });
+const meta = caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, headline: h1IsHeadline ? headline : undefined, dek: description, no: d.featured, figure: ogFigureOf(d, locale, g.dome) });
 
 const toolLink = (id: string) => (g.usesByTool.get(id)?.length ? `${localePath(locale, '/')}#tool-${id}` : undefined);
 const tools = d.tools.flatMap((ref) => {
@@ -82,7 +86,7 @@ const team = teamText(d.team, locale, u.meta.teamWithheld, true);
 const role = pick(d.role, locale);
 // 大巨蛋：參與期間旁寫「論文刊登 2025.12」，避免把參與期間讀成研究期間（審查 HR#8）
 const published = research?.published ? u.meta.published(month(research.published, locale)) : undefined;
-const mark = d.headlineMark && headline ? (locale === 'zh' ? d.headlineMark.zh : d.headlineMark.en) : undefined;
+const mark = d.headlineMark && h1IsHeadline ? (locale === 'zh' ? d.headlineMark.zh : d.headlineMark.en) : undefined;
 // 中文頁在大標下面放英文副標（ab2 的 .case-en）：只放論文譯名（headline.en＝citation.titleEn，審查 IA#9：英文題名只留一個）
 const sub = locale === 'zh' && research?.citation?.titleEn && d.headline.en === research.citation.titleEn ? d.headline.en : undefined;
 const subMark = d.headlineMark?.en;
@@ -107,7 +111,6 @@ const showQuestion = q && (q.ask || q.rest);
 // 上一件／下一件：最後一件的「下一件」循環回第一件時，寫「回到 No. 01」（審查 IA#12）
 const wraps = (to: Work) => Boolean(nb && d.featured && to.data.featured! < d.featured);
 const nextLabel = nb && wraps(nb.next) ? u.case.backTo : s.nextWork;
-const nextHeadline = nb && pick(nb.next.data.headline, locale);
 ---
 <Base {locale} {path} {meta} isCase sources={d.plate.type === 'dome-dots'}>
   {/* 案例視窗（case-open.html）：標題列＋視窗內容。視窗比內容的欄位寬出一個內距，所以裡面的 12 欄網格和原本一樣寬（點圖的圖寬算式不變）。
@@ -124,11 +127,12 @@ const nextHeadline = nb && pick(nb.next.data.headline, locale);
           {d.featured && <span class="n">{u.case.no(d.featured, g.featured.length)}</span>}
           {nb && <Fragment><a href={workHref(nb.prev)} rel="prev">← {u.case.prev}</a><a href={workHref(nb.next)} rel="next">{nextLabel}{wraps(nb.next) ? ` No. ${pad2(nb.next.data.featured!)}` : ''} →</a></Fragment>}
         </p>
-        {/* 2：發現大標；待補時用作品名當 H1 */}
-        <Display as="h1" class="headline"><Lines text={headline ?? title} {locale} {mark} /></Display>
+        {/* 2：大標＝作品名稱；研究頁是論文題名（D-C61） */}
+        <Display as="h1" class="headline"><Lines text={h1IsHeadline ? headline! : title} {locale} {mark} /></Display>
         {sub && <p class="case-en" lang="en">{subParts ? <Fragment>{subParts[0]}<span class="acc">{subMark}</span>{subParts[1]}</Fragment> : sub}</p>}
         {/* 類型、「團隊作品」標籤、起源：放在大標下面，不在大標上方當小標籤（委託人 2026-11-01，D-C60；impeccable：標題上方的 kicker 禁用） */}
         <p class="case-type"><span>{typeName(d, locale, u.context)}</span>{isTeamWork(d) && <span class="tag">{u.work.teamTagShort}</span>}{c.origin && pick(c.origin, locale) && <span class="ff-ui">{u.meta.origin}{locale === 'zh' ? '：' : ': '}{pick(c.origin, locale)}</span>}</p>
+        {findingLine && <p class="finding-line">{findingLine}</p>}
         {/* 規格列：角色寫完整 role（身分＋三個動作，N-1；上限 24／60，用 §10 的角色上限）。資訊層，平整。待補的列整列不輸出 */}
         <dl class="spec ff-ui">
           {d.period.verified && <div><dt>{u.meta.period}</dt><dd><Period period={d.period} {locale} />{published && <Fragment><br /><span class="published">{published}</span></Fragment>}</dd></div>}
@@ -251,13 +255,13 @@ const nextHeadline = nb && pick(nb.next.data.headline, locale);
         <ul class="body z-t">{evidence.map((e) => <li><a class="ext" href={e.href}>{e.label}<span class="vh">{u.external}</span></a></li>)}</ul>
       </section>
     )}
-    {/* 下一件：兩行，整塊一個連結。第 1 行「下一件　No. n　作品標題」（最後一件寫「回到　No. 01　作品標題」），第 2 行發現大標（待補就沒有第 2 行）（AD 40-G2） */}
+    {/* 下一件：兩行，整塊一個連結。第 1 行「下一件　No. n」（最後一件寫「回到　No. 01」），第 2 行作品名稱（明體；D-C61 前是發現大標） */}
     {nb && (
       <nav class="part next-work" aria-labelledby="next-h">
         <h2 id="next-h" class="vh">{s.nextWork}</h2>
         <a class="body z-main" href={workHref(nb.next)}>
-          <span class="next-line ff-ui"><span class="next-label">{nextLabel}</span><WorkNo n={nb.next.data.featured!} {locale} />{nameOf(nb.next)}</span>
-          {nextHeadline && <Display class="next-headline"><Lines text={nextHeadline} {locale} /> →</Display>}
+          <span class="next-line ff-ui"><span class="next-label">{nextLabel}</span><WorkNo n={nb.next.data.featured!} {locale} /></span>
+          <Display class="next-headline">{nameOf(nb.next)} →</Display>
         </a>
       </nav>
     )}
@@ -292,6 +296,8 @@ const nextHeadline = nb && pick(nb.next.data.headline, locale);
   .case-no a:hover, .case-no a:focus-visible { text-decoration: underline; }
   .case-type { margin: 0; font-size: var(--fs-ui); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
   .tag { display: inline-block; font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); border: var(--rule) solid var(--ui); border-radius: var(--radius-s); padding: 1px 8px; }
+  /* 發現句（D-C61）：大標下面一句完整的話，內文大小、不拆行 */
+  .finding-line { margin: 0; font-size: var(--fs-lede); line-height: var(--lh-lede); color: var(--ink); max-width: 34em; text-wrap: pretty; }
   .headline { margin: 0; font-size: var(--fs-finding-xl); line-height: var(--lh-title); letter-spacing: var(--ls-finding); color: var(--ink); } /* ab2 .case-h */
   .case-en { margin: 0; font-family: var(--font-en-display); font-style: italic; font-weight: 700; font-stretch: 75%; font-size: var(--fs-case-en); line-height: 1.3; color: var(--ink-2); max-width: 24em; }
   .case-en :global(.acc) { color: var(--ink); }

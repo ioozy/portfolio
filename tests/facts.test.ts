@@ -207,10 +207,10 @@ test('KPMG：「協助」已確認，角色與 H1 拿掉〔未查證〕，其餘
   const role = field(k, 'role')!.zh;
   const headline = field(k, 'headline')!.zh;
   assert.equal(role, '協助複核與資料整理');
-  assert.equal(headline, '協助估價報告書複核｜彙整重大交易');
+  assert.equal(headline, '協助估價報告書複核，並彙整重大交易資料。'); // D-C61：大標下面的一句發現句，不再是拆兩行的大標
   for (const s of [role, headline]) assert.doesNotMatch(s, /〔未查證〕|待補/);
   assert.doesNotMatch(role + headline, /負責/);
-  assert.ok(displayWidth(role) <= L.role.zh && displayWidth(headline) <= L.headline.zh);
+  assert.ok(displayWidth(role) <= L.role.zh && displayWidth(headline) <= L.oneLine.zh);
   assert.match(k, /^period: \{ start: 2025-07, end: 2026-06, verified: true \}/m);
   assert.match(k, /^  size: withheld/m);
   const kr = roleRows.find((r) => r.id === 'kpmg')!;

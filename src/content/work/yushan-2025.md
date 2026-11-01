@@ -7,7 +7,7 @@
 kind: project
 short: { zh: 雨山祭, en: Yushan Fest } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
 title: { zh: 雨山祭 2025 活動企劃, en: Yushan Fest 2025 event planning } # 暫用 AD 4.4 草稿，待確認
-headline: { zh: 讓音樂節走出校園｜走進街道, en: Taking the festival off campus and into the neighborhood } # D-C57：她自己的話（青年百億計畫申請書 1.6.3 的小標「讓音樂節走出校園，走進街道」，委託人 2026-10-21 提供）。英文不手動斷行（og 圖重折時會在｜補逗號）
+headline: { zh: 前導活動的一番賞串起政大周邊店家，讓音樂節從校園走進街道。, en: A pre-festival prize draw with shops near campus took the festival into the neighborhood. } # D-C61（原本是大標「讓音樂節走出校園｜走進街道」，D-C57）：她計畫申請書 1.6.3 的小標「讓音樂節走出校園，走進街道」，加上是什麼活動做到的
 dek: { zh: 擔任第二屆雨山祭活動組長，和另一位組長規劃交換歌單、金曲 DJ 晚會、前導市集與一番賞等前導活動。, en: "Co-led the events team for the second Yushan Fest and planned its pre-festival events: a song swap, a DJ night, a market and a prize draw." } # D-C57：前導活動取自她的計畫申請書（1.6.4）與雨山祭 IG
 period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆活動組長的任期（roles.yaml yushan-lead 同）
 context: extracurricular

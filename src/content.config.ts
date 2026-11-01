@@ -69,7 +69,7 @@ const Venue = z.object({ type: z.enum(['campus-open-space', 'street', 'exhibitio
 
 const workFields = (image: () => z.ZodType) => ({
   title: bi(L.title),
-  headline: bi(L.headline), //                         斷行標記用「｜」（P-13）
+  headline: bi(L.oneLine), //                          研究頁＝案例頁大標（論文題名，斷行標記「｜」，P-13）；實務頁＝大標下面的一句發現句（D-C61），上限用一句話的 L.oneLine
   headlineMark: bi(L.mark).optional(), //              標題裡的重點詞（必須是該語言標題的一段連續文字，integrity E-INT-34）：中文頁畫螢光筆、英文頁用草寫（D-C22）
   short: bi(L.folderLabel).optional(), //              title 的截短（經歷地層放不下 title 時、title 待補時的備用名；審查 IA#4）
   folder: bi(L.folderLabel).optional(), //             首頁資料夾下的名字（機構或作品類型，例：期刊論文、KPMG；委託人 2026-11-01，D-C59）；沒寫就用 short
