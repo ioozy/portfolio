@@ -204,7 +204,7 @@ const profile = defineCollection({
     languages: bi(L.languages), //             進 Now 輸出（spec 9.2）；兩句話的保守寫法，上限比其他規格值寬（D-C12）
     // 學歷（委託人 2026-10-20，D-C49）：Now 表「職位」之後一行；value＝學校、系組、年級，note＝修畢的學程（第二行）
     education: z.object({ value: bi(L.seeking), note: bi(L.languages).optional() }).optional(),
-    epigraph: bi(), //                         經歷題詞：她的提問（spec 6.5）；直排時不放拉丁字母
+    greeting: z.string().min(1), //            封面左上角的歡迎詞：中英文頁都用同一句英文（委託人 2026-11-01，D-C63：取代經歷地層上方的大字題詞；輕鬆、不替自己貼標籤）
     reviewedAt: z.iso.date(), //               「更新於」：她確認內容的日期，不是 build 日期
     boreholeDefault: Month, //                 地層預設月份（spec 6.5：2025.08）
     email: z.email(), //                       長期用的個人信箱。暫用學校信箱（D-C15）：預覽版警告、正式版 build 失敗（E-INT-07，S8）

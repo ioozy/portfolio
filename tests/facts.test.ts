@@ -85,16 +85,16 @@ test('雨山祭的角色與「我做的部分」同詞（實務頁：role 含第
   assert.ok(written.includes('與另一位組長共同擔任活動組 PM 與企劃'));
 });
 
-test('雨山祭的團隊欄寫活動組（不是全雨山祭）；團隊人數還不知道，不編造', () => {
+test('雨山祭的團隊欄寫活動組（不是全雨山祭）；團隊人數 11＝組員 9＋組長 2（委託人 2026-11-01，D-C62）', () => {
   const y = frontmatter('yushan-2025');
-  const team = y.match(/^team: \{ note: \{ zh: ([^,}]*)/m)![1];
+  const team = y.match(/^team: \{ size: 11, note: \{ zh: ([^,}]*)/m)![1];
   assert.ok(team.includes('活動組'), team);
   assert.ok(displayWidth(team) <= L.team.zh);
   // 案例頁的團隊列補一句（審查 IA#8；事實來源：委託人 2026-10-19）：組員 9 人，與另一位活動組長共同帶領
   const detail = y.match(/detail: \{ zh: ([^,}]*(?:，[^,}]*)?), en: ([^}]*) \}/)!;
   assert.equal(detail[1], '組員 9 人，與另一位活動組長共同帶領');
   assert.ok(displayWidth(detail[1]) <= L.specValue.zh);
-  assert.doesNotMatch(y, /^team: \{[^}]*size:/m, '委託人沒有給人數：不寫 team.size（正式版由 E-INT-04 擋下）');
+  assert.match(y, /^team: \{ size: 11,/m, '團隊人數＝她帶的 9 位組員＋兩位組長（委託人 2026-11-01 確認）');
 });
 
 /* ───────── 3：攤位 74、店家 29（2026-10-16 歸屬；2026-10-19 出處、組員、志工） ───────── */
@@ -148,7 +148,7 @@ test('攤位、店家已查證：預覽版與正式版都標「（團隊）」�
       tools: [], metrics: [], plate: { type: 'stakeholder-dots' }, locations: [], draft: false, page: false, stakeholders: list,
     },
   });
-  const profile = { reviewedAt: '2026-10-01', boreholeDefault: '2025-08', epigraph: bi('題詞'), email: 'a@b.co', linkedin: 'https://l.in/x' };
+  const profile = { reviewedAt: '2026-10-01', boreholeDefault: '2025-08', greeting: bi('歡迎'), email: 'a@b.co', linkedin: 'https://l.in/x' };
   const run = (list: typeof stakeholders) => collectIssues({ works: [mk(list)], roles: [], strata: [], profile, study: { samplingRadius_m: 2500, sampling: bi('s'), periods: [], effects: [], reportedAs: 'hidden' }, uiPending: [], today: '2026-10-15' } as never).filter((i) => i.code === 'E-INT-22');
   assert.deepEqual(run(stakeholders), [], '三組都已查證：不擋');
   // 擋得住：把其中一組改回未查證，正式版 build 失敗
@@ -227,7 +227,7 @@ test('KPMG 的角色與 H1 不再被 E-INT-01 當成佔位（其他「待補」�
       role: bi(field(k, 'role')!.zh), team: { size: 'withheld', note: bi('n') }, tools: [], metrics: [], plate: { type: 'type-only' }, locations: [], draft: false, page: false,
     },
   };
-  const profile = { reviewedAt: '2026-10-01', boreholeDefault: '2025-08', epigraph: bi('題詞'), email: 'a@b.co', linkedin: 'https://l.in/x' };
+  const profile = { reviewedAt: '2026-10-01', boreholeDefault: '2025-08', greeting: bi('歡迎'), email: 'a@b.co', linkedin: 'https://l.in/x' };
   const study = { samplingRadius_m: 2500, sampling: bi('s'), periods: [], effects: [], reportedAs: 'percent' };
   const run = (work: typeof w) => collectIssues({ works: [work], roles: [], strata: [], profile, study, uiPending: [], today: '2026-10-15' } as never).filter((i) => i.code === 'E-INT-01');
   assert.deepEqual(run(w), []);

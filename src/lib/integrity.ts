@@ -408,7 +408,6 @@ export function collectIssues(input: IntegrityInput): Issue[] {
   // 公開 email 暫用學校信箱（委託人 2026-10-19，D-C15）：預覽版只警告，正式版擋下（S8）
   out.push(...markIssues('src/data/profile.yaml', 'claim', profile.claim, profile.claimMark));
   if (SCHOOL_MAIL.test(profile.email)) out.push({ code: 'E-INT-07', severity: 'strict', where: 'src/data/profile.yaml: email', message: '上線前請換成長期個人信箱（S8）' });
-  if (hasLatin(profile.epigraph.zh)) out.push({ code: 'E-INT-14', severity: 'strict', where: 'src/data/profile.yaml: epigraph.zh', message: '中文題詞在桌面直排，裡面不放拉丁字母（spec 6.5）' });
   const age = daysBetween(profile.reviewedAt, input.today);
   if (age > 180) out.push({ code: 'E-INT-09', severity: 'strict', where: 'src/data/profile.yaml: reviewedAt', message: `${age} 天沒有確認內容（超過 180 天）` });
   else if (age > 120) out.push({ code: 'E-INT-09', severity: 'warn', where: 'src/data/profile.yaml: reviewedAt', message: `${age} 天沒有確認內容（超過 120 天）` });

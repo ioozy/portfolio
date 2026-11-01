@@ -27,10 +27,9 @@ import { STRATA } from '~/lib/sizes';
 interface Props {
   locale: Locale;
   strata: StrataModel;
-  epigraph: { zh: string; en?: string };
   defaultMonth: string;
 }
-const { locale, strata, epigraph, defaultMonth } = Astro.props;
+const { locale, strata, defaultMonth } = Astro.props;
 const u = ui[locale];
 const sep = locale === 'zh' ? '、' : ', ';
 const win = strata.window;
@@ -81,7 +80,6 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
 <section id="experience" class="experience" aria-labelledby="experience-h">
   <div class="grid">
     {/* DOM 順序在所有寬度一致：題詞、區塊名、讀數、清單（R-01）。<1200：題詞開場，區塊名接在讀數行首（接排標題）；≥1200：區塊名在 M 欄、題詞直排在 c10–12 */}
-    {pick(epigraph, locale) && <Display as="p" class="epigraph">{pick(epigraph, locale)}</Display>}
     <div class="head">
       <h2 id="experience-h">{u.experience.heading}</h2>
       <p class="readout ff-ui" data-readout>{defaultLine}</p>
@@ -199,7 +197,6 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
 
 <style>
   .experience { margin-top: calc(var(--gap-experience) * var(--row)); background: var(--ui-tint); } /* AD 4.3：出血、描圖紙底色 */
-  .epigraph { font-size: var(--fs-epigraph); line-height: var(--lh-epigraph); letter-spacing: var(--ls-epigraph); }
   /* <1200：讀數行，行首是 h2（黑體 600、--fs-ui、--ink），空 1 字接讀數（--fs-ui、--ink-2），同一行（R-01） */
   .head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--gap-text); }
   .head h2 { margin: 0; font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); }
@@ -288,7 +285,5 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
     .head { display: contents; }
     .head h2 { grid-column: 1 / 3; font-size: var(--fs-sub); }
     .readout, .body { grid-column: 3 / 10; }
-    .epigraph { grid-column: 10 / -1; grid-row: 1 / span 3; }
-    :global(:root:lang(zh)) .epigraph { writing-mode: vertical-rl; }
   }
 </style>

@@ -19,7 +19,7 @@ const work = (id: string, overrides: Record<string, unknown> = {}) => ({
 });
 const profile = {
   name: bi('名', 'Name'), claim: bi('主張', 'Claim'), status: { kind: 'seeking', availableFrom: '2027-09', seeking: bi('職位', 'Role') }, graduation: '2027-07',
-  languages: bi('語言', 'Lang'), epigraph: bi('題詞', 'Epigraph'), reviewedAt: '2026-10-01', boreholeDefault: '2025-08', email: 'a@b.co', linkedin: 'https://l.in/x',
+  languages: bi('語言', 'Lang'), greeting: bi('歡迎', 'Welcome'), reviewedAt: '2026-10-01', boreholeDefault: '2025-08', email: 'a@b.co', linkedin: 'https://l.in/x',
   resume: { zh: '/files/chu-yun-chen-resume-zh.pdf', en: '/files/chu-yun-chen-resume-en.pdf', updated: '2026-10-01' }, showColophon: false,
 };
 const study = { samplingRadius_m: 2500, sampling: bi('抽樣', 'Sampling'), periods: [], effects: [], reportedAs: 'percent' };
