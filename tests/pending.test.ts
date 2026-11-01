@@ -161,7 +161,7 @@ test('嘉義作品檔：團隊作品（沒有 team.size: 1）、期間還沒查�
   const f = frontmatter('chiayi-land-use');
   assert.doesNotMatch(f, /size: 1\b/);
   assert.match(f, /^period: \{[^}]*verified: false \}/m);
-  assert.match(f, /^role: \{ zh: 主責實價登錄章節, en: led the actual-price registration chapter \}/m);
+  assert.match(f, /^role: \{ zh: 與組員共同負責實價登錄資料分析, en: analyzed actual-price registration data with teammates \}/m); // D-C64
   const graph = read('src/lib/graph.ts');
   assert.match(graph, /isTeamWork\(w\.data\) \? \{ zh: role\.zh \+ teamMark\('zh', ui\.zh\.meta\.team\), en: role\.en \? role\.en \+ teamMark\('en', ui\.en\.meta\.team\) : undefined \} : role/);
   assert.match(graph, /else for \(const ref of w\.data\.tools\) usesByTool\.get\(ref\.id\)\?\.push\(\{ work: w, action: roleAction \}\)/);

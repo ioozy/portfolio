@@ -244,10 +244,10 @@ test('加拿大作品檔（D-C41：兩檔展覽兩地都有展出）：時間條
 });
 
 /* ───────── 6、7：嘉義土管、交換 ───────── */
-test('嘉義土管：團隊作品（團隊欄寫與組員一起完成，角色寫她的部分）；成果欄不寫價差數字', () => {
+test('嘉義土管：團隊作品（7 人，團隊欄寫與組員一起完成，角色寫她的部分：和組員共同負責實價登錄分析，D-C64）；成果欄不寫價差數字', () => {
   const f = frontmatter('chiayi-land-use');
-  assert.match(f, /^team: \{ note: \{ zh: 課程小組，與組員一起完成(?:, en: [^}]*)? \} \}/m);
-  assert.match(f, /^role: \{ zh: 主責實價登錄章節(?:, en: [^}]*)? \}/m);
+  assert.match(f, /^team: \{ size: 7, note: \{ zh: 課程小組，與組員一起完成(?:, en: [^}]*)? \} \}/m);
+  assert.match(f, /^role: \{ zh: 與組員共同負責實價登錄資料分析(?:, en: [^}]*)? \}/m);
   assert.doesNotMatch(noComments(f), /^outcome:/m, '成果欄留空');
   assert.doesNotMatch(f, /萬元|\/坪|2 萬/, '價差數字不放');
 });
