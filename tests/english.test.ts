@@ -14,8 +14,8 @@ const read = (f: string) => readFileSync(f, 'utf8');
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const frontmatter = (id: string) => read(`src/content/work/${id}.md`).match(/^---\n([\s\S]*?)\n---/)![1];
 
-test('英文介面字串補齊：沒有「待補」（只剩兩個沒用到的工具組名）；語言切換在英文頁顯示「中文」', () => {
-  assert.deepEqual(pendingUiKeys().sort(), ['tools.groups.ai-build', 'tools.groups.marketing']);
+test('英文介面字串補齊：沒有「待補」（沒用到的行銷、AI 工具組已拿掉，D-R39）；語言切換在英文頁顯示「中文」', () => {
+  assert.deepEqual(pendingUiKeys(), []);
   assert.equal(ui.en.langSwitch, '中文');
   assert.equal(ui.zh.langSwitch, 'English');
   for (const key of ['skip', 'menu', 'menuClose']) assert.doesNotMatch(String((ui.en as Record<string, unknown>)[key]), INTERNAL_WORDING, key);

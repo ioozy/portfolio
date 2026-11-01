@@ -27,7 +27,7 @@ export const WORK_GROUPS = ['realestate', 'communication'] as const;
 export type WorkGroup = (typeof WORK_GROUPS)[number];
 
 /** 工具組的順序：不動產分析排第一（spec 6.7），其後依 AD 5.8 */
-const GROUP_ORDER = ['re-analysis', 'data', 'design', 'collab', 'marketing', 'ai-build'] as const;
+const GROUP_ORDER = ['re-analysis', 'data', 'design', 'collab'] as const;
 
 const byStartDesc = (a: Work, b: Work) => b.data.period.start.localeCompare(a.data.period.start);
 const byIndex = (a: Work, b: Work) =>
