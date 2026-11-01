@@ -170,7 +170,6 @@ test('地層：104 的三段交接月（2024.01、2026.07）畫給後一段，�
   assert.equal(segs[1].i1 + 1, segs[2].i0, '二、三段相接');
   assert.equal(segs[2].i1, indexIn(win, '2026-10'), '進行中的段畫到現在');
   assert.equal(m.at('2024-01').counted.length, 1, '交接月這一層只算一項');
-  assert.equal(m.counts[indexIn(win, '2024-01')], 1);
   // 一段 12 個月（2023.01–12）放得下「大使」；窄版（6.8px／月）仍成立
   assert.ok(segLabelFits(segs[0].i1 - segs[0].i0 + 1, '大使'));
   assert.ok(segLabelFits(segs[1].i1 - segs[1].i0 + 1, '領頭羊'));

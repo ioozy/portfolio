@@ -16,7 +16,7 @@
  *                        E-SEO-06 英文標題用了破折號、漏出斷行標記「｜」、或標點後面黏字（Q-20）；
  *                        E-DOME-04 點圖的 r 屬性和 dome.ts 的公式（dotRadii，手機尺寸）不同，或底層、上層的點數不同（A5、D2）
  *   always（任何模式）  E-VENN-05 文氏圖不是 aria-hidden，或裡面有連結、tabindex、role（文氏圖不可點，spec 6.4）；
- *                        E-STRATA-01 地層：尺規不是 0–59 的 range、預設值與讀數對不上、地表線不是階梯（只有水平與垂直）；
+ *                        E-STRATA-01 地層：尺規不是 0–59 的 range、預設值與讀數對不上；
  *                        E-STRATA-02 地層升遷分段（data-segments）：手機清單的段數、迷你時間條與桌面色帶的段數對不上，或同一列的色帶重疊（D-A55）；
  *                        E-FIG2-01 圖 2：有垂直連接線，或沒有標準誤卻畫了信賴區間（spec 8.3）；
  *                        E-CSS-01 build 出來的 CSS：@keyframes 只准螢光筆的 swipe、animation 只准 swipe 且不循環（Y2K 定案 D-C22：不脈動、不閃爍；其餘動態只有 transition 與換頁轉場）；
@@ -167,7 +167,7 @@ for (const file of pages) {
     if (/<a[\s>]|<button|tabindex=|role=|href=|onclick/i.test(svg[0])) add('E-VENN-05', 'always', where, '文氏圖裡有連結、按鈕、tabindex 或 role：文氏圖不可點，篩選只靠按鈕（spec 6.4）');
   }
 
-  // 經歷地層（spec 6.5）：尺規是 0–59 的原生 range，預設值＝游標位置＝讀數；地表線只有水平與垂直
+  // 經歷地層（spec 6.5）：尺規是 0–59 的原生 range，預設值＝游標位置＝讀數
   const plot = html.match(/<div class="plot[^"]*" data-strata="([^"]*)"/);
   if (plot) {
     const d = JSON.parse(decode(plot[1])) as { n: number; m: string[]; t: string[]; i: number[] };
@@ -181,8 +181,6 @@ for (const file of pages) {
     const cursor = html.match(/<g class="cursor"[^>]*><line x1="([^"]+)" x2="([^"]+)"/);
     const want = `${(((value + 0.5) / d.n) * 100).toFixed(3).replace(/\.?0+$/, '')}%`;
     if (!cursor || cursor[1] !== want || cursor[2] !== want) add('E-STRATA-01', 'always', where, `游標線不在預設月份：${cursor?.[1]}，應為 ${want}`);
-    const path = html.match(/<svg class="ground"[^>]*>\s*<path d="([^"]*)"/)?.[1] ?? '';
-    if (!/^M[\d.]+ [\d.]+(?:[HV][\d.]+)+$/.test(path)) add('E-STRATA-01', 'always', where, `地表線不是階梯（只能有水平與垂直）：${path.slice(0, 60)}`);
     // 升遷分段（D-A55）：data-segments="n" 的層，手機清單有 n 段、桌面同一列的色帶與迷你時間條段數一致（視窗外的段兩邊都不畫），同一列的色帶不重疊
     const layerItems = [...(html.match(/<ol class="layers[^"]*"[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? '').matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map((m) => m[0]);
     const bars = [...(html.match(/<g class="bars"[^>]*>([\s\S]*?)<\/g>/)?.[1] ?? '').matchAll(/<rect\b[^>]*>/g)].map((m) => m[0]);

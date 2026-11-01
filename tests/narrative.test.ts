@@ -166,7 +166,7 @@ test('N-5：經歷讀數只算已查證的期間；案例頁不顯示「同時�
   assert.doesNotMatch(caseSrc, /overlap|simultaneous|同時期|同時進行|Concurrent/i);
   const { ui } = await import('../src/i18n/ui.ts');
   for (const l of ['zh', 'en'] as const) assert.ok(!('overlap' in ui[l].meta) && !('overlapRange' in ui[l].meta), `ui.${l}.meta 沒有案例頁用的「同時進行／重疊」`);
-  assert.equal(ui.zh.experience.ground, '同時進行的項目數', '首頁經歷區（地層圖與讀數）的「同時進行」照舊');
+  assert.match(ui.zh.experience.readout('2025.08', 2, 'A、B'), /同時進行 2 項/, '首頁經歷區的讀數仍寫「同時進行」（地表線 D-C65 拿掉）');
 });
 
 test('N-6：圖 1 圖說保留「不代表價格」（卡片圖說與案例頁圖說，中英）；圖 1 與圖 2 不連動', () => {

@@ -185,7 +185,7 @@ test('地層：雨山祭是同一層的兩段，兩段之間的空白期（2023.
   assert.ok(a.i1 + 1 < b.i0, '兩段之間有空白月份');
   for (const ym of ['2023-02', '2023-09', '2024-06', '2025-06']) assert.equal(stateAt(y, ym), 'verified', ym);
   for (const ym of ['2023-01', '2023-10', '2024-01', '2024-05', '2025-07']) assert.equal(stateAt(y, ym), 'none', `${ym}：空白期與期間外不算`);
-  // 空白期的每個月：雨山祭不在進行中的名單裡，地表線的件數少一
+  // 空白期的每個月：雨山祭不在進行中的名單裡，同時進行的件數少一
   assert.ok(!m.at('2024-01').counted.some((l) => l.id === 'yushan'));
   assert.ok(m.at('2023-05').counted.some((l) => l.id === 'yushan'));
   assert.ok(segLabelFits(a.i1 - a.i0 + 1, '組員') && segLabelFits(b.i1 - b.i0 + 1, '組長'), '兩段都放得下段首的角色字');
