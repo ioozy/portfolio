@@ -1,11 +1,11 @@
 /**
  * 經歷地層的資料（spec 6.5：一層一列，只做 rows 模式）。純函式，不依賴 Astro 執行期；元件（Strata.astro）、測試共用。
  * 輸入：strata.yaml（層，由新到舊）、roles.yaml（期間）、作品的精選編號（讀數指回 No. n）。
- * 輸出：每層的期間（段）、時間窗（60 個月）、每個月的讀數與「同時進行的項目數」。
- * 全部由資料算出，不寫死任何一層、任何月份：換一份資料，地層、地表線、讀數都跟著變。
+ * 輸出：每層的期間（段）、時間窗（60 個月）、每個月的讀數（同時進行的項目）。
+ * 全部由資料算出，不寫死任何一層、任何月份：換一份資料，地層、讀數都跟著變。
  *
  * 誠信規則（故事線 N-5，PL、CD、HR）：
- *   「同時進行」只用 verified: true、月份精度的參與期間計算（地表線、讀數）。案例頁不顯示同時進行的作品（D-C27）。
+ *   「同時進行」只用 verified: true、月份精度的參與期間計算（讀數）。案例頁不顯示同時進行的作品（D-C27）。
  *   任一方還沒查證就不算：預覽版把它另外列出（「期間未查證，未計入」），不放進同時進行的件數；正式版有未查證的期間根本 build 不過（E-INT-03）。
  *   還沒有角色（期間待補）的層不畫進時間軸。
  *
@@ -99,8 +99,6 @@ export interface StrataModel {
   window: Win;
   /** 該月進行中的層：counted＝已查證的（算進「同時進行」），pending＝只有未查證的期間（只在預覽版列出，不算） */
   at: (ym: string) => { counted: Layer[]; pending: Layer[] };
-  /** 時間窗內每個月「同時進行（已查證）」的件數，長度＝months（地表線） */
-  counts: number[];
 }
 
 type NameLike = { zh?: string; en?: string };
@@ -154,19 +152,7 @@ export function buildStrata(
     counted: layers.filter((l) => stateAt(l, ym) === 'verified'),
     pending: layers.filter((l) => stateAt(l, ym) === 'unverified'),
   });
-  const counts = Array.from({ length: window.months }, (_, i) => at(addMonths(window.start, i)).counted.length);
-  return { layers, window, at, counts };
-}
-
-/** 地表線：連續相同件數的一段（含頭尾月份序，0 起算） */
-export function runsOf(counts: number[]): { i0: number; i1: number; n: number }[] {
-  const out: { i0: number; i1: number; n: number }[] = [];
-  counts.forEach((n, i) => {
-    const last = out[out.length - 1];
-    if (last && last.n === n) last.i1 = i;
-    else out.push({ i0: i, i1: i, n });
-  });
-  return out;
+  return { layers, window, at };
 }
 
 /** 讀數要用的字串（ui.experience）：中英各一組 */

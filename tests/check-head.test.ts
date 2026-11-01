@@ -17,7 +17,7 @@ const data = { n: N, m: Array.from({ length: N }, (_, i) => `m${i}`), t: ['2025.
 const good = {
   venn: '<svg class="venn venn-wide" width="160" height="126" aria-hidden="true" focusable="false"><g><circle class="set place"></circle></g><text>3</text></svg>',
   strata: `<section id="experience"><p class="readout ff-ui" data-readout>2025.08　進行中：KPMG</p>
-<div class="plot" data-strata="${JSON.stringify(data).replace(/"/g, '&quot;')}"><svg class="strata-svg" aria-hidden="true"><svg class="ground" x="0" y="0"><path d="M0 52H44V42H56V52H60" vector-effect="non-scaling-stroke"></path></svg><g class="cursor"><line x1="${x}" x2="${x}" y1="16" y2="348"></line><text x="${x}">2025.08</text></g></svg>
+<div class="plot" data-strata="${JSON.stringify(data).replace(/"/g, '&quot;')}"><svg class="strata-svg" aria-hidden="true"><g class="cursor"><line x1="${x}" x2="${x}" y1="16" y2="348"></line><text x="${x}">2025.08</text></g></svg>
 <input class="slider" type="range" min="0" max="59" step="1" value="${VALUE}" aria-label="選擇月份" aria-valuetext="2025.08　進行中：KPMG" hidden data-js-only></div></section>`,
   fig2: '<figure class="effects" data-fig="period-effects"><svg><g class="segs"><line class="seg effect" x1="4%" x2="19%" y1="130" y2="130"></line><line class="seg ref" x1="61%" x2="95%" y1="28" y2="28"></line></g></svg></figure>',
 };
@@ -56,13 +56,12 @@ test('E-VENN-05：文氏圖裡有連結／tabindex／role，或不是 aria-hidde
   }
 });
 
-test('E-STRATA-01：尺規範圍不對、讀數與 valuetext 對不上、游標不在預設月份、地表線有斜線、讀數裡有連結 → 擋下', () => {
+test('E-STRATA-01：尺規範圍不對、讀數與 valuetext 對不上、游標不在預設月份、讀數裡有連結 → 擋下', () => {
   const cases: [string, string][] = [
     ['max 不是 59', good.strata.replace('max="59"', 'max="48"')],
     ['step 不是 1', good.strata.replace('step="1"', 'step="3"')],
     ['valuetext 對不上讀數', good.strata.replace('aria-valuetext="2025.08　進行中：KPMG"', 'aria-valuetext="2025.08　同時進行 2 項"')],
     ['游標不在預設月份', good.strata.replace(`<line x1="${x}" x2="${x}"`, '<line x1="10%" x2="10%"')],
-    ['地表線有斜線', good.strata.replace('M0 52H44V42H56V52H60', 'M0 52L44 42L60 52')],
     ['讀數有連結', good.strata.replace('data-readout>2025.08　進行中：KPMG', 'data-readout><a href="/x">2025.08　進行中：KPMG</a>')],
     ['有 live region', good.strata.replace('<p class="readout', '<p aria-live="polite" class="readout')],
     ['沒有 aria-label', good.strata.replace('aria-label="選擇月份" ', '')],
@@ -168,10 +167,10 @@ test('E-JS-01：每頁瀏覽器端 JS 超過 8 KB gzip → 擋下（spec 12）',
 });
 
 test('E-STRATA-02：地層分段（data-segments）的段數或色帶對不上、同一列的兩段色帶重疊 → 擋下；對的放行（D-A55）', () => {
-  // 第 4 層（row 3）分兩段：色帶的 y＝STRATA.top 56＋3×44＋9.5＝197.5
+  // 第 4 層（row 3）分兩段：色帶的 y＝STRATA.top 18＋3×44＋9.5＝159.5
   const li = (n: number, spans: number, minis: number) =>
     `<ol class="layers"><li><span class="period"><span class="span">x</span></span></li><li></li><li></li><li data-segments="${n}"><span class="period">${'<span class="span">組</span>'.repeat(spans)}</span><svg class="mini">${'<rect class="mini-seg" />'.repeat(minis)}</svg></li></ol>`;
-  const bars = (list: [number, number][]) => `<g class="bars">${list.map(([x, w]) => `<rect class="bar" x="${x}%" width="${w}%" y="197.5" height="25"></rect>`).join('')}</g>`;
+  const bars = (list: [number, number][]) => `<g class="bars">${list.map(([x, w]) => `<rect class="bar" x="${x}%" width="${w}%" y="159.5" height="25"></rect>`).join('')}</g>`;
   const withSeg = (items: string, barsHtml: string) => ({ strata: items + good.strata.replace('<g class="cursor"', `${barsHtml}<g class="cursor"`) });
   const ok = run(withSeg(li(2, 2, 2), bars([[40, 13], [65, 22]])));
   assert.deepEqual([...codesIn(ok.out)], []);

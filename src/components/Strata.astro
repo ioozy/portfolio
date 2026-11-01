@@ -2,16 +2,16 @@
 /**
  * 經歷（spec 6.5；AD 5.6；G1 K08–K10）。整區出血、換 --ui-tint 底（AD 4.3、5.6）。
  * 桌面（≥768）：一層一列的地層圖。左欄是每層的標籤（名稱連結＋類型字），右欄是同一條時間軸上的 SVG：
- *   一層一列、列高 44px（--target）、新的在上；上方是地表線（1.25px 墨色階梯線＝同時進行的項目數，左側小字標註）；
+ *   一層一列、列高 44px（--target）、新的在上（地表線拿掉，D-C65：件數已寫在讀數裡，件數字和游標的月份字互相壓到）；
  *   每層只在它的期間出現；只有 KPMG、大巨蛋上色（--place-wash 底＋--place 線）；4 種類型圖樣（和 TypeSwatch 同一套）；
- *   下方是年月尺規（原生 <input type="range">，預設 2025.08，點一下定位、可拖動、鍵盤 ←→ 每次一個月）；
+ *   下方是年月尺規（原生 <input type="range">，預設 2025.08，鍵盤 ←→ 每次一個月）；尺規蓋住整張圖，在圖上任何地方點一下或左右拖都能移動游標（D-C65），圖下方一行提示；
  *   一行純文字讀數；只有各層本身（左欄的名稱）是連結。
  * 手機（<768）：維持直式清單（由新到舊），每列加一條 4px 的迷你時間條，和桌面同一條軸，並畫 1px 的預設月份線（不可操作）。
  * 升遷分段（D-A55）：同一層有兩個以上的角色時畫成同一列的幾段（雨山祭 2 段、104 3 段、校內社團 2 段），段首標角色（桌面：色帶內左端的字；手機：期間前面的角色字，一段一行）；
  *   兩段之間的空白期不畫、不連線；交接月（前一段結束月＝下一段開始月）畫給後一段，兩段相接。進行中的段手機清單寫「現在」。段與角色名由 roles.yaml 的 segment 提供（src/lib/strata.ts 的 Span.role）。
  * 沒有作品頁的層（校內社團）：層名連到首頁內的區塊（strata.yaml 的 anchor，Campus.astro）。
  * 全部由資料算出（src/lib/strata.ts）：只用已查證、月份精度的期間算「同時進行」（N-5）。SVG 在 build 時輸出，瀏覽器端只有 src/scripts/strata.ts（約 30 行）。
- * 沒有 JS：靜態 SVG 停在預設月份、各層連結可用、尺規隱藏。減少動態：沒有任何 transition 或動畫，游標瞬間移動。
+ * 沒有 JS：靜態 SVG 停在預設月份、各層連結可用、尺規與提示隱藏。減少動態：沒有任何 transition 或動畫，游標瞬間移動。
  * 題詞：只在桌面的中文頁直排，用源流明體 B；平板、手機、英文頁一律橫排。DOM 順序：題詞、區塊名、讀數、清單（R-01）。
  * 層名用作品的 title（src/lib/strata.ts 的 layerName，審查 IA#4）。未查證的期間只畫虛線外框，不印〔未查證〕；題詞還待補時整段不輸出（審查 HR#3）。
  */
@@ -21,7 +21,7 @@ import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { pick, typeName } from '~/lib/pending';
 import { month, monthRange } from '~/i18n/format';
-import { addMonths, indexIn, monthNo, readoutLine, runsOf, segLabelFits, segmentOf, type Layer, type StrataModel } from '~/lib/strata';
+import { addMonths, indexIn, monthNo, readoutLine, segLabelFits, segmentOf, type Layer, type StrataModel } from '~/lib/strata';
 import { STRATA } from '~/lib/sizes';
 
 interface Props {
@@ -57,17 +57,10 @@ const defaultLine = lines[di];
 const pct = (i: number) => `${+((i / N) * 100).toFixed(3)}%`;
 const cx = (i: number) => `${+(((i + 0.5) / N) * 100).toFixed(3)}%`; // 月份的中心
 const ROW = STRATA.row;
-const top = STRATA.top;
+const top = STRATA.top; // 頂端只放游標的月份字
 const rows = strata.layers.length;
 const axisY = top + rows * ROW; // 尺規線的 y；其下是 --target 高的尺規帶
-const H = axisY + ROW;
-const y0 = top - STRATA.baseInset; // 件數 0 的基線
-const maxC = Math.max(1, ...strata.counts);
-const step = Math.min(STRATA.step, Math.floor((y0 - 20) / maxC)); // 頂端 20px 留給游標的月份字
-const yOf = (c: number) => y0 - c * step;
-const runs = runsOf(strata.counts);
-// 地表線：巢狀 svg，x 用「月」當單位（viewBox 寬＝月數，preserveAspectRatio="none"），線寬用 non-scaling-stroke 維持 px
-const ground = runs.map((r, k) => `${k === 0 ? `M0 ${yOf(r.n)}` : `V${yOf(r.n)}`}H${r.i1 + 1}`).join('');
+const H = axisY + ROW; // 整張圖的高度＝尺規（range）的高度（腳本讀 svg 的 height 設 --plot-h）：在圖上任何地方都能拖（D-C65）
 const jan = monthsList.map((m, i) => ({ m, i })).filter(({ m }) => m.endsWith('-01'));
 // 類型圖樣（和 TypeSwatch 同一套，線距 4px）：每個用到的（類型, 上色）組合一個 <pattern>，原點對齊整數像素
 const patKey = (l: Layer) => `${l.data.type}${l.data.highlight ? '-hl' : ''}`;
@@ -85,7 +78,6 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
       <p class="readout ff-ui" data-readout>{defaultLine}</p>
     </div>
     <div class="body" data-strata-body>
-      <p class="ground-label ff-ui" aria-hidden="true">{u.experience.ground}</p>
       <ol class="layers">
         {strata.layers.map((l) => {
           return (
@@ -134,17 +126,7 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
           <g class="years">
             {jan.map(({ i }) => i > 0 && <line x1={pct(i)} x2={pct(i)} y1={top} y2={axisY} />)}
           </g>
-          {/* 地表線：同時進行（已查證）的項目數。巢狀 svg 用月當單位，路徑只有水平與垂直段 */}
-          <svg class="ground" x="0" y="0" width="100%" height={top} viewBox={`0 0 ${N} ${top}`} preserveAspectRatio="none" overflow="visible">
-            <path d={ground} vector-effect="non-scaling-stroke" />
-          </svg>
-          <g class="levels">
-            {/* 件數直接標在階梯上（線上方、居中）；離預設游標的月份字太近（<4 個月）時，改標在線下方、靠這一段的最後一個月，不壓到游標頂端的月份字 */}
-            {runs.filter((r) => r.n > 0 && r.i1 - r.i0 + 1 >= 3).map((r) => (Math.abs((r.i0 + r.i1) / 2 - di) < 4
-              ? <text x={cx(r.i1)} y={yOf(r.n) + 14} text-anchor="middle">{r.n}</text>
-              : <text x={cx((r.i0 + r.i1) / 2)} y={yOf(r.n) - 5} text-anchor="middle">{r.n}</text>))}
-          </g>
-          {/* 每層：只在它的期間出現。已查證的段畫圖樣，未查證的段只畫虛線外框（預覽版；不算進地表線） */}
+          {/* 每層：只在它的期間出現。已查證的段畫圖樣，未查證的段只畫虛線外框（預覽版；不算進同時進行） */}
           <g class="bars">
             {strata.layers.map((l, row) =>
               l.spans.map((s) => {
@@ -160,6 +142,11 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
                 );
               }),
             )}
+          </g>
+          {/* 游標：預設停在 2025.08（1px 墨色垂直線，頂端標月份）；src/scripts/strata.ts 移動它。畫在段首角色字的下面：字的描邊把線讓開，線不穿過字 */}
+          <g class="cursor">
+            <line x1={defaultX} x2={defaultX} y1="16" y2={axisY + 22} />
+            <text x={defaultX} y="12" text-anchor={monthLabelAnchor}>{month(monthsList[di], locale)}</text>
           </g>
           {/* 段首的角色（升遷分段，D-A55）：有角色名的段，在色帶內的左端寫角色；字有 --ui-tint 的描邊，蓋住底下的圖樣。放不下的段不寫（segLabelFits；讀數與手機清單仍寫得出） */}
           <g class="seg-labels">
@@ -177,16 +164,14 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
             <line class="axis-line" x1="0" x2="100%" y1={axisY + 0.5} y2={axisY + 0.5} />
             <rect class="month-ticks" x="0" y={axisY + 1} width="100%" height="3" fill="url(#strata-months)" />
             {jan.map(({ i }) => i > 0 && <line class="year-tick" x1={pct(i)} x2={pct(i)} y1={axisY + 1} y2={axisY + 8} />)}
-            {jan.map(({ m, i }) => i > 0 && <text x={pct(i)} dx="4" y={axisY + 24}>{m.slice(0, 4)}</text>)}
-          </g>
-          {/* 游標：預設停在 2025.08（1px 墨色垂直線，頂端標月份）；src/scripts/strata.ts 移動它 */}
-          <g class="cursor">
-            <line x1={defaultX} x2={defaultX} y1="16" y2={axisY + 28} />
-            <text x={defaultX} y="12" text-anchor={monthLabelAnchor}>{month(monthsList[di], locale)}</text>
+            {/* 年份字放在把手（尺規線下 2–22px）的下面：游標停在一月附近時，把手不蓋住年份（D-C65） */}
+            {jan.map(({ m, i }) => i > 0 && <text x={pct(i)} dx="4" y={axisY + 36}>{m.slice(0, 4)}</text>)}
           </g>
         </svg>
         <input class="slider" type="range" min="0" max={N - 1} step="1" value={di} aria-label={u.experience.month} aria-valuetext={defaultLine} hidden data-js-only />
       </div>
+      {/* 提示（D-C65）：看不出直線能拖。只在有 JS、有尺規時出現（腳本打開）；報讀器不念（尺規本身有 aria-label） */}
+      <p class="hint ff-ui" aria-hidden="true" hidden data-js-only data-strata-hint>{u.experience.hint}</p>
     </div>
   </div>
 </section>
@@ -217,15 +202,15 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
   [data-highlight] .mini-seg { fill: var(--place); } /* 只有 KPMG、大巨蛋上色（spec 6.5） */
   [data-highlight] .mini-seg.unverified { fill: none; stroke: var(--place); }
   .mini-now { stroke: var(--ink); stroke-width: var(--rule); } /* 1px 的預設月份線：看得到「同時」（AD 90） */
-  .ground-label, .plot { display: none; }
+  .plot, .hint { display: none; }
   @media (forced-colors: active) { .mini-seg { fill: CanvasText; } .mini-seg.unverified { fill: none; stroke: CanvasText; } .mini-base, .mini-now { stroke: CanvasText; } }
 
   /* ───── 桌面與平板（≥768）：地層圖 ───── */
   @media (min-width: 768px) {
-    .body { display: grid; grid-template-columns: var(--strata-label) minmax(0, 1fr); grid-template-rows: var(--strata-top) auto var(--target); font-size: var(--fs-ui); } /* --strata-label 是 em：15 個 --fs-ui */
-    .ground-label { display: block; grid-column: 1; grid-row: 1; align-self: end; margin: 0; padding-bottom: calc(var(--fs-label) * 0.25); font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); } /* AD 5.6：地表線左側小字 */
+    .body { display: grid; grid-template-columns: var(--strata-label) minmax(0, 1fr); grid-template-rows: var(--strata-top) auto var(--target) auto; font-size: var(--fs-ui); } /* --strata-label 是 em：15 個 --fs-ui；最後一列是提示 */
+    .hint:not([hidden]) { display: block; grid-column: 2; grid-row: 4; margin: 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); } /* D-C65：和圖上其他小字同一級 */
     .layers { grid-column: 1; grid-row: 2; margin: 0; }
-    .plot { display: block; grid-column: 2; grid-row: 1 / span 3; position: relative; min-width: 0; }
+    .plot { display: block; grid-column: 2; grid-row: 1 / span 3; position: relative; min-width: 0; --plot-h: var(--target); } /* --plot-h：尺規的高度，腳本改成整張圖的高度（D-C65）；沒改到時只蓋尺規帶 */
     /* 左欄一列＝一層：名稱（連結）在上、類型字在下，列高 --target 不折行（名稱上限 12 字／30 字元，--strata-label 放得下） */
     .layers li { position: relative; display: flex; flex-direction: column; justify-content: center; height: var(--target); min-height: 0; }
     .layers .name { order: 1; font-size: var(--fs-ui); line-height: var(--lh-ui); white-space: nowrap; text-wrap: nowrap; }
@@ -238,11 +223,9 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
   .strata-svg { display: block; overflow: visible; }
   .strata-svg text { font-family: var(--font-ui); font-size: var(--fs-label); fill: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
   .years line { stroke: var(--line); stroke-width: var(--rule); } /* 年份格線：純分隔 */
-  .ground path { fill: none; stroke: var(--ink); stroke-width: var(--stroke-obj); stroke-linejoin: miter; } /* AD 5.6：1.25px 墨色階梯線 */
-  .levels text { fill: var(--ink-2); } /* 階梯上的件數，直接標註 */
   .bar { stroke: var(--ink-2); stroke-width: var(--rule); } /* 圖樣線 --ink-2（spec 6.5）；外框同色 */
   .bar.hl { stroke: var(--place); } /* 只有 KPMG、大巨蛋上色：--place-wash 底＋--place 線（spec 6.5） */
-  .bar.unverified { stroke-dasharray: 3 2; } /* 未查證的段只畫虛線外框，不算進地表線（N-5） */
+  .bar.unverified { stroke-dasharray: 3 2; } /* 未查證的段只畫虛線外框，不算進同時進行（N-5） */
   .seg-labels text { fill: var(--ink); paint-order: stroke; stroke: var(--ui-tint); stroke-width: 4px; stroke-linejoin: round; } /* 段首角色：墨色字，--ui-tint 的描邊把底下的圖樣讓出來 */
   pattern path { fill: none; stroke: var(--ink-2); stroke-width: var(--rule); }
   pattern circle { fill: var(--ink-2); }
@@ -255,27 +238,28 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
   .cursor line { stroke: var(--ink); stroke-width: var(--rule); } /* 1px 墨色垂直線（AD 5.6）；沒有跟隨游標的線（spec 6.5） */
   .cursor text { fill: var(--ink); }
   @media (forced-colors: active) {
-    .years line, .ground path, .bar, .axis-line, .year-tick, .cursor line { stroke: CanvasText; }
+    .years line, .bar, .axis-line, .year-tick, .cursor line { stroke: CanvasText; }
     pattern path { stroke: CanvasText; } pattern circle { fill: CanvasText; } .strata-svg text { fill: CanvasText; }
     .seg-labels text { stroke: Canvas; }
   }
 
-  /* 尺規：原生 range，疊在尺規帶上；軌道透明，滑塊是 --target 寬的觸控目標。
+  /* 尺規：原生 range，蓋住整張圖（D-C65：高度＝--plot-h，在圖上任何地方點一下或左右拖都能移動游標）；軌道透明，滑塊是 --target 寬、整張圖高的觸控目標。
+     --plot-h 由腳本照 svg 的高度設定（CSP 擋 HTML 的 style="" 屬性、不擋 CSSOM；尺規本來就只在有 JS 時出現）；預設是 --target（只蓋尺規帶）。
      看得出可以拖的把手（交接清單 §4，2026-10-20）：觸控目標裡畫一塊 12×20px 的鈷藍（--ui，介面色）把手，上緣離尺規線 2px，游標線從它中間穿過；滑鼠游標是 grab。
      原本只畫 2px 墨色豎線、和游標線接成一條，看不出能拖。
      左右各讓出「半個月＋半個滑塊」：滑塊中心的行程剛好是 0.5/N … (N−0.5)/N，和游標線、月份格對齊 */
   .slider {
-    position: absolute; bottom: 0; margin: 0; height: var(--target); background: transparent; touch-action: pan-y; /* spec 6.5 */
+    position: absolute; bottom: 0; margin: 0; height: var(--plot-h); background: transparent; touch-action: pan-y; /* spec 6.5 */
     left: calc(100% / 120 - var(--target) / 2); width: calc(100% - 100% / 60 + var(--target));
     -webkit-appearance: none; appearance: none; cursor: grab;
   }
   .slider:active { cursor: grabbing; }
   @media (forced-colors: active) { .slider::-webkit-slider-thumb { forced-color-adjust: none; background: CanvasText; background-clip: content-box; } } /* 高對比模式也看得到把手；兩個瀏覽器前綴分開寫，寫在同一條規則裡會整條失效 */
   @media (forced-colors: active) { .slider::-moz-range-thumb { forced-color-adjust: none; background: CanvasText; background-clip: content-box; } }
-  .slider::-webkit-slider-runnable-track { height: var(--target); background: transparent; border: 0; }
-  .slider::-moz-range-track { height: var(--target); background: transparent; border: 0; }
-  .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--target); height: var(--target); border: 0; padding: 2px calc((var(--target) - 12px) / 2) calc(var(--target) - 22px); background: var(--ui); background-clip: content-box; }
-  .slider::-moz-range-thumb { box-sizing: border-box; width: var(--target); height: var(--target); border: 0; padding: 2px calc((var(--target) - 12px) / 2) calc(var(--target) - 22px); background: var(--ui); background-clip: content-box; }
+  .slider::-webkit-slider-runnable-track { height: var(--plot-h); background: transparent; border: 0; }
+  .slider::-moz-range-track { height: var(--plot-h); background: transparent; border: 0; }
+  .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--target); height: var(--plot-h); border: 0; padding: calc(var(--plot-h) - var(--target) + 2px) calc((var(--target) - 12px) / 2) calc(var(--target) - 22px); background: var(--ui); background-clip: content-box; }
+  .slider::-moz-range-thumb { box-sizing: border-box; width: var(--target); height: var(--plot-h); border: 0; padding: calc(var(--plot-h) - var(--target) + 2px) calc((var(--target) - 12px) / 2) calc(var(--target) - 22px); background: var(--ui); background-clip: content-box; }
   .slider:focus-visible { outline: none; }
   .slider:focus-visible::-webkit-slider-thumb { outline: var(--focus-w) solid var(--focus); outline-offset: calc(-1 * var(--focus-w)); }
   .slider:focus-visible::-moz-range-thumb { outline: var(--focus-w) solid var(--focus); outline-offset: calc(-1 * var(--focus-w)); }

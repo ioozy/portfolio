@@ -61,7 +61,7 @@ const zh = {
     readoutNone: (m: string) => `${m}　沒有進行中的項目`,
     readoutPending: (list: string) => `（期間未查證，未計入：${list}）`, // 預覽版才有：未查證的期間不算進「同時進行」（N-5）
     layerNo: (n: number) => `（No. ${String(n).padStart(2, '0')}）`, // 讀數指回精選作品（AD 90）；編號全站用「No. 01」（審查 IA#4）；讀數是純文字，只有各層本身是連結（spec 6.5）
-    ground: '同時進行的項目數', // 地表線左側的小字（AD 5.6）
+    hint: '在圖上按住左右拖，看每個月同時在做哪些事', // D-C65：圖下方的提示（地表線與它的小字拿掉）
     present: '現在', // 進行中的段：手機清單寫「2026.07–現在」（104 社群合作夥伴）
     month: '選擇月份', // spec 6.5
   },
@@ -285,7 +285,7 @@ const en: typeof zh = {
     readoutNone: (m) => `${m}: nothing in progress`,
     readoutPending: (list) => `(period not verified, not counted: ${list})`,
     layerNo: (n) => ` (No. ${String(n).padStart(2, '0')})`,
-    ground: 'Concurrent items',
+    hint: 'Drag across the chart to see what overlapped in any month',
     present: 'present',
     month: 'Choose a month', // spec 6.5
   },
