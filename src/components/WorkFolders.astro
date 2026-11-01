@@ -47,7 +47,6 @@ const askOf = (w: Work) => {
   <Display class="sec-zh rgb">{u.work.heading}</Display>
   {u.work.accent && <span class="sec-en" lang="en" aria-hidden="true">{u.work.accent}</span>}
   <Pixel kind="star" tone="ui" class="sec-star" />
-  <span class="tnote" aria-hidden="true">{works.length} folders · No. 01–{pad2(works.length)}</span>
 </h2>
 <section class="win folders-win" aria-labelledby="work-h">
   <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">C:\{u.work.heading}　{works.length} {u.work.folders}</span></div>
@@ -61,7 +60,7 @@ const askOf = (w: Work) => {
               <li>
                 <a class="fold-link folder-host" href={href(w)} data-folder={w.id} aria-describedby={`peek-${w.id}`}>
                   <FolderIcon size="lg" peek={peekOf(w)} dots={dome.layout.dots} label={`No.${pad2(w.data.featured!)}`} />
-                  <span class="fold-lbl"><small>No. {pad2(w.data.featured!)}</small>{label(w)}</span>
+                  <span class="fold-lbl">{label(w)}</span>
                 </a>
                 <div class="peek win" id={`peek-${w.id}`}>
                   {askOf(w) && <p class="peek-q">{askOf(w)}</p>}
@@ -84,8 +83,7 @@ const askOf = (w: Work) => {
   .sec-zh { font-size: var(--fs-section); color: var(--ink); }
   .sec-en { font-family: var(--font-accent); font-weight: 400; font-size: var(--fs-section-en); color: var(--ink); display: inline-block; transform: rotate(-8deg) translate(-.1em, -.4em); }
   .sec-h :global(.sec-star) { width: 18px; height: 18px; align-self: flex-start; margin-top: 4px; }
-  .sec-h .tnote { align-self: flex-end; margin: 0 0 22px 10px; }
-  @media (max-width: 600px) { .sec-h .tnote { display: none; } .sec-h { margin-bottom: -2px; } }
+  @media (max-width: 600px) { .sec-h { margin-bottom: -2px; } }
 
   .folders-win { transform: rotate(-.6deg); }
   .wbody { padding: 24px 16px 18px; }
@@ -104,9 +102,7 @@ const askOf = (w: Work) => {
   /* 欄寬固定在格子裡（minmax(0, 1fr)）：短名比格子寬時只往兩側溢出（置中），不把資料夾圖示撐大（375 寬「加拿大臺灣節」曾把 No. 05 撐到 108px）；短名照舊只在空白處折行（keep-all），不留單字孤行 */
   .fold-link { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; text-decoration: none; padding: 8px 4px; border-radius: var(--radius-m); }
   .fold-lbl { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-ui); line-height: 1.35; text-align: center; padding: 2px 8px; border-radius: var(--radius-s); word-break: keep-all; }
-  .fold-lbl small { display: block; font-family: var(--font-tech); font-weight: 400; font-size: var(--fs-tnote-s); color: var(--ink-2); }
   .fold-link:hover .fold-lbl, .fold-link:focus-visible .fold-lbl { background: var(--ui); color: var(--paper); }
-  .fold-link:hover .fold-lbl small, .fold-link:focus-visible .fold-lbl small { color: inherit; }
   @media (max-width: 767px) { .folders-win { transform: none; } }
 
   /* 懸浮小卡（D-C59）。視窗原本 overflow: hidden（y2k.css .win）會把浮出視窗的小卡裁掉（impeccable：clipped-overflow-container），

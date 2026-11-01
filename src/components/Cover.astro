@@ -1,10 +1,11 @@
 ---
 /**
  * 封面（第一屏，spec 6.2；視覺方向定案 ab2 的「首頁封面」）。
- * 左（wall）：技術註記（file No. 00、updated）→ 署名 → 主張句（Chiron 900，RGB 色偏，重點詞螢光筆，旁邊兩顆像素星：一顆全息、一顆鈷藍）
+ * 左（wall）：署名 → 主張句（Chiron 900，RGB 色偏，重點詞螢光筆，旁邊兩顆像素星：一顆全息、一顆鈷藍）
  *   → 主張句的技術註記（十字記號＋註記）→ 英文主張句（中文頁：斜體窄體，重點詞草寫）。
  *   封面沒有「索取履歷」對話框（委託人 2026-10-20，D-C48：放在頁首太突兀、和頂列按鈕、頁尾、下方表單區重複）。索取履歷的入口＝頂列按鈕（每一頁）＋頁尾前的表單區；LinkedIn 在頁尾。
- * 右（side）：藍色雙色調照片位（準星、選取框與 8 個控制點、全息斜帶、"subject is found"、草寫簽名、掃描線；照原樣做，不簡化）→ Now 定義表。
+ * 右（side）：藍色雙色調照片位（準星、選取框與 8 個控制點、全息斜帶、草寫簽名、掃描線）→ Now 定義表。
+ *   拿掉的裝飾字（委託人 2026-11-01，D-C60；impeccable：等寬字當「技術感」裝飾）：左上「file No. 00 · portfolio」、照片位的「subject is found」「4:5」。
  * 下（guides）：三條導讀，前面是小資料夾（FolderIcon sm）。
  * 資訊層（署名、主張句、Now、導讀）平整：不傾斜、不疊色；設計層圍在它的周圍與背後。英文頁：主張句是英文（斜體窄體粗體，重點詞草寫），沒有第二行英文主張句。
  * 手機（≤767）的順序（審查 IA#2、HR#1，PM 決定）：名字與主張句 → Now（職位、可到職、交換、語言）→ 照片（縮小到 50% 寬、置右）→ 三條導讀 → 作品。
@@ -60,7 +61,6 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
 ---
 <section class="cover grid" aria-labelledby="claim">
   <div class="wall">
-    <div class="cover-tag"><p class="tnote">file <b>No. 00</b> · portfolio</p></div>
     {locale === 'zh' ? (
       <p class="who"><Display class="who-main">{name.zh}</Display><span class="who-en" lang={inlineLang.en}>{name.en}</span></p>
     ) : (
@@ -79,7 +79,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   </div>
 
   <aside class="side" aria-label={u.cover.side}>
-    <PhotoSlot variant="portrait" label={u.cover.photoLabel} top="subject is found" topRight="4:5" script="Chu-Yun" meta={photoMeta} />
+    <PhotoSlot variant="portrait" label={u.cover.photoLabel} script="Chu-Yun" meta={photoMeta} />
     <dl class="now">
       {now.map((i, k) => (
         <div class:list={{ key: k === 0 }}>
@@ -118,7 +118,6 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
     .guides { grid-column: 1 / 8; grid-row: 2; }
   }
 
-  .cover-tag { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 18px; }
   .who { margin: 0 0 10px; font-size: var(--fs-name); line-height: 1.3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
   .who-en, .who-zh { font-family: var(--font-latin); font-weight: 600; font-size: .72em; color: var(--ink-2); }
   .who-zh { font-family: var(--font-cjk); }
@@ -178,7 +177,6 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   @media (max-width: 767px) {
     .cover { display: flex; flex-direction: column; row-gap: 0; }
     .wall, .side { display: contents; }
-    .cover-tag { order: 1; }
     .who { order: 2; }
     .claim-wrap { order: 3; }
     .claim-note { order: 4; }
