@@ -176,7 +176,7 @@ const tools = defineCollection({
   loader: file('./src/data/tools.yaml'),
   schema: z.object({
     name: bi({ zh: 16, en: 32 }),
-    group: z.enum(['re-analysis', 'design', 'data', 'marketing', 'collab', 'ai-build']), // re-analysis 排第一（spec 6.7）
+    group: z.enum(['re-analysis', 'design', 'data', 'collab']), // re-analysis 排第一（spec 6.7）。行銷、AI 兩組沒有工具、名稱也待補，2026-11-01 拿掉（D-R39）；有工具時再加回來
     kind: z.enum(['method', 'software']),
     order: z.number().int(),
     credential: z.object({ label: bi(), href: z.url().optional() }).optional(),

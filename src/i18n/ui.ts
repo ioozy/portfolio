@@ -100,8 +100,6 @@ const zh = {
       data: '資料與分析',
       design: '設計',
       collab: '協作',
-      marketing: `${P}：行銷組名`,
-      'ai-build': `${P}：組名`,
     },
   },
   footer: {
@@ -312,7 +310,7 @@ const en: typeof zh = {
   index: { heading: 'Other work', cols: { year: 'Year', work: 'Work', type: 'Type', role: 'My role', outcome: 'Outcome' }, note: 'Public figures only; those marked (team) are team results.' }, // note：AD 40-G2 R-05（UX 的建議句）
   tools: {
     heading: 'Methods & tools',
-    groups: { 're-analysis': 'Real estate analysis', data: 'Data and analysis', design: 'Design', collab: 'Collaboration', marketing: P, 'ai-build': P },
+    groups: { 're-analysis': 'Real estate analysis', data: 'Data and analysis', design: 'Design', collab: 'Collaboration' },
   },
   footer: {
     heading: 'Contact',
