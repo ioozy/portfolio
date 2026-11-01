@@ -50,9 +50,9 @@ export function displayTitle(d: { title?: BiLike; short?: BiLike; role?: BiLike;
 export const typeName = (d: { context?: string; typeLabel?: BiLike }, l: Locale, contextLabel: Record<string, string>): string | undefined =>
   pick(d.typeLabel, l) ?? (d.context ? contextLabel[d.context] : undefined);
 
-/** 資料夾下的短名：short → 顯示標題 */
-export const folderName = (d: { short?: BiLike; title?: BiLike; role?: BiLike; context?: string; typeLabel?: BiLike }, l: Locale, contextLabel: Record<string, string>): string | undefined =>
-  pick(d.short, l) ?? displayTitle(d, l, contextLabel);
+/** 首頁資料夾下的名字：folder（機構或作品類型，D-C59）→ short → 顯示標題 */
+export const folderName = (d: { folder?: BiLike; short?: BiLike; title?: BiLike; role?: BiLike; context?: string; typeLabel?: BiLike }, l: Locale, contextLabel: Record<string, string>): string | undefined =>
+  pick(d.folder, l) ?? pick(d.short, l) ?? displayTitle(d, l, contextLabel);
 
 /**
  * 「截短」：短名只准從標題刪字，不改字、不調順序（審查 IA#4：資料夾短名只能是 title 的截短）。

@@ -71,7 +71,8 @@ const workFields = (image: () => z.ZodType) => ({
   title: bi(L.title),
   headline: bi(L.headline), //                         斷行標記用「｜」（P-13）
   headlineMark: bi(L.mark).optional(), //              標題裡的重點詞（必須是該語言標題的一段連續文字，integrity E-INT-34）：中文頁畫螢光筆、英文頁用草寫（D-C22）
-  short: bi(L.folderLabel).optional(), //              首頁作品區資料夾下的短名（沒寫就用 title）
+  short: bi(L.folderLabel).optional(), //              title 的截短（經歷地層放不下 title 時、title 待補時的備用名；審查 IA#4）
+  folder: bi(L.folderLabel).optional(), //             首頁資料夾下的名字（機構或作品類型，例：期刊論文、KPMG；委託人 2026-11-01，D-C59）；沒寫就用 short
   dek: bi(L.dek),
   period: Period,
   context: Context,

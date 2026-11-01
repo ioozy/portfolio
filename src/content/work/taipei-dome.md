@@ -8,7 +8,8 @@ title: { zh: 臺北大巨蛋與周邊房價, en: The Taipei Dome and nearby hous
 # A1 因果詞掃描（E-INT-23）：中文「影響」不在詞表裡；英文譯名含 “Impact of”（詞表有 impact of），所以只對「與 citation 題名完全相同的 headline」放行（中文取 citation.text 的〈…〉，英文取 citation.titleEn；src/lib/integrity.ts 的 scanCausal，tests/patterns.test.ts、tests/integrity.test.ts 守這一點）。其他地方的規則不變。
 headline: { zh: 臺北大巨蛋對周邊房價的影響, en: The Impact of the Taipei Dome on Surrounding Housing Prices } # 英文是團隊翻譯的譯名（委託人 2026-10-19），不是期刊官方英文題名；對應 citation.titleEn
 headlineMark: { zh: 周邊房價, en: Surrounding Housing Prices } # 中文頁螢光筆畫在「周邊房價」（ab2）；英文頁用草寫（Ballet）標出對應的詞
-short: { zh: 大巨蛋, en: Taipei Dome } # 首頁作品區資料夾下的短名（ab2）
+short: { zh: 大巨蛋, en: Taipei Dome } # title 的截短（審查 IA#4）
+folder: { zh: 期刊論文, en: Journal paper } # 首頁資料夾的名字（委託人 2026-11-01，D-C59：「大巨蛋」太抽象）
 dek: { zh: "研究從大巨蛋的停工爭議出發，用 180 筆實價登錄住宅交易，比較計畫期、停工期與復工至營運期的成交價。", en: "Starting from the Dome's construction-halt dispute, the study compares 180 nearby home sales across planning, halt and post-restart periods." } # D-C52：切入點取自她們的課堂簡報（「聚焦大巨蛋曾發生過的爭議事件」「2015 年停工爭議」；委託人 2026-10-21 指定參考），簡報的數字與係數是舊的、不用；期別照論文（D-C46）
 period: { start: 2025-04, end: 2025-10, verified: true } # 委託人 2026-10-19：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10（論文刊登是 2025.12，不是她的參與期間）
 context: research

@@ -1,12 +1,11 @@
 ---
 /**
- * 首頁（spec §6）。順序：封面 → 作品（資料夾視窗＝入口 → 兩組精簡作品卡 → 「其他作品」，都在 #work 內；D-C28、D-C29、審查 IA#3）→ 經歷 → 課外活動與社團 → 方法與工具 → 索取履歷 → 頁尾。
- * 作品分組（D-C29，取代視角篩選）：不動產分析｜溝通與企劃；資料夾與作品卡用同一套分組與組名。
+ * 首頁（spec §6）。順序：封面 → 作品（資料夾視窗＝唯一的作品入口，游標停在資料夾上浮出小卡 → 「其他作品」，都在 #work 內；D-C59 取代 D-C28 的作品卡、D-C29、審查 IA#3）→ 經歷 → 課外活動與社團 → 方法與工具 → 索取履歷 → 頁尾。
+ * 作品分組（D-C29，取代視角篩選）：不動產分析｜溝通與企劃；資料夾視窗裡每組一個 h3。
  * 沒有通用的 <Section> 元件：每個區塊各自寫結構（TS 1.3；N3）。
  */
 import Base from '~/layouts/Base.astro';
 import Cover from '~/components/Cover.astro';
-import WorkCard from '~/components/WorkCard.astro';
 import WorkFolders from '~/components/WorkFolders.astro';
 import Strata from '~/components/Strata.astro';
 import Campus from '~/components/Campus.astro';
@@ -49,14 +48,6 @@ const groups = WORK_GROUPS.map((id) => ({ id, works: shown.filter((w) => w.data.
   <div id="work">
     <section class="works grid" aria-labelledby="work-h">
       <div class="z-all"><WorkFolders {locale} {groups} /></div>
-      {groups.map((grp) => (
-        <section class="group z-main" aria-labelledby={`grp-${grp.id}`}>
-          <h3 class="grp-h" id={`grp-${grp.id}`}>{u.work.groups[grp.id]}</h3>
-          <div class="cards">
-            {grp.works.map((work) => <WorkCard {work} {locale} total={g.featured.length} />)}
-          </div>
-        </section>
-      ))}
     </section>
     <IndexTable {locale} works={g.index} />
   </div>
@@ -70,8 +61,4 @@ const groups = WORK_GROUPS.map((id) => ({ id, works: shown.filter((w) => w.data.
 <style>
   .works { margin-top: calc(var(--gap-work) * var(--row)); } /* AD 4.3 */
   .z-all { grid-column: 1 / -1; }
-  .group { margin-top: var(--gap-card); } /* 展示區（資料夾視窗）和資訊區（作品卡）之間、組與組之間都隔 --gap-card */
-  /* 分組標題（D-C29）：黑體 700、--fs-sub、--ink；和第一張卡的 3px 墨線隔 --gap-tight */
-  .grp-h { margin: 0 0 var(--gap-tight); font-size: var(--fs-sub); font-weight: 700; line-height: var(--lh-ui); color: var(--ink); }
-  .cards > :global(* + *) { margin-top: var(--gap-card); } /* D-A24 */
 </style>

@@ -119,7 +119,6 @@ test('團隊數字標示（審查 IA#8）：導讀 No. 03「9 人（團隊）」
   assert.match(y, /figure: \{ zh: 9 人（團隊）, en: 9 people \(team\) \}/);
   assert.match(y, /detail: \{ zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" \}/);
   assert.match(read('src/layouts/Case.astro'), /teamText\(d\.team, locale, u\.meta\.teamWithheld, true\)/, '案例頁的團隊列帶 detail');
-  assert.doesNotMatch(read('src/components/WorkCard.astro'), /teamText\([^)]*, true\)/, '卡片的團隊列不帶 detail');
 });
 
 test('官方英文不自己翻：有官方出處的才寫（D-C42：計畫＝青年發展署官網、ACSEA＝acsea.ca、李乾朗＝她策展的展覽頁署名）；沒有官方英文的期刊刊名由委託人授權翻譯（D-C51）', () => {
