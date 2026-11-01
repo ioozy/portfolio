@@ -41,7 +41,7 @@ const groups = WORK_GROUPS.map((id) => ({ id, works: shown.filter((w) => w.data.
 ---
 <Base {locale} path="/" {meta} sources>
   <Cover
-    {locale} name={p.name} claim={p.claim} claimMark={p.claimMark} claimNote={p.claimNote} now={nowItems(p, g.roles, g.asOf, locale)} leads={shown.filter((w) => w.data.cover)}
+    {locale} greeting={p.greeting} name={p.name} claim={p.claim} claimMark={p.claimMark} claimNote={p.claimNote} now={nowItems(p, g.roles, g.asOf, locale)} leads={shown.filter((w) => w.data.cover)}
     availableFrom={p.status.kind === 'seeking' ? p.status.availableFrom : undefined} exchange={exchange}
   />
 
@@ -52,7 +52,7 @@ const groups = WORK_GROUPS.map((id) => ({ id, works: shown.filter((w) => w.data.
     <IndexTable {locale} works={g.index} />
   </div>
 
-  <Strata {locale} strata={g.strata} epigraph={p.epigraph} defaultMonth={p.boreholeDefault} />
+  <Strata {locale} strata={g.strata} defaultMonth={p.boreholeDefault} />
   <Campus {locale} />
   <Toolkit {locale} groups={g.toolGroups} usesByTool={g.usesByTool} />
   <ResumeRequest {locale} />

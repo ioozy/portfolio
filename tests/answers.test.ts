@@ -37,7 +37,7 @@ const base = (over: Record<string, unknown> = {}) => ({
     role: bi('r'), team: { size: 5, note: bi('n') }, tools: [], metrics: [], plate: { type: 'dome-dots' }, locations: [], draft: false, page: false, ...over,
   },
 });
-const profile = (over: Record<string, unknown> = {}) => ({ reviewedAt: '2026-10-15', boreholeDefault: '2025-08', epigraph: bi('題詞'), email: 'a@b.co', linkedin: 'https://l.in/x', ...over });
+const profile = (over: Record<string, unknown> = {}) => ({ reviewedAt: '2026-10-15', boreholeDefault: '2025-08', greeting: bi('歡迎'), email: 'a@b.co', linkedin: 'https://l.in/x', ...over });
 const study = (over: Record<string, unknown> = {}) => ({
   samplingRadius_m: 2500, sampling: bi('s'), periods: [], reportedAs: 'hidden',
   effects: [{ period: 'plan', reported: -10.23, sig: 'none' }, { period: 'halt', reported: -11.43, sig: 'none' }, { period: 'operate', reported: 0, sig: 'ref' }], ...over,

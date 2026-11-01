@@ -59,7 +59,7 @@ const input = () => ({
     { id: 'a', data: { featured: 1, page: true, title: bi('標題', 'Title'), headline: bi('待補：發現句'), dek: bi('導言', 'Intro'), role: bi('角色', 'Role'), team: { note: bi('團隊') }, case: { myPart: [bi('動作甲', 'Act A'), bi('待補：動作 2')], approach: bi('待補：方法') }, lenses: ['place'], kind: 'project' } },
     { id: 'idx', data: { page: false, title: bi('其他', 'Other'), role: bi('角色'), dek: bi('待補：導言') } },
   ],
-  profile: { claim: bi('主張', 'Claim'), epigraph: bi('待補：題詞') },
+  profile: { claim: bi('主張', 'Claim'), greeting: bi('待補：歡迎詞') },
   roles: [
     { id: 'r1', data: { stratum: { id: 'campus' }, org: bi('社團', 'Club'), title: bi('待補：角色') } },
     { id: 'r2', data: { stratum: { id: 'kpmg' }, org: bi('單位'), title: bi('職稱'), segment: bi('段') } },
@@ -88,8 +88,8 @@ test('collectPending：中文待補與英文缺漏各列一筆；欄位對應到
   // 其他作品（沒有 featured、沒有案例頁）：只有標題、角色、成果、期間在首頁；導言待補不列
   assert.equal(items.filter((i) => i.source.endsWith('idx.md') && i.path === 'dek').length, 0);
   assert.deepEqual(at('role', 'en').filter((i) => i.source.endsWith('idx.md'))[0].pages, ['home']);
-  // 首頁資料：題詞、社團角色；roles 只有社團、交換與 segment 才顯示
-  assert.equal(at('epigraph', 'zh').length, 1);
+  // 首頁資料：歡迎詞、社團角色；roles 只有社團、交換與 segment 才顯示
+  assert.equal(at('greeting', 'zh').length, 1);
   assert.ok(items.some((i) => i.source.endsWith('roles.yaml') && i.path === 'r1.title' && i.locale === 'zh'));
   assert.ok(!items.some((i) => i.path === 'r2.org' || i.path === 'r2.title'), 'KPMG 的 roles 欄位不在畫面上');
   assert.ok(items.some((i) => i.path === 'r2.segment' && i.locale === 'en'));

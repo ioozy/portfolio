@@ -15,7 +15,7 @@ lenses: [story, place] # TS 10.2：先用 v1 的指派
 role: { zh: 活動組長：與另一位組長共同擔任活動組 PM 與企劃, en: "Events Lead: co-PM and co-planner of the events team" } # 委託人 2026-10-16。英文 Events Lead（審查 IA#15：雨山祭組長）。規格列寫完整 role（身分＋動作），動作和「我做的部分」同詞（N-1；實務頁 integrity 不比，tests/facts.test.ts 比）；23／24 字寬
 # 團隊是活動組，不是全雨山祭（委託人 2026-10-16）。人數（size）還沒有確定的數字：組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19），要不要加上兩位組長算團隊人數待確認；正式版會擋下（E-INT-04）
 # detail（審查 IA#8，PM 決定；事實來源：委託人 2026-10-19 回答）：案例頁團隊列補「組員 9 人，與另一位活動組長共同帶領」，讓封面導讀的「9 人（團隊）」查得到；卡片的團隊列只寫活動組
-team: { note: { zh: 雨山祭活動組, en: Yushan Fest events team }, detail: { zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" } }
+team: { size: 11, note: { zh: 雨山祭活動組, en: Yushan Fest events team }, detail: { zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" } }
 belongsTo: yushan-lead
 featured: 3
 group: communication # D-C29（委託人 2026-10-20）：溝通與企劃

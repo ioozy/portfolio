@@ -13,7 +13,7 @@ context: internship # D-C02（資料上仍歸實習，和 roles／strata 一致�
 typeLabel: { zh: 104人力銀行, en: 104 Job Bank } # D-C31（委託人 2026-10-20）：類型欄不寫「實習」，改寫機構名，不畫實習圖樣
 lenses: [people] # TS 10.2：先用 v1 的指派
 role: { zh: 校園大使、大使領頭羊, en: "Campus Ambassador, then Ambassador Lead" } # 英文暫用，待委託人確認（c-11）
-team: { note: { zh: 待補：團隊 } }
+team: { size: 4, note: { zh: 104 校園大使社群影音組, en: 104 campus ambassador social & video team }, detail: { zh: 校園大使那一年約 3–4 人，遠端協作, en: "About 3–4 people in the ambassador year, remote" } } # 委託人 2026-11-01（D-C62）：校園大使期間（2023.01–2024.01）約 3–4 人，人員變動過幾次，畫面寫「約 3–4 人」；size 只用來判斷是不是團隊作品，填上限 4
 belongsTo: job104-lead
 tools: [] # 審查 IA#10（PM 決定）：先移除 Excel——她用 Excel 做了什麼還沒寫（「我做的部分」待補），N-9 工具反查只列用過的工具；寫好動作後再把 excel 加回來，反查會自動出現
 metrics: # 總量數字，團隊經營的帳號（委託人 2026-10-19）；沒有月度數據。數字帶中文字的用 valueEn 給英文頁
@@ -25,7 +25,7 @@ group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true
 plate: { type: type-only }
 locations:
-  - { name: { zh: 待補：地點 }, city: Taipei, country: TW, precision: city } # 待確認
+  - { name: { zh: 線上（遠端協作）, en: Remote }, city: Taipei, country: TW, precision: city } # 委託人 2026-11-01：遠端協作（D-C62）；city 是 104 的所在地，畫面只印 name
 case:
   # 實務模板（R-11）：我做的部分、情境、主圖、成果（選填，逐條標團隊與查證）；沒有月度數據欄位（不對外公開）
   template: practice

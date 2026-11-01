@@ -110,7 +110,7 @@ test('E-INT-38：資料夾短名不是 title 的截短、或沒有 nameFrom 的�
   const work = (short: ReturnType<typeof bi>, title = bi('臺北大巨蛋與周邊房價', 'The Taipei Dome and nearby housing prices')) => ({
     id: 'w', data: { kind: 'project', title, short, headline: bi('h', 'h'), dek: bi('d', 'd'), period: { start: '2025-01', end: '2025-12', verified: true }, context: 'research', lenses: ['place'], role: bi('r', 'r'), team: { size: 5, note: bi('n', 'n') }, tools: [], metrics: [], plate: { type: 'type-only' }, locations: [], draft: false, page: false },
   });
-  const profile = { name: bi('名', 'Name'), claim: bi('主張', 'Claim'), status: { kind: 'seeking', availableFrom: '2027-09', seeking: bi('職位', 'Role') }, graduation: '2027-07', languages: bi('語言', 'Lang'), epigraph: bi('題詞', 'E'), reviewedAt: '2026-10-01', boreholeDefault: '2025-08', email: 'a@b.co', linkedin: 'https://l.in/x' };
+  const profile = { name: bi('名', 'Name'), claim: bi('主張', 'Claim'), status: { kind: 'seeking', availableFrom: '2027-09', seeking: bi('職位', 'Role') }, graduation: '2027-07', languages: bi('語言', 'Lang'), greeting: bi('歡迎', 'Welcome'), reviewedAt: '2026-10-01', boreholeDefault: '2025-08', email: 'a@b.co', linkedin: 'https://l.in/x' };
   const study = { samplingRadius_m: 2500, sampling: bi('抽樣', 'Sampling'), periods: [], effects: [], reportedAs: 'hidden' };
   const run = (works: ReturnType<typeof work>[], strata: unknown[] = []) => collectIssues({ works, roles: [], strata, profile, study, uiPending: [], today: '2026-10-15' } as never).filter((i) => i.code === 'E-INT-38');
   assert.deepEqual(run([work(bi('大巨蛋', 'Taipei Dome'))]), []);

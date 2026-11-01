@@ -38,7 +38,7 @@ cover:
   role: { zh: KPMG 不動產顧問兼職實習, en: KPMG part-time real estate intern }
   note: { zh: 估價報告書複核與交易資料, en: "Valuation report review, transaction data" } # D-R39：導讀說明只寫她做的工作類型（C-01）；取自 workTypes
 locations:
-  - { name: { zh: 待補：城市 }, city: Taipei, country: TW, precision: city } # 待確認
+  - { name: { zh: 臺北市, en: Taipei }, city: Taipei, country: TW, precision: city } # 委託人 2026-11-01：辦公室在台北 101；專業工作只寫到城市（S5，D-C62）
 case:
   # 實務模板（R-11）：我做的部分、情境、主圖、成果（選填）、證據（選填）；沒有問題、決策、發現、限制、下一步（客戶案的決策屬團隊的私下決策，B13、S5）
   template: practice
