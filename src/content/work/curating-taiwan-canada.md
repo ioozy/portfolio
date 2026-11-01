@@ -11,7 +11,7 @@
 kind: project
 short: { zh: 加拿大臺灣節, en: Canada TAIWANfest } # 首頁作品區資料夾下的短名（ab2）。title 補好之後，短名要是 title 的截短（審查 IA#4；tests/names.test.ts）
 title: { zh: 加拿大臺灣節策展見習, en: Canada TAIWANfest curatorial internship } # D-C43（委託人 2026-10-20 交給團隊擬）：短名「加拿大臺灣節／Canada TAIWANfest」是它的截短（D-R05）
-headline: { zh: 校園累積的企劃經驗｜能轉譯給陌生觀眾, en: Campus event planning｜translated for unfamiliar audiences } # D-C43：取自她的成果報告（「校園累積的企劃經驗確實能轉譯給陌生觀眾」）；英文團隊翻譯，上線前簽核（D-C09）
+headline: { zh: 校園累積的企劃經驗，確實能轉譯給陌生觀眾。, en: Event planning experience from campus did translate for unfamiliar audiences. } # D-C61（原本是大標，D-C43）：她成果報告的原句「校園累積的企劃經驗確實能轉譯給陌生觀眾」
 dek: { zh: 在加拿大亞裔活動協會（ACSEA）見習 77 天，策劃兩檔臺灣節展覽，並為 Pancouver 撰寫英文專訪。, en: "A 77-day internship at the Asian-Canadian Special Events Association (ACSEA): two TAIWANfest exhibitions and an English Pancouver feature." } # D-C43；ACSEA 全名取自 acsea.ca 的版權列（D-C42）
 period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07.01–2026.09.15，共 77 天（時間條 plate 用完整日期）
 context: internship # D-C07

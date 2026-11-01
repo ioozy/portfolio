@@ -6,7 +6,7 @@ kind: project
 short: { zh: 104 高中生帳號, en: 104 high school account } # title 的截短（審查 IA#4）
 folder: { zh: 104人力銀行, en: 104 Job Bank } # 首頁資料夾的名字（委託人 2026-11-01，D-C59）；和類型欄 typeLabel 同字（D-C31）
 title: { zh: 104 高中生帳號經營, en: 104 Job Bank high school account management } # 暫用 AD 4.4 草稿，待確認
-headline: { zh: 先陪高中生｜預習大學生活, en: Helping high schoolers｜preview college life } # D-C53：回答提問句；取自 104 公開的帳號定位（104職場力 2026-05-28：「透過104seniorhigh IG陪高中生，預習大學生活」）。委託人確認校園大使那一年經營的就是 104seniorhigh（2026-10-21）
+headline: { zh: 104 對還不用找工作的高中生，先陪他們預習大學生活。, en: "For high school students not yet job hunting, 104 Job Bank starts by helping them preview college life." } # D-C61（原本是大標「先陪高中生｜預習大學生活」，D-C53）：回答提問句；取自 104 公開的帳號定位（104職場力 2026-05-28：「透過104seniorhigh IG陪高中生，預習大學生活」），委託人確認她經營的就是 104seniorhigh
 dek: { zh: 校園大使那一年經營 104seniorhigh；升上大使領頭羊後，帶領高中生、高職生、大學生三個帳號。, en: "A year running 104seniorhigh as a campus ambassador, then Ambassador Lead for the high school, vocational school and college accounts." } # D-C56（委託人 2026-10-21）
 period: { start: 2023-01, end: 2026-07, verified: true } # 校園大使＋大使領頭羊（委託人 2026-10-19）。2026.07 起的接案階段也寫這三個帳號（委託人 2026-10-21），但這件作品講的是校園大使計畫（角色、動作都是大使與領頭羊），接案是地層的另一段，作品期間維持到 2026.07（D-C56）
 context: internship # D-C02（資料上仍歸實習，和 roles／strata 一致，E-INT-19）
