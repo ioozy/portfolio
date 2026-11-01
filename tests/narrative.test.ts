@@ -59,7 +59,6 @@ test('N-8：KPMG 的三線表有表名：<caption>（黑體 600、--fs-label、-
   assert.match(plate, /\.work-types caption \{[^}]*caption-side: top[^}]*padding-bottom: calc\(var\(--row\) \/ 4\)[^}]*font-weight: 600[^}]*font-size: var\(--fs-label\)[^}]*color: var\(--ink-2\)/);
   assert.match(plate, /\.work-types thead tr \{[^}]*border-top: var\(--rule-heavy\)/);
   assert.doesNotMatch(plate.match(/<caption[^>]*>[^<]*<\/caption>/)![0], /表 ?\d|\{u\.table/, '表名不編號');
-  assert.match(read('src/components/WorkCard.astro'), /<Plate \{work\}/);
   assert.match(caseSrc, /<Plate work=\{work\}/);
 });
 
@@ -119,28 +118,34 @@ test('N-1：規格列的角色是完整 role；大巨蛋的 role 寫出三個動
   assert.doesNotMatch(read('README.md'), /roleSummary/);
 });
 
-test('D-C28：精簡作品卡＝No.＋團隊標籤 → 發現句（h4，連到案例頁）→ 作品標題 →（只有大巨蛋）點圖 → 我的角色 → 閱讀案例；團隊列、期間類型視角列、數據、其他主圖都不在首頁', () => {
-  const card = body('src/components/WorkCard.astro');
-  inOrder(card, ['class="card-head"', 'class="card-figure"', 'class="card-data"']);
-  inOrder(card.slice(card.indexOf('class="card-head"'), card.indexOf('class="card-figure"')), ['u.work.teamTag', '<Display as="h4"', 'class="title"']);
-  const meta = card.slice(card.indexOf('<dl class="meta'), card.indexOf('</dl>'));
-  assert.equal((meta.match(/<div/g) ?? []).length, 1, '資料列只剩「我的角色」一行');
-  assert.match(meta, /u\.meta\.role/);
-  assert.match(card, /<dd class="role">/);
-  for (const gone of ['u.meta.team', 'class="facts"', '<Period', 'LensMark', 'class="metrics"', 'data-dim', 'data-lenses', 'card-caption']) assert.ok(!card.includes(gone), `首頁卡片不該再有 ${gone}（D-C28、D-C29）`);
-  const src = read('src/components/WorkCard.astro');
-  assert.match(src, /const hasFigure = d\.plate\.type === 'dome-dots';/, '首頁只保留大巨蛋點圖');
-  assert.doesNotMatch(src, /transition/, '篩選淡化拿掉後，卡片沒有 transition');
+test('D-C59：首頁沒有作品卡，資料夾是唯一的作品入口；游標停在資料夾上（或鍵盤移到資料夾）浮出小卡＝提問句 → 作品標題＋團隊標籤 → 我的角色；發現句只在案例頁', () => {
+  assert.ok(!existsSync('src/components/WorkCard.astro'), 'WorkCard 已刪除');
+  const home = read('src/pages/[...locale]/index.astro');
+  assert.doesNotMatch(home, /WorkCard|class="cards"|grp-h/);
+  const folders = body('src/components/WorkFolders.astro');
+  inOrder(folders, ['aria-describedby={`peek-${w.id}`}', 'class="peek win"', 'class="peek-q"', 'class="peek-t"', 'u.work.teamTag', 'class="peek-m']);
+  assert.doesNotMatch(folders.slice(folders.indexOf('class="peek win"')), /<a\b/, '小卡裡沒有連結（資料夾本身是連結）');
+  const src = read('src/components/WorkFolders.astro');
+  assert.match(src, /splitAsk\(lead\)\.ask/, '小卡的第一句是提問句');
+  assert.match(src, /@media \(hover: hover\) and \(pointer: fine\) \{ \.folders li:hover > \.peek \{ display: grid; \} \}/, '只有能懸停的裝置懸停時打開');
+  assert.match(src, /\.folders li:has\(> \.fold-link:focus-visible\) > \.peek \{ display: grid; \}/, '鍵盤移到資料夾時打開');
+  assert.match(src, /e\.key !== 'Escape'/, 'Esc 收起（WCAG 1.4.13）');
+  assert.match(src, /\.folders-win \{ position: relative; z-index: 1; overflow: visible; \}/, '視窗不裁掉浮出的小卡');
+  const folderOf = (slug: string) => read(`src/content/work/${slug}.md`).match(/^folder: \{ zh: ([^,]+), en: ([^}]+?) \}/m)?.slice(1);
+  assert.deepEqual(folderOf('taipei-dome'), ['期刊論文', 'Journal paper']);
+  assert.deepEqual(folderOf('kpmg-advisory'), ['KPMG', 'KPMG']);
+  assert.deepEqual(folderOf('teen-audience-104'), ['104人力銀行', '104 Job Bank']);
 });
 
-test('D-C29：作品分兩組（不動產分析｜溝通與企劃），拿掉視角篩選與文氏圖；資料夾與作品卡用同一套分組', () => {
+test('D-C29：作品分兩組（不動產分析｜溝通與企劃），拿掉視角篩選與文氏圖；資料夾視窗每組一個 h3（D-C59）', () => {
   const home = read('src/pages/[...locale]/index.astro');
   assert.doesNotMatch(home, /LensFilter|venn/i);
   assert.match(home, /WORK_GROUPS\.map\(\(id\) => \(\{ id, works: shown\.filter\(\(w\) => w\.data\.group === id\) \}\)\)/);
-  inOrder(body('src/pages/[...locale]/index.astro'), ['<WorkFolders', '<h3 class="grp-h"', '<WorkCard', '<IndexTable']);
+  inOrder(body('src/pages/[...locale]/index.astro'), ['<WorkFolders', '<IndexTable']);
   const folders = body('src/components/WorkFolders.astro');
   assert.match(folders, /groups\.map/);
   assert.match(folders, /aria-labelledby=\{`fold-grp-\$\{g\.id\}`\}/);
+  assert.match(folders, /<h3 class="grp ff-ui" id=\{`fold-grp-\$\{g\.id\}`\}>/);
   for (const f of ['src/components/LensFilter.astro', 'src/components/Venn.astro', 'src/components/LensMark.astro', 'src/scripts/lens.ts', 'src/lib/venn.ts']) assert.ok(!existsSync(f), `${f} 應已刪除`);
   const groupOf = (slug: string) => read(`src/content/work/${slug}.md`).match(/^group: (\w+)/m)?.[1];
   assert.deepEqual(['taipei-dome', 'kpmg-advisory'].map(groupOf), ['realestate', 'realestate']);

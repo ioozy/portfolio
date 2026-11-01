@@ -130,13 +130,13 @@ test('作品編號全站「No. 01」：選單／下一件／404（WorkNo）、�
   assert.equal(ui.en.experience.layerNo(2), ' (No. 02)');
   assert.equal(ui.zh.case.no(1, 5), 'No. 01 / 05');
   // 元件裡沒有自己拼的一位數編號（No. {n}）
-  for (const f of ['src/components/Masthead.astro', 'src/components/Cover.astro', 'src/components/WorkCard.astro', 'src/components/WorkFolders.astro', 'src/layouts/Case.astro', 'src/pages/404.astro']) {
+  for (const f of ['src/components/Masthead.astro', 'src/components/Cover.astro', 'src/components/WorkFolders.astro', 'src/layouts/Case.astro', 'src/pages/404.astro']) {
     assert.doesNotMatch(read(f).replace(/\{\/\*[\s\S]*?\*\/\}|<!--[\s\S]*?-->/g, ''), /No\. \{[a-z.!]*\w+\}(?!\))/, `${f} 的編號要兩位數`);
   }
 });
 
 test('選單、下一件、工具反查、同時進行以外的名字都走 displayTitle（一件作品一個名字）：元件沒有各自寫標題字串', () => {
-  for (const f of ['src/components/Masthead.astro', 'src/components/Toolkit.astro', 'src/layouts/Case.astro', 'src/pages/404.astro', 'src/components/WorkCard.astro']) assert.match(read(f), /displayTitle/, f);
+  for (const f of ['src/components/Masthead.astro', 'src/components/Toolkit.astro', 'src/layouts/Case.astro', 'src/pages/404.astro', 'src/components/WorkFolders.astro']) assert.match(read(f), /displayTitle/, f);
   // 舊的各自寫法：short／英文副標／地層另一個名字
-  assert.doesNotMatch(read('src/components/WorkCard.astro'), /kicker|d\.title\.en/);
+  assert.doesNotMatch(read('src/components/WorkFolders.astro'), /kicker|d\.title\.en/);
 });

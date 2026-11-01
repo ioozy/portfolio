@@ -3,7 +3,8 @@
 # 委託人 2026-10-19：作品集裡放的數字都可以公開——用總量數字（粉絲約 2 萬 → 3.2 萬、總觸及 349.5 萬、平均互動率 15.7%），皆為團隊經營的帳號，標「（團隊）」；月度數據不放。
 # 她在 104：校園大使 2023.01–2024.01；大使領頭羊 2024.01–2026.07；2026.07 起轉為社群合作夥伴（接案性質，進行中）。英文名 104 Job Bank。
 kind: project
-short: { zh: 104 高中生帳號, en: 104 high school account } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
+short: { zh: 104 高中生帳號, en: 104 high school account } # title 的截短（審查 IA#4）
+folder: { zh: 104人力銀行, en: 104 Job Bank } # 首頁資料夾的名字（委託人 2026-11-01，D-C59）；和類型欄 typeLabel 同字（D-C31）
 title: { zh: 104 高中生帳號經營, en: 104 Job Bank high school account management } # 暫用 AD 4.4 草稿，待確認
 headline: { zh: 先陪高中生｜預習大學生活, en: Helping high schoolers｜preview college life } # D-C53：回答提問句；取自 104 公開的帳號定位（104職場力 2026-05-28：「透過104seniorhigh IG陪高中生，預習大學生活」）。委託人確認校園大使那一年經營的就是 104seniorhigh（2026-10-21）
 dek: { zh: 校園大使那一年經營 104seniorhigh；升上大使領頭羊後，帶領高中生、高職生、大學生三個帳號。, en: "A year running 104seniorhigh as a campus ambassador, then Ambassador Lead for the high school, vocational school and college accounts." } # D-C56（委託人 2026-10-21）

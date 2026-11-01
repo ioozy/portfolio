@@ -59,9 +59,9 @@ let maxJsGz = 0;
 const textOf = (html: string) => decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));
 /** 完整引用（期刊與論文題名照原樣列出）不掃因果用語 */
 const withoutCitation = (html: string) => html.replace(/<p\b[^>]*\bclass="[^"]*\bcitation\b[^"]*"[^>]*>[\s\S]*?<\/p>/g, ' ');
-/** 大巨蛋案例頁：整個 <article class="case …">（含點圖的圖說與表）；首頁 No.1 卡片：<article class="card card-1 …"> */
+/** 大巨蛋案例頁：整個 <article class="case …">（含點圖的圖說與表）；首頁資料夾視窗：<section class="… folders-win …">（含懸浮小卡，D-C59） */
 const caseArticle = (html: string) => html.match(/<article\b[^>]*\bclass="[^"]*\bcase\b[^"]*"[\s\S]*<\/article>/)?.[0];
-const card1 = (html: string) => html.match(/<article\b[^>]*\bclass="[^"]*\bcard-1\b[^"]*"[\s\S]*?<\/article>/)?.[0];
+const foldersWin = (html: string) => html.match(/<section\b[^>]*\bclass="[^"]*\bfolders-win\b[^"]*"[\s\S]*?<\/section>/)?.[0];
 
 // 完整引用裡的論文題名（D-C23）：先掃全部頁面的 <p class="citation">，收集中文〈…〉與英文頁方括號 […] 的題名。
 // 大標、卡片、meta 裡和題名完全相同的字串不受因果詞掃描限制（英文譯名「The Impact of …」含詞表的 impact of）；其他文字照掃。
@@ -210,13 +210,13 @@ for (const file of pages) {
     if (!hasSe && /class="ci"/.test(fig[0])) add('E-FIG2-01', 'always', where, '沒有標準誤（study.yaml 沒有 se）卻畫了信賴區間');
   }
 
-  // A1：因果用語。meta／og 文字（每一頁）、大巨蛋案例頁、首頁 No.1 卡片；完整引用不掃
+  // A1：因果用語。meta／og 文字（每一頁）、大巨蛋案例頁、首頁資料夾的懸浮小卡（D-C59）；完整引用不掃
   const caseHtml = caseArticle(html);
   const metaText = [...head.matchAll(/<title>([^<]*)<\/title>/g), ...head.matchAll(/<meta\b[^>]*\bcontent="([^"]*)"/g)].map((m) => decode(m[1])).join(' ');
   const scopes: [string, string][] = [['meta／og 文字', metaText]];
   if (caseHtml && /\bdome-interactive\b/.test(caseHtml)) scopes.push(['大巨蛋案例頁', textOf(withoutCitation(caseHtml))]);
-  const c1 = card1(html);
-  if (c1 && /\bdome-static\b/.test(c1)) scopes.push(['首頁 No.1 卡片', textOf(c1)]);
+  const fw = foldersWin(html);
+  if (fw) scopes.push(['首頁資料夾的懸浮小卡', textOf(fw)]);
   for (const [name, text] of scopes) {
     const hit = withoutTitles(text).match(CAUSAL);
     if (hit) add('E-INT-23', 'always', where, `${name}出現因果用語「${hit[0]}」；只能寫相關，並寫出參照期（A1）`);

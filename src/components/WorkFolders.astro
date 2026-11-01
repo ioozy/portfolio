@@ -6,7 +6,12 @@
  * 每個資料夾是一個連結，開啟該作品的案例頁（案例頁是「案例視窗」，跨頁轉場從資料夾的位置放大，Head.astro；D-C26）。資料夾區是作品的入口（D-C28）。
  * 分兩組（D-C29）：不動產分析｜溝通與企劃。桌面 5 欄：兩組並排（組 1 佔 2 欄、組 2 佔 3 欄，用 subgrid 讓 5 個資料夾同寬）；手機 3 欄：一組一列。
  *   組名寫在每組的資料夾上方（.grp），每組的 <ul> 用 aria-labelledby 指向組名；組名不是標題（作品卡區的分組標題 h3 才是，免得標題重複）。
- * 資料夾下的短名取自作品檔的 short（沒有就用 title、再沒有用角色或類型；短名只能是 title 的截短，審查 IA#4），No. 是技術註記。整區的 <h2> 是「作品」；視窗有 aria-labelledby 指向它。
+ * 資料夾下的名字取自作品檔的 folder（機構或作品類型，委託人 2026-11-01，D-C59），沒有就用 short（title 的截短），No. 是技術註記。
+ * 首頁不再有作品卡（D-C59 取代 D-C28 的精簡卡）：資料夾是首頁唯一的作品入口。游標停在資料夾上、或用鍵盤移到資料夾時，下方浮出小卡：
+ *   提問句（案例頁「問題／情境」的第一句；KPMG 是陳述句，用大標）→ 作品標題＋「團隊作品＋我的角色」→ 我的角色。發現句只在案例頁的大標，
+ *   點進去才看得到答案（委託人 2026-11-01：首頁和案例頁開頭一樣，讀完首頁就不想點）。小卡不放 No.、標題上方不放小標籤（impeccable 的禁用項）。
+ *   小卡是說明，不是另一個連結：資料夾連結用 aria-describedby 指向它（隱藏時報讀器照樣念）。觸控裝置沒有懸停，點資料夾直接進案例頁。
+ *   Esc 收起（WCAG 1.4.13）；游標可以移到小卡上（小卡在同一個 <li> 裡）。整區的 <h2> 是「作品」；視窗有 aria-labelledby 指向它。
  */
 import Display from './Display.astro';
 import FolderIcon from './FolderIcon.astro';
@@ -14,7 +19,9 @@ import Pixel from './Pixel.astro';
 import { graph, type Work, type WorkGroup } from '~/lib/graph';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import { folderName } from '~/lib/pending';
+import { folderName, displayTitle, pick } from '~/lib/pending';
+import { splitAsk, plain } from '~/lib/text';
+import { isTeamWork } from '~/lib/team';
 
 interface Props {
   locale: Locale;
@@ -28,6 +35,13 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 const peekOf = (w: Work) => (w.data.plate.type === 'dome-dots' ? 'dots' : w.data.plate.type === 'work-types' ? 'sheet' : 'duo');
 const label = (w: Work) => folderName(w.data, locale, u.context)!;
 const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : `#w-${w.id}`);
+// 小卡的第一句：提問句（研究＝question、實務＝situation 的第一句問句）；不是問句時用發現大標，再沒有就不印
+const askOf = (w: Work) => {
+  const c = w.data.case;
+  const lead = c ? pick(c.template === 'research' ? c.question : c.situation, locale) : undefined;
+  const headline = pick(w.data.headline, locale);
+  return (lead && splitAsk(lead).ask) ?? (headline && plain(headline, locale)); // 大標的「｜」照 description 的接法（中文「，」）
+};
 ---
 <h2 class="sec-h" id="work-h">
   <Display class="sec-zh rgb">{u.work.heading}</Display>
@@ -41,14 +55,19 @@ const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : 
     <div class="groups">
       {groups.map((g) => (
         <div class="group" data-n={g.works.length}>
-          <p class="grp ff-ui" id={`fold-grp-${g.id}`}>{u.work.groups[g.id]}</p>
+          <h3 class="grp ff-ui" id={`fold-grp-${g.id}`}>{u.work.groups[g.id]}</h3>
           <ul class="folders" aria-labelledby={`fold-grp-${g.id}`}>
             {g.works.map((w) => (
               <li>
-                <a class="fold-link folder-host" href={href(w)} data-folder={w.id}>
+                <a class="fold-link folder-host" href={href(w)} data-folder={w.id} aria-describedby={`peek-${w.id}`}>
                   <FolderIcon size="lg" peek={peekOf(w)} dots={dome.layout.dots} label={`No.${pad2(w.data.featured!)}`} />
                   <span class="fold-lbl"><small>No. {pad2(w.data.featured!)}</small>{label(w)}</span>
                 </a>
+                <div class="peek win" id={`peek-${w.id}`}>
+                  {askOf(w) && <p class="peek-q">{askOf(w)}</p>}
+                  <p class="peek-t">{displayTitle(w.data, locale, u.context)}{isTeamWork(w.data) && <span class="tag">{u.work.teamTag}</span>}</p>
+                  {pick(w.data.role, locale) && <dl class="peek-m ff-ui"><div><dt>{u.meta.role}</dt><dd>{pick(w.data.role, locale)}</dd></div></dl>}
+                </div>
               </li>
             ))}
           </ul>
@@ -89,4 +108,41 @@ const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : 
   .fold-link:hover .fold-lbl, .fold-link:focus-visible .fold-lbl { background: var(--ui); color: var(--paper); }
   .fold-link:hover .fold-lbl small, .fold-link:focus-visible .fold-lbl small { color: inherit; }
   @media (max-width: 767px) { .folders-win { transform: none; } }
+
+  /* 懸浮小卡（D-C59）。視窗原本 overflow: hidden（y2k.css .win）會把浮出視窗的小卡裁掉（impeccable：clipped-overflow-container），
+     所以資料夾視窗改成 visible，標題列與狀態列自己帶圓角；視窗疊在後面的內容之上（z-index 1，區塊大標是 2） */
+  .folders-win { position: relative; z-index: 1; overflow: visible; }
+  .folders-win > .tbar { border-top-left-radius: var(--radius-m); border-top-right-radius: var(--radius-m); }
+  .folders-win > .status { border-bottom-left-radius: var(--radius-m); border-bottom-right-radius: var(--radius-m); }
+  .folders li { position: relative; }
+  .peek { display: none; position: absolute; z-index: 2; top: calc(100% - 4px); left: 50%; translate: -50% 0; width: min(18rem, calc(100vw - 32px)); padding: 12px 14px; text-align: left; }
+  /* 第一個與最後一個資料夾靠視窗的邊對齊，不置中（不超出視窗） */
+  .group:first-child li:first-child .peek { left: 0; translate: none; }
+  .group:last-child li:last-child .peek { left: auto; right: 0; translate: none; }
+  /* 只有能懸停的指標裝置在懸停時打開；鍵盤移到資料夾時任何裝置都打開。Esc 收起（.peek-off，下面的 script） */
+  @media (hover: hover) and (pointer: fine) { .folders li:hover > .peek { display: grid; } }
+  .folders li:has(> .fold-link:focus-visible) > .peek { display: grid; }
+  .folders-win .folders li.peek-off > .peek { display: none; } /* 權重要蓋過上面的 :focus-visible 規則 */
+  .peek { gap: 8px; }
+  .peek-q { margin: 0; font-weight: 700; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); }
+  .peek-t { margin: 0; font-size: var(--fs-label); line-height: 1.5; color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .peek-m { margin: 0; font-size: var(--fs-label); line-height: 1.5; }
+  .peek-m div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; }
+  .peek-m dt { color: var(--ink-2); }
+  .peek-m dd { margin: 0; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+  /* 「團隊作品＋我的角色」標籤（CLAUDE.md：團隊作品一律標）；原本在首頁作品卡上，D-C59 移到小卡的標題後面 */
+  .tag { display: inline-block; font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); border: var(--rule) solid var(--ui); border-radius: var(--radius-s); padding: 1px 8px; }
 </style>
+
+<script>
+  // Esc 收起懸浮小卡（WCAG 1.4.13）：游標離開或焦點離開那個資料夾後恢復
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const li of document.querySelectorAll<HTMLElement>('.folders li:hover, .folders li:focus-within')) {
+      li.classList.add('peek-off');
+      const reset = () => li.classList.remove('peek-off');
+      li.addEventListener('pointerleave', reset, { once: true });
+      li.addEventListener('focusout', reset, { once: true });
+    }
+  });
+</script>
