@@ -157,10 +157,10 @@ test('其他作品的成果：團隊成果緊貼「（團隊）」；未查證�
   assert.equal(teamMark('en', 'Team'), ' (team)');
 });
 
-test('嘉義作品檔：團隊作品（沒有 team.size: 1）、期間還沒查證、英文有標題與角色；工具反查那一條的動作也標（團隊）（src/lib/graph.ts）', () => {
+test('嘉義作品檔：團隊作品（沒有 team.size: 1）、期間委託人已確認、英文有標題與角色；工具反查那一條的動作也標（團隊）（src/lib/graph.ts）', () => {
   const f = frontmatter('chiayi-land-use');
   assert.doesNotMatch(f, /size: 1\b/);
-  assert.match(f, /^period: \{[^}]*verified: false \}/m);
+  assert.match(f, /^period: \{ start: 2024-09, end: 2025-01, verified: true \}/m); // 委託人 2026-11-02 確認（D-C64）
   assert.match(f, /^role: \{ zh: 與組員共同負責實價登錄資料分析, en: analyzed actual-price registration data with teammates \}/m); // D-C64
   const graph = read('src/lib/graph.ts');
   assert.match(graph, /isTeamWork\(w\.data\) \? \{ zh: role\.zh \+ teamMark\('zh', ui\.zh\.meta\.team\), en: role\.en \? role\.en \+ teamMark\('en', ui\.en\.meta\.team\) : undefined \} : role/);
