@@ -17,7 +17,7 @@
 - { id: indesign, group: design, kind: software, order: 3, name: { zh: InDesign, en: InDesign } }
 - { id: lightroom, group: design, kind: software, order: 4, name: { zh: Lightroom, en: Lightroom } }
 - { id: capcut, group: design, kind: software, order: 5, name: { zh: CapCut（剪映）, en: CapCut } } # 剪映是 CapCut 的中國版，同一套軟體，合寫一筆；英文頁只寫 CapCut
-- { id: instagram-edits, group: design, kind: software, order: 6, name: { zh: Instagram Edits, en: Instagram Edits } } # 委託人寫「IG Edit」；Instagram 的剪輯 app 官方名稱是 Edits，加上 Instagram 讓讀者認得。待委託人確認寫法
+- { id: instagram-edits, group: design, kind: software, order: 6, name: { zh: Instagram Edits, en: Instagram Edits } } # 委託人寫「IG Edit」；Instagram 的剪輯 app 官方名稱是 Edits，加上 Instagram 讓讀者認得。委託人 2026-11-02 確認
 - { id: teams, group: collab, kind: software, order: 1, name: { zh: Teams, en: Teams } }
 - { id: google-meet, group: collab, kind: software, order: 2, name: { zh: Google Meet, en: Google Meet } }
 - { id: claude-code, group: ai, kind: software, order: 1, name: { zh: Claude Code, en: Claude Code } }
