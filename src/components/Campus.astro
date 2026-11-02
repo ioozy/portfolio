@@ -4,6 +4,7 @@
  * 資料讀 roles.yaml 裡 stratum 是 campus 的角色（由新到舊）：組織、角色、期間。照 Index 表的三線表風格（AD 5.7）：表頂、表底 1.5px 墨線，欄名下 0.75px 墨線。
  * 手機（<768）沒有欄：每筆兩行＝組織（黑體 600）／角色與期間。角色還待補時角色格留空，不印「待補」（審查 HR#3）。只列期間已查證的社團與活動；沒有期間的（包種茶節、地政之夜、經濟營、宿營、ITlab）等委託人提供後再加。
  */
+import Sparkle from '~/components/Sparkle.astro';
 import { graph } from '~/lib/graph';
 import type { Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -24,6 +25,7 @@ const rows = g.roles
 ---
 {rows.length > 0 && (
   <section id="campus" class="campus grid" aria-labelledby="campus-h">
+    <Sparkle side="left" at="mid" size="s" />
     <h2 id="campus-h" class="z-m">{u.campus.heading}</h2>
     <table class="z-main">
       <thead class="ff-ui">

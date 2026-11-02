@@ -15,6 +15,7 @@
  * 題詞：只在桌面的中文頁直排，用源流明體 B；平板、手機、英文頁一律橫排。DOM 順序：題詞、區塊名、讀數、清單（R-01）。
  * 層名用作品的 title（src/lib/strata.ts 的 layerName，審查 IA#4）。未查證的期間只畫虛線外框，不印〔未查證〕；題詞還待補時整段不輸出（審查 HR#3）。
  */
+import Sparkle from '~/components/Sparkle.astro';
 import Display from './Display.astro';
 import TypeSwatch from './TypeSwatch.astro';
 import { localePath, type Locale } from '~/i18n/locale';
@@ -72,6 +73,7 @@ const monthLabelAnchor = di < 4 ? 'start' : di > N - 5 ? 'end' : 'middle';
 ---
 <section id="experience" class="experience" aria-labelledby="experience-h">
   <div class="grid">
+    <Sparkle side="right" at="mid" tone="holo" />
     {/* DOM 順序在所有寬度一致：題詞、區塊名、讀數、清單（R-01）。<1200：題詞開場，區塊名接在讀數行首（接排標題）；≥1200：區塊名在 M 欄、題詞直排在 c10–12 */}
     <div class="head">
       <h2 id="experience-h">{u.experience.heading}</h2>

@@ -1,0 +1,22 @@
+---
+/**
+ * 背景點綴：柔邊四芒星（D-C76；委託人 2026-11-02 的參考圖是發光的星芒）。只放在版心兩側的留白（--margin 的正中間），不壓到任何字；固定不動。
+ * 柔邊不用模糊濾鏡（research C3、C5 禁用 filter: blur）：外層星芒填放射狀漸層（中心色→透明，SvgDefs 的 #sp-blue／#sp-holo），
+ * 斜 45° 再疊一組短的星芒，中間一顆紙色實心小星，看起來像中心發白的光點。
+ * 父元素要是 .grid（y2k.css 用 :has 讓它 position: relative）；手機、列印、高對比模式不畫。裝飾一律 aria-hidden。
+ */
+interface Props {
+  side: 'left' | 'right';
+  /** 在父元素高度的哪裡：top 8%、mid 50%、end 92% */
+  at: 'top' | 'mid' | 'end';
+  tone?: 'blue' | 'holo';
+  size?: 's' | 'm';
+}
+const { side, at, tone = 'blue', size = 'm' } = Astro.props;
+const STAR = 'M50 0C54 38 62 46 100 50C62 54 54 62 50 100C46 62 38 54 0 50C38 46 46 38 50 0Z';
+---
+<svg class:list={['sparkle', side, `at-${at}`, tone, size]} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <path class="sp-halo" d={STAR} />
+  <path class="sp-ray" d={STAR} transform="rotate(45 50 50) translate(50 50) scale(.55) translate(-50 -50)" />
+  <path class="sp-core" d={STAR} transform="translate(50 50) scale(.38) translate(-50 -50)" />
+</svg>
