@@ -300,7 +300,16 @@ test('索取履歷的連結：resumeRequestUrl 留空 → 首頁的 #resume-requ
   assert.deepEqual(resumeLink('en', ''), { href: `/en/#${RESUME_ANCHOR}`, external: false });
   assert.deepEqual(resumeLink('zh', ' https://example.org/form '), { href: 'https://example.org/form', external: true });
   assert.equal(RESUME_ANCHOR, 'resume-request');
-  assert.match(read('src/components/ResumeRequest.astro'), /<section id=\{RESUME_ANCHOR\}/);
+  const c = read('src/components/ResumeRequest.astro');
+  // D-C67：錨點在懸浮視窗上（原生 <dialog>），首頁最下方的邀請段只放說明與按鈕；沒有 JS 時用 :target 攤開
+  assert.match(c, /<dialog id=\{RESUME_ANCHOR\} class="dlg resume-dialog" aria-labelledby="request-dlg-h" data-resume-dialog>/);
+  assert.match(c, /<a class="b95 main" href=\{`#\$\{RESUME_ANCHOR\}`\}>\{u\.open\}<\/a>/);
+  assert.match(c, /<button class="dlg-x" type="button" aria-label=\{u\.close\} data-resume-close>×<\/button>/);
+  assert.match(c, /\.resume-dialog::backdrop \{ background: var\(--scrim\); \}/);
+  assert.match(c, /\.resume-dialog:target:not\(\[open\]\) \{ display: block; position: static;/);
+  const js = read('src/scripts/resume-dialog.ts');
+  assert.match(js, /dialog\.showModal\(\)/);
+  assert.match(js, /if \(location\.hash === hash\) open\(\);/, '從別頁連過來（帶錨點）時載入就開');
   assert.match(read('src/pages/[...locale]/index.astro'), /<ResumeRequest \{locale\} \/>/);
 });
 
