@@ -35,7 +35,7 @@ case:
   situation: { zh: 104 該對還不用找工作的高中生說什麼？, en: "What should 104 Job Bank say to high school students not yet job hunting?" } # 「104 Job Bank」以官網為準
   # 成果：總量數字，團隊經營的帳號，不寫月度數據（委託人 2026-10-19）
   outcomes:
-    - { text: { zh: 粉絲約 2 萬增加到 3.2 萬, en: Followers grew from about 20K to 32K }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
-    - { text: { zh: 總觸及 349.5 萬, en: Total reach of 3.495M }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
+    - { text: { zh: 粉絲約 2 萬增加到 3.2 萬, en: Followers grew from about 20K to 32K }, mark: { zh: 約 2 萬增加到 3.2 萬, en: about 20K to 32K }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
+    - { text: { zh: 總觸及 349.5 萬, en: Total reach of 3.495M }, mark: { zh: 總觸及 349.5 萬, en: Total reach of 3.495M }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
     - { text: { zh: 平均互動率 15.7%, en: Average engagement rate of 15.7% }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
 ---

@@ -223,6 +223,14 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     if (w.data.team.size === undefined) out.push({ code: 'E-INT-04', severity: 'strict', where: `${where}: team.size`, message: '缺團隊人數（M2）' });
     // E-INT-34：標題的重點詞（headlineMark）要是該語言標題裡的一段連續文字；寫錯時螢光筆／草寫靜靜地不出現，所以直接擋
     out.push(...markIssues(where, 'headline', w.data.headline, w.data.headlineMark));
+    // D-C77：內文的重點詞（導言、提問句後那一段、成果）同樣要是原文裡的一段連續文字
+    out.push(...markIssues(where, 'dek', w.data.dek, w.data.dekMark));
+    const cc = w.data.case;
+    if (cc) {
+      const leadText = cc.template === 'research' ? cc.question : cc.situation;
+      out.push(...markIssues(where, 'case.lead', leadText, cc.leadMark));
+      if (cc.template === 'practice') cc.outcomes.forEach((o, i) => out.push(...markIssues(where, `case.outcomes[${i}]`, o.text, o.mark)));
+    }
     // E-INT-35：照片（photos）正式版每張都要有圖說；alt、credit 由 schema 擋（沒有就 build 失敗）
     (w.data.photos ?? []).forEach((p, i) => {
       if (!p.caption?.zh) out.push({ code: 'E-INT-35', severity: 'strict', where: `${where}: photos[${i}].caption`, message: '照片沒有圖說（caption）：正式版每張照片都要有圖說與來源（credit）' });

@@ -31,7 +31,7 @@ stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數
   - { type: crew, count: 9, scope: team, verified: true, source: "委託人 2026-10-19 回覆（個人紀錄）：雨山祭活動組帶的組員人數" }
   # 攤位、店家（委託人 2026-10-16 歸屬、2026-10-19 出處）：她帶的活動組一起完成的團隊成果，不是全雨山祭，所以 scope: team（畫面標「（團隊）」）。
   # 攤位 74＝市集、店家 29＝一番賞，各自獨立的活動，不加總（也沒有重疊的問題）。出處是雨山祭的 Instagram 公開貼文（網址已去掉追蹤參數），同時放在證據
-  - { type: stall, count: 74, scope: team, verified: true, source: "https://www.instagram.com/p/DF1n6ixIM_k/" }
+  - { type: stall, count: 74, scope: team, verified: true, mark: true, source: "https://www.instagram.com/p/DF1n6ixIM_k/" } # mark：圖上的件數畫螢光筆（D-C77）
   - { type: shop, count: 29, scope: team, verified: true, source: "https://www.instagram.com/p/DGHpeqXpGEp/" }
 cover:
   figure: { zh: 9 人（團隊）, en: 9 people (team) } # 組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19，D-A46 的條件：確定是她帶領的人數才放這一列）；團隊的數字標（團隊）（審查 IA#8，D-A55 N-2）；志工不寫
@@ -47,7 +47,7 @@ case:
   myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 規劃現場動線, en: Planned on-site visitor flow }, { zh: 負責周邊商圈合作與跨組協調, en: Coordinated nearby-business partnerships and cross-team work }] # 動作 2、3 取自她的成果報告（「負責現場動線、周邊商圈合作與跨組協調」），委託人 2026-10-20 同意（D-C44）；英文團隊翻譯，上線前簽核
   # 成果（D-C57）：音樂節當天的市集由活動組談成大兵市集（委託人 2026-10-21；計畫申請書 1.6.2）。公開的只有 IG 貼文的「市集統籌：大兵市集」：報價與合作條件是私下談判，不寫（CLAUDE.md）。大兵市集沒有官方英文名，英文不寫名字
   outcomes:
-    - { text: { zh: 談成音樂節當天的合作市集, en: Signed a festival-day market partner }, basis: { zh: 大兵市集（市集統籌）, en: A market brand from Taichung }, scope: team, verified: true, source: "委託人 2026-10-21；https://www.instagram.com/p/DGHpeqXpGEp/（市集統籌：大兵市集）" }
+    - { text: { zh: 談成音樂節當天的合作市集, en: Signed a festival-day market partner }, mark: { zh: 談成音樂節當天的合作市集, en: Signed a festival-day market partner }, basis: { zh: 大兵市集（市集統籌）, en: A market brand from Taichung }, scope: team, verified: true, source: "委託人 2026-10-21；https://www.instagram.com/p/DGHpeqXpGEp/（市集統籌：大兵市集）" }
   evidence: # 攤位與店家件數的出處（委託人 2026-10-19；網址已去掉追蹤參數）
     - { label: { zh: 前導市集貼文（Instagram）, en: Pre-festival market post (Instagram) }, href: "https://www.instagram.com/p/DF1n6ixIM_k/", kind: post }
     - { label: { zh: 一番賞貼文（Instagram）, en: Ichiban Kuji post (Instagram) }, href: "https://www.instagram.com/p/DGHpeqXpGEp/", kind: post }
