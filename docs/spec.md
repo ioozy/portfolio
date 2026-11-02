@@ -222,6 +222,8 @@
   - build 時逐頁比對：缺圖或雜湊不符就失敗；pre-push 時先擋一次。
   - build 不依賴 resvg。
   - **實作**（2026-10-20，D-R27）：`src/lib/og.ts` 算 SVG 與雜湊（build 與 `npm run og` 共用），`scripts/og.ts` 用 resvg 算圖；不符時 E-SEO-06；pre-push 由 `.githooks/pre-push` 跑 `npm run og:check`（D-R28）。
+- **網站小圖示**（D-C70）：頂列名字旁的鈷藍像素星（`src/lib/pixels.ts` 的 star）。`favicon.svg`（透明底，7×7 星放在 8×8 格子裡）、`favicon.ico`（32×32）、`apple-touch-icon.png`（180×180，紙色底）；`npm run icons` 產生、commit 進 repo，build 不依賴 resvg。
+- **sitemap、robots**（TS 3.6）：`/sitemap.xml` 列中英首頁與每件有案例頁的作品，每個網址附中、英、x-default（英文）三個 alternate；`/robots.txt` 允許全部並寫出 sitemap 網址。開發頁與 404 不列。
 
 ### 5.5 手機導覽
 - 頂列寫「選單」；用 `popover` 開啟全螢幕選單，不靠 JS。
