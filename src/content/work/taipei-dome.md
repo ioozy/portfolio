@@ -37,6 +37,7 @@ locations:
   - { name: { zh: 臺北市信義區, en: "Xinyi, Taipei" }, city: Taipei, country: TW, precision: district }
 case:
   template: research # R-11：研究模板
+  approachTerms: { zh: [實價登錄, 特徵價格模型, 直線距離], en: [hedonic model, distance to the Dome] } # D-C78：方法段裡用到的資料與方法畫細線，對應首頁「方法與工具」的不動產分析（英文方法段沒有提到實價登錄）
   origin: { zh: 課程期末報告, en: Final report for a course } # spec 7：「起源：課程期末報告」
   # 提問句（N-7）：「問題」的第一句若是問句，就是提問句，單獨用明體排在欄位第一塊；≤30 字，點名具體地方或對象，不用「我」（團隊作品，N-6）。
   # 定稿（PM、AD 105，2026-10-19；委託人 2026-10-16 授權團隊代寫）。期別用「復工至營運期」（N-10），第二句接結果；沒有因果詞。

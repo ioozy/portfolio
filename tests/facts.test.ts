@@ -98,7 +98,7 @@ test('雨山祭的團隊欄寫活動組（不是全雨山祭）；團隊人數 1
 });
 
 /* ───────── 3：攤位 74、店家 29（2026-10-16 歸屬；2026-10-19 出處、組員、志工） ───────── */
-const stakeholders = [...frontmatter('yushan-2025').matchAll(/^  - \{ (type: \w+, count: \d+, scope: \w+, verified: \w+(?:, source: [^}]*)?) \}/gm)].map((m) => ({
+const stakeholders = [...frontmatter('yushan-2025').matchAll(/^  - \{ (type: \w+, count: \d+, scope: \w+, verified: \w+(?:, mark: \w+)?(?:, source: [^}]*)?) \}/gm)].map((m) => ({
   type: m[1].match(/type: (\w+)/)![1],
   count: Number(m[1].match(/count: (\d+)/)![1]),
   scope: m[1].match(/scope: (\w+)/)![1] as 'mine' | 'team',

@@ -72,7 +72,7 @@ test('N-7：提問句的 token 與位置：--fs-question 17–20px、--lh-questi
   assert.match(css, /text-align: start/, '提問句不左右對齊');
   assert.equal((caseSrc.match(/<Display as="p" class="ask">/g) ?? []).length, 2, '研究的問題、實務的情境各一處');
   // 提問句在 body 的第一塊：ask 在內文 <p> 之前
-  inOrder(researchPart.slice(researchPart.indexOf('s.question'), researchPart.indexOf('s.approach')), ['class="ask"', '<p>{q!.rest}']);
+  inOrder(researchPart.slice(researchPart.indexOf('s.question'), researchPart.indexOf('s.approach')), ['class="ask"', '<p><Marked text={q!.rest}']);
   // 明體字只能經由 <Display>（TS 6.2）：Case.astro 沒有自己指定 font-family 為明體
   assert.doesNotMatch(css, /\.ask \{[^}]*font-family/);
 });
@@ -189,7 +189,7 @@ test('D-C66：方法與工具依用途一行一組、全部列出（不再反查
   assert.doesNotMatch(graph, /usesByTool/);
   assert.match(graph, /tools: tools\.filter\(\(t\) => t\.data\.group === group\)\.sort/, '沒有作品佐證的工具也列出');
   assert.match(graph, /const GROUP_ORDER = \['re-analysis', 'data', 'docs', 'design', 'collab', 'ai'\] as const;/);
-  assert.match(read('src/layouts/Case.astro'), /const toolLink = \(id: string\) => `\$\{localePath\(locale, '\/'\)\}#tool-\$\{id\}`;/);
+  assert.doesNotMatch(read('src/layouts/Case.astro'), /toolLink/, '案例頁的工具名稱不再連回首頁（D-C78：改成畫細線）');
   // 大巨蛋的三個動作各自帶工具
   const dome = read('src/content/work/taipei-dome.md');
   assert.match(dome, /實價登錄清理(, en: [^,}]*)?, tools: \[re-cleaning\]/);

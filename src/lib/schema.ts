@@ -69,6 +69,7 @@ export const Stakeholder = z
     type: z.enum(['crew', 'stall', 'shop']),
     count: z.number().int().positive(),
     scope: Scope, // 同 Metric（D-C05）
+    mark: z.boolean().optional(), // 圖上這一類的件數畫螢光筆（D-C77）
     ...checkedShape,
   })
   .superRefine(needsSource);
@@ -135,6 +136,7 @@ export const Part = bi(L.myPart).extend({ tools: z.array(z.string()).default([])
 /** 兩種模板共有的欄位 */
 const caseCommon = {
   origin: bi(L.specValue).optional(), //        例：大巨蛋「起源：課程期末報告」（spec 7）
+  leadMark: bi(L.textMark).optional(), //       提問句後那一段（研究：question；實務：situation 的提問句之後）裡的重點詞（D-C77；integrity E-INT-34）
   myPart: z.array(Part).length(3), //           我做的部分：3 個動作（spec 9.2）。兩種模板都必填：主管 2 分鐘測試要讀的就是這一節
   evidence: z.array(EvidenceLink).default([]),
 };
@@ -148,6 +150,7 @@ export const ResearchCase = z.object({
   ...caseCommon,
   question: bi(L.question),
   approach: bi(L.approach),
+  approachTerms: z.object({ zh: z.array(z.string().min(1)).max(4), en: z.array(z.string().min(1)).max(4).optional() }).optional(), // 方法段裡用到的工具與方法（D-C78：字下面畫細線，對應首頁「方法與工具」）；每個詞要是方法段裡的一段連續文字（E-INT-34）
   decisions: z.array(bi(L.decision)).min(1).max(3), //   只寫結論
   findings: z.array(bi(L.finding)).min(1).max(3),
   implication: bi(L.implication).optional(), //          大巨蛋：對投資與開發的意涵
@@ -174,7 +177,7 @@ export const PracticeCase = z.strictObject(
     ...caseCommon,
     situation: bi(L.situation),
     outcomes: z
-      .array(z.object({ text: bi(L.oneLine), basis: bi(L.basis).optional(), scope: Scope, ...checkedShape }).superRefine(needsSource))
+      .array(z.object({ text: bi(L.oneLine), mark: bi(L.textMark).optional(), basis: bi(L.basis).optional(), scope: Scope, ...checkedShape }).superRefine(needsSource)) // mark：成果裡的重點詞（D-C77）
       .max(3)
       .default([]),
   },

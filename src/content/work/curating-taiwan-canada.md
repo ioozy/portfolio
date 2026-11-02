@@ -19,6 +19,7 @@ lenses: [story, people] # TS 10.2：先用 v1 的指派
 role: { zh: 策展見習：獨立策展兩檔中的一檔, en: "Curatorial intern: sole curator of one of two exhibitions" } # 英文暫用，待委託人確認（c-11）
 team: { size: 5, note: { zh: 青年百億同梯 5 人（兩梯次）, en: 5 Taiwan Global Pathfinders peers (2 cohorts) } } # 委託人 2026-10-19：同梯錄取的青年百億共 5 人，兩梯次，她那梯 3 人；團隊欄照她給的字。英文的計畫名取自青年發展署官網 twpathfinder.yda.gov.tw 的「Taiwan Global Pathfinders Initiative」（D-C42）
 belongsTo: acsea
+tools: [canva, illustrator, photoshop, google-docs, google-sheets, google-slides, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Illustrator、Photoshop、Google 系列
 featured: 5
 group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true
@@ -39,6 +40,7 @@ locations:
 case:
   # 團隊作品用實務模板（R-11，AD 40-G2）：決策容易寫到團隊的私下決定，所以沒有決策、發現這些節
   template: practice
+  leadMark: { zh: 由我獨立策展, en: sole curator } # D-C77：情境那一段的重點（她個人做的事）
   # 起源（委託人 2026-10-20，D-C39、D-C41）：她錄取青年百億海外圓夢基金計畫才有這份見習
   origin: { zh: 錄取青年百億海外圓夢基金計畫, en: Taiwan Global Pathfinders Initiative } # 中文取自計畫簡章（教育部青年發展署，海外翱翔組）；英文取自青年發展署官網 twpathfinder.yda.gov.tw（D-C42）。海外翱翔組沒有官方英文，不寫
   # 動作 1、2 是委託人 2026-10-19 給的事實（只寫李乾朗教授，另一位建築師不寫名字）；動作 3 取自她的成果報告（報導由她獨立撰寫），D-C41，上線前請她簽核
@@ -52,7 +54,7 @@ case:
   outcomes:
     - { text: { zh: 四面十二欄中英對照展覽小冊, en: A 4-panel, 12-column bilingual exhibition booklet }, basis: { zh: 獨立策展的那一檔, en: The solo-curated exhibition }, scope: mine, verified: true, source: 成果報告書（委託人 2026-10-20 提供） }
     - { text: { zh: 十面中英雙語展板, en: 10 bilingual exhibition panels }, basis: { zh: 與另一位實習生共同策展, en: Co-curated with a fellow intern }, scope: team, verified: true, source: 成果報告書（委託人 2026-10-20 提供） }
-    - { text: { zh: Pancouver 刊登英文專訪, en: English feature published by Pancouver }, basis: { zh: 2026.09.22 刊登, en: Published Sep 22, 2026 }, scope: mine, verified: true, source: 成果報告書（委託人 2026-10-20 提供）；網址在 evidence }
+    - { text: { zh: Pancouver 刊登英文專訪, en: English feature published by Pancouver }, mark: { zh: Pancouver 刊登英文專訪, en: English feature published by Pancouver }, basis: { zh: 2026.09.22 刊登, en: Published Sep 22, 2026 }, scope: mine, verified: true, source: 成果報告書（委託人 2026-10-20 提供）；網址在 evidence }
   evidence:
     - { label: { zh: 多倫多臺灣節展覽頁（英文，署名策展人）, en: Toronto TAIWANfest exhibition page (curator credit) }, href: "https://programs.torontotaiwanfest.ca/?p=4333", kind: press } # 主辦單位的公開頁面寫「Curator: Rita Chen」（D-C42）
     - { label: { zh: Pancouver 專訪（英文）, en: Pancouver feature }, href: "https://pancouver.ca/a-people-whose-name-means-guest-welcome-visitors-to-hakka-house-in-vancouvers-chinatown/", kind: press }
