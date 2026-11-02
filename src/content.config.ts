@@ -74,6 +74,7 @@ const workFields = (image: () => z.ZodType) => ({
   short: bi(L.folderLabel).optional(), //              title 的截短（經歷地層放不下 title 時、title 待補時的備用名；審查 IA#4）
   folder: bi(L.folderLabel).optional(), //             首頁資料夾下的名字（機構或作品類型，例：期刊論文、KPMG；委託人 2026-11-01，D-C59）；沒寫就用 short
   dek: bi(L.dek),
+  dekMark: bi(L.textMark).optional(), //              導言裡的重點詞（D-C77；研究頁才印導言）：中英文頁都畫螢光筆
   period: Period,
   context: Context,
   typeLabel: bi(L.typeLabel).optional(), //            類型欄改寫的字：有寫就取代類型名稱、不畫類型圖樣（D-C31：104 寫「104人力銀行」）

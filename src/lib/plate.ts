@@ -66,11 +66,15 @@ export interface CountInput {
   count: number;
   scope: 'mine' | 'team';
   verified: boolean;
+  /** 件數畫螢光筆（D-C77） */
+  mark?: boolean;
 }
 
 export interface CountRow {
   type: string;
   count: number;
+  /** 件數畫螢光筆（D-C77） */
+  mark: boolean;
   /** 數字後面緊貼的標記：團隊的是「（團隊）」，她個人帶的是空字串 */
   scopeMark: string;
   /** 預覽版才有：還沒查證的標記；正式版一律空字串（正式版有未查證的數字會 build 失敗，E-INT-22） */
@@ -81,6 +85,7 @@ export function countRows(list: CountInput[], x: { team: string; unverified: str
   return list.map((s) => ({
     type: s.type,
     count: s.count,
+    mark: Boolean(s.mark),
     scopeMark: s.scope === 'team' ? (x.locale === 'en' ? ` (${x.team.toLowerCase()})` : `（${x.team}）`) : '',
     unverifiedMark: !s.verified && !x.strict ? x.unverified : '',
   }));

@@ -72,7 +72,7 @@ test('N-7：提問句的 token 與位置：--fs-question 17–20px、--lh-questi
   assert.match(css, /text-align: start/, '提問句不左右對齊');
   assert.equal((caseSrc.match(/<Display as="p" class="ask">/g) ?? []).length, 2, '研究的問題、實務的情境各一處');
   // 提問句在 body 的第一塊：ask 在內文 <p> 之前
-  inOrder(researchPart.slice(researchPart.indexOf('s.question'), researchPart.indexOf('s.approach')), ['class="ask"', '<p>{q!.rest}']);
+  inOrder(researchPart.slice(researchPart.indexOf('s.question'), researchPart.indexOf('s.approach')), ['class="ask"', '<p><Marked text={q!.rest}']);
   // 明體字只能經由 <Display>（TS 6.2）：Case.astro 沒有自己指定 font-family 為明體
   assert.doesNotMatch(css, /\.ask \{[^}]*font-family/);
 });

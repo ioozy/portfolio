@@ -18,6 +18,7 @@ short: { zh: KPMG 兼職實習, en: KPMG part-time intern } # title 的截短（
 folder: { zh: KPMG, en: KPMG } # 首頁資料夾的名字（委託人 2026-11-01，D-C59）
 title: { zh: KPMG 不動產顧問兼職實習, en: KPMG real estate advisory part-time internship } # 暫用 spec 6.5 的地層名稱，待確認。一件作品一個名字：選單、同時進行、下一件、工具反查、地層層名都用它
 headline: { zh: 協助估價報告書複核，並彙整重大交易資料。, en: Assisted with valuation report reviews and compiled data on major transactions. } # D-C61：大標下面的一句發現句（原本是大標「協助估價報告書複核｜彙整重大交易」）。「協助」已確認（委託人 2026-10-16）；動詞取自 spec §1 的工作類型
+headlineMark: { zh: 估價報告書複核, en: valuation report reviews } # D-C77：發現句的重點（實務頁的發現句畫螢光筆，中英文頁都是）
 dek: { zh: 在 KPMG 不動產顧問兼職實習一年，協助估價報告書複核、市場研究與重大交易資料彙整，物件涵蓋商辦、廠房、住宅與土地。, en: "A one-year part-time internship in KPMG real estate advisory: valuation report reviews, market research and major transaction data." } # D-R39：只用已確認的事實（期間、四類工作、資產類型），不寫客戶；實務頁的導言只進 meta description。代寫，上線前簽核（D-C09）
 period: { start: 2025-07, end: 2026-06, verified: true }
 context: internship

@@ -63,7 +63,7 @@ const tlAlt = tl && plate.type === 'timeline'
       return (
         <div class="band">
           {/* 一類一組，各自標單位與件數，不加總；團隊的數字後面緊貼「（團隊）」（D-T16、D-C05） */}
-          <span class="count-label">{u.stakeholder[s.type as keyof typeof u.stakeholder]}{' '}<span class="nb">{s.count}{s.scopeMark}</span></span>
+          <span class="count-label">{u.stakeholder[s.type as keyof typeof u.stakeholder]}{' '}<span class="nb">{s.mark ? <span class="hl" data-anim>{s.count}</span> : s.count}{s.scopeMark}</span></span>
           <svg width={PER_ROW * STEP} height={rows * STEP} aria-hidden="true">
             {Array.from({ length: s.count }, (_, i) => (
               <circle class:list={['dot', 'led', lens]} cx={(i % PER_ROW) * STEP + STEP / 2} cy={Math.floor(i / PER_ROW) * STEP + STEP / 2} r={DOT / 2} />

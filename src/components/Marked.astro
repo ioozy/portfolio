@@ -1,0 +1,14 @@
+---
+/**
+ * 內文的重點標記（D-C77）：text 裡第一次出現的 mark 畫黃色螢光筆（y2k.css 的 .hl，進入畫面時由左畫到右）。
+ * 中英文頁都用螢光筆：英文頁大標的重點詞用草寫（Lines.astro），內文字小，草寫不好讀。
+ * mark 不是 text 的一段連續文字時照原文輸出（integrity E-INT-34 會擋下）；每頁只標 1–2 處，只標結果數字或她自己做的事。
+ */
+interface Props {
+  text: string;
+  mark?: string;
+}
+const { text, mark } = Astro.props;
+const at = mark ? text.indexOf(mark) : -1;
+---
+{at < 0 ? text : <Fragment>{text.slice(0, at)}<span class="hl" data-anim>{mark}</span>{text.slice(at + mark!.length)}</Fragment>}
