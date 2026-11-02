@@ -74,7 +74,7 @@ const lead = q ?? sit;
 const description = dek ?? (lead && [lead.ask, lead.rest].filter(Boolean).join(locale === 'zh' ? '' : ' ')) ?? pick(d.role, locale) ?? title;
 const meta = caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, headline: h1IsHeadline ? headline : undefined, dek: description, no: d.featured, figure: ogFigureOf(d, locale, g.dome) });
 
-const toolLink = (id: string) => (g.usesByTool.get(id)?.length ? `${localePath(locale, '/')}#tool-${id}` : undefined);
+const toolLink = (id: string) => `${localePath(locale, '/')}#tool-${id}`; // 首頁方法與工具列出全部工具（D-C66），每個都有錨點
 const tools = d.tools.flatMap((ref) => {
   const name = pick(g.toolsById.get(ref.id)!.data.name, locale);
   return name ? [{ id: ref.id, name }] : [];
@@ -139,7 +139,7 @@ const nextLabel = nb && wraps(nb.next) ? u.case.backTo : s.nextWork;
           {role && <div class="role"><dt>{u.meta.role}</dt><dd>{role}</dd></div>}
           {team && <div><dt>{u.meta.team}</dt><dd>{team}</dd></div>}
           {tools.length > 0 && (
-            <div><dt>{u.meta.tools}</dt><dd>{tools.map(({ id, name }, i) => <Fragment>{i > 0 && sep}{toolLink(id) ? <a href={toolLink(id)}>{name}</a> : name}</Fragment>)}</dd></div>
+            <div><dt>{u.meta.tools}</dt><dd>{tools.map(({ id, name }, i) => <Fragment>{i > 0 && sep}<a href={toolLink(id)}>{name}</a></Fragment>)}</dd></div>
           )}
           {places.length > 0 && <div><dt>{u.meta.place}</dt><dd>{places.join(sep)}</dd></div>}
         </dl>

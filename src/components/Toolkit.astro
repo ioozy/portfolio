@@ -1,67 +1,58 @@
 ---
 /**
- * 工具（spec 6.7；AD 5.8 外觀；TS 4.4 行為）。HTML 基底＝全部展開（<768、列印、沒有 JS 時就是這樣）。
- * ≥768 的主從式增強（APG accordion，只切換 aria-expanded 與 hidden）還沒實作（toolkit.ts）。
- * 「不動產分析」組排第一；沒有作品佐證的工具自動隱藏；不寫件數句型。案例頁的工具連回 /#tool-{id}。
- * 方法索引（故事線 N-9）：每個工具底下只列她在「我做的部分」用過它的作品，每條寫「作品＋她用它做的那一個動作」。
- * 區塊名「方法與工具」（審查 IA#10）。作品名用 title（審查 IA#4）；動作或作品名在這個語言還沒有的，那一條不輸出（待補不上畫面）。
+ * 方法與工具（spec 6.7）。依用途一行一組：左欄組名（黑體 600），右欄工具名（一般字重，中文頓號、英文逗號分隔）；tools.yaml 的工具全部列出（D-C66）。
+ * 原本每個工具底下反查作品（故事線 N-9），組名、工具名、作品三層字級太接近，委託人分不清標題與內容；改成和課外活動與社團同一套三線表的線與列距。
+ * 「不動產分析」組排第一；不寫件數句型；不放 logo（D-C66：商標規範，也不增加資訊）。
+ * 每個工具名有錨點 tool-{id}：案例頁規格列的工具連回這裡（/#tool-{id}），落點用 :target 標出。
  */
-import { localePath, type Locale } from '~/i18n/locale';
+import type { Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import { pick, displayTitle, isPendingText } from '~/lib/pending';
-import type { Work, Tool, ToolUse } from '~/lib/graph';
+import { pick, isPendingText } from '~/lib/pending';
+import type { Tool } from '~/lib/graph';
 
 interface Props {
   locale: Locale;
   groups: { group: Tool['data']['group']; tools: Tool[] }[];
-  usesByTool: Map<string, ToolUse[]>;
 }
-const { locale, groups, usesByTool } = Astro.props;
+const { locale, groups } = Astro.props;
 const u = ui[locale];
-const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : `${localePath(locale, '/')}#w-${w.id}`);
-/** 這個語言印得出來的反查：作品名（title）與動作都要有字 */
-const usesOf = (id: string) =>
-  usesByTool.get(id)!.flatMap((x) => {
-    const title = displayTitle(x.work.data, locale, u.context);
-    const action = pick(x.action, locale);
-    return title && action ? [{ work: x.work, title, action }] : [];
-  });
+const sep = locale === 'zh' ? '、' : ', ';
 const shown = groups
-  .map((g) => ({ ...g, tools: g.tools.map((tool) => ({ tool, name: pick(tool.data.name, locale), uses: usesOf(tool.id) })).filter((x) => x.name && x.uses.length) }))
+  .map((g) => ({ ...g, tools: g.tools.flatMap((tool) => { const name = pick(tool.data.name, locale); return name ? [{ id: tool.id, name }] : []; }) }))
   .filter((g) => g.tools.length && !isPendingText(u.tools.groups[g.group]));
 ---
 <section id="tools" class="tools grid" aria-labelledby="tools-h">
   {/* 區塊名看得到（Q-02）：桌面在旁注欄 M，平板、手機自成一行在內容上方 */}
   <h2 id="tools-h" class="z-m">{u.tools.heading}</h2>
-  <div class="z-main" data-toolkit>
-    {shown.length > 0 && shown.map((g) => (
-      <div class="tool-group">
-        <h3 class="ff-ui">{u.tools.groups[g.group]}</h3>
-        {g.tools.map(({ tool, name, uses }) => (
-          <article class="tool" id={`tool-${tool.id}`} data-tool>
-            <h4 class="tool-name ff-ui"><span>{name}</span><span class="leader" aria-hidden="true"></span><span class="n" aria-hidden="true">{uses.length}</span></h4>
-            <ol class="tool-uses" id={`uses-${tool.id}`}>
-              {/* 方法索引（故事線 N-9）：作品（連結）＋她用這個工具做的那一個動作，不重複整串角色 */}
-              {uses.map(({ work: w, title, action }) => (
-                <li><a href={href(w)}>{title}</a>{'　'}{action}</li>
-              ))}
-            </ol>
-          </article>
+  <div class="z-main">
+    {shown.length > 0 && (
+      <dl class="tool-list">
+        {shown.map((g) => (
+          <Fragment>
+            <dt class="ff-ui">{u.tools.groups[g.group]}</dt>
+            <dd>{g.tools.map(({ id, name }, i) => <Fragment>{i > 0 && sep}<span class="tool" id={`tool-${id}`}>{name}</span></Fragment>)}</dd>
+          </Fragment>
         ))}
-      </div>
-    ))}
+      </dl>
+    )}
   </div>
 </section>
 
 <style>
   .tools { margin-top: calc(var(--gap-tools) * var(--row)); } /* AD 4.3 */
   .tools h2 { margin: 0 0 var(--gap-tight); font-size: var(--fs-sub); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); } /* Q-02：黑體 600、--fs-sub */
-  .tool-group h3 { margin: 0; font-size: var(--fs-ui); font-weight: 600; color: var(--ink); } /* Q-02、R-09：組名黑體 600、--fs-ui，比 h2 小一級 */
   @media (min-width: 1200px) { .tools h2 { margin: 0; } }
-  .tool-name { display: flex; align-items: baseline; font-weight: 400; font-size: var(--fs-ui); }
-  .leader { flex: 1; border-bottom: 1px dotted var(--line); } /* AD 5.8：1px 點線前導，--line */
-  /* 件數只是視覺上的點線前導尾端；aria-hidden：不然標題被念成「實價登錄資料清理2」。下面的清單本身會報讀項目數 */
-  .n { font-family: var(--font-latin); font-variant-numeric: tabular-nums; } /* AD 5.8 */
-  .tool-uses { list-style: none; padding: 0; font-size: var(--fs-small); }
-  .tool:target .tool-name { text-decoration: underline var(--underline-hover); } /* TS 4.4：沒有 JS 時用 :target 標出 */
+  /* 和課外活動與社團（Campus）同一套三線表：表頂、表底 1.5px 墨線，列與列之間不畫線、只用列距分開（AD 5.7） */
+  .tool-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--gutter); margin: 0; border-block: var(--rule-heavy) solid var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); }
+  .tool-list dt, .tool-list dd { margin: 0; padding-block: 7px; }
+  .tool-list dt { font-weight: 600; color: var(--ink); } /* 組名：黑體 600，和三線表的列首同一級 */
+  .tool-list dd { color: var(--ink); }
+  .tool { white-space: nowrap; } /* 工具名不從中間斷開（「Google 試算表」）；換行只發生在分隔號後 */
+  .tool:target { text-decoration: underline var(--underline-hover); } /* 從案例頁連過來時標出落點 */
+  /* 手機：組名一行、工具名一行（同 Campus 手機的兩行式） */
+  @media (max-width: 767px) {
+    .tool-list { grid-template-columns: minmax(0, 1fr); }
+    .tool-list dt { padding-block-end: 0; }
+    .tool-list dd { padding-block-start: 0; }
+  }
 </style>
