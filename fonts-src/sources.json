@@ -1,0 +1,61 @@
+{
+  "_comment": "字型的輸入檔與出處（scripts/make-latin-fonts.ts 先核對 sha256 才處理；integrations/cjk-subset.ts 讀 cjk 那一檔；tests/fonts-sources.test.ts 也核對）。取得日期 2026-10-19（視覺方向定案，D-C19、D-C22）。raw.githubusercontent.com 以外的來源（github.com/releases、codeload）被擋，沒有繞過。",
+  "cjk": {
+    "file": "ChironGoRoundTC-wght.ttf",
+    "family": "Chiron GoRound TC",
+    "upstream": "https://github.com/chiron-fonts/chiron-go-round-tc",
+    "retrievedFrom": "github.com/google/fonts（ofl/chirongoroundtc）；上游檔名 ChironGoRoundTC[wght].ttf，括號改成連字號方便在 shell 與網址使用",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/chirongoroundtc/ChironGoRoundTC%5Bwght%5D.ttf",
+    "sha256": "47cd5ff5153799d4c0d05bcc64da849e13b8eb842e46728a66bf2d52c480231f",
+    "axes": "wght 200–900（網站只用 400–900，build 時限縮）",
+    "license": "SIL OFL 1.1（全文 fonts-src/licenses/OFL-ChironGoRoundTC.txt）",
+    "copyright": "Copyright 2025 The Chiron GoRound TC Project Authors (https://github.com/chiron-fonts/chiron-go-round-tc)",
+    "inRepo": "不進 repo（51 MB）：npm run fonts:cjk 從 url 下載並核對 sha256（predev、prebuild、verify 會先跑；scripts/fetch-cjk-source.ts）"
+  },
+  "latin": [
+    {
+      "file": "InstrumentSans-wdth-wght.ttf",
+      "family": "Instrument Sans",
+      "upstream": "https://github.com/Instrument/instrument-sans",
+      "retrievedFrom": "github.com/google/fonts（ofl/instrumentsans）；上游檔名 InstrumentSans[wdth,wght].ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1",
+      "axes": "wdth 75–100、wght 400–700",
+      "license": "SIL OFL 1.1（全文 fonts-src/licenses/OFL-InstrumentSans.txt）",
+      "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
+    },
+    {
+      "file": "InstrumentSans-Italic-wdth-wght.ttf",
+      "family": "Instrument Sans",
+      "upstream": "https://github.com/Instrument/instrument-sans",
+      "retrievedFrom": "github.com/google/fonts（ofl/instrumentsans）；上游檔名 InstrumentSans-Italic[wdth,wght].ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/InstrumentSans-Italic%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "a74203cc5066a3b2f8de1a7b0887ef897773c2319dc86c911f8e85350cde0d07",
+      "axes": "wdth 75–100、wght 400–700",
+      "license": "SIL OFL 1.1（全文 fonts-src/licenses/OFL-InstrumentSans.txt）",
+      "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
+    },
+    {
+      "file": "Allura-Regular.ttf",
+      "family": "Allura",
+      "upstream": "https://github.com/googlefonts/allura",
+      "retrievedFrom": "github.com/google/fonts（ofl/allura）；取得日期 2026-10-20（D-C36：取代 Ballet）",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/allura/Allura-Regular.ttf",
+      "sha256": "9c142b2e515832c0dfc4ff8b8ea18f40314943bf937b72e2b23c4661bac14cc6",
+      "axes": "靜態字型（Regular 400），沒有可變軸",
+      "license": "SIL OFL 1.1（全文 fonts-src/licenses/OFL-Allura.txt）",
+      "copyright": "Copyright 2010 The Allura Project Authors (https://github.com/googlefonts/allura)"
+    },
+    {
+      "file": "DepartureMono-subset.woff2",
+      "family": "Departure Mono",
+      "upstream": "https://github.com/rektdeckard/departure-mono",
+      "retrievedFrom": "AD 的 ab2 樣稿（108-directions/fonts/departure-mono.woff2，已是子集：ASCII 與 ° ± · × – — • … ← → ↗ ≈ 等 109 個碼位，4.4 KB）。上游原檔的 raw 路徑沒找到（GitHub API 與樹狀頁被擋），所以不重新子集化，原樣複製到 src/fonts；技術註記用到的字超出這個範圍時，字會落到下一個字體（西文 Instrument Sans、中文 Chiron）",
+      "url": null,
+      "sha256": "078111a5e95546412683b1e7641b45d8ae0699c68e9df24947a23bebc60a1452",
+      "axes": "靜態字型",
+      "license": "MIT（全文 fonts-src/licenses/MIT-DepartureMono.txt）",
+      "copyright": "Copyright (c) 2024 Helena Zhang & Tobias Fried"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+---
+/**
+ * <head> 裡的字型標籤（spec 3.2；視覺方向定案 D-C19）。<head> 與 404 共用。
+ * 只 preload 首屏用得到的檔：中文頁＝中文字（zh 檔：主張句是 LCP）＋Instrument Sans 正體（導覽、英文、數字）；
+ * 英文頁＝中文字的 en 檔（署名裡的中文名）＋Instrument Sans 正體。其餘（斜體、Allura、Departure Mono）等用到才載入，備用字型的度量讓載入前後不跳。
+ * 中文字的兩個標籤是佔位字串，build 完成後由 integrations/cjk-subset.ts 換成有雜湊的檔名；
+ * 沒有原始字型檔，或 site.config.ts 的 fonts.cjkSubset 是 false 時不輸出（中文用系統黑體，版面不變）。
+ * @font-face 本身在 src/styles/fonts.css（Base 引入）。
+ */
+import { existsSync } from 'node:fs';
+import site from '../../site.config';
+import { cjkSource, CJK_PLACEHOLDER, CJK_DEV } from '~/lib/fonts';
+import sansUrl from '~/fonts/InstrumentSans.woff2?url';
+
+interface Props {
+  /** 頁面語言；沒有（404 兩種語言並列）就不 preload */
+  locale?: 'zh' | 'en';
+}
+const { locale } = Astro.props;
+const cjk = site.fonts.cjkSubset && existsSync(cjkSource());
+const dev = import.meta.env.DEV; // 開發模式由 integration 的 middleware 提供完整原始檔，沒有佔位字串要換
+---
+{cjk && <link rel="stylesheet" href={dev ? CJK_DEV.css : CJK_PLACEHOLDER.css} />}
+{cjk && !dev && locale === 'zh' && <link rel="preload" href={CJK_PLACEHOLDER.woff2} as="font" type="font/woff2" crossorigin />}
+{cjk && !dev && locale === 'en' && <link rel="preload" href={CJK_PLACEHOLDER.woff2En} as="font" type="font/woff2" crossorigin />}
+{locale && <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />}

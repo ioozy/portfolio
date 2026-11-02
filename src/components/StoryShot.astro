@@ -1,0 +1,156 @@
+---
+/**
+ * 照片故事裡的一張照片（case-open.html ③④；D-C24、D-C25）。五種版型共用的「相框」：
+ *   - 有 src：用 Astro 內建的 <Image>（去掉 EXIF、寬度 ≤2000、webp，src/lib/images.ts），套藍色雙色調（D-C24：灰階照片疊在 --duo-1 上，再乘上 --duo-3；案例頁也一樣）。
+ *     plate 版型是她自己重繪的圖，不套色。
+ *   - 沒有 src（只有開發用的版型展示頁 /dev/photo-layouts）：畫佔位框，質感同封面照片位（雙色調漸層、掃描線、十字記號、虛線的主體框 "subject is found"）。
+ * 照片上的設計層：十字記號、手繪筆畫（每張最多三筆，放在空白處，photos.ts 的 doodles）、霓虹黃草寫大標（Allura，英文、≥26px，只放在 titleZone）、
+ *   team: true 時右下角的「團隊作品」印章。草寫大標是裝飾（aria-hidden）；意思都在圖說裡。草寫大標加一圈 --duo-1 暈影：它壓在淺色照片上也讀得出來。
+ * 位置與大小全用 class 與 SVG 屬性（CSP 不允許 style 屬性）：比例 class（r-16-9…）、草寫角落 class（z-tl…）、傾斜角度 class（rot-…）、主體位置 data 屬性。
+ * 圖說（figcaption）＝caption＋credit；沒有 caption 時只留 credit（正式版 integrity 要求每張都有 caption）。
+ */
+import { Image } from 'astro:assets';
+import Pixel from './Pixel.astro';
+import { t, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+import { PHOTO } from '~/lib/images';
+import { doodles, type StoryPhoto } from '~/lib/photos';
+
+interface Props {
+  photo: StoryPhoto;
+  locale: Locale;
+  /** 比例 class：r-16-9、r-4-3、r-1-1、r-3-4、r-9-16、r-4-5（沒寫＝圖本身的比例） */
+  ratio?: string;
+  /** 額外的 class（例：main、inset、thumb、poster、post） */
+  class?: string;
+  /** 左上、右上的技術註記（佔位框與有 meta 的版型用） */
+  top?: [string, string];
+  /** 底部的技術註記（一個元素一行） */
+  meta?: string[];
+  /** 中央的說明（佔位框） */
+  center?: string[];
+  /** 十字記號：位置 class（x1…x4） */
+  crosses?: number;
+  /** 不畫手繪筆畫、不畫草寫大標（縮圖用） */
+  plain?: boolean;
+  /** 圖說的字級 class */
+  mini?: boolean;
+  /** 這張照片的第幾個（編號用） */
+  index?: number;
+  sizes?: string;
+}
+const { photo, locale, ratio, class: cls, top, meta = [], center = [], crosses = 0, plain = false, mini = false, index = 0, sizes = '(min-width: 900px) 640px, 100vw' } = Astro.props;
+const u = ui[locale];
+const src = photo.src;
+const isPlate = photo.layout === 'plate';
+const alt = t(photo.alt, locale);
+const caption = photo.caption ? t(photo.caption, locale) : undefined;
+const art = !plain && !isPlate ? doodles(photo.titleZone, photo.focus) : [];
+const SPARK = 'M0 -9 Q1 -1 9 0 Q1 1 0 9 Q-1 1 -9 0 Q-1 -1 0 -9Z';
+// 主體位置（focus 的中心）量化到 0／25／50／75／100，裁切時 object-position 用（CSS 的 data 屬性規則）
+const q = (v: number) => String(Math.round(v / 25) * 25);
+const fx = photo.focus ? q(photo.focus.x + photo.focus.w / 2) : '50';
+const fy = photo.focus ? q(photo.focus.y + photo.focus.h / 2) : '50';
+const w = src ? Math.min(src.width, PHOTO.maxWidth) : 0;
+---
+<figure class:list={['shot', cls, { mini }]}>
+  {isPlate ? (
+    <div class:list={['plate-frame', { empty: !src }]}>
+      <span class="xh a" aria-hidden="true"></span><span class="xh b" aria-hidden="true"></span><span class="xh c" aria-hidden="true"></span><span class="xh d" aria-hidden="true"></span>
+      {src ? (
+        <Image src={src as any} alt={alt} width={w} widths={[...PHOTO.widths]} sizes={sizes} format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" class="plate-img" />
+      ) : (
+        <div class="plate-empty"><p class="tnote">fig. <b>{photo.fig}</b></p><p>{alt}</p>{photo.note && <p class="tnote">{t(photo.note, locale)}</p>}</div>
+      )}
+    </div>
+  ) : (
+    <div class:list={['ph', ratio, { 'has-img': Boolean(src) }]} data-fx={fx} data-fy={fy} role={src ? undefined : 'img'} aria-label={src ? undefined : u.case.photoLabel}>
+      {src && (
+        <div class="duo">
+          <Image src={src as any} alt={alt} width={w} widths={[...PHOTO.widths]} sizes={sizes} format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" />
+        </div>
+      )}
+      {!src && photo.layout === 'cover-script' && <span class="holo" aria-hidden="true"></span>}
+      {top && <span class="topnote" aria-hidden="true"><span>{top[0]}</span><span>{top[1]}</span></span>}
+      {Array.from({ length: crosses }, (_, k) => <span class={`xh x${k + 1}`} aria-hidden="true"></span>)}
+      {!src && photo.focus && (
+        <svg class="subj" width="100%" height="100%" aria-hidden="true" focusable="false"><rect x={`${photo.focus.x}%`} y={`${photo.focus.y}%`} width={`${photo.focus.w}%`} height={`${photo.focus.h}%`} /><text x={`${photo.focus.x + 1}%`} y={`${photo.focus.y + 5}%`}>subject is found</text></svg>
+      )}
+      {art.length > 0 && (
+        <svg class="doodle" width="100%" height="100%" aria-hidden="true" focusable="false">
+          {art.map((d) => (
+            <svg x={`${d.x}%`} y={`${d.y}%`} overflow="visible">
+              {d.kind === 'dw' && <path class="dw" d={SPARK} />}
+              {d.kind === 'dy' && <path class="dy" d={SPARK} transform="scale(.7)" />}
+              {d.kind === 'dwl' && <path class="dwl" d="M0 0 C-6 14 -2 32 8 40 C16 46 24 44 28 36" />}
+              {d.kind === 'dpk' && <path class="dpk" d="M0 0 q4 -6 8 0 t8 0 t8 0" />}
+            </svg>
+          ))}
+        </svg>
+      )}
+      {photo.title && !plain && photo.titleZone && <span class={`title z-${photo.titleZone}`} lang="en" aria-hidden="true">{photo.title}</span>}
+      <slot />
+      {center.length > 0 && <span class="center" aria-hidden="true">{center.map((c, i) => <Fragment>{i > 0 && <br />}{c}</Fragment>)}</span>}
+      {meta.length > 0 && <span class="meta" aria-hidden="true">{meta.map((m, i) => <Fragment>{i > 0 && <br />}{m}</Fragment>)}</span>}
+      {photo.team && <span class="stamp">{u.work.teamTagShort}</span>}
+    </div>
+  )}
+  {(caption || photo.credit) && (
+    <figcaption>
+      {caption && <span class="cap">{isPlate && photo.fig ? <Fragment>{u.fig(photo.fig)}{'　'}</Fragment> : null}{caption}</span>}
+      <span class="credit">{photo.credit}</span>
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  figure.shot { margin: 0; display: grid; gap: 8px; min-width: 0; }
+  figcaption { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: var(--fs-label); line-height: 1.55; color: var(--ink-2); }
+  figcaption .cap { color: var(--ink); }
+  figure.mini figcaption { font-size: var(--fs-tnote-s); }
+
+  /* 相框：雙色調漸層（佔位）或藍色雙色調的照片；掃描線 */
+  .ph { position: relative; overflow: hidden; max-width: 100%; background: linear-gradient(165deg, var(--duo-3) 0%, var(--duo-2) 50%, var(--duo-1) 100%); color: var(--on-duo); }
+  .ph.has-img { background: var(--duo-1); }
+  .ph::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, var(--scan) 0 1px, transparent 1px 3px); z-index: 3; pointer-events: none; }
+  .ph > :global(*) { position: absolute; z-index: 4; }
+  .ph.has-img > .duo { position: absolute; inset: 0; z-index: 0; }
+  .ph .xh { --xh: var(--on-duo); }
+  .r-16-9 { aspect-ratio: 16 / 9; } .r-4-3 { aspect-ratio: 4 / 3; } .r-1-1 { aspect-ratio: 1 / 1; } .r-3-4 { aspect-ratio: 3 / 4; } .r-9-16 { aspect-ratio: 9 / 16; } .r-4-5 { aspect-ratio: 4 / 5; }
+  /* 照片進來後：灰階照片疊在深藍上，再乘上淺藍＝藍色雙色調（D-C24）。固定比例時依主體位置裁切 */
+  .duo { position: relative; background: var(--duo-1); overflow: hidden; width: 100%; height: 100%; }
+  .duo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); filter: grayscale(1) contrast(1.1); mix-blend-mode: screen; }
+  .duo::after { content: ''; position: absolute; inset: 0; background: var(--duo-3); mix-blend-mode: multiply; pointer-events: none; }
+  [data-fx='0'] { --fx: 0%; } [data-fx='25'] { --fx: 25%; } [data-fx='50'] { --fx: 50%; } [data-fx='75'] { --fx: 75%; } [data-fx='100'] { --fx: 100%; }
+  [data-fy='0'] { --fy: 0%; } [data-fy='25'] { --fy: 25%; } [data-fy='50'] { --fy: 50%; } [data-fy='75'] { --fy: 75%; } [data-fy='100'] { --fy: 100%; }
+
+  .holo { left: -30%; right: -30%; top: 22%; height: 18%; background: linear-gradient(100deg, transparent 0%, var(--h1) 22%, var(--h2) 36%, var(--h3) 50%, var(--h4) 64%, var(--h5) 78%, transparent 100%); opacity: .45; transform: rotate(-16deg); mix-blend-mode: screen; }
+  .topnote { left: 4%; top: 4%; right: 4%; display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-tech); font-size: var(--fs-photo); color: var(--on-duo-top); }
+  .meta { left: 4%; bottom: 4%; right: 4%; font-family: var(--font-tech); font-size: var(--fs-photo); line-height: 1.5; color: var(--on-duo-2); }
+  .center { left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font-family: var(--font-tech); font-size: var(--fs-tnote-s); line-height: 1.5; color: var(--on-duo); white-space: nowrap; }
+  .x1 { left: 52%; top: 20%; } .x2 { left: 70%; top: 70%; } .x3 { left: 20%; top: 60%; } .x4 { right: 14%; top: 36%; }
+  /* 主體框（只有佔位框）：虛線，四角直角標記；SVG 用百分比，不用 style 屬性 */
+  .subj { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .subj rect { fill: none; stroke: var(--glow-w); stroke-width: 1px; stroke-dasharray: 4 3; }
+  .subj text { font-family: var(--font-tech); font-size: var(--fs-peek); fill: var(--on-duo); }
+  /* 手繪筆畫：每張最多三筆（白、黃、粉的閃光星、描線、波浪線） */
+  .doodle { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .doodle :global(.dw) { fill: var(--on-duo); } .doodle :global(.dy) { fill: var(--neon); }
+  .doodle :global(.dwl) { fill: none; stroke: var(--on-duo); stroke-width: 1.2px; stroke-linecap: round; }
+  .doodle :global(.dpk) { fill: none; stroke: var(--doodle-pk); stroke-width: 2px; stroke-linecap: round; }
+  /* 草寫霓虹標題：只放在 titleZone（避開人臉）；--duo-1 的暈影讓它壓在淺色照片上也讀得出來 */
+  .title { font-family: var(--font-accent); line-height: 1; color: var(--neon); text-shadow: 0 0 1px var(--neon), 0 0 6px var(--neon-glow), 0 0 18px var(--neon-glow), 0 1px 2px var(--duo-1), 0 0 8px var(--duo-1); white-space: nowrap; transform: rotate(-6deg); }
+  .z-tr { right: 6%; top: 16%; } .z-tl { left: 6%; top: 14%; } .z-bl { left: 6%; bottom: 16%; } .z-br { right: 6%; bottom: 16%; }
+  .stamp { right: 4%; bottom: 5%; background: var(--paper); color: var(--ui-deep); font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-label); line-height: 1; padding: 6px 9px; border: 1.5px solid var(--ui); outline: 1px solid var(--ui); outline-offset: -5px; transform: rotate(-6deg); }
+
+  /* plate（她自己重繪的圖）：白底外框、四角十字記號，不套色、沒有草寫 */
+  .plate-frame { position: relative; border: var(--rule) solid var(--line); border-radius: var(--radius-m); background: var(--paper); padding: 10px; }
+  .plate-frame > .xh { --xh: var(--ui); }
+  .plate-frame > .xh.a { left: -8px; top: -8px; } .plate-frame > .xh.b { right: -8px; top: -8px; } .plate-frame > .xh.c { left: -8px; bottom: -8px; } .plate-frame > .xh.d { right: -8px; bottom: -8px; }
+  .plate-frame :global(.plate-img) { display: block; width: 100%; height: auto; }
+  .plate-frame.empty { aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--ui-tint); }
+  .plate-empty { text-align: center; display: grid; gap: 4px; }
+  .plate-empty p { margin: 0; }
+  .plate-empty p:nth-child(2) { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-lead-role); }
+  @media (forced-colors: active) { .ph { background: Canvas; border: 1px solid CanvasText; color: CanvasText; } .title, .topnote, .meta, .center { color: CanvasText; text-shadow: none; } }
+</style>

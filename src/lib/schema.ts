@@ -1,0 +1,225 @@
+/**
+ * 內容 schema 裡不依賴 Astro 內容集合的部分（TS §2.2，依 spec §9.2 修改）。
+ * 放在 lib 是為了讓測試可以直接 import（`astro:content` 只能在 Astro 裡載入）；content.config.ts 從這裡組起來。
+ * 字數上限依 spec §10：中文欄位算顯示寬度（全形 1、半形 0.5），英文欄位算字元數；上限表在 limits.ts。
+ * schema 擋「形狀」；跨檔案、只在正式版才擋的規則在 integrity.ts。
+ */
+import { z } from 'astro/zod';
+import { displayWidth, charCount, PLUS, splitAsk, sentenceCount } from './text.ts';
+import { L, type Limit } from './limits.ts';
+import { LAYOUTS, ZONES } from './photos.ts';
+
+/* ───────── 雙語欄位 ───────── */
+export const zhText = (max: number) =>
+  z.string().trim().min(1).check((ctx) => {
+    const w = displayWidth(ctx.value);
+    if (w > max) ctx.issues.push({ code: 'custom', input: ctx.value, message: `中文 ${w} 字寬，上限 ${max}（全形 1、半形 0.5；「｜」不計）` });
+  });
+
+export const enText = (max: number, unit: Limit['enUnit'] = 'chars') =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .check((ctx) => {
+      const n = unit === 'width' ? displayWidth(ctx.value) : charCount(ctx.value);
+      if (n > max) ctx.issues.push({ code: 'custom', input: ctx.value, message: `英文 ${n} ${unit === 'width' ? '字寬' : '字元'}，上限 ${max}（「｜」算一個空格）` });
+    });
+
+/** 雙語欄位。en 可以暫缺；正式版缺 en 由 integrity 擋下（TS 2.1、M9） */
+export const bi = (max: Limit = L.long) => z.object({ zh: zhText(max.zh), en: enText(max.en, max.enUnit).optional() });
+
+/* ───────── 公開數字的查證狀態與出處（D-T16） ───────── */
+/**
+ * 每一個會公開的計數（卡片數據、Index 成果、雨山祭的各類人數與攤位數）都要寫：查證了沒有、出處是什麼。
+ * verified: false 時預覽版標〔未查證〕，正式版 build 失敗（E-INT-22）；verified: true 一定要有 source（schema 擋下）。
+ * source 只給作者看，不渲染；寫「從哪裡查到的」：公開貼文網址、結案報告名稱、個人紀錄（寫「個人紀錄」即可，不貼內容）。
+ */
+export const checkedShape = {
+  verified: z.boolean(),
+  source: z.string().trim().min(1).optional(),
+};
+export const needsSource = (v: { verified: boolean; source?: string }, ctx: z.core.$RefinementCtx) => {
+  if (v.verified && !v.source) ctx.addIssue({ code: 'custom', path: ['source'], message: 'verified: true 一定要寫 source（出處）' });
+};
+
+export const Scope = z.enum(['mine', 'team']);
+
+/**
+ * 卡片數據的歸屬。mine／team 同 Scope；data＝樣本說明（例：大巨蛋「樣本：實價登錄 180 筆」，D-C11），
+ * 它說的是資料來源與筆數，不是誰的成果，所以不標「（團隊）」，卡片上把說明放在數字前面。
+ */
+export const MetricScope = z.enum(['mine', 'team', 'data']);
+
+export const Metric = z
+  .object({
+    value: z.string().refine((v) => !PLUS.test(v) && !/[+＋]/.test(v), { error: '數字不能用「+」（spec §9.2）' }),
+    // 數字帶中文字（例：「約 2 → 3.2」，單位「萬」）時，英文頁用 valueEn（例：「about 20K → 32K」）；純數字兩種語言共用 value。沒寫 valueEn 的中文數字由 integrity 擋下（E-INT-02）
+    valueEn: z.string().refine((v) => !PLUS.test(v) && !/[+＋]/.test(v), { error: '數字不能用「+」（spec §9.2）' }).optional(),
+    unit: bi({ zh: 4, en: 12 }).optional(), // 單位比數字細（B14），字重由 CSS 決定
+    label: bi(L.metricLabel),
+    scope: MetricScope, // team → 自動加上「團隊」標註（A11）
+    ...checkedShape,
+  })
+  .superRefine(needsSource);
+
+/** 計數點陣的類型（spec 9.2：列舉值由 CDev 定）。每一筆各自標單位與件數，不加總（D-T16）。志工只有活動當天，不寫（委託人 2026-10-19） */
+export const Stakeholder = z
+  .object({
+    type: z.enum(['crew', 'stall', 'shop']),
+    count: z.number().int().positive(),
+    scope: Scope, // 同 Metric（D-C05）
+    ...checkedShape,
+  })
+  .superRefine(needsSource);
+
+/** Index「成果」欄（spec 6.6）；team → 自動加「（團隊）」（D-C05） */
+export const Outcome = z
+  .object({ text: bi(L.outcome), scope: Scope, ...checkedShape })
+  .superRefine(needsSource);
+
+/* ───────── 照片故事（案例頁頁首與正文之間的照片區；委託人 2026-10-19；D-C24、D-C25） ───────── */
+/**
+ * 作品檔 frontmatter 的 `photos` 陣列的一筆。陣列是空的（目前五件作品都是）時案例頁整區完全不輸出（src/components/PhotoStory.astro）。
+ * 共用欄位（每張都有）：
+ *   src      照片檔（Astro 的 image()，放在 src/assets/photos/；build 時由 Astro 的 image 管線去掉 EXIF（尤其 GPS）、寬度上限 2000px、輸出 webp，見 src/lib/images.ts）
+ *   alt      替代文字（中英；不寫「照片」「圖片」之類，描述看得到的內容）
+ *   caption  圖說（中英；schema 選填，但正式版每張都要有，integrity E-INT-35）
+ *   credit   攝影者或提供者
+ *   team     是不是團隊作品的照片（true 時照片右下角自動出現「團隊作品」印章；CLAUDE.md：團隊作品一律標團隊與她的角色）
+ *   layout   版型：cover-script、rec-frame、poster-grid、scrap、plate（src/lib/photos.ts）
+ * 版型多出來的欄位（都是選填的形狀；哪個版型一定要寫、哪個不准寫由 photoIssues 檢查）：
+ *   title（英文草寫，≤18 字元，只用英文）、titleZone（tl／tr／bl／br，避開主體）、focus（主體的位置，百分比 x、y、w、h）、date、
+ *   timecode（hh:mm:ss，純裝飾）、sub（極小副標，中英）、places（示意地圖的點：name、x、y 百分比）、tag（膠囊標籤，≤12 字）、rotate（−4°–4°）、fig（圖號）、note（技術註記，中英）
+ * src 的型別由呼叫端傳入（content.config.ts 傳 image()；測試傳 z.string()）。
+ */
+const Pct = z.number().min(0).max(100);
+export const FocusBox = z
+  .object({ x: Pct, y: Pct, w: z.number().min(1).max(100), h: z.number().min(1).max(100) })
+  .refine((b) => b.x + b.w <= 100 && b.y + b.h <= 100, { error: 'focus 超出照片範圍（x＋w、y＋h 都要 ≤100）' });
+export const Photo = (src: z.ZodType) =>
+  z.object({
+    src,
+    alt: bi(L.photoAlt),
+    caption: bi(L.photoCaption).optional(),
+    credit: z.string().trim().min(1),
+    team: z.boolean(),
+    layout: z.enum(LAYOUTS),
+    title: z.string().trim().min(1).max(18).regex(/^[\x20-\x7E]+$/, { error: '草寫大標只用英文（Allura 沒有中文），≤18 字元' }).optional(),
+    titleZone: z.enum(ZONES).optional(),
+    focus: FocusBox.optional(),
+    date: z.string().trim().min(1).max(20).optional(),
+    timecode: z.string().regex(/^\d{2}:\d{2}:\d{2}$/, { error: 'timecode 寫 hh:mm:ss' }).optional(),
+    sub: bi({ zh: 30, en: 60 }).optional(),
+    places: z.array(z.object({ name: bi({ zh: 8, en: 24 }), x: Pct, y: Pct })).min(1).max(4).optional(),
+    tag: bi({ zh: 12, en: 24 }).optional(),
+    rotate: z.number().min(-4).max(4).optional(),
+    fig: z.number().int().positive().optional(),
+    note: bi({ zh: 30, en: 60 }).optional(),
+  });
+
+/* ───────── 案例頁（spec 7；R-11 分成兩種模板） ───────── */
+const EvidenceLink = z.object({
+  label: bi({ zh: 30, en: 80 }),
+  href: z.url(),
+  kind: z.enum(['paper', 'press', 'post', 'video', 'file']),
+});
+
+/**
+ * 「我做的部分」的一個動作（spec 9.2：3 個；故事線 N-1、N-9）。
+ *   - zh／en：動作，動詞開頭（B13：「我」只用在她親手做的事）。研究頁規格列的「角色」寫完整 role（身分＋這三個動作），所以動作要和 role 同詞（integrity E-INT-20）。
+ *   - tools：她做這個動作用到的工具 id（tools.yaml）。首頁工具區的反查只列「她在我做的部分用過的」工具，每條只寫一個對應動作（N-9）。
+ */
+export const Part = bi(L.myPart).extend({ tools: z.array(z.string()).default([]) });
+
+/** 兩種模板共有的欄位 */
+const caseCommon = {
+  origin: bi(L.specValue).optional(), //        例：大巨蛋「起源：課程期末報告」（spec 7）
+  myPart: z.array(Part).length(3), //           我做的部分：3 個動作（spec 9.2）。兩種模板都必填：主管 2 分鐘測試要讀的就是這一節
+  evidence: z.array(EvidenceLink).default([]),
+};
+
+/**
+ * 研究／專案模板（大巨蛋這類有問題、方法、發現的作品）。字數上限就是「刻意留白」（B11、J13）。
+ * 每一節都必填：限制（A4）和決策、發現一樣是研究的誠信要件。
+ */
+export const ResearchCase = z.object({
+  template: z.literal('research'),
+  ...caseCommon,
+  question: bi(L.question),
+  approach: bi(L.approach),
+  decisions: z.array(bi(L.decision)).min(1).max(3), //   只寫結論
+  findings: z.array(bi(L.finding)).min(1).max(3),
+  implication: bi(L.implication).optional(), //          大巨蛋：對投資與開發的意涵
+  limitation: bi(L.oneLine),
+  next: bi(L.oneLine),
+  figures: z.array(z.enum(['dome-dots', 'period-effects'])).default([]), // 刪除 dome-polar、los-effects（spec 9.2）
+  published: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, '格式：YYYY-MM').optional(), // 論文刊登月份：規格列的「參與期間」旁寫「論文刊登 2025.12」（審查 HR#8）
+  footnotes: z.array(bi(L.footnote)).default([]),
+  citation: z.object({ text: z.string(), titleEn: z.string().optional(), doi: z.string().optional(), url: z.url().optional() }).optional(), // A15；titleEn＝論文題名的英文譯名（不是期刊官方英文題名；英文頁的引用後面用方括號附上，D-C23）
+});
+
+/**
+ * 實務模板（R-11，AD 40-G2；待委託人確認）：非研究類的作品（KPMG、104、雨山祭、加拿大）。
+ * 正文只有：我做的部分（必填，3 個動作）→ 情境（必填，一段）→ 主圖與圖說（讀作品的 plate）→ 成果（選填）→ 證據（選填）。
+ *   - 情境：這份工作是什麼、為哪一類對象做的；不寫客戶、案名、案情。
+ *   - 成果：只列已公開的數字，每一條要有 scope（團隊或她個人）、basis（旁邊寫出的期間、n 或出處，N17）、
+ *     verified／source（查證狀態與出處，E-INT-22）；沒有公開數字就不寫這個欄位，頁面不出這一節。
+ *   - 沒有問題、方法、決策、發現、意涵、限制、下一步：客戶案的決策與發現屬團隊的私下決策（B13、S5），104 的月度數據不對外公開。
+ *     用 strictObject：寫了這些欄位就 build 失敗，不靠作者記得。
+ */
+export const PracticeCase = z.strictObject(
+  {
+    template: z.literal('practice'),
+    ...caseCommon,
+    situation: bi(L.situation),
+    outcomes: z
+      .array(z.object({ text: bi(L.oneLine), basis: bi(L.basis).optional(), scope: Scope, ...checkedShape }).superRefine(needsSource))
+      .max(3)
+      .default([]),
+  },
+  {
+    error: (iss) =>
+      iss.code === 'unrecognized_keys'
+        ? `實務模板（template: practice）沒有「${iss.keys.join('、')}」這一節：客戶案的決策與發現屬團隊的私下決策，月度數據不對外公開（B13、S5）；要寫這一節請改用 template: research`
+        : undefined,
+  },
+);
+
+export const CaseSchema = z.discriminatedUnion('template', [ResearchCase, PracticeCase]);
+export type CaseData = z.infer<typeof CaseSchema>;
+
+/**
+ * 跨欄位規則（作品層級）：回傳 { path, message }[]，content.config.ts 的 superRefine 逐條 addIssue；測試直接呼叫。
+ * 輸入只用到 kind、role、case，所以測試不需要完整的作品檔。
+ */
+export interface CaseRuleInput {
+  kind: 'project' | 'professional';
+  case?: CaseData;
+}
+export function caseRuleIssues(w: CaseRuleInput): { path: (string | number)[]; message: string }[] {
+  const out: { path: (string | number)[]; message: string }[] = [];
+  if (!w.case) return out;
+  // professional（不寫客戶）只能用實務模板（R-11、S5）
+  if (w.kind === 'professional' && w.case.template !== 'practice')
+    out.push({ path: ['case', 'template'], message: 'professional 作品（不寫客戶）的案例頁只能用 template: practice（S5）' });
+  // 提問句（N-7）：「問題」（研究）或「情境」（實務）的第一句若是問句，就是她的提問句，上限 L.ask（30／90）；它之外的字數另有上限
+  const field = w.case.template === 'research' ? 'question' : 'situation';
+  const text = w.case.template === 'research' ? w.case.question : w.case.situation;
+  for (const l of ['zh', 'en'] as const) {
+    const v = text[l];
+    if (!v) continue;
+    const { ask, rest } = splitAsk(v);
+    if (ask) {
+      const n = l === 'zh' ? displayWidth(ask) : charCount(ask);
+      if (n > L.ask[l]) out.push({ path: ['case', field, l], message: `提問句 ${n} ${l === 'zh' ? '字寬' : '字元'}，上限 ${L.ask[l]}（N-7；明體字檔超過 65 KB 時要降到 ${L.askReduced[l]}）：「${ask}」` });
+    }
+    // 實務模板的情境句：提問句之後 ≤90／200、≤2 句（N-8）
+    if (w.case.template === 'practice' && ask) {
+      const n = l === 'zh' ? displayWidth(rest) : charCount(rest);
+      if (n > L.situationRest[l]) out.push({ path: ['case', 'situation', l], message: `情境句（提問句之後）${n}，上限 ${L.situationRest[l]}（N-8）` });
+      if (sentenceCount(rest) > 2) out.push({ path: ['case', 'situation', l], message: `情境句最多 2 句，目前 ${sentenceCount(rest)} 句（N-8）` });
+    }
+  }
+  return out;
+}

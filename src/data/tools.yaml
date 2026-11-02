@@ -1,0 +1,28 @@
+# 工具（spec 6.7）。首頁「方法與工具」一行一組，依用途分組，全部列出（D-C66：委託人 2026-11-02 給的清單，含只是大概會用的；不放 logo）。
+# 名稱照章程寫，不寫 GIS 字樣（TS 2.3）。軟體寫官方產品名、不寫縮寫（Ps／Ai／Id／Lr 寫全名）。
+# 作品的 tools、case.myPart[].tools 只能引用這裡的 id；案例頁規格列的工具連回首頁 /#tool-{id}。
+- { id: re-cleaning, group: re-analysis, kind: method, order: 1, name: { zh: 實價登錄資料清理, en: Data cleaning } } # 英文不放「實價登錄」：名稱上限 32 字元放不下 “Taiwan's actual-price registration (實價登錄) data cleaning”；術語在首頁主張句註記與大巨蛋圖 1 圖說首次出現時附中文（審查 IA#15）
+- { id: hedonic-regression, group: re-analysis, kind: method, order: 2, name: { zh: 特徵價格迴歸, en: Hedonic regression } }
+- { id: geocoding, group: re-analysis, kind: method, order: 3, name: { zh: 地理編碼與距離計算, en: Geocoding & distance } }
+- { id: excel, group: data, kind: software, order: 1, name: { zh: Excel, en: Excel } }
+- { id: power-bi, group: data, kind: software, order: 2, name: { zh: Power BI, en: Power BI } }
+- { id: google-sheets, group: data, kind: software, order: 3, name: { zh: Google 試算表, en: Google Sheets } }
+- { id: word, group: docs, kind: software, order: 1, name: { zh: Word, en: Word } }
+- { id: powerpoint, group: docs, kind: software, order: 2, name: { zh: PowerPoint, en: PowerPoint } }
+- { id: google-docs, group: docs, kind: software, order: 3, name: { zh: Google 文件, en: Google Docs } }
+- { id: google-slides, group: docs, kind: software, order: 4, name: { zh: Google 簡報, en: Google Slides } }
+- { id: canva, group: docs, kind: software, order: 5, name: { zh: Canva, en: Canva } }
+- { id: photoshop, group: design, kind: software, order: 1, name: { zh: Photoshop, en: Photoshop } }
+- { id: illustrator, group: design, kind: software, order: 2, name: { zh: Illustrator, en: Illustrator } }
+- { id: indesign, group: design, kind: software, order: 3, name: { zh: InDesign, en: InDesign } }
+- { id: lightroom, group: design, kind: software, order: 4, name: { zh: Lightroom, en: Lightroom } }
+- { id: capcut, group: design, kind: software, order: 5, name: { zh: CapCut（剪映）, en: CapCut } } # 剪映是 CapCut 的中國版，同一套軟體，合寫一筆；英文頁只寫 CapCut
+- { id: instagram-edits, group: design, kind: software, order: 6, name: { zh: Instagram Edits, en: Instagram Edits } } # 委託人寫「IG Edit」；Instagram 的剪輯 app 官方名稱是 Edits，加上 Instagram 讓讀者認得。委託人 2026-11-02 確認
+- { id: teams, group: collab, kind: software, order: 1, name: { zh: Teams, en: Teams } }
+- { id: google-meet, group: collab, kind: software, order: 2, name: { zh: Google Meet, en: Google Meet } }
+- { id: claude-code, group: ai, kind: software, order: 1, name: { zh: Claude Code, en: Claude Code } }
+- { id: codex, group: ai, kind: software, order: 2, name: { zh: Codex, en: Codex } }
+- { id: gemini, group: ai, kind: software, order: 3, name: { zh: Gemini, en: Gemini } }
+- { id: notebooklm, group: ai, kind: software, order: 4, name: { zh: NotebookLM, en: NotebookLM } }
+- { id: chatgpt, group: ai, kind: software, order: 5, name: { zh: ChatGPT, en: ChatGPT } }
+- { id: suno, group: ai, kind: software, order: 6, name: { zh: Suno, en: Suno } }

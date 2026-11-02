@@ -1,0 +1,99 @@
+/*
+ * 全站基礎樣式。只用 tokens.css 的值；版面細節在各元件裡；Y2K 的設計層（技術註記、十字記號、RGB 色偏、螢光筆、像素）在 y2k.css。
+ * 仍然禁用（tests/forbidden-css.test.ts）：模糊（backdrop-filter、blur）、全大寫加寬字距、網點與顆粒（D-C20）、平滑捲動、清單以外的動畫；
+ * 圓角、陰影、漸層、斜體只出現在視覺方向定案（D-C22）用到的地方，值取自 tokens.css。
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-synthesis: none;          /* spec 3.1：不合成粗體、斜體 */
+  font-optical-sizing: auto;     /* spec 3.1；字型有 opsz 軸時依字級自動選（目前的字型都沒有：Ballet 換成 Allura 之後，D-C36） */
+  text-autospace: no-autospace;  /* spec §4：原稿手動打半形空格 */
+  line-break: strict;            /* AD 2.7 第 5 點：避頭點 */
+  -webkit-text-size-adjust: 100%;
+}
+/* 錨點跳轉的偏移：全站只有這一處（R-06）；不用 scroll-margin-top（會和 scroll-padding 相加，手機約 110px）。
+   手機頂列固定 48px，目標上方留「頂列高度＋半行」（AD Q-02）；平板、桌面的頂列不固定，不需要偏移 */
+@media (max-width: 767px) {
+  html { scroll-padding-top: calc(var(--header-h) + var(--gap-tight)); }
+}
+
+figure { margin: 0; } /* 瀏覽器預設有左右 40px 外距；圖的寬度由各元件決定（手機圖說只剩 255px 的問題） */
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-body);
+  font-variant-numeric: lining-nums proportional-nums; /* 等高數字：Instrument Sans 的預設就是等高 */
+}
+
+:lang(en) { hyphens: auto; }     /* AD 2.7 第 7 點：hyphens 只用在 lang="en" */
+p, dd, li { text-wrap: pretty; }   /* AD 2.7 第 6 點；dd、li 同理（定義表、清單折行時不留單字，N7） */
+h1, h2, h3 { text-wrap: balance; }
+
+::selection { background: var(--selection-bg); color: var(--selection-fg); }
+
+/* 連結（AD 7 第 7 點；spec §11：hover／focus 底線 1px → 2px，--dur-micro） */
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--underline);
+  text-underline-position: from-font;
+  transition: text-decoration-thickness var(--dur-micro) var(--ease-out);
+}
+:lang(zh) a { text-underline-position: under; }
+a:hover, a:focus-visible { text-decoration-thickness: var(--underline-hover); }
+a[href*="/work/"]:visited { text-decoration-color: var(--ink-2); } /* 看過的案例連結 */
+
+/* 焦點（ab2 的 :focus-visible；TS 7）：3px --ui-deep 外框，外推 2px，再加 6px 的紙色暈圈，在鈷藍、雙色調上也看得出焦點 */
+:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); box-shadow: 0 0 0 var(--focus-halo) var(--paper); }
+
+/* 字體角色：「她的判斷」的大字只能經由 <Display> 套用（TS 6.2 第 1 點）；中文頁 Chiron 900、英文頁 Instrument Sans 窄體粗體 */
+.ff-display { font-family: var(--font-display); font-weight: var(--weight-display); font-stretch: var(--stretch-display); }
+.ff-ui { font-family: var(--font-ui); font-variant-numeric: tabular-nums lining-nums; } /* spec 3.1：tnum lnum（Instrument Sans 的預設數字就是等高；tnum 由字型提供） */
+
+/* 數字和量詞不斷行（spec §4） */
+.nb { white-space: nowrap; }
+
+/* 只給報讀器 */
+.vh {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.skip:not(:focus) {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* 版心與網格（spec 2.5；AD 4.1） */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  width: min(100% - 2 * var(--margin), var(--measure));
+  margin-inline: auto;
+}
+.grid > * { grid-column: 1 / -1; min-width: 0; }
+.wrap { width: min(100% - 2 * var(--margin), var(--measure)); margin-inline: auto; }
+
+/* 分區代號（AD 4.1）。平板取消旁注欄；手機全寬 */
+@media (min-width: 768px) {
+  .grid > .z-t { grid-column: 1 / 7; }   /* AD 4.1：平板內文 第 1–6 欄 */
+}
+@media (min-width: 1200px) {
+  .grid > .z-m { grid-column: 1 / 3; }    /* M：旁注欄 第 1–2 欄 */
+  .grid > .z-main { grid-column: 3 / -1; } /* 主欄 第 3–12 欄 */
+  .grid > .z-t { grid-column: 3 / 9; }    /* T：內文欄 第 3–8 欄 */
+  .grid > .z-s { grid-column: 10 / -1; }  /* S：側欄 第 10–12 欄 */
+}
+
+/* 外部連結的箭頭（TS 7：字元，不用圖示庫） */
+.ext::after { content: " ↗"; }
+
+/* 沒有 JS 時隱藏，由 JS 移除 hidden（spec 6.4、6.8；TS 4.3） */
+[data-js-only][hidden] { display: none; }

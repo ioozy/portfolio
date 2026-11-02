@@ -1,0 +1,89 @@
+---
+/**
+ * 頁尾（spec 6.8；AD 5.10；視覺方向定案：ab2 沒有頁尾樣稿，依 ab2 的邏輯推：資訊區平整，上緣 3px 墨線，註記用技術註記，一顆鈷藍像素星）。
+ * - email 是頁尾最大的字（Instrument Sans 700，--fs-email），可以選取；是 mailto: 連結，點了開寄信程式（D-C04）。
+ * - 「複製」按下後改成「已複製」2 秒；沒有 JS 時隱藏。
+ * - 「索取履歷」連到首頁的索取履歷區塊（履歷 PDF 不公開放在網頁上，D-C10、D-C16）；有 LinkedIn；有語言切換連結（手機頂列沒有語言切換，UX 複審條件 1）。
+ * - 資訊列：版本、更新日期、資料出處、©。不用「版權頁」標題，不列字體，不寫製作方式。「資料出處」只在首頁與大巨蛋頁輸出（sources；審查 IA#11）。
+ * - 上緣 3px 墨線（--rule-block，同作品卡）。
+ */
+import LangSwitch from './LangSwitch.astro';
+import Pixel from './Pixel.astro';
+import { ui } from '~/i18n/ui';
+import { date } from '~/i18n/format';
+import { t, type Locale } from '~/i18n/locale';
+import { resumeLink } from '~/lib/resume';
+import site from '../../site.config';
+
+interface Props {
+  locale: Locale;
+  /** 目前頁的路徑（不含語言前綴），語言切換連結指向同一頁的另一種語言 */
+  path: string;
+  profile: {
+    name: { zh: string; en?: string };
+    email: string;
+    linkedin: string;
+    reviewedAt: string;
+  };
+  year: string;
+  /** 印不印「資料出處」（大巨蛋的資料來源；只有首頁與大巨蛋頁需要） */
+  sources?: boolean;
+}
+const { locale, path, profile: p, year, sources = false } = Astro.props;
+const u = ui[locale].footer;
+const resume = resumeLink(locale);
+---
+<footer id="contact" class="footer grid">
+  {/* 標題只給報讀器：頁尾以 email 開場（AD 4.3；D-A17） */}
+  <h2 class="vh">{u.heading}</h2>
+  <p class="email z-main"><Pixel kind="star" tone="ui" class="foot-star" /><a href={`mailto:${p.email}`}>{p.email}</a>{' '}<button type="button" class="copy ff-ui" hidden data-js-only data-copy={p.email} data-copied={u.copied}>{u.copy}</button></p>
+  <ul class="links z-main ff-ui">
+    <li><a class="ext" href={p.linkedin}>LinkedIn<span class="vh">{ui[locale].external}</span></a></li>
+    <li><a class:list={{ ext: resume.external }} href={resume.href}>{ui[locale].resume}{resume.external && <span class="vh">{ui[locale].external}</span>}</a></li>
+    <li><LangSwitch {locale} {path} /></li>
+  </ul>
+  <dl class="colophon z-main ff-ui">
+    <div><dt>{u.version}</dt><dd>{u.edition(site.edition)}</dd></div>
+    <div><dt>{u.updated}</dt><dd>{date(p.reviewedAt, locale)}</dd></div>
+    {sources && <div><dt>{u.sources}</dt><dd>{u.domeSource}</dd></div>}
+    <div><dt class="vh">©</dt><dd>© {year} {t(p.name, locale)}</dd></div>
+  </dl>
+</footer>
+
+<script>
+  // 「複製」→「已複製」2 秒（spec 6.8）。沒有 JS 時按鈕維持 hidden
+  for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+    const label = b.textContent;
+    b.hidden = false;
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy!);
+        b.textContent = b.dataset.copied!;
+        setTimeout(() => (b.textContent = label), 2000);
+      } catch {
+        b.hidden = true; // 瀏覽器不允許寫入剪貼簿時不留一顆按了沒反應的按鈕
+      }
+    });
+  }
+</script>
+
+<style>
+  .footer {
+    margin-top: calc(var(--gap-footer) * var(--row)); /* AD 4.3 */
+    border-top: var(--rule-block) solid var(--ink);  /* 上緣墨線：同作品卡，資訊區塊的起點 */
+    padding-top: var(--gap-group);
+  }
+  .email { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-family: var(--font-latin); font-weight: 700; font-size: var(--fs-email); user-select: text; } /* spec 6.8 */
+  .email a { text-decoration: none; border-bottom: var(--sel-rule) solid var(--ui); overflow-wrap: anywhere; }
+  .email a:hover, .email a:focus-visible { color: var(--ui); }
+  .email :global(.foot-star) { width: 18px; height: 18px; flex: none; align-self: flex-start; margin-top: .5em; }
+  .copy { min-height: var(--target); font: inherit; font-size: var(--fs-ui); font-weight: 400; color: var(--ui-deep); background: none; border: 0; padding: 0; text-decoration: underline var(--underline); text-underline-position: from-font; cursor: pointer; }
+  .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--gap-text); }
+  .links a { display: inline-flex; align-items: center; min-height: var(--target); text-decoration: none; color: var(--ink); } /* AD 4.4 手機：觸控目標 ≥44px */
+  .links a:hover, .links a:focus-visible { color: var(--ui); }
+  /* 版本、更新日期、資料出處：技術註記（Departure Mono），欄名鈷藍深色 */
+  .colophon { font-family: var(--font-tech); font-size: var(--fs-tnote); color: var(--ink-2); line-height: var(--lh-tnote); }
+  .colophon div { display: flex; gap: var(--gap-text); } /* D-A24 */
+  .colophon dt { color: var(--ui-deep); }
+  .colophon dd { margin: 0; }
+</style>

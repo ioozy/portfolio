@@ -1,0 +1,103 @@
+/*
+ * Y2K 數位方向的設計層（視覺方向定案 D-C22；AD 的 ab2 樣稿）。全站共用的小零件，值全部讀 tokens.css：
+ *   .tnote 技術註記｜.xh 十字記號｜.rgb RGB 色偏｜.hl 螢光筆｜.acc 草寫重點詞｜.px 像素點綴｜.svg-defs 全息漸層
+ * 分工（ab2）：資訊層（名字、主張句、Now、導讀、每件作品的發現句與角色、規格表）平整，不傾斜、不疊色；
+ * 設計層圍在它的周圍與背後；裝飾不放在重點資訊的同一個位置。螢光筆壓在字下面；RGB 色偏只在大字的邊緣，筆畫本身是墨色。
+ * 動態只有螢光筆（進入畫面時由左畫到右，一次）；系統設定「減少動態效果」時是靜態。沒有脈動、沒有閃爍。
+ */
+
+/* ---------- 技術註記（Departure Mono）---------- */
+.tnote { font-family: var(--font-tech); font-size: var(--fs-tnote); line-height: var(--lh-tnote); color: var(--ink-2); margin: 0; }
+.tnote b { font-weight: 400; color: var(--ui-deep); }
+
+/* ---------- 十字記號：位置由所在元件的 class 決定（不寫 style 屬性，CSP） ---------- */
+.xh { position: absolute; width: 15px; height: 15px; pointer-events: none; }
+.xh::before, .xh::after { content: ''; position: absolute; background: var(--xh, var(--ui)); }
+.xh::before { left: 7px; top: 0; width: 1px; height: 15px; }
+.xh::after { top: 7px; left: 0; width: 15px; height: 1px; }
+
+/* ---------- RGB 色偏：只用在首頁的大字（主張句、區塊大標）；案例頁 H1 不用（D-C35）；左洋紅、右青，各偏 --rgb-shift ---------- */
+.rgb { text-shadow: calc(-1 * var(--rgb-shift)) 0 0 var(--rgb-a), var(--rgb-shift) 0 0 var(--rgb-b); }
+
+/* ---------- 螢光筆：黃色只用在這裡。壓在字下面；進入畫面時由左畫到右（只有 swipe 這一個 keyframes） ---------- */
+.hl { position: relative; z-index: 0; white-space: nowrap; }
+.hl::before {
+  content: ''; position: absolute; z-index: -1; left: -.05em; right: -.08em; bottom: .06em; height: .42em; background: var(--hl);
+  transform: skewX(-12deg) rotate(-1deg); transform-origin: 0 50%; border-radius: .05em .22em .08em .26em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 有 JS 時，進入畫面前先收起，進入畫面後（.play，src/scripts/reveal.ts）畫出來；沒有 JS 的人直接看到畫好的螢光筆 */
+  @media (scripting: enabled) { .hl[data-anim]:not(.play)::before { transform: skewX(-12deg) rotate(-1deg) scaleX(0); } }
+  .hl.play::before { animation: swipe var(--dur-swipe) var(--ease-swipe) both; }
+}
+@keyframes swipe { from { transform: skewX(-12deg) rotate(-1deg) scaleX(0); } }
+
+/* ---------- 草寫重點詞（Allura，D-C36）：只用在 ≥26px 的字，所以一律 1.5 倍放大（父層字級最小 17px 的地方不用它） ---------- */
+.acc {
+  font-family: var(--font-accent); font-style: normal; font-weight: 400; font-stretch: 100%; font-size: 1.5em; line-height: .9;
+  display: inline-block; transform: rotate(-4deg); padding-inline: .06em; color: var(--ink); letter-spacing: 0;
+}
+
+/* ---------- 像素點綴 ---------- */
+.px { display: inline-block; shape-rendering: crispEdges; }
+.px .o { fill: var(--ink); }
+.px .w { fill: var(--paper); }
+.px .b { fill: var(--fold-front); }
+.px .t { fill: var(--fold-back); }
+.px .u { fill: var(--ui); }
+.px .g { fill: url(#holo); }
+.px .p { fill: var(--doodle-pk); }   /* 愛心貼紙的粉（照片故事 scrap） */
+.px .y { fill: var(--neon); }         /* 黃色閃光星貼紙 */
+.px .w2 { fill: var(--on-duo); opacity: .85; }  /* rec-frame 取景框的電池 */
+/* 共用漸層的色票（<SvgDefs />；用 class 而不是 style 屬性，CSP） */
+.svg-defs { position: absolute; width: 0; height: 0; }
+.svg-defs .h1 { stop-color: var(--h1); }
+.svg-defs .h2 { stop-color: var(--h2); }
+.svg-defs .h3 { stop-color: var(--h3); }
+.svg-defs .h4 { stop-color: var(--h4); }
+.svg-defs .h5 { stop-color: var(--h5); }
+.svg-defs .fg1 { stop-color: var(--fold-front); }
+.svg-defs .fg2 { stop-color: var(--fold-back); }
+.svg-defs .gl1 { stop-color: var(--fi-hi); }
+.svg-defs .gl2 { stop-color: var(--fi-hi-0); }
+
+/* ---------- 視窗（作品資料夾、點圖、索取履歷、案例）：標題列、三顆控制鈕、底部狀態列（ab2 的 .win） ---------- */
+.win { background: var(--paper); border: var(--rule) solid var(--line); border-radius: var(--radius-m); box-shadow: 0 1px 2px var(--shadow-1), 0 10px 28px var(--shadow-2); min-width: 0; overflow: hidden; }
+.tbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; background: linear-gradient(90deg, var(--ui-deep), var(--ui)); color: var(--paper);
+  padding: 6px 10px; font-family: var(--font-tech); font-size: var(--fs-label); line-height: 1.4;
+}
+.tbar .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.ctl { display: flex; gap: 5px; flex: none; }
+.ctl i { width: 14px; height: 12px; background: var(--dlg); border: 1.5px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); }
+.status { border-top: var(--rule) solid var(--line); background: var(--ui-tint); padding: 7px 14px; font-size: var(--fs-tnote); line-height: 1.6; color: var(--ink-2); margin: 0; }
+
+/* ---------- 復古對話框（索取履歷：首頁下方的表單區；ab2 的 .dlg、.b95。封面的對話框 2026-10-20 拿掉，D-C48） ---------- */
+.dlg { position: relative; margin-top: 34px; max-width: 440px; background: var(--dlg); border: 2px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); box-shadow: 0 0 0 1px var(--ink-2), 6px 6px 0 var(--ui-soft); }
+.dlg-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: linear-gradient(90deg, var(--ui-deep), var(--ui)); color: var(--paper); padding: 4px 5px 4px 10px; font-family: var(--font-tech); font-size: var(--fs-label); line-height: 1.4; }
+.dlg-bar h2 { margin: 0; font: inherit; }
+.dlg-x { width: 18px; height: 16px; display: grid; place-items: center; background: var(--dlg); color: var(--ink); font-size: var(--fs-tnote-s); line-height: 1; border: 1.5px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); font-family: var(--font-body); }
+.dlg-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 16px 16px 12px; align-items: start; }
+.dlg-body .dlg-icon { width: 48px; height: 30px; margin-top: 2px; }
+.dlg-body p { margin: 0; font-size: var(--fs-ui); line-height: var(--lh-ui); }
+.dlg-btns { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 16px 16px; justify-content: flex-end; position: relative; }
+.b95, .dlg .btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); min-width: 7.5em; padding: 0 16px; background: var(--dlg); color: var(--ink);
+  font-family: inherit; font-weight: 700; font-size: var(--fs-ui); text-decoration: none; cursor: pointer; border: 2px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); box-shadow: 0 0 0 1px var(--ink-2);
+}
+.b95:active, .dlg .btn:active { border-color: var(--bev-lo) var(--bev-hi) var(--bev-hi) var(--bev-lo); }
+.b95.main, .dlg .btn { background: var(--ui); color: var(--paper); border-color: var(--ui-soft) var(--ui-deep) var(--ui-deep) var(--ui-soft); }
+.b95.main:hover, .dlg .btn:hover { background: var(--ui-deep); }
+.b95:not(.main):hover { background: var(--ui-tint); }
+.b95:disabled { color: var(--ink-2); cursor: default; }
+/* 索取履歷的表單區（ResumeRequest）的按鈕寫成 class="btn"（tests/answers.test.ts 釘住這個結構）：在對話框裡一律是主要按鈕的樣子 */
+@media (forced-colors: active) { .dlg, .b95, .dlg .btn { border-color: CanvasText; } }
+
+/* ---------- 待補 ---------- */
+.tbd { color: var(--ink-2); }
+
+@media (forced-colors: active) {
+  .hl::before { background: Mark; }
+  .px .o, .px .u, .px .g, .px .t, .px .b { fill: CanvasText; }
+  .px .w { fill: Canvas; }
+}

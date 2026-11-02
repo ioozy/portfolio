@@ -1,0 +1,113 @@
+---
+/**
+ * 大巨蛋 180 筆交易點圖的 SVG 本體（spec 8.2）。首頁靜態版與案例頁互動版共用同一份幾何。
+ * 只輸出計算後的位置與期別（class）；不送出日期、id、價格。
+ * 不設 viewBox：位置寫百分比（各寬度幾何相同），點徑、字級、線寬寫 px（不隨圖縮放）（D-A20）。
+ * 兩層點：底層 180 個空心點；上層 180 個實心點，由外層的 CSS 決定哪一期顯示。
+ * 點徑＝墨色外緣（Q-08、R-04）：r 的公式只有 dome.ts 的 dotRadii 一組。r 屬性寫手機尺寸，≥768 用 CSS r 放大
+ * （不支援 CSS r 的瀏覽器退回較小的手機尺寸，點不會相碰）；og 圖（explicit）把桌面尺寸寫在屬性裡，轉檔器不讀 CSS r。
+ * 標籤有紙色描邊（AD 60 第 2 點）：CSS 的 paint-order: stroke；og（explicit）轉檔器不吃 paint-order，每個標籤前面先畫一份只有描邊的字（haloRuns）。
+ * 引線的起點用固定的 px 從錨點（%）往內量（Seg 的 x1Px、y1Px）：抽樣範圍的起點跟著字塊、極值的起點離點 2px，圖寬怎麼變距離都不變（F-3）。
+ */
+import { GEOMETRY as G, dotRadii, haloRuns, type Layout, type Label, type Seg } from '~/lib/dome';
+import { km, meters } from '~/i18n/format';
+import { lines } from '~/lib/text';
+import { ui } from '~/i18n/ui';
+import type { Locale } from '~/i18n/locale';
+
+interface Props {
+  layout: Layout;
+  locale: Locale;
+  /** 有值：role="img" 並指向文字摘要；沒有值：aria-hidden（首頁卡片） */
+  labelledby?: string;
+  /** og 圖：點徑用桌面尺寸明寫在屬性裡 */
+  explicit?: boolean;
+}
+const { layout: L, locale, labelledby, explicit = false } = Astro.props;
+const u = ui[locale].dome;
+const pc = (v: number) => `${v}%`;
+const em = (v: number) => `${+v.toFixed(4)}em`; // 4 位小數：誤差 < 0.001px
+const radii = dotRadii(G, explicit ? 'desktop' : 'mobile');
+const SQ = G.dotPx.desktop; // 圓心空心方形的外徑＝點徑（AD 5.9：圓心記號 6px，形狀依 spec 改方形）
+const TICK = G.labelPx; // 北方刻度長＝標籤字級，刻度與「北」同高並排（D-A21）
+const samplingText = lines(u.sampling);
+const a11y = labelledby ? { role: 'img' as const, 'aria-labelledby': labelledby } : { 'aria-hidden': 'true' as const };
+const txt = (l: Label) => ({ x: pc(l.x), y: pc(l.y), dx: em(l.dx), dy: em(l.dy), 'text-anchor': l.anchor });
+/** 標籤（圓心、環、抽樣範圍、最近、最遠）和它的文字；explicit 時每個前面多一份只有描邊的字 */
+const labelItems: { l: Label; text: string }[] = [
+  { l: L.centerLabel, text: u.center },
+  ...L.rings.filter((ring) => ring.label).map((ring) => ({ l: ring.label!, text: km(ring.m) })),
+  ...L.sampling.lines.map((l, i) => ({ l, text: samplingText[i] ?? '' })),
+  ...L.extremes.map((e) => ({ l: e.label, text: e.kind === 'nearest' ? u.nearest(meters(e.dist_m)) : u.farthest(meters(e.dist_m)) })),
+];
+const labels = haloRuns(labelItems, explicit);
+/** 引線：巢狀 svg 的原點在錨點（%），起點用 px 從錨點往內量，終點是相對原點的 %（隨圖縮放） */
+const leaders: Seg[] = [...L.extremes.map((e) => e.leader), L.sampling.leader];
+---
+<svg class:list={['dome-svg', { explicit }]} {...a11y}>
+  <g class="rings">
+    {L.rings.map((ring) => <circle cx="50%" cy="50%" r={pc(ring.r)} class:list={['ring', `m${ring.m}`, { dashed: ring.dashed }]} />)}
+  </g>
+  <g class="base">
+    {L.dots.map((d) => <circle class:list={['dot', `ring-${d.ring}`]} cx={pc(d.x)} cy={pc(d.y)} r={radii.base} />)}
+    {L.stacks.map((st) => <circle class:list={['dot', `ring-${st.ring}`]} cx={pc(st.x)} cy={pc(st.y)} r={radii.base} />)}
+  </g>
+  <g class="top">
+    {L.dots.map((d) => <circle class:list={['dot', d.period, `ring-${d.ring}`]} cx={pc(d.x)} cy={pc(d.y)} r={radii.top} />)}
+    {L.stacks.map((st) => <circle class:list={['dot', ...st.periods, `ring-${st.ring}`]} cx={pc(st.x)} cy={pc(st.y)} r={radii.top} />)}
+  </g>
+  {/* 北方刻度：錨點在外框頂端（百分比），刻度長與字級是 px，用巢狀 svg 當錨點（Q-09） */}
+  <svg class="north" x="50%" y={pc(L.center - L.rings[L.rings.length - 1].r)} overflow="visible">
+    <line class="tick" x1="0" x2="0" y1="0" y2={TICK} />
+    <text x="0" y="0" dx="0.5em" dy="1em">{u.north}</text>
+  </svg>
+  <g class="marks">
+    <rect class="center" x="50%" y="50%" width={SQ - G.strokePx} height={SQ - G.strokePx} transform={`translate(${-(SQ - G.strokePx) / 2} ${-(SQ - G.strokePx) / 2})`} />
+    {leaders.map((sg) => (
+      <svg class="leader-anchor" x={pc(sg.x1)} y={pc(sg.y1)} overflow="visible">
+        <line class="leader" x1={sg.x1Px ?? 0} y1={sg.y1Px ?? 0} x2={pc(sg.x2 - sg.x1)} y2={pc(sg.y2 - sg.y1)} />
+      </svg>
+    ))}
+  </g>
+  <g class="labels">
+    {labels.map((r) => <text class={r.under ? 'under' : undefined} {...txt(r.l)}>{r.text}</text>)}
+    {L.stacks.map((st) => <text x={pc(st.x)} y={pc(st.y)} dx="0.5em" dy="0.35em">×{st.n}</text>)}
+  </g>
+</svg>
+
+<style>
+  .dome-svg { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; overflow: visible; }
+  /* 環：鈷藍 55%，選取的環加粗到 3px、不透明（距離環篩選，plot.css）；2.5 km 的外圈是虛線（ab2：3px 線、4px 空） */
+  .ring { fill: none; stroke: var(--ui); stroke-width: var(--rule); opacity: .55; transition: stroke-width var(--dur-ring) var(--ease-out), opacity var(--dur-ring) var(--ease-out); }
+  .ring.dashed { stroke-dasharray: 3 4; opacity: .8; }
+  .tick { fill: none; stroke: var(--fold-edge); stroke-width: var(--rule); } /* 北方刻度：非文字圖形線（白底上 3.12:1） */
+  .leader { fill: none; stroke: var(--ink-2); stroke-width: var(--rule); } /* AD 60 第 2 點：引線和字同色（ink-2），讀成字的尾巴；環線是鈷藍，不會被讀成半徑 */
+  .center { fill: none; stroke: var(--ink); stroke-width: var(--rule); } /* spec 8.2：空心方形 */
+  /* 空心點：r＝(D − 描邊)／2，外緣＝D；實心點：r＝D／2，紙色描邊畫在填色下面（paint-order: stroke），只露出外側，不算進點徑（dotRadii）。
+     實心點是選取的那一期（墨色，ab2 的點色）；環外的點變淡（fill-opacity／stroke-opacity，plot.css） */
+  .base .dot { fill: none; stroke: var(--fold-edge); stroke-width: var(--rule); transition: stroke-opacity var(--dur-ring) var(--ease-out); }
+  .top .dot {
+    fill: var(--ink); stroke: var(--paper); stroke-width: var(--dot-halo); paint-order: stroke;
+    opacity: 0; transition: opacity var(--dur-state) var(--ease-out), fill-opacity var(--dur-ring) var(--ease-out); /* spec 8.2：切換時填色用 --dur-state；距離環用 --dur-ring */
+  }
+  text { font-family: var(--font-tech); font-size: var(--fs-label); fill: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; } /* 標籤字級與碰撞框估算（dome.ts：拉丁 0.6em）一致：Departure Mono 的字寬就是 0.6em */
+  /* 標籤的紙色描邊（AD 60 第 2 點）：--label-halo 是描邊全寬，字緣居中，外露一半＝字框的 padPx（R-04）；蓋不到已過 0 點檢查的點 */
+  .labels text { stroke: var(--paper); stroke-width: var(--label-halo); stroke-linejoin: round; paint-order: stroke; }
+  /* og（explicit）：轉檔器不吃 paint-order，先畫一份只有描邊的字，再畫沒有描邊的字 */
+  .explicit .labels text { stroke: none; }
+  .explicit .labels text.under { fill: none; stroke: var(--paper); }
+  /* r 由 tokens 決定（屬性是不支援 CSS r 的瀏覽器的退路，值相同，tests/dome.test.ts 與 check-head 核對）：手機 --dot-d-m，≥768 放大到 --dot-d；虛線外框 --plot-frame */
+  .base .dot { r: calc((var(--dot-d-m) - var(--rule)) / 2); }
+  .top .dot { r: calc(var(--dot-d-m) / 2); }
+  .ring.dashed { r: var(--plot-frame); }
+  @media (min-width: 768px) {
+    .base .dot { r: calc((var(--dot-d) - var(--rule)) / 2); }
+    .top .dot { r: calc(var(--dot-d) / 2); }
+  }
+  @media (forced-colors: active) {
+    .ring, .tick, .leader, .center, .base .dot { stroke: CanvasText; }
+    .top .dot { fill: CanvasText; stroke: Canvas; }
+    text { fill: CanvasText; }
+    .labels text, .explicit .labels text.under { stroke: Canvas; }
+  }
+</style>

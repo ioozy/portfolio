@@ -1,0 +1,12 @@
+/*
+ * 換頁動態（spec §11、tech-spec 4.5；D-C26）：原生跨文件 View Transitions，不用 <ClientRouter />，不支援的瀏覽器就是一般換頁。
+ * 唯一的共享元素是「資料夾打開成案例視窗」（case-open.html ②）：首頁的資料夾圖示 → 案例頁的視窗（反向亦同），用 --dur-open（0.28 秒）、--ease-out。
+ *   - 沒有整頁淡入淡出：root 的轉場時長是 0，兩頁瞬間換；
+ *   - 其他換頁（別的作品、中英切換）由 Head.astro 的 inline script 取消轉場，所以和一般換頁一樣；
+ *   - 減少動態：navigation: none，完全不做轉場，直接切換到案例頁。
+ * 這裡只設時長與曲線（animation-duration、animation-timing-function），沒有 @keyframes，也不用 animation 簡寫（E-CSS-01：build 出來的 CSS 只允許 y2k.css 的螢光筆 swipe）。
+ */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: 0s; }
+::view-transition-group(casewin) { animation-duration: var(--dur-open); animation-timing-function: var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
