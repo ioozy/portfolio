@@ -19,6 +19,7 @@ lenses: [story, people] # TS 10.2：先用 v1 的指派
 role: { zh: 策展見習：獨立策展兩檔中的一檔, en: "Curatorial intern: sole curator of one of two exhibitions" } # 英文暫用，待委託人確認（c-11）
 team: { size: 5, note: { zh: 青年百億同梯 5 人（兩梯次）, en: 5 Taiwan Global Pathfinders peers (2 cohorts) } } # 委託人 2026-10-19：同梯錄取的青年百億共 5 人，兩梯次，她那梯 3 人；團隊欄照她給的字。英文的計畫名取自青年發展署官網 twpathfinder.yda.gov.tw 的「Taiwan Global Pathfinders Initiative」（D-C42）
 belongsTo: acsea
+tools: [canva, illustrator, photoshop, google-docs, google-sheets, google-slides, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Illustrator、Photoshop、Google 系列
 featured: 5
 group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true

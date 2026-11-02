@@ -326,7 +326,7 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     if (!c) continue;
     // 「我做的部分」每個動作用到的工具（N-9；首頁的工具反查 D-C66 拿掉，資料仍保留動作與工具的對應）：
     //   E-INT-27 myPart[].tools 的工具要存在、而且在作品的 tools 裡；E-INT-28 同一件作品同一個工具只能對應一個動作；
-    //   E-INT-31（警告）作品的 tools 有工具沒有對應到任何動作
+    //   （E-INT-31「作品的工具沒有對應到動作」D-C79 拿掉：它是為首頁的工具反查而設，反查 D-C66 已經拿掉）
     const declared = new Set(w.data.tools.map((r) => r.id));
     const used = new Map<string, number>();
     c.myPart.forEach((p, i) => {
@@ -337,7 +337,6 @@ export function collectIssues(input: IntegrityInput): Issue[] {
         else used.set(id, i);
       }
     });
-    for (const id of declared) if (!used.has(id)) out.push({ code: 'E-INT-31', severity: 'warn', where: `${where}: tools`, message: `工具「${id}」沒有對應到任何「我做的部分」的動作` });
 
     // N-6：團隊作品的提問句與方法段不用「我」（B13：只寫公開成果和她個人負責的部分；方法段主詞是團隊）。size: 1 才算個人作品
     const team = w.data.team.size !== 1;

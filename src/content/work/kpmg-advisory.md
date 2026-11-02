@@ -28,6 +28,7 @@ team:
   size: withheld # 人數不公開（D-T17）。委託人 2026-10-19 確認：維持不公開；畫面顯示「人數不公開」，團隊列仍寫她在團隊裡的身分
   note: { zh: 協助正職同事, en: Assisting full-time colleagues } # 審查 IA#8（PM 決定）：不加團隊作品印章（KPMG 是專業工作，她是協助的實習生）；畫面「協助正職同事（人數不公開）」
 belongsTo: kpmg
+tools: [excel, power-bi, word, powerpoint, teams] # 委託人 2026-11-02（D-C79）：Microsoft 系列都有用
 featured: 2
 group: realestate # D-C29（委託人 2026-10-20）：不動產分析
 page: true
