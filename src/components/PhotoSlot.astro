@@ -1,7 +1,7 @@
 ---
 /**
- * 照片位置（ab2 的藍色雙色調照片位；委託人特別喜歡封面這一個，照原樣做進首頁）。目前沒有授權的照片，所以畫的是同樣大小的雙色調框；
- * 照片進來後套同一組藍色（下面的 .duo：灰階照片疊在 --duo-1 上，再乘上 --duo-3）。
+ * 照片位置（ab2 的藍色雙色調照片位；委託人特別喜歡封面這一個，照原樣做進首頁）。沒有照片時畫同樣大小的雙色調框；
+ * 有照片時（portrait 傳 src：封面用委託人 2026-11-02 給的照片，D-C74）套同一組藍色（下面的 .duo：灰階照片疊在 --duo-1 上，再乘上 --duo-3，D-C24）。
  *
  * variant：
  *   portrait  首頁封面右欄：準星（距離環形狀，比例取自她的研究：0.5／1／1.25 km 對 2 km）、影像軟體的選取框與 8 個控制點、4:5 的雙色調框，
@@ -11,7 +11,10 @@
  * 裝飾一律 aria-hidden；框本身是 role="img"，aria-label 說明「照片位置，授權後放入」。位置用 class，不寫 style 屬性（CSP）。
  * 左上角的字用 --on-duo-top（深端 --duo-1）：ab2 的白字壓在淺端上只有 1.8:1，不合門檻；其餘白字都在中段以深。
  */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Pixel from './Pixel.astro';
+import { PHOTO } from '~/lib/images';
 
 interface Props {
   variant: 'portrait' | 'case' | 'peek';
@@ -29,8 +32,11 @@ interface Props {
   meta?: string[];
   /** peek 的形狀：sheet＝橫的紙、phone＝手機框 */
   shape?: 'sheet' | 'phone';
+  /** 照片（portrait；D-C74 委託人的照片）：有照片時框裡鋪滿照片、套藍色雙色調（D-C24），框不再是 role="img"，說明改由照片的 alt */
+  src?: ImageMetadata;
+  alt?: string;
 }
-const { variant, label, top, topRight, script, center = [], meta = [], shape = 'sheet' } = Astro.props;
+const { variant, label, top, topRight, script, center = [], meta = [], shape = 'sheet', src, alt = '' } = Astro.props;
 ---
 {variant === 'portrait' && (
   <figure class="portrait">
@@ -41,8 +47,11 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
     </svg>
     <div class="sel">
       <i class="hd a"></i><i class="hd b"></i><i class="hd c"></i><i class="hd d"></i><i class="hd e"></i><i class="hd f"></i><i class="hd g"></i><i class="hd h"></i>
-      <div class="duo-ph ph-portrait" role="img" aria-label={label}>
-        <span class="holo" aria-hidden="true"></span>
+      <div class:list={['duo-ph ph-portrait', { 'has-img': Boolean(src) }]} role={src ? undefined : 'img'} aria-label={src ? undefined : label}>
+        {/* 封面在第一屏：不延遲載入。顯示寬度最多 360px（手機 50% 寬），srcset 用 PHOTO.widths（Astro 只輸出不大於原圖的寬度） */}
+        {src && <div class="duo"><Image src={src} {alt} widths={[...PHOTO.widths]} sizes="(min-width: 768px) 360px, 50vw" format={PHOTO.format} quality={PHOTO.quality} loading="eager" decoding="async" /></div>}
+        {/* 全息斜帶是空框時的裝飾：有照片時會橫過臉，不畫（D-C74） */}
+        {!src && <span class="holo" aria-hidden="true"></span>}
         {(top || topRight) && <span class="topnote" aria-hidden="true"><span>{top}</span><span>{topRight}</span></span>}
         <span class="xh x1" aria-hidden="true"></span><span class="xh x2" aria-hidden="true"></span><span class="xh x3" aria-hidden="true"></span>
         <Pixel kind="star" tone="white" class="ph-star" />
@@ -94,6 +103,8 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
   .ph-portrait .x1 { left: 22%; top: 30%; } .ph-portrait .x2 { right: 20%; top: 52%; } .ph-portrait .x3 { left: 46%; top: 70%; }
   .ph-portrait :global(.ph-star) { right: 9%; top: 14%; width: 20px; height: 20px; }
   .script { left: 7%; bottom: 21%; font-family: var(--font-accent); font-size: var(--fs-script); line-height: 1; transform: rotate(-8deg); color: var(--on-duo); white-space: nowrap; }
+  /* 有照片時簽名放大 1.25 倍、往下移到底部註記上方（委託人 2026-11-02，D-C75） */
+  .has-img .script { bottom: 16%; font-size: calc(var(--fs-script) * 1.25); }
   .ph-portrait .meta { bottom: 5%; }
 
   /* case */
@@ -115,6 +126,14 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
   /* 照片進來後（目前沒有照片，備用）：灰階照片疊在深藍上，再乘上淺藍，變成藍色雙色調 */
   .duo { position: relative; background: var(--duo-1); overflow: hidden; }
   .duo :global(img) { display: block; width: 100%; filter: grayscale(1) contrast(1.1); mix-blend-mode: screen; }
+  /* 封面照片（D-C74）：照片鋪滿 4:5 的框、在掃描線（::before）下面，其他設計層照舊疊在上面。
+     色調（D-C75，委託人：漸層只放在外框、刷色收攏進來，中間保留原圖的清晰）：照片是原本的彩色，不套灰階；
+     照片框原本那道 165° 雙色調漸層（同 .duo-ph 的底）疊在上面，用放射狀遮罩收到四周；掃描線也只留在外圍 */
+  .has-img { --edge: radial-gradient(ellipse 72% 66% at 50% 42%, transparent 48%, var(--ink) 100%); }
+  .has-img > .duo { inset: 0; z-index: 0; background: none; }
+  .has-img > .duo :global(img) { height: 100%; object-fit: cover; filter: none; mix-blend-mode: normal; }
+  .has-img > .duo::after { background: linear-gradient(165deg, var(--duo-3) 0%, var(--duo-2) 50%, var(--duo-1) 100%); mix-blend-mode: normal; opacity: .9; mask-image: var(--edge); }
+  .has-img::before { mask-image: var(--edge); }
   .duo::after { content: ''; position: absolute; inset: 0; background: var(--duo-3); mix-blend-mode: multiply; pointer-events: none; }
 
   @media (forced-colors: active) { .duo-ph { background: Canvas; border: 1px solid CanvasText; color: CanvasText; } .topnote, .meta, .center, .script { color: CanvasText; } }

@@ -18,6 +18,7 @@ import Display from './Display.astro';
 import FolderIcon from './FolderIcon.astro';
 import Lines from './Lines.astro';
 import PhotoSlot from './PhotoSlot.astro';
+import portrait from '~/assets/photos/cover-portrait.jpg'; // 委託人 2026-11-02 提供的照片（D-C74）：裁成 4:5、去掉 EXIF
 import Pixel from './Pixel.astro';
 import { t, inlineLang, localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -52,11 +53,10 @@ const enClaimParts = enClaim && claimMark?.en && enClaim.includes(claimMark.en) 
 const noteText = pick(claimNote, locale);
 // 照片位的註記：全部取自她的資料（可到職月份、交換起訖），日期寫法跟頁面語言一致（審查 IA#15）。
 // 不印「photo pending · 授權後放入」：照片卡保留成一張刻意設計的名片（委託人喜歡），不是待辦的佔位（交接清單 §4，2026-10-20）
+// 一項一行（委託人 2026-11-02）：原本用「 · 」接成一行，照片寬度不夠時從「2027.02–」中間折斷
 const photoMeta = [
-  [
-    availableFrom ? `available ${month(availableFrom, locale)}` : '',
-    exchange ? `exchange ${locale === 'zh' ? `${month(exchange.start, 'zh')}–${month(exchange.end, 'zh').slice(5)}` : monthSpan(exchange.start, exchange.end, 'en')}` : '',
-  ].filter(Boolean).join(' · '),
+  availableFrom ? `available ${month(availableFrom, locale)}` : '',
+  exchange ? `exchange ${locale === 'zh' ? `${month(exchange.start, 'zh')}–${month(exchange.end, 'zh').slice(5)}` : monthSpan(exchange.start, exchange.end, 'en')}` : '',
 ].filter(Boolean);
 // 導讀：角色（該列最大的字）是必要的；說明、數字待補就不輸出。連到案例頁
 const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), note: pick(w.data.cover!.note, locale), figure: pick(w.data.cover!.figure, locale) })).filter((g) => g.role);
@@ -82,7 +82,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   </div>
 
   <aside class="side" aria-label={u.cover.side}>
-    <PhotoSlot variant="portrait" label={u.cover.photoLabel} script="Chu-Yun" meta={photoMeta} />
+    <PhotoSlot variant="portrait" label={u.cover.photoLabel} script="Rita" meta={photoMeta} src={portrait} alt={u.cover.photoAlt} />
     <dl class="now">
       {now.map((i, k) => (
         <div class:list={{ key: k === 0 }}>

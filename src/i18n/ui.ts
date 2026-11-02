@@ -40,6 +40,7 @@ const zh = {
     guides: '導讀',
     linkedin: 'LinkedIn 完整經歷', // 封面第二顆按鈕（審查 IA#12）：網站不重複履歷清單（D-C08），完整經歷在 LinkedIn
     photoLabel: '大頭照位置，授權後放入，套藍色雙色調',
+    photoAlt: '陳竹筠在街上拿著相機拍照', // D-C74：封面照片的替代文字（只寫照片裡看得到的事）
   },
   meta: {
     role: '我的角色', // 「角色」與「我的角色」統一（審查 IA#13）
@@ -273,6 +274,7 @@ const en: typeof zh = {
     guides: 'Guides',
     linkedin: 'Full history on LinkedIn',
     photoLabel: 'Portrait placeholder; photo to be added, in blue duotone',
+    photoAlt: 'Rita Chen taking a photo with a camera on a city street',
   },
   meta: {
     role: 'My role',
