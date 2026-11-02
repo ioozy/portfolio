@@ -103,6 +103,8 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
   .ph-portrait .x1 { left: 22%; top: 30%; } .ph-portrait .x2 { right: 20%; top: 52%; } .ph-portrait .x3 { left: 46%; top: 70%; }
   .ph-portrait :global(.ph-star) { right: 9%; top: 14%; width: 20px; height: 20px; }
   .script { left: 7%; bottom: 21%; font-family: var(--font-accent); font-size: var(--fs-script); line-height: 1; transform: rotate(-8deg); color: var(--on-duo); white-space: nowrap; }
+  /* 有照片時簽名放大 1.25 倍、往下移到底部註記上方（委託人 2026-11-02，D-C75） */
+  .has-img .script { bottom: 16%; font-size: calc(var(--fs-script) * 1.25); }
   .ph-portrait .meta { bottom: 5%; }
 
   /* case */
@@ -124,9 +126,14 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
   /* 照片進來後（目前沒有照片，備用）：灰階照片疊在深藍上，再乘上淺藍，變成藍色雙色調 */
   .duo { position: relative; background: var(--duo-1); overflow: hidden; }
   .duo :global(img) { display: block; width: 100%; filter: grayscale(1) contrast(1.1); mix-blend-mode: screen; }
-  /* 封面照片（D-C74）：照片鋪滿 4:5 的框、在掃描線（::before）下面，其他設計層照舊疊在上面 */
-  .has-img > .duo { inset: 0; z-index: 0; }
-  .has-img > .duo :global(img) { height: 100%; object-fit: cover; }
+  /* 封面照片（D-C74）：照片鋪滿 4:5 的框、在掃描線（::before）下面，其他設計層照舊疊在上面。
+     色調（D-C75，委託人：漸層只放在外框、刷色收攏進來，中間保留原圖的清晰）：照片是原本的彩色，不套灰階；
+     照片框原本那道 165° 雙色調漸層（同 .duo-ph 的底）疊在上面，用放射狀遮罩收到四周；掃描線也只留在外圍 */
+  .has-img { --edge: radial-gradient(ellipse 72% 66% at 50% 42%, transparent 48%, var(--ink) 100%); }
+  .has-img > .duo { inset: 0; z-index: 0; background: none; }
+  .has-img > .duo :global(img) { height: 100%; object-fit: cover; filter: none; mix-blend-mode: normal; }
+  .has-img > .duo::after { background: linear-gradient(165deg, var(--duo-3) 0%, var(--duo-2) 50%, var(--duo-1) 100%); mix-blend-mode: normal; opacity: .9; mask-image: var(--edge); }
+  .has-img::before { mask-image: var(--edge); }
   .duo::after { content: ''; position: absolute; inset: 0; background: var(--duo-3); mix-blend-mode: multiply; pointer-events: none; }
 
   @media (forced-colors: active) { .duo-ph { background: Canvas; border: 1px solid CanvasText; color: CanvasText; } .topnote, .meta, .center, .script { color: CanvasText; } }
