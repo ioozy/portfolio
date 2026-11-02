@@ -81,6 +81,8 @@ const zh = {
    */
   resumeRequest: {
     heading: '索取履歷',
+    open: '填寫索取表單', // D-C67：首頁最下方的按鈕，按下去彈出表單視窗
+    close: '關閉', // 視窗標題列 × 的報讀名稱
     intro: '履歷不公開放在網頁上。請填寫表單，我會在 1–3 個工作天內寄送履歷。也歡迎透過 LinkedIn 私訊索取。', // D-C33、D-C34（委託人 2026-10-20）
     privacy: '填寫的資料只用來寄送履歷。',
     preparing: '表單準備中。',
@@ -297,6 +299,8 @@ const en: typeof zh = {
   },
   resumeRequest: {
     heading: 'Request my résumé',
+    open: 'Fill in the request form',
+    close: 'Close',
     intro: 'My résumé is not posted on this site. Fill in the form and I will send it within 1–3 working days. You can also request it by LinkedIn message.', // D-C33、D-C34
     privacy: 'What you enter is used only to send the résumé.',
     preparing: 'The form is being set up.',
