@@ -229,6 +229,7 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     if (cc) {
       const leadText = cc.template === 'research' ? cc.question : cc.situation;
       out.push(...markIssues(where, 'case.lead', leadText, cc.leadMark));
+      if (cc.template === 'research' && cc.approachTerms) for (const l of ['zh', 'en'] as const) (cc.approachTerms[l] ?? []).forEach((t, i) => out.push(...markIssues(where, `case.approachTerms[${i}]`, cc.approach, { [l]: t })));
       if (cc.template === 'practice') cc.outcomes.forEach((o, i) => out.push(...markIssues(where, `case.outcomes[${i}]`, o.text, o.mark)));
     }
     // E-INT-35：照片（photos）正式版每張都要有圖說；alt、credit 由 schema 擋（沒有就 build 失敗）

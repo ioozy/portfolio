@@ -80,7 +80,6 @@ const lead = q ?? sit;
 const description = dek ?? (lead && [lead.ask, lead.rest].filter(Boolean).join(locale === 'zh' ? '' : ' ')) ?? pick(d.role, locale) ?? title;
 const meta = caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, headline: h1IsHeadline ? headline : undefined, dek: description, no: d.featured, figure: ogFigureOf(d, locale, g.dome) });
 
-const toolLink = (id: string) => `${localePath(locale, '/')}#tool-${id}`; // 首頁方法與工具列出全部工具（D-C66），每個都有錨點
 const tools = d.tools.flatMap((ref) => {
   const name = pick(g.toolsById.get(ref.id)!.data.name, locale);
   return name ? [{ id: ref.id, name }] : [];
@@ -146,7 +145,7 @@ const nextLabel = nb && wraps(nb.next) ? u.case.backTo : s.nextWork;
           {role && <div class="role"><dt>{u.meta.role}</dt><dd>{role}</dd></div>}
           {team && <div><dt>{u.meta.team}</dt><dd>{team}</dd></div>}
           {tools.length > 0 && (
-            <div><dt>{u.meta.tools}</dt><dd>{tools.map(({ id, name }, i) => <Fragment>{i > 0 && sep}<a href={toolLink(id)}>{name}</a></Fragment>)}</dd></div>
+            <div><dt>{u.meta.tools}</dt><dd>{tools.map(({ name }, i) => <Fragment>{i > 0 && sep}<span class="tl">{name}</span></Fragment>)}</dd>{/* D-C78：工具名稱畫細線、不再連到首頁（委託人：不需要超連結） */}</div>
           )}
           {places.length > 0 && <div><dt>{u.meta.place}</dt><dd>{places.join(sep)}</dd></div>}
         </dl>
@@ -177,7 +176,7 @@ const nextLabel = nb && wraps(nb.next) ? u.case.backTo : s.nextWork;
         {(approach || hasDots) && (
           <section class="part">
             <h2 class="label">{s.approach}</h2>
-            {approach && <p class="body z-t">{approach}</p>}
+            {approach && <p class="body z-t"><Marked text={approach} lines={research!.approachTerms?.[locale]} /></p>}
             {hasDots && <DomeDots {locale} figNo={fig.fig['dome-dots']!} tableNo={fig.tab['dome-dots']!} />}
           </section>
         )}
