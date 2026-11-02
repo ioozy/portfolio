@@ -17,6 +17,7 @@ import { graph } from '~/lib/graph';
 import { htmlLang, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { resumeLink } from '~/lib/resume';
+import { pick } from '~/lib/pending';
 import type { Meta } from '~/lib/seo';
 
 interface Props {
@@ -28,15 +29,19 @@ interface Props {
   noindex?: boolean;
   /** 頁尾要不要印「資料出處」：只有首頁與大巨蛋頁（審查 IA#11），其他頁的資料出處和該頁無關 */
   sources?: boolean;
+  /** JSON-LD：案例頁的作品節點（D-C82、D-C83；Case.astro） */
+  work?: Record<string, unknown>;
 }
-const { locale, path, meta, isCase, noindex, sources = false } = Astro.props;
+const { locale, path, meta, isCase, noindex, sources = false, work } = Astro.props;
 const g = await graph();
 const p = g.profile;
+// JSON-LD 的 knowsAbout（D-C81）：方法與工具「不動產分析」組（實價登錄資料清理、特徵價格迴歸、地理編碼與距離計算），不另寫
+const knowsAbout = (g.toolGroups.find((x) => x.group === 're-analysis')?.tools ?? []).flatMap((t) => pick(t.data.name, locale) ?? []);
 ---
 <!doctype html>
 <html lang={htmlLang[locale]}>
   <head>
-    <Head {locale} {path} {meta} {isCase} {noindex} person={p} />
+    <Head {locale} {path} {meta} {isCase} {noindex} person={p} {knowsAbout} {work} />
   </head>
   <body>
     <SvgDefs />

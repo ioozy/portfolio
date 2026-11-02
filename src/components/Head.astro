@@ -6,7 +6,7 @@
  *   OG_CHECK=1（npm run og:check，pre-push hook 跑的）時不論模式一律失敗：push 之前先擋一次（spec 5.4）。
  *   OG_EXPORT=1（npm run og 的那次 build）時把 SVG 放進 <meta name="og-svg">，給 scripts/og.ts 算成 PNG；平常的 build 不輸出這個標籤。
  */
-import { localePath, hreflang, ogLocale, other, type Locale } from '~/i18n/locale';
+import { localePath, hreflang, htmlLang, ogLocale, other, type Locale } from '~/i18n/locale';
 import { PRODUCTION, STRICT } from '~/lib/env';
 import site from '../../site.config';
 import { existsSync, readFileSync } from 'node:fs';
@@ -14,6 +14,7 @@ import type { Meta } from '~/lib/seo';
 import FontLinks from './FontLinks.astro';
 import { ogSvg, ogHash } from '~/lib/og';
 import { ui } from '~/i18n/ui';
+import { personNode, websiteNode, pageGraph } from '~/lib/jsonld';
 
 interface Props {
   locale: Locale;
@@ -21,9 +22,19 @@ interface Props {
   meta: Meta;
   isCase?: boolean;
   noindex?: boolean;
-  person: { name: { zh: string; en?: string }; nameShort?: { zh: string; en?: string }; linkedin: string };
+  person: {
+    name: { zh: string; en?: string };
+    nameShort?: { zh: string; en?: string };
+    linkedin: string;
+    affiliation?: { name: { zh: string; en?: string }; department?: { zh: string; en?: string }; url?: string };
+    reviewedAt: string;
+  };
+  /** JSON-LD：Person 的 knowsAbout（方法與工具「不動產分析」組的名稱，Base 傳入；D-C81） */
+  knowsAbout?: string[];
+  /** JSON-LD：案例頁的作品節點（Case.astro 用 src/lib/jsonld.ts 產生；D-C82、D-C83） */
+  work?: Record<string, unknown>;
 }
-const { locale, path, meta, isCase = false, noindex = false, person } = Astro.props;
+const { locale, path, meta, isCase = false, noindex = false, person, knowsAbout = [], work } = Astro.props;
 const { title, description } = meta;
 // og 圖（P-15）：npm run og 產生的圖與雜湊寫在 public/og/manifest.json；og: 'static' 時全站用同一張。還沒產生時不輸出 og:image
 const manifestFile = 'public/og/manifest.json';
@@ -46,22 +57,29 @@ if (hasOg && site.og !== 'static' && !OG_EXPORT && manifest[ogPath] !== expected
 const ogFile = `public${ogPath}`;
 const ogImage = hasOg && manifest[ogPath] && existsSync(ogFile) ? new URL(`${ogPath}?v=${manifest[ogPath]}`, Astro.site).href : undefined;
 const abs = (l: Locale) => new URL(localePath(l, path), Astro.site).href;
-const jsonLd = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Person',
+// JSON-LD（spec 5.4；D-C81–D-C83）：WebSite＋Person＋這一頁（首頁 ProfilePage、案例頁 WebPage＋作品），src/lib/jsonld.ts
+const pick2 = (v: { zh: string; en?: string } | undefined) => v && (v[locale] ?? v.zh);
+const aff = person.affiliation;
+const website = websiteNode(Astro.site!, { name: person.name.en ?? person.name.zh, alternateName: [person.name.zh], languages: [htmlLang.zh, htmlLang.en] });
+const personLd = personNode(Astro.site!, {
   name: person.name.en ?? person.name.zh,
   // 英文署名 Rita Chen（D-C72）；別名：陳竹筠（短名和全名一樣時不重複列）
   alternateName: [...new Set([person.nameShort?.en, person.name.zh].filter((x): x is string => Boolean(x) && x !== (person.name.en ?? person.name.zh)))],
-  url: abs('en'),
+  // 全站同一個網址：英文首頁（＝x-default）；原本案例頁填的是該頁網址
+  url: new URL(localePath('en', '/'), Astro.site).href,
   // 不放電話、地址（spec 5.4）；LinkedIn 還是佔位時不輸出
-  ...(person.linkedin.includes('example.invalid') ? {} : { sameAs: [person.linkedin] }),
+  sameAs: person.linkedin.includes('example.invalid') ? [] : [person.linkedin],
+  affiliation: aff && { name: pick2(aff.name)!, department: pick2(aff.department), url: aff.url },
+  knowsAbout,
 });
+const jsonLd = pageGraph(Astro.site!, website, personLd, { url: abs(locale), name: title, description, inLanguage: htmlLang[locale], dateModified: work ? undefined : person.reviewedAt, work });
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={abs(locale)} />
+{site.googleSiteVerification && <meta name="google-site-verification" content={site.googleSiteVerification} />}{/* D-C84：Search Console 的網站驗證（site.config.ts） */}
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />{/* 網站小圖示：頂列的鈷藍像素星（D-C70；npm run icons 產生） */}

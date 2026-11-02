@@ -19,4 +19,9 @@ export default {
    * 填了網址＝按鈕改連到那個外部表單。履歷 PDF 不公開放在網頁上，所以沒有 PDF 連結。
    */
   resumeRequestUrl: '',
+  /**
+   * Google Search Console 的網站驗證碼（D-C84，委託人 2026-11-02 提供）：Head 輸出 <meta name="google-site-verification">。
+   * 這不是密碼：Google 本來就要它公開在首頁上。留空＝不輸出。Bing 從 Search Console 匯入，不另外驗證。
+   */
+  googleSiteVerification: 'w75kmfn7YO1RVAflo5m2N8lF7Tsx9k4GDGJfGUxOOW8',
 };
