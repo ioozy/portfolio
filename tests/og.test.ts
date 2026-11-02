@@ -9,7 +9,7 @@ const read = (f: string) => readFileSync(f, 'utf8');
 const tokens = read('src/styles/tokens.css');
 const token = (name: string) => tokens.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))?.[1].toUpperCase();
 
-const base: OgInput = { locale: 'zh', lines: ['用交易資料', '做不動產分析'], sub: ['不動產估價／顧問／研究 Analyst', '2027.09 起全職'], footer: '陳竹筠 Chu-Yun (Rita) Chen' };
+const base: OgInput = { locale: 'zh', lines: ['用交易資料', '做不動產分析'], sub: ['不動產估價／顧問／研究 Analyst', '2027.09 起全職'], footer: '陳竹筠 Rita Chen' };
 
 test('og 圖的顏色＝tokens.css 的值（resvg 不吃 CSS 變數，所以抄一份；這裡逐一核對）', () => {
   const map: Record<keyof typeof OG_COLORS, string> = { paper: 'paper', ink: 'ink', ink2: 'ink-2', line: 'line', foldEdge: 'fold-edge', place: 'place', people: 'people', story: 'story' };
@@ -31,7 +31,7 @@ test('ogSvg：字一律跳脫；首頁畫主張句、職位、可到職；沒有
   const svg = ogSvg({ ...base, lines: ['A & B <C>'] });
   assert.match(svg, /A &amp; B &lt;C&gt;/);
   const home = ogSvg(base);
-  for (const s of ['用交易資料', '做不動產分析', '不動產估價／顧問／研究 Analyst', '2027.09 起全職', '陳竹筠 Chu-Yun (Rita) Chen']) assert.ok(home.includes(s), s);
+  for (const s of ['用交易資料', '做不動產分析', '不動產估價／顧問／研究 Analyst', '2027.09 起全職', '陳竹筠 Rita Chen']) assert.ok(home.includes(s), s);
   assert.doesNotMatch(home, /<circle/, '首頁沒有資料圖');
 });
 
