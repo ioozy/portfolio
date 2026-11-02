@@ -56,3 +56,10 @@ export function nowItems(p: Profile, roles: Role[], asOf: string, l: Locale): No
   items.push({ label: u.updated, value: date(p.reviewedAt, l) });
   return items;
 }
+
+/** 首頁 description、og 與 llms.txt 共用的「職位」「可到職」兩段（同 Now 表的字；身分不是求職中時都是空字串） */
+export function seekingOf(p: Profile, l: Locale): { seeking: string; available: string } {
+  const s = p.status;
+  if (s.kind !== 'seeking') return { seeking: '', available: '' };
+  return { seeking: pick(s.seeking, l) ?? '', available: ui[l].now.availableValue(month(s.availableFrom, l)) };
+}

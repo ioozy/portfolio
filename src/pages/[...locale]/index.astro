@@ -14,11 +14,10 @@ import IndexTable from '~/components/IndexTable.astro';
 import Toolkit from '~/components/Toolkit.astro';
 import ResumeRequest from '~/components/ResumeRequest.astro';
 import { graph, WORK_GROUPS } from '~/lib/graph';
-import { nowItems } from '~/lib/now';
+import { nowItems, seekingOf } from '~/lib/now';
 import { LOCALES, paramOf, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { homeMeta } from '~/lib/seo';
-import { month } from '~/i18n/format';
 import { pick, displayTitle } from '~/lib/pending';
 
 export function getStaticPaths() {
@@ -30,8 +29,7 @@ const g = await graph();
 const p = g.profile;
 const u = ui[locale];
 // <title>、description、og 文字（Q-20）：src/lib/seo.ts
-const seeking = p.status.kind === 'seeking' ? (pick(p.status.seeking, locale) ?? '') : '';
-const available = p.status.kind === 'seeking' ? u.now.availableValue(month(p.status.availableFrom, locale)) : '';
+const { seeking, available } = seekingOf(p, locale);
 const exch = g.roles.find((r) => r.data.type === 'exchange' && r.data.period.end >= g.asOf);
 const exchange = exch ? { start: exch.data.period.start, end: exch.data.period.end } : undefined;
 const meta = homeMeta(locale, { name: pick(p.name, locale)!, claim: pick(p.claim, locale)!, seeking, available });

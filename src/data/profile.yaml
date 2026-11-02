@@ -18,6 +18,8 @@
   education:
     value: { zh: 國立政治大學地政學系土地管理組 五年級, en: "National Chengchi University, 5th year" }
     note: { zh: 修畢不動產估價師學分學程、人工智慧跨域微學程, en: "Dept. of Land Economics, Land Management; completed Real Estate Appraiser Program and Interdisciplinary AI Micro-Program" }
+  # 學校（委託人 2026-11-02，D-C81）：只進 JSON-LD，畫面不印。系所英文全稱同 D-R39（大巨蛋研究單位）；網址是學校官網（系所網站另有，這裡只放學校）
+  affiliation: { name: { zh: 國立政治大學, en: National Chengchi University }, department: { zh: 地政學系, en: Department of Land Economics }, url: https://www.nccu.edu.tw/ }
   languages:
     zh: 在加拿大以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強） # 77 天含多倫多 6 天，不全在溫哥華（成果報告，委託人 2026-10-20；D-C41）
     en: "77 days working bilingually in Canada; English: professional working proficiency (stronger in reading and listening)"
