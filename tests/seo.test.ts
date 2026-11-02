@@ -6,17 +6,17 @@ import { homeMeta, caseMeta } from '../src/lib/seo.ts';
 const HEAD_EN = 'Construction-halt prices ran about 10% below post-restart levels';
 const HEAD_ZH = '停工期成交價｜比復工後低約一成';
 
-test('首頁標題：中文「陳竹筠｜職位」、英文「Chu-Yun Chen | 職位」（英文分隔不用破折號）', () => {
+test('首頁標題：中文「陳竹筠｜職位」、英文「Rita Chen | 職位」（英文分隔不用破折號）', () => {
   const zh = homeMeta('zh', { name: '陳竹筠', claim: '用資料看懂不動產', seeking: '不動產估價／顧問／研究 Analyst', available: '2027.09 起全職' });
-  const en = homeMeta('en', { name: 'Chu-Yun Chen', claim: 'Reading property with data.', seeking: 'Valuation, advisory and research analyst', available: 'Full-time from Sep 2027' });
+  const en = homeMeta('en', { name: 'Rita Chen', claim: 'Reading property with data.', seeking: 'Valuation, advisory and research analyst', available: 'Full-time from Sep 2027' });
   assert.equal(zh.title, '陳竹筠｜不動產估價／顧問／研究 Analyst');
-  assert.equal(en.title, 'Chu-Yun Chen | Valuation, advisory and research analyst');
+  assert.equal(en.title, 'Rita Chen | Valuation, advisory and research analyst');
   assert.ok(!/[—｜]/.test(en.title));
 });
 
 test('首頁 description 與 og 文字：主張句＋職位＋可到職，可到職寫「全職」，句號不重複', () => {
   const zh = homeMeta('zh', { name: '陳竹筠', claim: '用資料看懂不動產。', seeking: '不動產估價／顧問／研究 Analyst', available: '2027.09 起全職' });
-  const en = homeMeta('en', { name: 'Chu-Yun Chen', claim: 'Reading property with data.', seeking: 'Valuation analyst', available: 'Full-time from Sep 2027' });
+  const en = homeMeta('en', { name: 'Rita Chen', claim: 'Reading property with data.', seeking: 'Valuation analyst', available: 'Full-time from Sep 2027' });
   assert.equal(zh.description, '用資料看懂不動產。不動產估價／顧問／研究 Analyst。2027.09 起全職');
   assert.equal(en.description, 'Reading property with data. Valuation analyst. Full-time from Sep 2027');
   assert.equal(zh.ogText, zh.description);
@@ -27,9 +27,9 @@ test('首頁 description 與 og 文字：主張句＋職位＋可到職，可到
 
 test('案例頁：標題帶作品名，名字放最後；斷行標記換成逗號，不黏字', () => {
   const zh = caseMeta('zh', { id: 'taipei-dome', name: '陳竹筠', workTitle: '臺北大巨蛋與周邊房價', headline: HEAD_ZH, dek: '導言' });
-  const en = caseMeta('en', { id: 'taipei-dome', name: 'Chu-Yun Chen', workTitle: 'The Taipei Dome and nearby housing prices', headline: HEAD_EN, dek: 'Intro' });
+  const en = caseMeta('en', { id: 'taipei-dome', name: 'Rita Chen', workTitle: 'The Taipei Dome and nearby housing prices', headline: HEAD_EN, dek: 'Intro' });
   assert.equal(zh.title, '停工期成交價，比復工後低約一成｜臺北大巨蛋與周邊房價｜陳竹筠');
-  assert.equal(en.title, `${HEAD_EN} | The Taipei Dome and nearby housing prices | Chu-Yun Chen`);
+  assert.equal(en.title, `${HEAD_EN} | The Taipei Dome and nearby housing prices | Rita Chen`);
   assert.ok(en.title.includes('Taipei Dome'), '分享卡看得出作品名');
   assert.equal(en.ogLabel, 'The Taipei Dome and nearby housing prices');
   assert.equal(en.ogText, HEAD_EN);
@@ -52,8 +52,8 @@ test('發現句還待補時：標題只有「作品標題｜名字」，不印�
   assert.equal(zh.ogText, '雨山祭 2025 活動企劃');
   assert.equal(zh.ogLabel, undefined);
   assert.equal(zh.ogAlt, '雨山祭 2025 活動企劃');
-  const en = caseMeta('en', { id: 'yushan-2025', name: 'Chu-Yun (Rita) Chen', workTitle: 'Yushan Fest 2025 event planning', dek: 'When the events team recruited vendors, what did stalls and shops need to see?' });
-  assert.equal(en.title, 'Yushan Fest 2025 event planning | Chu-Yun (Rita) Chen');
+  const en = caseMeta('en', { id: 'yushan-2025', name: 'Rita Chen', workTitle: 'Yushan Fest 2025 event planning', dek: 'When the events team recruited vendors, what did stalls and shops need to see?' });
+  assert.equal(en.title, 'Yushan Fest 2025 event planning | Rita Chen');
   for (const m of [zh, en]) assert.doesNotMatch(`${m.title}${m.description}${m.ogText}${m.ogAlt}`, /待補|EN pending|undefined/);
 });
 
