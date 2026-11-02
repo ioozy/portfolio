@@ -1,7 +1,7 @@
 ---
 /**
  * 其他作品（spec 6.6；AD 5.7）。三線表：年份｜作品｜類型｜我的角色｜成果（視角欄拿掉，D-C29）。
- * 不寫「表 1」、不寫件數（D-P07）。表的名稱是 h2「其他作品」：≥768 只給報讀器（表頭看得到），<768 畫成表名，緊貼在表頂線上方（R-05）。
+ * 不寫「表 1」、不寫件數（D-P07）。區塊名 h2「其他作品」所有寬度都看得到（D-C80，委託人：左側空空的好怪）：和經歷、課外活動與社團、方法與工具同一個樣子，桌面在旁注欄 M，平板、手機自成一行在表的上方。
  * 手機（<768）沒有欄：每筆四行＝年份、類型（空 1 字）／作品／我的角色／成果（有才出現，行首寫欄名「成果」）；不用「——」「・」（R-13）。
  * 嘉義土管放第一列（indexOrder）。
  * 位置（審查 IA#3）：在 #work 區塊裡、5 張作品卡之後（index.astro）；「課外活動與社團」留在經歷區。
@@ -32,7 +32,7 @@ const hasOutcome = rows.some((r) => r.outcome);
 {rows.length > 0 && (
 <section class="index grid" aria-labelledby="index-h">
   <Sparkle side="left" at="end" size="s" />
-  <h2 id="index-h" class="index-name z-main">{u.index.heading}</h2>
+  <h2 id="index-h" class="index-name z-m">{u.index.heading}</h2>
   <table class="z-main" aria-labelledby="index-h">
     <thead class="ff-ui">
       <tr>{hasYear && <th scope="col">{c.year}</th>}<th scope="col">{c.work}</th><th scope="col">{c.type}</th><th scope="col">{c.role}</th>{hasOutcome && <th scope="col">{c.outcome}</th>}</tr>
@@ -55,8 +55,9 @@ const hasOutcome = rows.some((r) => r.outcome);
 
 <style>
   .index { margin-top: calc(var(--gap-index) * var(--row)); } /* AD 4.3 */
-  /* ≥768：h2 只給報讀器（表頭看得到）；<768：見下方 */
-  .index-name { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* 區塊名（D-C80）：同課外活動與社團、方法與工具（Q-02：黑體 600、--fs-sub）；桌面在旁注欄 M */
+  .index-name { margin: 0 0 var(--gap-tight); font-size: var(--fs-sub); font-weight: 600; line-height: var(--lh-ui); color: var(--ink); }
+  @media (min-width: 1200px) { .index-name { margin: 0; } }
   table { border-collapse: collapse; font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); }
   thead tr { border-top: var(--rule-heavy) solid var(--ink); border-bottom: var(--stroke-aux) solid var(--ink); } /* AD 5.7 */
   tbody { border-bottom: var(--rule-heavy) solid var(--ink); }
@@ -68,12 +69,8 @@ const hasOutcome = rows.some((r) => r.outcome);
   .note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); color: var(--ink-2); }
   .out-label { display: none; }
 
-  /* 手機：每筆四行（R-13）。h2 畫成表名：黑體 600、--fs-label、--ink-2，緊貼表頂 1.5px 墨線上方，間距 0.25 行（R-05） */
+  /* 手機：每筆四行（R-13） */
   @media (max-width: 767px) {
-    .index-name {
-      position: static; width: auto; height: auto; margin: 0 0 calc(var(--row) / 4); overflow: visible; clip-path: none; white-space: normal;
-      font-size: var(--fs-label); font-weight: 600; line-height: var(--lh-label); color: var(--ink-2);
-    }
     table, tbody, tr, td, th { display: block; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     tbody { border-top: var(--rule-heavy) solid var(--ink); }
