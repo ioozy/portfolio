@@ -12,6 +12,7 @@ import Head from '~/components/Head.astro';
 import Masthead from '~/components/Masthead.astro';
 import Footer from '~/components/Footer.astro';
 import SvgDefs from '~/components/SvgDefs.astro';
+import WelcomeDialog from '~/components/WelcomeDialog.astro';
 import { graph } from '~/lib/graph';
 import { htmlLang, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -45,6 +46,7 @@ const p = g.profile;
       <slot />
     </main>
     <Footer {locale} {path} profile={p} year={g.asOf.slice(0, 4)} {sources} />
+    {!noindex && <WelcomeDialog {locale} {path} greeting={p.greeting} />}{/* D-C68：第一次進站的歡迎與選語言；開發頁不放 */}
     <script>
       import '~/scripts/lang.ts';
       import '~/scripts/reveal.ts';

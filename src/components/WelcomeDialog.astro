@@ -1,0 +1,44 @@
+---
+/**
+ * 歡迎視窗（D-C68）：第一次進站時彈出，歡迎並請訪客選介面語言。復古對話框（同索取履歷視窗），背景蓋一層灰（--scrim）。
+ * 訪客還沒選語言，所以提示中英並列；歡迎詞用封面同一句（profile.greeting，只有英文，D-C63）。
+ * 兩顆按鈕是一般連結，指向這一頁的中文版與英文版（同 LangSwitch）；選目前這個語言就只關視窗。× 與 Esc 也是留在目前的語言。
+ * 只出現一次：src/scripts/welcome.ts 把選擇記在瀏覽器（localStorage），之後再來、換頁都不再彈出；瀏覽器不給存就不彈（不讓它每一頁都跳）。
+ * 沒有 JS：視窗不出現，網站照常（頂列有語言切換）。
+ */
+import { localePath, hreflang, inlineLang, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  greeting: string;
+}
+const { locale, path, greeting } = Astro.props;
+const choices = (['zh', 'en'] as const).map((l) => ({ l, href: localePath(l, path), label: ui[l === 'zh' ? 'en' : 'zh'].langSwitch }));
+---
+<dialog class="dlg welcome-dialog" aria-labelledby="welcome-h" aria-describedby="welcome-d" data-welcome data-locale={locale}>
+  <div class="dlg-bar"><h2 id="welcome-h" lang={inlineLang.en}>{ui.en.welcome.title}</h2><button class="dlg-x" type="button" aria-label={ui[locale].welcome.close} data-welcome-close>×</button></div>
+  <div class="body">
+    <p class="greet" lang={locale === 'zh' ? inlineLang.en : undefined}>{greeting}</p>
+    <p class="prompt" id="welcome-d"><span lang={inlineLang.zh}>{ui.zh.welcome.prompt}</span>{'　'}<span lang={inlineLang.en}>{ui.en.welcome.prompt}</span></p>
+    <p class="choices">
+      {choices.map(({ l, href, label }) => (
+        <a class="b95" href={href} hreflang={hreflang[l]} lang={inlineLang[l]} data-welcome-choice={l} autofocus={l === locale}>{label}</a>
+      ))}
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import '~/scripts/welcome.ts';
+</script>
+
+<style>
+  .welcome-dialog { box-sizing: border-box; width: min(26rem, calc(100vw - 2 * var(--gutter))); }
+  .body { padding: 16px 16px 20px; display: grid; gap: var(--gap-group); }
+  .body p { margin: 0; }
+  .greet { font-size: var(--fs-sub); font-weight: 600; line-height: var(--lh-ui); }
+  .prompt { font-size: var(--fs-ui); line-height: var(--lh-ui); color: var(--ink-2); }
+  .choices { display: flex; flex-wrap: wrap; gap: var(--gap-text); justify-content: flex-end; }
+</style>
