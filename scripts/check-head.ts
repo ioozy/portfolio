@@ -16,8 +16,6 @@
  *                        E-SEO-06 英文標題用了破折號、漏出斷行標記「｜」、或標點後面黏字（Q-20）；
  *                        E-DOME-04 點圖的 r 屬性和 dome.ts 的公式（dotRadii，手機尺寸）不同，或底層、上層的點數不同（A5、D2）
  *   always（任何模式）  E-VENN-05 文氏圖不是 aria-hidden，或裡面有連結、tabindex、role（文氏圖不可點，spec 6.4）；
- *                        E-STRATA-01 地層：尺規不是 0–59 的 range、預設值與讀數對不上；
- *                        E-STRATA-02 地層升遷分段（data-segments）：手機清單的段數、迷你時間條與桌面色帶的段數對不上，或同一列的色帶重疊（D-A55）；
  *                        E-FIG2-01 圖 2：有垂直連接線，或沒有標準誤卻畫了信賴區間（spec 8.3）；
  *                        E-CSS-01 build 出來的 CSS：@keyframes 只准螢光筆的 swipe、animation 只准 swipe 且不循環（Y2K 定案 D-C22：不脈動、不閃爍；其餘動態只有 transition 與換頁轉場）；
  *                        E-IMG-01 dist 裡的圖檔（照片）帶 EXIF／GPS／XMP／IPTC、寬度超過 2000px，或 _astro 裡的照片不是 webp（委託人 2026-10-19；規則在 src/lib/images.ts）；
@@ -33,7 +31,6 @@ import { PLUS } from '../src/lib/text.ts';
 import { AUTHOR, CAUSAL, coefficientPattern, citationTitlesInText } from '../src/lib/integrity-patterns.ts';
 import { imageProblems } from '../src/lib/images.ts';
 import { GEOMETRY, dotRadii } from '../src/lib/dome.ts';
-import { STRATA } from '../src/lib/sizes.ts';
 import { INTERNAL_WORDING } from '../src/lib/pending.ts';
 
 const SITE = 'https://ritachen.vercel.app'; // 與 astro.config.ts 的 site 相同（D-C14）
@@ -165,28 +162,6 @@ for (const file of pages) {
     const tag = svg[0].match(/^<svg\b[^>]*>/)![0];
     if (!/aria-hidden="true"/.test(tag)) add('E-VENN-05', 'always', where, '文氏圖不是 aria-hidden');
     if (/<a[\s>]|<button|tabindex=|role=|href=|onclick/i.test(svg[0])) add('E-VENN-05', 'always', where, '文氏圖裡有連結、按鈕、tabindex 或 role：文氏圖不可點，篩選只靠按鈕（spec 6.4）');
-  }
-
-  // 經歷地層（spec 6.5；D-C89）：圖是靜態的，沒有尺規、游標與逐月讀數資料；經歷區沒有 live region
-  const exp = html.match(/<section id="experience"[\s\S]*?<\/section>/)?.[0];
-  if (exp) {
-    if (/<input\b|<g class="cursor"|data-strata=/.test(exp)) add('E-STRATA-01', 'always', where, '經歷區不該有尺規、游標或逐月讀數資料（D-C89：圖是靜態的）');
-    if (/aria-live|role="status"/.test(exp)) add('E-STRATA-01', 'always', where, '經歷區有 live region（spec 6.5：讀數是一行純文字）');
-    // 升遷分段（D-A55）：data-segments="n" 的層，手機清單有 n 段、桌面同一列的色帶與迷你時間條段數一致（視窗外的段兩邊都不畫），同一列的色帶不重疊
-    const layerItems = [...(html.match(/<ol class="layers[^"]*"[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? '').matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map((m) => m[0]);
-    const bars = [...(html.match(/<g class="bars"[^>]*>([\s\S]*?)<\/g>/)?.[1] ?? '').matchAll(/<rect\b[^>]*>/g)].map((m) => m[0]);
-    layerItems.forEach((li, row) => {
-      const n = Number(li.match(/\bdata-segments="(\d+)"/)?.[1] ?? 0);
-      if (!n) return;
-      const rowBars = bars.filter((b) => Number(attr(b, 'y')) === STRATA.top + row * STRATA.row + 9.5).map((b) => ({ x: parseFloat(attr(b, 'x') ?? 'NaN'), w: parseFloat(attr(b, 'width') ?? 'NaN') })).sort((a, b) => a.x - b.x);
-      const spans = (li.match(/class="span\b/g) ?? []).length;
-      const minis = (li.match(/class="mini-seg\b/g) ?? []).length;
-      if (spans !== n || minis !== rowBars.length || rowBars.length > n) add('E-STRATA-02', 'always', where, `第 ${row + 1} 層分 ${n} 段，但手機清單有 ${spans} 段、迷你時間條 ${minis} 段、桌面色帶 ${rowBars.length} 段（D-A55）`);
-      for (let k = 1; k < rowBars.length; k++) if (!(rowBars[k - 1].x + rowBars[k - 1].w <= rowBars[k].x + 1e-6)) add('E-STRATA-02', 'always', where, `第 ${row + 1} 層同一列的兩段色帶重疊（D-A55）`);
-    });
-    // 只有各層本身是連結：svg 與讀數裡沒有 <a>
-    const svgHtml = html.match(/<svg class="strata-svg"[\s\S]*?<\/svg>/)?.[0] ?? '';
-    if (/<a[\s>]/.test(svgHtml) || /<a[\s>]/.test(html.match(/<p class="readout[^"]*"[^>]*data-readout[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')) add('E-STRATA-01', 'always', where, '讀數與圖裡不該有連結（spec 6.5：只有各層本身是連結）');
   }
 
   // 圖 2（spec 8.3）：不畫垂直連接線；沒有標準誤就不畫信賴區間

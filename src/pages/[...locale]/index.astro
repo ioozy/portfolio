@@ -8,7 +8,6 @@ import Sparkle from '~/components/Sparkle.astro';
 import Base from '~/layouts/Base.astro';
 import Cover from '~/components/Cover.astro';
 import WorkFolders from '~/components/WorkFolders.astro';
-import Strata from '~/components/Strata.astro';
 import Campus from '~/components/Campus.astro';
 import IndexTable from '~/components/IndexTable.astro';
 import Toolkit from '~/components/Toolkit.astro';
@@ -50,10 +49,9 @@ const groups = WORK_GROUPS.map((id) => ({ id, works: shown.filter((w) => w.data.
       <div class="z-all"><WorkFolders {locale} {groups} /></div>
     </section>
     <IndexTable {locale} works={g.index} />
+    <Campus {locale} />{/* 其他經歷（D-C91）：作品沒涵蓋的經歷，接在其他作品下面；經歷區（地層）拿掉 */}
   </div>
 
-  <Strata {locale} strata={g.strata} defaultMonth={p.boreholeDefault} />
-  <Campus {locale} />
   <Toolkit {locale} groups={g.toolGroups} />
   <ResumeRequest {locale} />
 </Base>

@@ -1,14 +1,14 @@
 ---
 /**
- * 首頁的「課外活動與社團」小區塊（委託人 2026-10-19 建議用彙整的方式集中呈現；D-C17）。經歷地層最底下一層「課外活動與社團」的層名連到這裡（#campus），不新增路由。
- * 資料讀 roles.yaml 裡 stratum 是 campus 的角色（由新到舊）：組織、角色、期間。照 Index 表的三線表風格（AD 5.7）：表頂、表底 1.5px 墨線，欄名下 0.75px 墨線。
+ * 首頁的「其他經歷」表（D-C91，委託人 2026-11-03；原本是「課外活動與社團」小區塊，D-C17）：經歷區拿掉後，作品沒涵蓋的經歷列在這裡，接在「其他作品」下面（#work 內）。
+ * 資料讀 roles.yaml 裡 other: true 的角色（由新到舊）：組織、角色、期間；進行中的寫「2026.07–現在」。照 Index 表的三線表風格（AD 5.7）：表頂、表底 1.5px 墨線，欄名下 0.75px 墨線。
  * 手機（<768）沒有欄：每筆兩行＝組織（黑體 600）／角色與期間。角色還待補時角色格留空，不印「待補」（審查 HR#3）。只列期間已查證的社團與活動；沒有期間的（包種茶節、地政之夜、經濟營、宿營、ITlab）等委託人提供後再加。
  */
 import Sparkle from '~/components/Sparkle.astro';
 import { graph } from '~/lib/graph';
 import type { Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import { monthRange } from '~/i18n/format';
+import { month, monthRange } from '~/i18n/format';
 import { pick } from '~/lib/pending';
 
 interface Props {
@@ -19,7 +19,7 @@ const g = await graph();
 const u = ui[locale];
 const c = u.campus.cols;
 const rows = g.roles
-  .filter((r) => r.data.stratum?.id === 'campus')
+  .filter((r) => r.data.other)
   .filter((r) => pick(r.data.org, locale) && r.data.period.verified)
   .sort((a, b) => b.data.period.start.localeCompare(a.data.period.start));
 ---
@@ -36,7 +36,7 @@ const rows = g.roles
           <tr>
             <th scope="row">{pick(r.data.org, locale)}</th>
             <td class="role">{pick(r.data.title, locale)}</td>
-            <td class="period ff-ui"><span class="nb">{monthRange(r.data.period.start, r.data.period.end === 'present' ? g.asOf : r.data.period.end, locale)}</span></td>
+            <td class="period ff-ui"><span class="nb">{r.data.period.end === 'present' ? `${month(r.data.period.start, locale)}–${u.campus.present}` : monthRange(r.data.period.start, r.data.period.end, locale)}</span></td>
           </tr>
         ))}
       </tbody>
