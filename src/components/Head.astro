@@ -32,7 +32,7 @@ const ogPath = site.og === 'static' ? `/og/${locale}/default.png` : meta.ogPath;
 const OG_EXPORT = process.env.OG_EXPORT === '1';
 const hasOg = Boolean(meta.ogPath); // dev 頁（/dev/*）沒有 og 圖
 const pad2 = (n: number) => String(n).padStart(2, '0');
-// 底部署名（AD 6.5）：中文頁「陳竹筠 Chu-Yun (Rita) Chen　作品 No. 01」，英文頁「Chu-Yun (Rita) Chen | Work No. 01」（SVG 會把連續空白併成一個，英文用標題的分隔「 | 」）
+// 底部署名（AD 6.5）：中文頁「陳竹筠 Rita Chen　作品 No. 01」，英文頁「Rita Chen | Work No. 01」（SVG 會把連續空白併成一個，英文用標題的分隔「 | 」）
 const byline = locale === 'zh' ? [person.name.zh, person.name.en].filter(Boolean).join(' ') : (person.name.en ?? person.name.zh);
 const ogFooter = meta.ogNo ? `${byline}${locale === 'zh' ? '　' : ' | '}${ui[locale].nav.work} No. ${pad2(meta.ogNo)}` : byline;
 const svg = ogSvg({ locale, lines: meta.ogLines, label: meta.ogLabel, sub: meta.ogSub, footer: ogFooter, figure: meta.ogFigure });
@@ -50,8 +50,8 @@ const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: person.name.en ?? person.name.zh,
-  // 英文署名 Chu-Yun (Rita) Chen（D-C13）；別名：Rita Chen、陳竹筠
-  alternateName: [...new Set([person.nameShort?.en, person.name.zh].filter((x): x is string => Boolean(x)))],
+  // 英文署名 Rita Chen（D-C72）；別名：陳竹筠（短名和全名一樣時不重複列）
+  alternateName: [...new Set([person.nameShort?.en, person.name.zh].filter((x): x is string => Boolean(x) && x !== (person.name.en ?? person.name.zh)))],
   url: abs('en'),
   // 不放電話、地址（spec 5.4）；LinkedIn 還是佔位時不輸出
   ...(person.linkedin.includes('example.invalid') ? {} : { sameAs: [person.linkedin] }),
