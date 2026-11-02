@@ -87,7 +87,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
       {now.map((i, k) => (
         <div class:list={{ key: k === 0 }}>
           <dt>{i.label}</dt>
-          <dd>{i.value}{i.note && <Fragment><br />{i.note}</Fragment>}</dd>
+          <dd>{k === 0 ? <span class="hl" data-anim>{i.value}</span> : i.value}{i.note && <Fragment><br />{i.note}</Fragment>}</dd>{/* 第一列（可到職）的值畫螢光筆：HR 最先要確認的一件事（D-C77） */}
         </div>
       ))}
     </dl>

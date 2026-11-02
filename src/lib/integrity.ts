@@ -223,6 +223,15 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     if (w.data.team.size === undefined) out.push({ code: 'E-INT-04', severity: 'strict', where: `${where}: team.size`, message: '缺團隊人數（M2）' });
     // E-INT-34：標題的重點詞（headlineMark）要是該語言標題裡的一段連續文字；寫錯時螢光筆／草寫靜靜地不出現，所以直接擋
     out.push(...markIssues(where, 'headline', w.data.headline, w.data.headlineMark));
+    // D-C77：內文的重點詞（導言、提問句後那一段、成果）同樣要是原文裡的一段連續文字
+    out.push(...markIssues(where, 'dek', w.data.dek, w.data.dekMark));
+    const cc = w.data.case;
+    if (cc) {
+      const leadText = cc.template === 'research' ? cc.question : cc.situation;
+      out.push(...markIssues(where, 'case.lead', leadText, cc.leadMark));
+      if (cc.template === 'research' && cc.approachTerms) for (const l of ['zh', 'en'] as const) (cc.approachTerms[l] ?? []).forEach((t, i) => out.push(...markIssues(where, `case.approachTerms[${i}]`, cc.approach, { [l]: t })));
+      if (cc.template === 'practice') cc.outcomes.forEach((o, i) => out.push(...markIssues(where, `case.outcomes[${i}]`, o.text, o.mark)));
+    }
     // E-INT-35：照片（photos）正式版每張都要有圖說；alt、credit 由 schema 擋（沒有就 build 失敗）
     (w.data.photos ?? []).forEach((p, i) => {
       if (!p.caption?.zh) out.push({ code: 'E-INT-35', severity: 'strict', where: `${where}: photos[${i}].caption`, message: '照片沒有圖說（caption）：正式版每張照片都要有圖說與來源（credit）' });
@@ -317,7 +326,7 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     if (!c) continue;
     // 「我做的部分」每個動作用到的工具（N-9；首頁的工具反查 D-C66 拿掉，資料仍保留動作與工具的對應）：
     //   E-INT-27 myPart[].tools 的工具要存在、而且在作品的 tools 裡；E-INT-28 同一件作品同一個工具只能對應一個動作；
-    //   E-INT-31（警告）作品的 tools 有工具沒有對應到任何動作
+    //   （E-INT-31「作品的工具沒有對應到動作」D-C79 拿掉：它是為首頁的工具反查而設，反查 D-C66 已經拿掉）
     const declared = new Set(w.data.tools.map((r) => r.id));
     const used = new Map<string, number>();
     c.myPart.forEach((p, i) => {
@@ -328,7 +337,6 @@ export function collectIssues(input: IntegrityInput): Issue[] {
         else used.set(id, i);
       }
     });
-    for (const id of declared) if (!used.has(id)) out.push({ code: 'E-INT-31', severity: 'warn', where: `${where}: tools`, message: `工具「${id}」沒有對應到任何「我做的部分」的動作` });
 
     // N-6：團隊作品的提問句與方法段不用「我」（B13：只寫公開成果和她個人負責的部分；方法段主詞是團隊）。size: 1 才算個人作品
     const team = w.data.team.size !== 1;

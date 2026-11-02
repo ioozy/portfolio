@@ -17,6 +17,7 @@ role: { zh: 活動組長：與另一位組長共同擔任活動組 PM 與企劃,
 # detail（審查 IA#8，PM 決定；事實來源：委託人 2026-10-19 回答）：案例頁團隊列補「組員 9 人，與另一位活動組長共同帶領」，讓封面導讀的「9 人（團隊）」查得到；卡片的團隊列只寫活動組
 team: { size: 11, note: { zh: 雨山祭活動組, en: Yushan Fest events team }, detail: { zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" } }
 belongsTo: yushan-lead
+tools: [google-sheets, google-docs, google-slides, canva, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Google 系列；最常用 Sheets 拉計畫進度甘特圖、Docs 會議記錄，所以排前面
 featured: 3
 group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true
@@ -47,7 +48,7 @@ case:
   myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 規劃現場動線, en: Planned on-site visitor flow }, { zh: 負責周邊商圈合作與跨組協調, en: Coordinated nearby-business partnerships and cross-team work }] # 動作 2、3 取自她的成果報告（「負責現場動線、周邊商圈合作與跨組協調」），委託人 2026-10-20 同意（D-C44）；英文團隊翻譯，上線前簽核
   # 成果（D-C57）：音樂節當天的市集由活動組談成大兵市集（委託人 2026-10-21；計畫申請書 1.6.2）。公開的只有 IG 貼文的「市集統籌：大兵市集」：報價與合作條件是私下談判，不寫（CLAUDE.md）。大兵市集沒有官方英文名，英文不寫名字
   outcomes:
-    - { text: { zh: 談成音樂節當天的合作市集, en: Signed a festival-day market partner }, basis: { zh: 大兵市集（市集統籌）, en: A market brand from Taichung }, scope: team, verified: true, source: "委託人 2026-10-21；https://www.instagram.com/p/DGHpeqXpGEp/（市集統籌：大兵市集）" }
+    - { text: { zh: 談成音樂節當天的合作市集, en: Signed a festival-day market partner }, mark: { zh: 談成音樂節當天的合作市集, en: Signed a festival-day market partner }, basis: { zh: 大兵市集（市集統籌）, en: A market brand from Taichung }, scope: team, verified: true, source: "委託人 2026-10-21；https://www.instagram.com/p/DGHpeqXpGEp/（市集統籌：大兵市集）" }
   evidence: # 攤位與店家件數的出處（委託人 2026-10-19；網址已去掉追蹤參數）
     - { label: { zh: 前導市集貼文（Instagram）, en: Pre-festival market post (Instagram) }, href: "https://www.instagram.com/p/DF1n6ixIM_k/", kind: post }
     - { label: { zh: 一番賞貼文（Instagram）, en: Ichiban Kuji post (Instagram) }, href: "https://www.instagram.com/p/DGHpeqXpGEp/", kind: post }
