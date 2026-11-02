@@ -256,12 +256,12 @@ test('烏特勒支交換 2027.02–07 已查證（Now 列「2027 春 烏特勒�
 });
 
 /* ───────── 8：校內社團 ───────── */
-test('校內社團與活動：GDSC 2023.09–2024.06，期間已查證；AIESEC 拿掉（D-C40）；地層「課外活動與社團」連到首頁內的區塊', () => {
+test('校內社團與活動：GDSC 2023.09–2024.06，期間已查證；AIESEC 拿掉（D-C40）；地層（D-C90 起層名寫 GDSC）連到首頁內的「課外活動與社團」區塊', () => {
   assert.deepEqual(period('campus-gdsc'), ['2023-09', '2024-06', 'true']);
   assert.equal(stratumOf('campus-gdsc'), 'campus');
   assert.doesNotMatch(read('src/data/roles.yaml'), /^- id: campus-aiesec$/m, 'AIESEC 拿掉（D-C40）');
   const strata = read('src/data/strata.yaml');
-  assert.match(strata, /label: \{ zh: 課外活動與社團(?:, en: [^}]*)? \}/);
+  assert.match(strata, /label: \{ zh: GDSC, en: GDSC \}/, 'D-C90：層名寫社團名，不和下面的「課外活動與社團」區塊重複');
   assert.match(strata, /anchor: campus/);
   assert.match(read('src/components/Strata.astro'), /href=\{`#\$\{l\.data\.anchor\}`\}/);
   assert.match(read('src/components/Campus.astro'), /<section id="campus"/);

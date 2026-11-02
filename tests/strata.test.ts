@@ -1,7 +1,7 @@
 // 經歷地層（spec 6.5；G1 K08–K10；故事線 N-5）：時間窗、段、讀數、元件與腳本的契約。純函式用捏造的最小輸入逐條試。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { buildStrata, windowOf, indexIn, segmentOf, readoutLine, stateAt, addMonths, segLabelFits, SEG_LABEL, WINDOW_MONTHS, type ReadoutTexts } from '../src/lib/strata.ts';
 
 type Strat = Parameters<typeof buildStrata>[0][number];
@@ -78,19 +78,19 @@ test('讀數：兩項以上才寫「同時進行 n 項」；一項寫「進行�
   assert.doesNotMatch(readoutLine(T, '2025.08', ['KPMG'], ['大巨蛋'], '、'), /同時進行 2/);
 });
 
-/* ───────── 元件與腳本的契約 ───────── */
+/* ───────── 元件的契約 ───────── */
 const strip = (s: string) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 const comp = readFileSync('src/components/Strata.astro', 'utf8');
-const script = readFileSync('src/scripts/strata.ts', 'utf8');
 const style = [...comp.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => strip(m[1])).join('\n');
+const svgOf = (body: string) => body.match(/<svg class="strata-svg"[\s\S]*?<\/svg>/)![0];
 
-test('列高 44px＝--target；頂端月份字的高度＝--strata-top（sizes.ts 與 tokens.css 一致）', async () => {
+test('列高 44px＝--target；頂端留白＝--strata-top（sizes.ts 與 tokens.css 一致）；桌面三列：留白、層、年份軸', async () => {
   const { STRATA } = await import('../src/lib/sizes.ts');
   const css = readFileSync('src/styles/tokens.css', 'utf8');
   assert.equal(`${STRATA.top}px`, css.match(/--strata-top:\s*([^;]+);/)![1].trim());
   assert.equal(`${STRATA.row}px`, css.match(/--target:\s*([^;]+);/)![1].trim());
   assert.match(style, /\.layers li \{[^}]*height:\s*var\(--target\)/, '左欄每列高 --target');
-  assert.match(style, /grid-template-rows:\s*var\(--strata-top\) auto var\(--target\) auto/, '月份字、層、尺規帶、提示（D-C65）');
+  assert.match(style, /grid-template-rows:\s*var\(--strata-top\) auto auto;/);
 });
 
 test('各層是連結、讀數是純文字：名稱是 <a>，讀數行（data-readout）和 svg 裡沒有 <a>', () => {
@@ -98,45 +98,34 @@ test('各層是連結、讀數是純文字：名稱是 <a>，讀數行（data-re
   assert.match(body, /<a href=\{localePath\(locale, `\/work\/\$\{l\.link\}\/`\)\}>\{name\(l\)\}<\/a>/);
   const readout = body.match(/<p class="readout[^>]*data-readout>[^<]*<\/p>/)![0];
   assert.doesNotMatch(readout, /<a[\s>]/);
-  const svg = body.match(/<svg class="strata-svg"[\s\S]*?<\/svg>\s*<input/)![0];
+  const svg = svgOf(body);
   assert.doesNotMatch(svg, /<a[\s>]|href=/);
   assert.match(svg, /aria-hidden="true"/);
 });
 
-test('尺規是原生 range：aria-label「選擇月份」、aria-valuetext 報讀、沒有 live region；touch-action: pan-y；沒有 JS 時 hidden', () => {
-  assert.match(comp, /<input class="slider" type="range" min="0" max=\{N - 1\} step="1" value=\{di\} aria-label=\{u\.experience\.month\} aria-valuetext=\{defaultLine\} hidden data-js-only \/>/);
-  assert.match(style, /touch-action:\s*pan-y/);
-  assert.doesNotMatch(strip(comp) + script, /aria-live|role="status"|role="alert"/);
-  assert.match(script, /aria-valuetext/);
-  assert.match(script, /input\.hidden = false/);
-  // 鍵盤 ←→ 移動：原生 range 的方向鍵每次一個 step（step="1"＝一個月）；腳本沒有另外攔截鍵盤（不會壞掉原生行為）
-  assert.doesNotMatch(script, /keydown|keyup|preventDefault/);
-});
-
-test('D-C65：尺規蓋住整張圖（在圖上任何地方都能拖）、圖下方有提示（沒有 JS 時隱藏）、沒有地表線；游標線畫在段首角色字下面', () => {
-  assert.doesNotMatch(strip(comp), /\sstyle=\{/, 'CSP 擋 HTML 的 style="" 屬性：--plot-h 由腳本用 CSSOM 設');
-  assert.match(script, /plot\.style\.setProperty\('--plot-h', `\$\{plot\.querySelector\('svg'\)!\.getAttribute\('height'\)\}px`\)/);
-  assert.match(style, /\.plot \{[^}]*--plot-h: var\(--target\)/);
-  assert.match(style, /\.slider \{[^}]*bottom: 0;[^}]*height: var\(--plot-h\)/);
-  assert.match(style, /\.slider::-webkit-slider-thumb \{[^}]*height: var\(--plot-h\)/);
-  assert.match(style, /\.slider::-moz-range-thumb \{[^}]*height: var\(--plot-h\)/);
-  assert.match(comp, /<p class="hint ff-ui" aria-hidden="true" hidden data-js-only data-strata-hint>\{u\.experience\.hint\}<\/p>/);
-  assert.match(script, /\[data-strata-hint\]'\)!\.hidden = false/);
-  assert.doesNotMatch(strip(comp), /class="ground|class="levels|experience\.ground/);
+test('D-C89：圖是靜態的：沒有尺規、游標、提示、逐月讀數資料與腳本；沒有 live region', () => {
   const body = strip(comp);
-  assert.ok(body.indexOf('<g class="cursor">') < body.indexOf('<g class="seg-labels">'), '角色字的描邊把游標線讓開');
+  assert.doesNotMatch(body, /<input|class="slider|class="hint|<g class="cursor"|data-strata=|data-js-only|<script/);
+  assert.doesNotMatch(body, /aria-live|role="status"|role="alert"/);
+  assert.doesNotMatch(style, /\.slider|\.cursor|--plot-h/);
+  assert.equal(existsSync('src/scripts/strata.ts'), false, '地層沒有瀏覽器端腳本');
 });
 
-test('沒有動畫（減少動態時瞬間切換）：地層沒有 transition、animation、@keyframes；游標瞬間移動；沒有跟隨游標的線', () => {
+test('D-C89：「同時進行」那一段畫淡黃底（桌面一塊穿過所有層、手機每列同位置）；讀數寫那一段月份與短名，不寫 No.', () => {
+  const body = strip(comp);
+  assert.match(body, /while \(r0 > 0 && setAt\(r0 - 1\) === setAt\(di\)\) r0--;/);
+  assert.match(body, /while \(r1 < N - 1 && setAt\(r1 \+ 1\) === setAt\(di\)\) r1\+\+;/);
+  assert.match(body, /const band = counted\.length >= 2 \?/, '只有一項時不畫底');
+  assert.match(svgOf(body), /\{band && <rect class="overlap" x=\{pct\(band\.i0\)\} width=\{pct\(band\.i1 - band\.i0 \+ 1\)\} y=\{top\} height=\{rows \* ROW\} \/>\}/);
+  assert.match(body, /<svg class="mini" height="10"[\s\S]*?\{band && <rect class="overlap"/);
+  assert.ok(svgOf(body).indexOf('class="overlap"') < svgOf(body).indexOf('<g class="bars">'), '底在色帶下面');
+  assert.match(style, /\.overlap \{ fill: var\(--hl\); fill-opacity: \.45; \}/);
+  assert.match(body, /counted\.map\(shortName\)/);
+  assert.doesNotMatch(body, /layerNo/);
+});
+
+test('沒有動畫：地層沒有 transition、animation、@keyframes；PeriodEffects 沒有 <script>', () => {
   assert.doesNotMatch(style, /transition|animation|@keyframes|scroll-behavior/);
-  assert.doesNotMatch(script, /animate\(|requestAnimationFrame|setTimeout|mousemove|pointermove/);
-});
-
-test('0 行或極少 JS：地層只有 src/scripts/strata.ts，≤ 40 行程式（不含註解與空行）；PeriodEffects 沒有 <script>', () => {
-  const code = script.split('\n').filter((l) => l.trim() && !l.trim().startsWith('//')).length;
-  assert.ok(code <= 40, `strata.ts 有 ${code} 行`);
-  assert.equal((comp.match(/<script>/g) ?? []).length, 1);
-  assert.match(comp, /<script>\s*import '~\/scripts\/strata\.ts';\s*<\/script>/);
   for (const f of ['src/components/figures/PeriodEffects.astro']) assert.doesNotMatch(readFileSync(f, 'utf8'), /<script/, f);
 });
 
@@ -148,12 +137,14 @@ test('顏色只用 token；類型圖樣用 --ink-2（定案後 --ink-3 刪除）
   assert.match(style, /\.bar\.unverified \{[^}]*stroke-dasharray/);
 });
 
-test('手機維持清單（<768 不顯示 SVG 與尺規），並有迷你時間條與預設月份的 1px 線', () => {
-  assert.match(style, /\.plot, \.hint \{ display: none; \}/);
-  assert.match(style, /@media \(min-width: 768px\)[\s\S]*?\.plot \{ display: block;/);
-  assert.match(comp, /<svg class="mini" height="8"/);
-  assert.match(comp, /class="mini-now"/);
-  assert.match(style, /\.mini-now \{[^}]*stroke-width:\s*var\(--rule\)/);
+test('D-C89 手機（<768）：清單上方一條共同的年份軸；每列「名稱｜類型」，下面 6px 時間條與年份格線；不顯示桌面的 SVG', () => {
+  const body = strip(comp);
+  assert.match(style, /\.plot \{ display: none; \}/);
+  assert.match(style, /@media \(min-width: 768px\)[\s\S]*?\.mini-axis \{ display: none; \}[\s\S]*?\.plot \{ display: block;/);
+  assert.match(body, /<svg class="mini-axis" height="16" aria-hidden="true"/);
+  assert.match(body, /class="mini-year"/);
+  assert.match(body, /class:list=\{\['mini-seg', \{ unverified: !s\.verified \}\]\} x=\{pct\(seg\.i0\)\} width=\{pct\(seg\.i1 - seg\.i0 \+ 1\)\} y="2" height="6" \/>/);
+  assert.match(style, /\.layers \.type \{ grid-column: 2; grid-row: 1;[^}]*text-align: end; \}/, '類型字靠右，名稱不被推歪');
 });
 
 /* ───────── 升遷分段（D-A55）：同一層兩段，段首標角色，兩段之間的空白期不畫 ───────── */
@@ -199,16 +190,16 @@ test('段首角色放得進才寫：以估計寬度比對（組員 8 個月放�
   assert.ok(SEG_LABEL.pxPerMonth <= 408 / 60 + 1e-9);
 });
 
-test('元件：段首角色畫在色帶內（和區塊底色 --ui-tint 同色描邊的字，不畫連線）；手機清單一段一行、角色在日期前；分段的層帶 data-segments', () => {
+test('元件：段首角色畫在色帶內（和區塊底色 --ui-tint 同色描邊的字，不畫連線；和層名一樣時不寫）；期間字角色在日期前；分段的層帶 data-segments', () => {
   assert.match(comp, /<g class="seg-labels">/);
-  assert.match(comp, /segLabelFits\(seg\.i1 - seg\.i0 \+ 1, label\)/);
+  assert.match(comp, /label !== name\(l\) && segLabelFits\(seg\.i1 - seg\.i0 \+ 1, label\)/);
   assert.match(comp, /data-segments=\{l\.spans\.length > 1 \? l\.spans\.length : undefined\}/);
   assert.match(comp, /<span class="seg-role">\{pick\(s\.role, locale\)\}/);
   assert.match(style, /\.seg-labels text \{[^}]*stroke:\s*var\(--ui-tint\)/);
-  assert.match(style, /\.layers \.period \.span \{ display: block; \}/, '手機：一段一行');
-  assert.match(style, /@media \(min-width: 768px\)[\s\S]*?\.layers \.period \.sep \{ display: inline; \}/, '桌面（只給報讀器）：兩段之間有頓號');
+  assert.match(style, /\.layers \.period \{ position: absolute; width: 1px; height: 1px;/, 'D-C89：期間字只給報讀器（手機也是）');
+  assert.match(style, /\.layers \.period \.sep \{ display: inline; \}/, '報讀器：兩段之間有頓號');
   // 兩段之間不畫連線：svg 裡畫東西的只有 bars（每段一個 rect）、seg-labels（字），沒有為分段另外畫的 line／path
-  const svg = strip(comp).match(/<svg class="strata-svg"[\s\S]*?<\/svg>\s*<input/)![0];
+  const svg = svgOf(strip(comp));
   const labels = svg.match(/<g class="seg-labels">[\s\S]*?<\/g>/)![0];
   assert.doesNotMatch(labels, /<line|<path|<rect/);
 });

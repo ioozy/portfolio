@@ -129,7 +129,7 @@ const ldWork =
   <div class="cwin-wrap">
   <Sparkle side="right" at="top" tone="holo" /><Sparkle side="left" at="mid" size="s" />{/* 背景點綴（D-C76）：放在視窗外，視窗會裁掉超出邊框的東西 */}
   <section class="win cwin" aria-label={title} data-case-win>
-    <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a><span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}｜</Fragment>}{title}</span></div>
+    <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a><span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}</Fragment>}<span class="t-name">{d.featured && '｜'}{title}</span></span></div>
     <div class="wbody">
   <article class="case grid">
     <header class="case-head z-all">
@@ -290,6 +290,11 @@ const ldWork =
   .cwin > .wbody { padding: var(--win-pad); padding-block: calc(var(--win-pad) + 2px) calc(var(--win-pad) + 4px); }
   .cwin :global(.case.grid) { width: 100%; margin-inline: 0; }
   .z-all { grid-column: 1 / -1; }
+  /* 手機（D-C88，委託人 2026-11-03）：視窗邊緣對齊全站的左右留白（原本外推 --win-pad，只剩約 6px）；標題列只留「No. 01 / 05」，作品名就是下面的大標，不再被截斷 */
+  @media (max-width: 767px) {
+    .cwin { margin-inline: 0; }
+    .t-name { display: none; }
+  }
 
   /* 頁首（ab2 的案例頁頁首）：桌面左 7 欄是文字、右 5 欄是照片位；手機疊放 */
   .case-head { display: grid; gap: 36px; margin-bottom: var(--gap-card); }

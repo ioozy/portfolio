@@ -46,7 +46,7 @@
   --on-duo-2: #D5E1F8;  /* 〔定案樣稿〕ab2 --on-duo-2：照片位底部的小字；只放在漸層 70% 以後（--duo-2 與 --duo-1 的 40% 混色上 ≥4.6） */
   --on-duo-top: var(--duo-1);  /* 〔無障礙〕ab2 的白字壓在漸層淺端（--duo-3）上只有 1.8:1，不合門檻；左上角的字改用深端 --duo-1（--duo-3 上 7.8:1）。樣稿沒有這個值，待 AD 確認 */
   --scan: rgb(255 255 255 / .09);  /* 〔定案樣稿〕ab2 --scan：掃描線，1px 線＋2px 空 */
-  --hl:   #FDDC5B;  /* 〔定案樣稿〕ab2 --hl：黃只用在螢光筆（墨字壓在上面 11.2:1） */
+  --hl:   #FDDC5B;  /* 〔定案樣稿〕ab2 --hl：黃只用在螢光筆（墨字壓在上面 11.2:1）；經歷區「同時進行」的淡黃底也用它（同樣是重點，D-C89） */
   --rgb-a: rgb(236 72 140 / .32);  /* 〔定案樣稿〕ab2 --rgb-a：RGB 色偏的洋紅，委託人看過後降到 32%（D-C22） */
   --rgb-b: rgb(40 176 240 / .36);  /* 〔定案樣稿〕ab2 --rgb-b：RGB 色偏的青，36%（D-C22） */
   --rgb-shift: 1.5px;  /* 〔定案樣稿〕ab2 .rgb 的 text-shadow 偏移 1.5px，委託人看過後從較大的值降下來（D-C22） */
@@ -127,7 +127,7 @@
   --fs-small: 14px;  /* 〔定案樣稿〕ab2 .g-note、標籤、圖說：14px；成段的小字（圖說、表格、註） */
   --fs-label: 13px;  /* 〔定案樣稿〕ab2 的欄名（.now dt、.dl dt）、標題列、segmented 按鈕：13px；也是繁中內文的最小字級（AD 2.4：12px 以下「讀」「體」這類字的筆畫會黏在一起） */
   --fs-tnote:   12.5px;  /* 〔定案樣稿〕ab2 .tnote：技術註記（Departure Mono）。含中文字的註記低於 13px：樣稿的值，待 AD 確認（G3 1x 截圖驗證） */
-  --fs-tnote-s: 12px;    /* 〔定案樣稿〕ab2 .g-no、.fold-lbl small：編號小字（Departure Mono） */
+  --fs-tnote-s: 12px;    /* 〔定案樣稿〕ab2 .fold-lbl small：編號小字（Departure Mono） */
   --fs-photo:   11.5px;  /* 〔定案樣稿〕ab2 .duo-ph .meta、.topnote：照片位上的註記（裝飾，aria-hidden） */
   --fs-peek:    10px;    /* 〔定案樣稿〕ab2 .peek-duo span：資料夾露出的照片位上的 "pending"（裝飾，aria-hidden） */
   --fs-now-key: 17px;  /* 〔定案樣稿〕ab2 .now .key dd：Now 的「可到職」放大一級（15px → 17px） */

@@ -43,6 +43,8 @@ export interface Layer {
   /** 地層上顯示的名稱（layerName 算好的；中英各自） */
   name: { zh: string; en?: string };
   spans: Span[];
+  /** 作品的短名（讀數用，D-C89）；沒有作品或沒寫 short 時不給 */
+  short?: { zh?: string; en?: string };
   /** 連到哪件作品（slug） */
   link?: string;
   /** 連到的作品若是精選，它的編號（讀數寫「（No. 2）」指回去，AD 90） */
@@ -145,7 +147,9 @@ export function buildStrata(
     const link = s.data.link?.id;
     const work = link ? workNames(link) : undefined;
     const name = { zh: layerName(s.data.label, work, s.data.nameFrom, 'zh') ?? s.data.label.zh, en: layerName(s.data.label, work, s.data.nameFrom, 'en') };
-    return { id: s.id, data: s.data, name, spans, link, no: link ? featuredNo(link) : undefined };
+    // 讀數用的短名（D-C89）：只給層名就是作品名的層（nameFrom: title）；雨山祭、104 這種用機構名的層，層名本來就短
+    const short = s.data.nameFrom === 'title' && work?.short ? { zh: pick(work.short, 'zh'), en: pick(work.short, 'en') } : undefined;
+    return { id: s.id, data: s.data, name, short, spans, link, no: link ? featuredNo(link) : undefined };
   });
   const window = windowOf(asOf);
   const at = (ym: string) => ({
