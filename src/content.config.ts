@@ -193,7 +193,7 @@ const Status = z.discriminatedUnion('kind', [
 const profile = defineCollection({
   loader: file('./src/data/profile.yaml'), // 只有一筆：id = me
   schema: z.object({
-    name: bi({ zh: 6, en: 30 }), //            英文署名 Chu-Yun (Rita) Chen（D-C13）
+    name: bi({ zh: 6, en: 30 }), //            英文署名 Rita Chen（D-C72）
     nameShort: bi({ zh: 6, en: 20 }).optional(), // 手機頂列放不下全名時用的短名（英文頁 <768：Rita Chen）；JSON-LD 的 alternateName 也用它
     claim: bi(L.claim), //                     主張句（首屏最大的字）
     claimMark: bi(L.mark).optional(), //       主張句裡的重點詞（必須是該語言主張句的一段連續文字，integrity E-INT-34）：中文頁螢光筆、英文頁草寫

@@ -6,7 +6,7 @@
  *   白底，上緣一條 3px 墨線（ab2 .card 的上緣）；左邊是大字，手動斷行（「｜」），放不下時依字寬再折行、縮字級；
  *   案例頁＝發現句（待補時用作品標題）＋下面一行作品標題；首頁＝主張句＋職位＋可到職。
  *   右邊是該作品的資料圖縮圖（資料圖不當主角：368px 見方，比大字的欄窄）；沒有資料圖的頁，大字佔滿整行。
- *   底部一行署名與作品編號（「陳竹筠 Chu-Yun (Rita) Chen　作品 No. 01」；英文「Chu-Yun (Rita) Chen | Work No. 01」）。
+ *   底部一行署名與作品編號（「陳竹筠 Rita Chen　作品 No. 01」；英文「Rita Chen | Work No. 01」）。
  * 字：中文頁 Chiron GoRound TC（大字 900、作品標題 700、其餘 400）；英文頁 Instrument Sans（700／400），中文字退到 Chiron。
  * 顏色取 tokens.css 的值（resvg 不吃 CSS 變數；tests/og.test.ts 逐一核對）。
  */

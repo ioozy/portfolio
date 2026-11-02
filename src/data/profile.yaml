@@ -1,8 +1,8 @@
 # Now 列、首屏、聯絡方式（M3、M4）。身分改變時只改這裡，不改版型。
 # 「待補」與 example.invalid 都是佔位；正式版 build 會擋下（E-INT-01、E-INT-07）。
 - id: me
-  name: { zh: 陳竹筠, en: "Chu-Yun (Rita) Chen" } # 英文署名（委託人 2026-10-19，D-C13）；中文不變
-  nameShort: { zh: 陳竹筠, en: Rita Chen } # 英文頁手機頂列（<768）放不下全名時用；JSON-LD 的 alternateName 也用它
+  name: { zh: 陳竹筠, en: Rita Chen } # 英文署名：委託人 2026-11-02 改成 Rita Chen，網頁上不再寫括號（D-C72；原本 D-C13 的 Chu-Yun (Rita) Chen）；中文不變
+  nameShort: { zh: 陳竹筠, en: Rita Chen } # 英文頁手機頂列（<768）放不下全名時用；D-C72 之後和全名相同
   claim: { zh: 用交易資料｜做不動產分析, en: I analyze real estate｜from sales records. } # 主張句定稿（PM、AD 105，2026-10-19）；「｜」只當斷行，英文行尾沒有逗號
   claimMark: { zh: 用交易資料, en: real estate } # 重點詞（ab2）：中文頁畫螢光筆、英文頁用草寫；必須是主張句的一段連續文字（E-INT-34）
   claimNote: { zh: 交易資料＝實價登錄的成交紀錄, en: "Sales records = closed sales in Taiwan's actual-price registration (實價登錄)" } # 主張句下面的技術註記（ab2 的文案；英文是團隊代寫稿，D-C09，上線前簽核）。術語統一（審查 IA#15）：英文頁第一次出現「實價登錄」用全稱並附中文；tests/names.test.ts 與 check-head 守住
