@@ -62,6 +62,9 @@ const jsonLd = JSON.stringify({
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={abs(locale)} />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />{/* 網站小圖示：頂列的鈷藍像素星（D-C70；npm run icons 產生） */}
 <link rel="alternate" hreflang={hreflang.zh} href={abs('zh')} />
 <link rel="alternate" hreflang={hreflang.en} href={abs('en')} />
 <link rel="alternate" hreflang="x-default" href={abs('en')} />
