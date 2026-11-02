@@ -316,11 +316,12 @@
 - **手機**：每列三行，列高 ≥44px。
 
 ### 6.7 工具【鎖定】
-- **外觀**沿用 AD 5.8；**行為**沿用 TS 4.4（APG accordion；只切換 `aria-expanded` 與 `hidden`）。
-- 主從式的增強在 **≥768** 啟用；<768 與列印時全部展開。
-- 「不動產分析」組排第一；預設展開 Excel；沒有作品佐證的工具自動隱藏；不寫件數句型。
-- 案例頁的工具連回 `/#tool-{id}`。
+- **版面**（D-C66，取代 AD 5.8 的點線前導與 TS 4.4 的主從式）：依用途一行一組的定義表。左欄組名（黑體 600），右欄工具名（一般字重，中文頓號、英文逗號分隔，工具名不從中間斷行）；線與列距同課外活動與社團的三線表。<768 組名一行、工具名一行。
+- **分組與順序**：不動產分析、資料與分析、文件與簡報、設計與影像、協作、AI 工具（英 Real estate analysis／Data and analysis／Documents and slides／Design and video／Collaboration／AI tools）。
+- **內容**：`tools.yaml` 的工具全部列出，不再只列有作品佐證的工具、不再反查作品（N-9 的首頁反查拿掉；資料裡「我做的部分」每個動作仍標用到的工具）。軟體寫官方產品名、不寫縮寫；不放 logo；不寫件數句型。
+- 每個工具名有錨點 `tool-{id}`；案例頁的工具連回 `/#tool-{id}`，落點用 `:target` 標出。
 
+---
 ### 6.8 頁尾【鎖定】
 - 沿用 AD 5.10，覆寫：
   - **email** 是頁尾最大的字（Source Serif 4 600，`--fs-email`），可以選取。
@@ -498,7 +499,7 @@ TS 第 2 節全部：
 | `strata` | 刪掉 `kind: bedrock`；只有 6 層；`highlight` 只給 kpmg、dome；只實作 rows 模式 |
 | `Case.figures` | 刪掉 `dome-polar`、`los-effects` |
 | `Case.dek` | 就是導言，中文上限 60 |
-| `Case.myPart` | `page: true` 時必填，寫 3 個動作；每個動作可帶 `tools`（工具 id，N-9）。首頁工具區的反查只列她在「我做的部分」用過的工具，每條只寫一個對應動作 |
+| `Case.myPart` | `page: true` 時必填，寫 3 個動作；每個動作可帶 `tools`（工具 id，N-9）。（首頁工具區的反查 D-C66 拿掉，對應資料保留） |
 | `Case.roleSummary`（N-1） | 取消：規格列的角色用完整 `role` |
 | `domeStudy.los` | 刪除 |
 | `domeStudy.sampling` | 新增，`bi()`：一句話說明抽樣範圍 2.5 km、樣本集中在 1.25 km 內 |

@@ -39,7 +39,7 @@ const items = page === 'pending'
       profile: g.profile as unknown as Record<string, unknown>,
       layers: g.strata.layers.map((l) => ({ id: l.id, name: l.name })),
       roles: g.roles as never,
-      tools: [...g.toolsById.values()].filter((t) => g.usesByTool.get(t.id)?.length) as never,
+      tools: [...g.toolsById.values()] as never,
       study: g.dome.study as unknown as Record<string, unknown>,
       uiPending: pendingUiKeys(),
     })

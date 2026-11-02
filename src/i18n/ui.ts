@@ -98,8 +98,10 @@ const zh = {
     groups: {
       're-analysis': '不動產分析', // AD 5.8
       data: '資料與分析',
-      design: '設計',
+      docs: '文件與簡報', // D-C66：依用途分組
+      design: '設計與影像',
       collab: '協作',
+      ai: 'AI 工具',
     },
   },
   footer: {
@@ -310,7 +312,7 @@ const en: typeof zh = {
   index: { heading: 'Other work', cols: { year: 'Year', work: 'Work', type: 'Type', role: 'My role', outcome: 'Outcome' }, note: 'Public figures only; those marked (team) are team results.' }, // note：AD 40-G2 R-05（UX 的建議句）
   tools: {
     heading: 'Methods & tools',
-    groups: { 're-analysis': 'Real estate analysis', data: 'Data and analysis', design: 'Design', collab: 'Collaboration' },
+    groups: { 're-analysis': 'Real estate analysis', data: 'Data and analysis', docs: 'Documents and slides', design: 'Design and video', collab: 'Collaboration', ai: 'AI tools' },
   },
   footer: {
     heading: 'Contact',

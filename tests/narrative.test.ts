@@ -179,13 +179,17 @@ test('N-6：圖 1 圖說保留「不代表價格」（卡片圖說與案例頁�
   assert.doesNotMatch(read('src/components/figures/PeriodEffects.astro'), /dome-period/);
 });
 
-test('N-9：工具反查只列她在「我做的部分」用過的工具，每條只寫一個對應動作', () => {
+test('D-C66：方法與工具依用途一行一組、全部列出（不再反查作品）；資料裡「我做的部分」每個動作仍標用到的工具（N-9）', () => {
   const kit = body('src/components/Toolkit.astro');
-  assert.match(kit, /uses\.map\(\(\{ work: w, title, action \}\) =>/);
-  assert.match(kit, /<a href=\{href\(w\)\}>\{title\}<\/a>\{'　'\}\{action\}/);
-  assert.doesNotMatch(kit, /w\.data\.role|u\.context\[w\.data\.context\]|period\.start/, '不再重複整串角色、類型、年份');
+  assert.match(kit, /<dl class="tool-list">/);
+  assert.match(kit, /<dt class="ff-ui">\{u\.tools\.groups\[g\.group\]\}<\/dt>/);
+  assert.match(kit, /<span class="tool" id=\{`tool-\$\{id\}`\}>\{name\}<\/span>/, '每個工具都有錨點，案例頁連得回來');
+  assert.doesNotMatch(kit, /usesByTool|uses\.map|leader|<img|logo/i, '沒有反查、點線前導、件數或 logo');
   const graph = read('src/lib/graph.ts');
-  assert.match(graph, /for \(const p of c\.myPart\) for \(const id of p\.tools\) usesByTool\.get\(id\)\?\.push/);
+  assert.doesNotMatch(graph, /usesByTool/);
+  assert.match(graph, /tools: tools\.filter\(\(t\) => t\.data\.group === group\)\.sort/, '沒有作品佐證的工具也列出');
+  assert.match(graph, /const GROUP_ORDER = \['re-analysis', 'data', 'docs', 'design', 'collab', 'ai'\] as const;/);
+  assert.match(read('src/layouts/Case.astro'), /const toolLink = \(id: string\) => `\$\{localePath\(locale, '\/'\)\}#tool-\$\{id\}`;/);
   // 大巨蛋的三個動作各自帶工具
   const dome = read('src/content/work/taipei-dome.md');
   assert.match(dome, /實價登錄清理(, en: [^,}]*)?, tools: \[re-cleaning\]/);

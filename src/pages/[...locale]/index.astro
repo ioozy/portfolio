@@ -54,7 +54,7 @@ const groups = WORK_GROUPS.map((id) => ({ id, works: shown.filter((w) => w.data.
 
   <Strata {locale} strata={g.strata} defaultMonth={p.boreholeDefault} />
   <Campus {locale} />
-  <Toolkit {locale} groups={g.toolGroups} usesByTool={g.usesByTool} />
+  <Toolkit {locale} groups={g.toolGroups} />
   <ResumeRequest {locale} />
 </Base>
 

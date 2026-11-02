@@ -1,6 +1,6 @@
 /**
  * 反向連結與所有衍生資料，只在這裡算一次（TS 2.4、spec 9.1）。頁面只讀結果。
- * 新增一個作品檔，Index、作品分組、工具反向連結、案例頁的上下件都會自動更新。
+ * 新增一個作品檔，Index、作品分組、案例頁的上下件都會自動更新。
  */
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { STRICT, asOf } from './env.ts';
@@ -13,27 +13,19 @@ import { collectIssues, assertIntegrity } from './integrity.ts';
 import { buildStrata } from './strata.ts';
 import site from '../../site.config';
 import { pendingUiKeys } from '../i18n/ui.ts';
-import { isTeamWork, teamMark } from './team.ts';
 
 export type Work = CollectionEntry<'work'>;
 export type Tool = CollectionEntry<'tools'>;
-/** 工具的一次使用：哪件作品、她用它做的那一個動作（N-9） */
-export interface ToolUse {
-  work: Work;
-  action: { zh: string; en?: string };
-}
 /** 首頁作品分組的順序（D-C29：不動產分析｜溝通與企劃；取代視角篩選）。精選作品都要有 group（integrity E-INT-39） */
 export const WORK_GROUPS = ['realestate', 'communication'] as const;
 export type WorkGroup = (typeof WORK_GROUPS)[number];
 
-/** 工具組的順序：不動產分析排第一（spec 6.7），其後依 AD 5.8 */
-const GROUP_ORDER = ['re-analysis', 'data', 'design', 'collab'] as const;
+/** 工具組的順序：不動產分析排第一（spec 6.7），其後依用途（D-C66） */
+const GROUP_ORDER = ['re-analysis', 'data', 'docs', 'design', 'collab', 'ai'] as const;
 
 const byStartDesc = (a: Work, b: Work) => b.data.period.start.localeCompare(a.data.period.start);
 const byIndex = (a: Work, b: Work) =>
   (a.data.indexOrder ?? Infinity) - (b.data.indexOrder ?? Infinity) || byStartDesc(a, b);
-const byFeaturedThenStartDesc = (a: Work, b: Work) =>
-  (a.data.featured ?? Infinity) - (b.data.featured ?? Infinity) || byStartDesc(a, b);
 
 let memo: ReturnType<typeof build> | undefined;
 export const graph = () => (memo ??= build());
@@ -56,22 +48,10 @@ async function build() {
   const featured = works.filter((w) => w.data.featured).sort((a, b) => a.data.featured! - b.data.featured!);
   const index = works.filter((w) => !w.data.featured).sort(byIndex);
 
-  // 反向連結：tool → 作品與「她用它做的那一個動作」（故事線 N-9：工具區當方法索引，只列她在「我做的部分」用過的工具，每條只寫一個對應動作）。
-  // 有案例頁的作品讀 case.myPart[].tools；Index 的作品（沒有案例頁）用 role 當那一個動作，團隊作品在動作後加「（團隊）」（審查 IA#1，CLAUDE.md：團隊作品一律標團隊）。沒有作品佐證的工具自動隱藏（spec 6.7）
-  const usesByTool = new Map(tools.map((t) => [t.id, [] as ToolUse[]]));
-  for (const w of works) {
-    const c = w.data.case;
-    const role = w.data.role;
-    const roleAction = isTeamWork(w.data) ? { zh: role.zh + teamMark('zh', ui.zh.meta.team), en: role.en ? role.en + teamMark('en', ui.en.meta.team) : undefined } : role;
-    if (c) for (const p of c.myPart) for (const id of p.tools) usesByTool.get(id)?.push({ work: w, action: { zh: p.zh, en: p.en } });
-    else for (const ref of w.data.tools) usesByTool.get(ref.id)?.push({ work: w, action: roleAction });
-  }
-  for (const list of usesByTool.values()) list.sort((a, b) => byFeaturedThenStartDesc(a.work, b.work));
-  const hidden = tools.filter((t) => !usesByTool.get(t.id)!.length);
-  if (hidden.length) console.warn(`[graph] E-INT-18 工具沒有作品佐證，已隱藏：${hidden.map((t) => t.id).join('、')}`);
+  // 首頁「方法與工具」：依用途一行一組，tools.yaml 的工具全部列出（D-C66：委託人給的清單；原本只列有作品佐證的工具、底下反查作品，N-9，委託人覺得分不清標題與內容）
   const toolGroups = GROUP_ORDER.map((group) => ({
     group,
-    tools: tools.filter((t) => t.data.group === group && usesByTool.get(t.id)!.length).sort((a, b) => a.data.order - b.data.order),
+    tools: tools.filter((t) => t.data.group === group).sort((a, b) => a.data.order - b.data.order),
   })).filter((g) => g.tools.length);
 
   // 大巨蛋：資料檢查任何模式都失敗（E-DOME-xx）
@@ -112,7 +92,6 @@ async function build() {
     featured,
     index,
     toolGroups,
-    usesByTool,
     toolsById: new Map(tools.map((t) => [t.id, t])),
     roles,
     strata,
