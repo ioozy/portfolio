@@ -79,8 +79,15 @@ const zh = {
    * 首頁的「索取履歷」區塊（D-C10、D-C16）：履歷 PDF 不公開放在網頁上，頂列與頁尾的按鈕連到這裡。網站自己的表單，背後送到委託人的 Google 表單。
    * errors 的 {label} 由 src/scripts/resume-form.ts 換成欄位名稱（字串，不是函式：要能放進 data 屬性）。文案是團隊代寫稿，她上線前簽核（D-C09）。
    */
+  welcome: {
+    title: '歡迎', // D-C68：歡迎視窗的標題列中英文頁都用英文那一個（ui.en.welcome.title）；這裡只為了兩種語言的 key 一致
+    prompt: '請選擇介面語言', // 視窗裡中英並列（訪客還沒選語言）
+    close: '關閉',
+  },
   resumeRequest: {
     heading: '索取履歷',
+    open: '填寫索取表單', // D-C67：首頁最下方的按鈕，按下去彈出表單視窗
+    close: '關閉', // 視窗標題列 × 的報讀名稱
     intro: '履歷不公開放在網頁上。請填寫表單，我會在 1–3 個工作天內寄送履歷。也歡迎透過 LinkedIn 私訊索取。', // D-C33、D-C34（委託人 2026-10-20）
     privacy: '填寫的資料只用來寄送履歷。',
     preparing: '表單準備中。',
@@ -295,8 +302,15 @@ const en: typeof zh = {
     heading: 'Clubs and activities',
     cols: { org: 'Organization', role: 'Role', period: 'Period' },
   },
+  welcome: {
+    title: 'Welcome',
+    prompt: 'Choose a language',
+    close: 'Close',
+  },
   resumeRequest: {
     heading: 'Request my résumé',
+    open: 'Fill in the request form',
+    close: 'Close',
     intro: 'My résumé is not posted on this site. Fill in the form and I will send it within 1–3 working days. You can also request it by LinkedIn message.', // D-C33、D-C34
     privacy: 'What you enter is used only to send the résumé.',
     preparing: 'The form is being set up.',

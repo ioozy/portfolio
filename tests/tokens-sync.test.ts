@@ -93,8 +93,10 @@ test('錨點偏移：全站只有 base.css 的 html { scroll-padding-top }，沒
   assert.deepEqual(withProp('scroll-margin(-top|-block-start)?'), [], 'scroll-margin 會和 scroll-padding 相加（手機約 110px）');
   assert.deepEqual(withProp('scroll-padding(-top|-block-start)?'), [join('src', 'styles', 'base.css')]);
   const base = strip(readFileSync('src/styles/base.css', 'utf8'));
-  // 手機＝頂列高＋半行（AD Q-02）；平板、桌面頂列不固定，不設偏移
-  assert.match(base, /@media \(max-width: 767px\)\s*\{\s*html\s*\{\s*scroll-padding-top:\s*calc\(var\(--header-h\)\s*\+\s*var\(--gap-tight\)\);\s*\}\s*\}/);
+  // 頂列高＋半行（AD Q-02）；頂列在所有寬度都固定（D-C69），偏移不再只限手機
+  assert.match(base, /(^|\n)html \{ scroll-padding-top: calc\(var\(--header-h\) \+ var\(--gap-tight\)\); \}/);
+  assert.doesNotMatch(base, /@media[^{]*\{\s*html\s*\{\s*scroll-padding-top/, '不再只包在手機的 media query 裡');
+  assert.match(readFileSync('src/components/Masthead.astro', 'utf8'), /\.masthead \{ position: sticky; top: 0; z-index: 10;/, '頂列固定在所有寬度');
   assert.equal(raw('header-h'), '48px');
 });
 
