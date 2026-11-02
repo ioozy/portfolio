@@ -213,7 +213,9 @@
 - **位置**（AD 補修 60、UX 複審）：≥768 在頂列右側；<768 頂列沒有語言切換，放在選單最上面（關閉鈕之下，320×568 不捲動就看得到）；頁尾所有寬度都有一個。連結帶 `lang` 與 `hreflang`，指向同一頁的另一種語言。
 
 ### 5.4 Head 與 og
-- **Head**：沿用 TS 3.3（canonical、三組 hreflang，x-default＝英文；JSON-LD Person 不放電話、地址）。
+- **Head**：沿用 TS 3.3（canonical、三組 hreflang，x-default＝英文；JSON-LD 不放電話、地址）。
+  - **JSON-LD**（D-C81～D-C83，`src/lib/jsonld.ts`）：每頁一個 @graph＝WebSite＋Person＋這一頁。Person 全站同一個 @id（`/#person`），url 一律英文首頁；加 affiliation（國立政治大學地政學系，profile 的 `affiliation`）與 knowsAbout（方法與工具「不動產分析」組）。首頁＝ProfilePage（mainEntity＝Person，dateModified＝reviewedAt）；案例頁＝WebPage（about＝作品）。大巨蛋＝ScholarlyArticle（從完整引用拆出題名、作者照期刊順序、期刊、期數、頁碼）；其他作品＝CreativeWork（她的角色與期間放在 Role，團隊作品 genre＝團隊作品，工具放 keywords）。
+  - **Search Console 驗證**（D-C84）：`site.config.ts` 的 `googleSiteVerification` 有值時輸出 `<meta name="google-site-verification">`。
 - **og 圖版面**
   - 首頁＝主張句＋職位＋2027.09。
   - 案例頁＝發現句＋該作品的資料圖，資料圖不當主角。
@@ -225,6 +227,7 @@
   - **實作**（2026-10-20，D-R27）：`src/lib/og.ts` 算 SVG 與雜湊（build 與 `npm run og` 共用），`scripts/og.ts` 用 resvg 算圖；不符時 E-SEO-06；pre-push 由 `.githooks/pre-push` 跑 `npm run og:check`（D-R28）。
 - **網站小圖示**（D-C70）：頂列名字旁的鈷藍像素星（`src/lib/pixels.ts` 的 star）。`favicon.svg`（透明底，7×7 星放在 8×8 格子裡）、`favicon.ico`（32×32）、`apple-touch-icon.png`（180×180，紙色底）；`npm run icons` 產生、commit 進 repo，build 不依賴 resvg。
 - **sitemap、robots**（TS 3.6）：`/sitemap.xml` 列中英首頁與每件有案例頁的作品，每個網址附中、英、x-default（英文）三個 alternate；`/robots.txt` 允許全部並寫出 sitemap 網址。開發頁與 404 不列。
+- **llms.txt**（D-C85，`src/lib/llms.ts`）：給 AI 工具讀的純文字簡介；英文一節、中文一節，各有首頁 description、學歷與有案例頁的精選作品（標題、導言、角色；團隊作品寫「團隊作品＋我的角色」），每件附另一個語言的網址。只用網站已有的字。
 
 ### 5.5 手機導覽
 - 頂列寫「選單」；用 `popover` 開啟全螢幕選單，不靠 JS。
