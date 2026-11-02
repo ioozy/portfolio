@@ -18,6 +18,7 @@ import Display from './Display.astro';
 import FolderIcon from './FolderIcon.astro';
 import Lines from './Lines.astro';
 import PhotoSlot from './PhotoSlot.astro';
+import portrait from '~/assets/photos/cover-portrait.jpg'; // 委託人 2026-11-02 提供的照片（D-C74）：裁成 4:5、去掉 EXIF
 import Pixel from './Pixel.astro';
 import { t, inlineLang, localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -81,7 +82,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   </div>
 
   <aside class="side" aria-label={u.cover.side}>
-    <PhotoSlot variant="portrait" label={u.cover.photoLabel} script="Rita" meta={photoMeta} />
+    <PhotoSlot variant="portrait" label={u.cover.photoLabel} script="Rita" meta={photoMeta} src={portrait} alt={u.cover.photoAlt} />
     <dl class="now">
       {now.map((i, k) => (
         <div class:list={{ key: k === 0 }}>
