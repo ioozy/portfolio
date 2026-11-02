@@ -17,6 +17,7 @@ role: { zh: 活動組長：與另一位組長共同擔任活動組 PM 與企劃,
 # detail（審查 IA#8，PM 決定；事實來源：委託人 2026-10-19 回答）：案例頁團隊列補「組員 9 人，與另一位活動組長共同帶領」，讓封面導讀的「9 人（團隊）」查得到；卡片的團隊列只寫活動組
 team: { size: 11, note: { zh: 雨山祭活動組, en: Yushan Fest events team }, detail: { zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" } }
 belongsTo: yushan-lead
+tools: [google-sheets, google-docs, google-slides, canva, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Google 系列；最常用 Sheets 拉計畫進度甘特圖、Docs 會議記錄，所以排前面
 featured: 3
 group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true

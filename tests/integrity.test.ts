@@ -162,7 +162,7 @@ test('E-INT-20：研究頁的 role 要寫出「我做的部分」的三個動作
 });
 
 /* ───────── N-9：工具與「我做的部分」的動作對應 ───────── */
-test('E-INT-27／28／31：myPart 的 tools 要存在、在作品的 tools 裡；同一工具只對應一個動作；沒對應到任何動作的工具警告', () => {
+test('E-INT-27／28：myPart 的 tools 要存在、在作品的 tools 裡；同一工具只對應一個動作；作品的工具不必每個都對應到動作（E-INT-31 D-C79 拿掉）', () => {
   const part = (zh: string, tools: string[] = []) => ({ zh, tools });
   const tools = [{ id: 'excel' }, { id: 'geocoding' }, { id: 'regression' }];
   const w = (parts: ReturnType<typeof part>[], declared: string[]) =>
@@ -178,9 +178,7 @@ test('E-INT-27／28／31：myPart 的 tools 要存在、在作品的 tools 裡�
   const dup = codes(run([w([part('甲', ['excel']), part('乙', ['excel']), part('丙')], ['excel'])], { tools }), 'E-INT-28');
   assert.equal(dup.length, 1);
   assert.equal(dup[0].severity, 'strict');
-  const unmapped = codes(run([w([part('甲'), part('乙'), part('丙')], ['excel'])], { tools }), 'E-INT-31');
-  assert.equal(unmapped.length, 1);
-  assert.equal(unmapped[0].severity, 'warn');
+  assert.equal(codes(run([w([part('甲'), part('乙'), part('丙')], ['excel'])], { tools }), 'E-INT-31').length, 0, '工具沒對應到動作不再警告');
 });
 
 /* ───────── N-6、N-7：提問句 ───────── */
