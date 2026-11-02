@@ -124,10 +124,8 @@ test('E-INT-38：資料夾短名不是 title 的截短、或沒有 nameFrom 的�
   assert.deepEqual(run([work(bi('大巨蛋', 'Taipei Dome'))], [layer(bi('大巨蛋房價研究', 'Dome study'), 'title')]), [], 'nameFrom: title 的層名跟著 title，不比 label');
 });
 
-test('作品編號全站「No. 01」：選單／下一件／404（WorkNo）、讀數的（No. 02）、卡片與資料夾都是兩位數', () => {
+test('作品編號全站「No. 01」：選單／下一件／404（WorkNo）、卡片與資料夾都是兩位數（經歷讀數 D-C89 起不寫編號）', () => {
   assert.match(read('src/components/WorkNo.astro'), /No\. \{String\(n\)\.padStart\(2, '0'\)\}/);
-  assert.equal(ui.zh.experience.layerNo(2), '（No. 02）');
-  assert.equal(ui.en.experience.layerNo(2), ' (No. 02)');
   assert.equal(ui.zh.case.no(1, 5), 'No. 01 / 05');
   // 元件裡沒有自己拼的一位數編號（No. {n}）
   for (const f of ['src/components/Masthead.astro', 'src/components/Cover.astro', 'src/components/WorkFolders.astro', 'src/layouts/Case.astro', 'src/pages/404.astro']) {

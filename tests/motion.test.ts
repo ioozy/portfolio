@@ -75,6 +75,6 @@ test('換頁 script：唯一的共享元素是「資料夾 ↔ 案例視窗」�
 });
 
 test('地層尺規維持 spec §11 的「無（瞬間）」：沒有 transition、animation（要加動態必須先改 spec §11 與決策紀錄）', () => {
-  const strata = read('src/components/Strata.astro') + read('src/scripts/strata.ts');
+  const strata = read('src/components/Strata.astro'); // D-C89 起地層沒有腳本
   assert.doesNotMatch(strata.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''), /transition\s*:|animation|requestAnimationFrame/);
 });

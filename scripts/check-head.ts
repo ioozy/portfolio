@@ -167,20 +167,11 @@ for (const file of pages) {
     if (/<a[\s>]|<button|tabindex=|role=|href=|onclick/i.test(svg[0])) add('E-VENN-05', 'always', where, '文氏圖裡有連結、按鈕、tabindex 或 role：文氏圖不可點，篩選只靠按鈕（spec 6.4）');
   }
 
-  // 經歷地層（spec 6.5）：尺規是 0–59 的原生 range，預設值＝游標位置＝讀數
-  const plot = html.match(/<div class="plot[^"]*" data-strata="([^"]*)"/);
-  if (plot) {
-    const d = JSON.parse(decode(plot[1])) as { n: number; m: string[]; t: string[]; i: number[] };
-    const input = html.match(/<input class="slider[^"]*"[^>]*>/)?.[0] ?? '';
-    const readout = decode(html.match(/<p class="readout[^"]*"[^>]*data-readout[^>]*>([^<]*)<\/p>/)?.[1] ?? '');
-    const value = Number(attr(input, 'value'));
-    if (d.n !== 60 || d.m.length !== 60 || d.i.length !== 60) add('E-STRATA-01', 'always', where, `時間窗不是 60 個月（n=${d.n}）`);
-    if (attr(input, 'min') !== '0' || attr(input, 'max') !== '59' || attr(input, 'step') !== '1') add('E-STRATA-01', 'always', where, '尺規要是 min 0、max 59、step 1 的原生 range（一格一個月）');
-    if (!/aria-label="[^"]+"/.test(input) || /aria-live|role="status"/.test(html.match(/<section id="experience"[\s\S]*?<\/section>/)?.[0] ?? '')) add('E-STRATA-01', 'always', where, '尺規缺 aria-label，或經歷區有 live region（spec 6.5：用 aria-valuetext 報讀，沒有 live region）');
-    if (decode(attr(input, 'aria-valuetext') ?? '') !== readout || d.t[d.i[value]] !== readout) add('E-STRATA-01', 'always', where, `預設讀數對不上：valuetext「${attr(input, 'aria-valuetext')}」、讀數「${readout}」、資料「${d.t[d.i[value]]}」`);
-    const cursor = html.match(/<g class="cursor"[^>]*><line x1="([^"]+)" x2="([^"]+)"/);
-    const want = `${(((value + 0.5) / d.n) * 100).toFixed(3).replace(/\.?0+$/, '')}%`;
-    if (!cursor || cursor[1] !== want || cursor[2] !== want) add('E-STRATA-01', 'always', where, `游標線不在預設月份：${cursor?.[1]}，應為 ${want}`);
+  // 經歷地層（spec 6.5；D-C89）：圖是靜態的，沒有尺規、游標與逐月讀數資料；經歷區沒有 live region
+  const exp = html.match(/<section id="experience"[\s\S]*?<\/section>/)?.[0];
+  if (exp) {
+    if (/<input\b|<g class="cursor"|data-strata=/.test(exp)) add('E-STRATA-01', 'always', where, '經歷區不該有尺規、游標或逐月讀數資料（D-C89：圖是靜態的）');
+    if (/aria-live|role="status"/.test(exp)) add('E-STRATA-01', 'always', where, '經歷區有 live region（spec 6.5：讀數是一行純文字）');
     // 升遷分段（D-A55）：data-segments="n" 的層，手機清單有 n 段、桌面同一列的色帶與迷你時間條段數一致（視窗外的段兩邊都不畫），同一列的色帶不重疊
     const layerItems = [...(html.match(/<ol class="layers[^"]*"[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? '').matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map((m) => m[0]);
     const bars = [...(html.match(/<g class="bars"[^>]*>([\s\S]*?)<\/g>/)?.[1] ?? '').matchAll(/<rect\b[^>]*>/g)].map((m) => m[0]);

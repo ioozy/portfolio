@@ -93,9 +93,10 @@ test('像素點綴（pixels.ts）：點陣尺寸與 rect 合併；每種點陣�
   assert.match(px, /\.px \.b \{ fill: var\(--fold-front\); \}/);
 });
 
-test('螢光筆（黃色只用在這裡）：--hl 只在 .hl::before 用；進入畫面才畫（reveal.ts 加 .play），沒有 JS 或減少動態時直接是畫好的', () => {
+test('螢光筆的黃（重點）只用在 .hl::before 與經歷區「同時進行」的淡黃底（D-C89）；進入畫面才畫（reveal.ts 加 .play），沒有 JS 或減少動態時直接是畫好的', () => {
   const uses = files('src').filter((f) => /\.(astro|css)$/.test(f) && !f.endsWith('tokens.css')).filter((f) => /var\(--hl\)/.test(strip(read(f))));
-  assert.deepEqual(uses, ['src/styles/y2k.css']);
+  assert.deepEqual(uses, ['src/components/Strata.astro', 'src/styles/y2k.css']);
+  assert.deepEqual([...strip(read('src/components/Strata.astro')).matchAll(/([^{}]+)\{[^}]*var\(--hl\)/g)].map((m) => m[1].trim()), ['.overlap'], '經歷區只有 .overlap 用黃');
   assert.match(y2k, /\.hl::before \{[^}]*background: var\(--hl\)/);
   assert.match(y2k, /@media \(scripting: enabled\) \{ \.hl\[data-anim\]:not\(\.play\)::before \{ transform:[^}]*scaleX\(0\)/, '有 JS 時才預先收起');
   const js = read('src/scripts/reveal.ts');
