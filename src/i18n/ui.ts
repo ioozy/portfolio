@@ -8,7 +8,7 @@ const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 
 const zh = {
   skip: '跳到主要內容', // TS 7
-  nav: { work: '作品', experience: '經歷', tools: '方法與工具', contact: '聯絡' }, // spec 5.2；「工具」改「方法與工具」（審查 IA#10，PM 決定）：這一區其實是方法索引
+  nav: { work: '作品', tools: '方法與工具', contact: '聯絡' }, // spec 5.2；「工具」改「方法與工具」（審查 IA#10，PM 決定）：這一區其實是方法索引
   langSwitch: 'English', // spec 5.3：中文頁顯示「English」
   menu: '選單', // spec 5.5
   menuClose: '關閉選單', // 規格沒寫；介面控制鈕的字，不是事實
@@ -70,8 +70,9 @@ const zh = {
   },
   /** 首頁的「課外活動與社團」小區塊（委託人 2026-10-19 建議；Campus.astro）：地層「課外活動與社團」一層連到這裡 */
   campus: {
-    heading: '課外活動與社團',
+    heading: '其他經歷', // D-C91：原本「課外活動與社團」；經歷區拿掉後，作品沒涵蓋的經歷都列在這裡
     cols: { org: '組織', role: '角色', period: '期間' },
+    present: '現在', // 進行中的角色：「2026.07–現在」
   },
   /**
    * 首頁的「索取履歷」區塊（D-C10、D-C16）：履歷 PDF 不公開放在網頁上，頂列與頁尾的按鈕連到這裡。網站自己的表單，背後送到委託人的 Google 表單。
@@ -243,7 +244,7 @@ const zh = {
 
 const en: typeof zh = {
   skip: 'Skip to main content',
-  nav: { work: 'Work', experience: 'Experience', tools: 'Methods & tools', contact: 'Contact' }, // spec 5.2；工具區改名（審查 IA#10）
+  nav: { work: 'Work', tools: 'Methods & tools', contact: 'Contact' }, // spec 5.2；工具區改名（審查 IA#10）
   langSwitch: '中文', // spec 5.3
   menu: 'Menu',
   menuClose: 'Close menu',
@@ -295,8 +296,9 @@ const en: typeof zh = {
     present: 'present',
   },
   campus: {
-    heading: 'Clubs and activities',
+    heading: 'Other experience',
     cols: { org: 'Organization', role: 'Role', period: 'Period' },
+    present: 'present',
   },
   welcome: {
     title: 'Welcome',

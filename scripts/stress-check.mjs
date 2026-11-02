@@ -25,7 +25,6 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { STRESS_WIDTHS, MASTHEAD_WIDTHS } from '../src/lib/limits.ts';
-import { STRATA } from '../src/lib/sizes.ts';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PW ?? 'playwright');
@@ -150,72 +149,7 @@ if (existsSync('dist')) {
     await close();
   }
 
-  // 8. 經歷地層
-  for (const w of [768, 1024, 1440]) for (const path of ['/', '/en/']) {
-    const { page, close } = await open(path, w, 900);
-    const tag = `地層 ${w}px ${path}`;
-    const g = await page.evaluate((STRATA) => {
-      const plot = document.querySelector('.plot').getBoundingClientRect();
-      const svg = document.querySelector('.strata-svg').getBoundingClientRect();
-      const lis = [...document.querySelectorAll('.layers li')];
-      return {
-        display: getComputedStyle(document.querySelector('.plot')).display,
-        rows: lis.map((li) => { const r = li.getBoundingClientRect(); return { top: r.top - svg.top, h: r.height, overW: li.scrollWidth - li.clientWidth, overH: li.scrollHeight - li.clientHeight }; }),
-        svgH: svg.height, plotW: plot.width, bars: [...document.querySelectorAll('.strata-svg .bar')].map((b) => ({ y: +b.getAttribute('y'), h: +b.getAttribute('height') })),
-        mini: [...document.querySelectorAll('.mini')].filter((m) => getComputedStyle(m).display !== 'none').length,
-        page: document.documentElement.scrollWidth - innerWidth, STRATA,
-      };
-    }, STRATA);
-    if (g.display === 'none') { fail(`桌面沒有地層圖：${tag}`); await close(); continue; }
-    g.rows.forEach((r, i) => {
-      if (Math.abs(r.h - STRATA.row) > 0.5) fail(`第 ${i + 1} 層列高 ${r.h}px ≠ ${STRATA.row}px：${tag}`);
-      if (Math.abs(r.top - (STRATA.top + i * STRATA.row)) > 0.5) fail(`第 ${i + 1} 層和 SVG 的列沒對齊（左欄 ${r.top.toFixed(1)}px，SVG ${STRATA.top + i * STRATA.row}px）：${tag}`);
-      if (r.overW > 1 || r.overH > 1) fail(`第 ${i + 1} 層的標籤溢出（+${r.overW}×${r.overH}px）：${tag}`);
-    });
-    g.bars.forEach((b) => { const row = Math.floor((b.y - STRATA.top) / STRATA.row); if (b.y < STRATA.top + row * STRATA.row || b.y + b.h > STRATA.top + (row + 1) * STRATA.row) fail(`色帶跑出自己的那一列：${tag}`); });
-    if (g.mini) fail(`桌面不該顯示迷你時間條：${tag}`);
-    if (g.page > 0) fail(`水平捲動 +${g.page}px：${tag}`);
-    // 滑塊中心＝游標線；鍵盤 ←→ 每次一個月；讀數＝aria-valuetext
-    const slider = page.locator('input.slider');
-    if (!(await slider.isVisible())) { fail(`尺規沒有出現（JS 啟用後應顯示）：${tag}`); await close(); continue; }
-    for (const v of [0, 30, 45, 59]) {
-      const off = await page.evaluate((v) => {
-        const i = document.querySelector('input.slider');
-        i.value = String(v); i.dispatchEvent(new Event('input', { bubbles: true }));
-        const r = i.getBoundingClientRect(), svg = document.querySelector('.strata-svg').getBoundingClientRect();
-        const thumb = r.left + 22 + (r.width - 44) * (v / 59);
-        const line = document.querySelector('.cursor line');
-        const x = svg.left + (parseFloat(line.getAttribute('x1')) / 100) * svg.width;
-        return { diff: thumb - x, text: document.querySelector('[data-readout]').textContent, vt: i.getAttribute('aria-valuetext') };
-      }, v);
-      if (Math.abs(off.diff) > 1) fail(`尺規的滑塊中心和游標線差 ${off.diff.toFixed(1)}px（月份 ${v}）：${tag}`);
-      if (!off.text || off.text !== off.vt || /undefined|NaN/.test(off.text)) fail(`讀數「${off.text}」≠ aria-valuetext「${off.vt}」（月份 ${v}）：${tag}`);
-    }
-    await slider.focus();
-    await page.keyboard.press('Home');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
-    if ((await slider.inputValue()) !== '2') fail(`鍵盤 → 兩次後月份應為 2：${tag}`);
-    await page.keyboard.press('ArrowLeft');
-    if ((await slider.inputValue()) !== '1') fail(`鍵盤 ← 一次後月份應為 1：${tag}`);
-    const all = await page.evaluate(() => JSON.parse(document.querySelector('[data-strata]').dataset.strata).i.length);
-    if (all !== 60) fail(`讀數不是 60 個月：${tag}`);
-    await close();
-  }
-  for (const w of [320, 375]) {
-    const { page, close } = await open('/', w, 800);
-    const m = await page.evaluate(() => ({
-      plot: getComputedStyle(document.querySelector('.plot')).display,
-      mini: [...document.querySelectorAll('.layers .mini')].map((s) => getComputedStyle(s).display !== 'none' && s.getBoundingClientRect().width > 100),
-      now: [...document.querySelectorAll('.mini-now')].map((l) => { const s = l.closest('svg').getBoundingClientRect(); return (parseFloat(l.getAttribute('x1')) / 100) * s.width; }),
-      page: document.documentElement.scrollWidth - innerWidth,
-    }));
-    if (m.plot !== 'none') fail(`手機不該顯示地層圖：${w}px`);
-    if (!m.mini.length || !m.mini.every(Boolean)) fail(`手機每列都要有迷你時間條：${w}px`);
-    if (new Set(m.now.map((x) => Math.round(x))).size !== 1) fail(`迷你時間條的預設月份線不在同一個位置：${w}px`);
-    if (m.page > 0) fail(`水平捲動 +${m.page}px：地層 ${w}px`);
-    await close();
-  }
+  // 8. 經歷地層：D-C91 拿掉（首頁不再有地層圖）
 
   // 9.（文氏圖與視角篩選隨 D-C29 拿掉）
   // 10. 精簡作品卡（D-C28）：只有一行「我的角色」；閱讀順序 發現句 → 圖（只有大巨蛋）→ 資料列；作品分兩組（D-C29）
