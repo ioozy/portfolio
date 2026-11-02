@@ -31,7 +31,7 @@ stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數
   - { type: crew, count: 9, scope: team, verified: true, source: "委託人 2026-10-19 回覆（個人紀錄）：雨山祭活動組帶的組員人數" }
   # 攤位、店家（委託人 2026-10-16 歸屬、2026-10-19 出處）：她帶的活動組一起完成的團隊成果，不是全雨山祭，所以 scope: team（畫面標「（團隊）」）。
   # 攤位 74＝市集、店家 29＝一番賞，各自獨立的活動，不加總（也沒有重疊的問題）。出處是雨山祭的 Instagram 公開貼文（網址已去掉追蹤參數），同時放在證據
-  - { type: stall, count: 74, scope: team, verified: true, mark: true, source: "https://www.instagram.com/p/DF1n6ixIM_k/" } # mark：圖上的件數畫螢光筆（D-C77）
+  - { type: stall, count: 74, scope: team, verified: true, source: "https://www.instagram.com/p/DF1n6ixIM_k/" }
   - { type: shop, count: 29, scope: team, verified: true, source: "https://www.instagram.com/p/DGHpeqXpGEp/" }
 cover:
   figure: { zh: 9 人（團隊）, en: 9 people (team) } # 組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19，D-A46 的條件：確定是她帶領的人數才放這一列）；團隊的數字標（團隊）（審查 IA#8，D-A55 N-2）；志工不寫

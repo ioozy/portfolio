@@ -150,6 +150,7 @@ export const ResearchCase = z.object({
   ...caseCommon,
   question: bi(L.question),
   approach: bi(L.approach),
+  approachTerms: z.object({ zh: z.array(z.string().min(1)).max(4), en: z.array(z.string().min(1)).max(4).optional() }).optional(), // 方法段裡用到的工具與方法（D-C78：字下面畫細線，對應首頁「方法與工具」）；每個詞要是方法段裡的一段連續文字（E-INT-34）
   decisions: z.array(bi(L.decision)).min(1).max(3), //   只寫結論
   findings: z.array(bi(L.finding)).min(1).max(3),
   implication: bi(L.implication).optional(), //          大巨蛋：對投資與開發的意涵

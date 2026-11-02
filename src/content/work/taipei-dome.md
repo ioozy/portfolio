@@ -11,7 +11,6 @@ headlineMark: { zh: 周邊房價, en: Surrounding Housing Prices } # 中文頁�
 short: { zh: 大巨蛋, en: Taipei Dome } # title 的截短（審查 IA#4）
 folder: { zh: 期刊論文, en: Journal paper } # 首頁資料夾的名字（委託人 2026-11-01，D-C59：「大巨蛋」太抽象）
 dek: { zh: "研究從大巨蛋的停工爭議出發，用 180 筆實價登錄住宅交易，比較計畫期、停工期與復工至營運期的成交價。", en: "Starting from the Dome's construction-halt dispute, the study compares 180 nearby home sales across planning, halt and post-restart periods." } # D-C52：切入點取自她們的課堂簡報（「聚焦大巨蛋曾發生過的爭議事件」「2015 年停工爭議」；委託人 2026-10-21 指定參考），簡報的數字與係數是舊的、不用；期別照論文（D-C46）
-dekMark: { zh: 180 筆實價登錄住宅交易, en: 180 nearby home sales } # D-C77：導言的重點（樣本規模）
 period: { start: 2025-04, end: 2025-10, verified: true } # 委託人 2026-10-19：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10（論文刊登是 2025.12，不是她的參與期間）
 context: research
 lenses: [place]
@@ -38,7 +37,7 @@ locations:
   - { name: { zh: 臺北市信義區, en: "Xinyi, Taipei" }, city: Taipei, country: TW, precision: district }
 case:
   template: research # R-11：研究模板
-  leadMark: { zh: 停工期低約一成, en: about a tenth lower } # D-C77：提問句後那一段的重點（主要發現）
+  approachTerms: { zh: [實價登錄, 特徵價格模型, 直線距離], en: [hedonic model, distance to the Dome] } # D-C78：方法段裡用到的資料與方法畫細線，對應首頁「方法與工具」的不動產分析（英文方法段沒有提到實價登錄）
   origin: { zh: 課程期末報告, en: Final report for a course } # spec 7：「起源：課程期末報告」
   # 提問句（N-7）：「問題」的第一句若是問句，就是提問句，單獨用明體排在欄位第一塊；≤30 字，點名具體地方或對象，不用「我」（團隊作品，N-6）。
   # 定稿（PM、AD 105，2026-10-19；委託人 2026-10-16 授權團隊代寫）。期別用「復工至營運期」（N-10），第二句接結果；沒有因果詞。
