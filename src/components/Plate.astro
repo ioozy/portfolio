@@ -1,0 +1,130 @@
+---
+/**
+ * 卡片上的圖（spec 8.4）。每件作品的圖由自己的資料產生；沒有可畫的資料時用 type-only（純排版），不放佔位插畫。
+ * 大巨蛋點圖、KPMG 三線表（工作類型＋資產類型）、雨山祭計數點陣（招商的攤位與店家，D-A46）、加拿大 77 天時間條（D-A29／D-A46 的畫法）都已完成。
+ */
+import DomePlate from './figures/DomePlate.astro';
+import type { Work } from '~/lib/graph';
+import type { Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+import { countRows, eventLabel, timelineGeom, PLATE_TYPES } from '~/lib/plate';
+import { pick } from '~/lib/pending';
+
+interface Props {
+  work: Work;
+  locale: Locale;
+}
+const { work, locale } = Astro.props;
+const d = work.data;
+const plate = d.plate;
+const u = ui[locale];
+// 計數點陣（P-10；D-A29）：每類一組，10 點一列，方便按十位數核對件數；點徑 6px、間距 7px（點與點之間空 1px）。
+// 實心點不加描邊：描邊和填色同色，只會把點撐成 7px、和間距一樣，點會黏在一起數不清（交接清單 §4）
+const PER_ROW = 10;
+const DOT = 6;
+const STEP = DOT + 1;
+// 招商的攤位與店家（D-A46）各一組，都用主視角色實色（AD 3.4 第 3 點、AD 6.1）；組員人數不進點陣
+const lens = d.lenses[0];
+const stake = (d.stakeholders ?? []).filter((x) => x.verified && (PLATE_TYPES as readonly string[]).includes(x.type)); // 未查證的計數不上畫面
+// 加拿大時間條（D-A29、D-A46）：橫軸 1 天＝圖寬 ÷ 77；整段 1.25px 墨線；展覽期間用 Story 實色 2px 線段並直接標註；月界畫刻度
+const tl = plate.type === 'timeline' ? timelineGeom(plate.start, plate.end, plate.events) : undefined;
+const T = { axis: 64, lab: [14, 34] as const, tick: 7, month: 87 }; // 時間條各列的 y（px）；標籤由上而下＝由晚到早，引線才不會穿過另一檔的標籤
+const tlPct = (x: number) => `${+(x * 100).toFixed(3)}%`;
+const tlEvents = tl && plate.type === 'timeline' ? tl.events.map((e, i) => ({ ...e, text: `${pick(plate.events[i].label, locale)}　${u.timeline.range(+e.start.slice(5, 7), +e.start.slice(8), +e.end.slice(8))}`, scope: plate.events[i].scope })).sort((x, y) => x.start.localeCompare(y.start)) : [];
+// KPMG 三線表：這個語言還沒有的工作類型、資產類型不輸出
+const workTypes = d.kind === 'professional' ? d.workTypes.flatMap((w) => pick(w, locale) ?? []) : [];
+const assetTypes = d.kind === 'professional' ? (d.assetTypes ?? []).flatMap((a) => pick(a, locale) ?? []) : [];
+const tlAlt = tl && plate.type === 'timeline'
+  ? u.timeline.alt(tl.days, u.timeline.day(+plate.start.slice(5, 7), +plate.start.slice(8)), u.timeline.day(+plate.end.slice(5, 7), +plate.end.slice(8)), tlEvents.map((e) => eventLabel(e.text, e.scope, u.soloCurated)).join(locale === 'zh' ? '、' : ', '))
+  : '';
+---
+{plate.type === 'dome-dots' && <DomePlate {locale} caption={pick(plate.caption, locale)} />}
+{plate.type === 'work-types' && d.kind === 'professional' && workTypes.length > 0 && (
+  /* KPMG 的主圖是三線表（spec 8.4；AD 96）：表名是 <caption>，在表頂線上方，黑體 600、--fs-label、--ink-2、離線 0.25 行（R-05），不編號；卡片與案例頁共用。
+     資產類型（委託人提供後才有，spec §17 #2）是另外一欄，不和工作類型逐列對應，所以合併成一格。
+     有表頭（資產類型那一欄）時，第一欄的欄名也是「工作類型」：表名改成只給報讀器（.vh），畫面上只出現一次（交接清單 §4） */
+  <table class="work-types ff-ui">
+    <caption class:list={{ vh: assetTypes.length > 0 }}>{u.plate.workTypes}</caption>
+    {assetTypes.length > 0 && <thead><tr><th scope="col">{u.plate.workTypes}</th><th scope="col">{u.plate.assetTypes}</th></tr></thead>}
+    <tbody>
+      {workTypes.map((w, i) => (
+        <tr>
+          <td>{w}</td>
+          {assetTypes.length > 0 && i === 0 && <td rowspan={workTypes.length}>{assetTypes.join(locale === 'zh' ? '、' : ', ')}</td>}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+{plate.type === 'stakeholder-dots' && (
+  <div class="counts ff-ui">
+    {countRows(stake, { team: u.meta.team, unverified: u.unverified, strict: true, locale }).map((s) => {
+      const rows = Math.ceil(s.count / PER_ROW);
+      return (
+        <div class="band">
+          {/* 一類一組，各自標單位與件數，不加總；團隊的數字後面緊貼「（團隊）」（D-T16、D-C05） */}
+          <span class="count-label">{u.stakeholder[s.type as keyof typeof u.stakeholder]}{' '}<span class="nb">{s.count}{s.scopeMark}</span></span>
+          <svg width={PER_ROW * STEP} height={rows * STEP} aria-hidden="true">
+            {Array.from({ length: s.count }, (_, i) => (
+              <circle class:list={['dot', 'led', lens]} cx={(i % PER_ROW) * STEP + STEP / 2} cy={Math.floor(i / PER_ROW) * STEP + STEP / 2} r={DOT / 2} />
+            ))}
+          </svg>
+        </div>
+      );
+    })}
+  </div>
+)}
+{tl && (
+  /* 77 天時間條（D-A29、D-A46）：整段 1.25px 墨線；兩檔展覽 Story 實色 2px 線段，標註直接寫在線段旁（引線從線段往上）；月界畫刻度與月份；
+     兩檔的歸屬不在圖上標（委託人只確定其中一檔是她獨立策展，不確定是哪一個城市）。標籤由上而下＝由晚到早，引線不會穿過另一檔的標籤 */
+  <svg class="timeline ff-ui" width="100%" height="96" role="img" aria-label={tlAlt} focusable="false">
+    <text class="total" x="0" y="56">{u.timeline.days(tl.days)}</text>
+    <line class="base" x1="0" x2="100%" y1={T.axis} y2={T.axis} />
+    {tl.ticks.map((k) => (
+      <g>
+        <line class="tick" x1={tlPct(k.d / tl.days)} x2={tlPct(k.d / tl.days)} y1={T.axis} y2={T.axis + T.tick} />
+        <text x={tlPct(k.d / tl.days)} dx="4" y={T.month}>{u.timeline.month(k.m)}</text>
+      </g>
+    ))}
+    <line class="tick" x1="100%" x2="100%" y1={T.axis} y2={T.axis + T.tick} />
+    {[...tlEvents].reverse().map((e, row) => (
+      <g>
+        <line class="lead" x1={tlPct(e.x1)} x2={tlPct(e.x1)} y1={T.axis} y2={T.lab[row] + 3} />
+        <text class="halo ev" x={tlPct(e.x1)} dx="-4" y={T.lab[row]} text-anchor="end">{eventLabel(e.text, e.scope, u.soloCurated)}</text>
+      </g>
+    ))}
+    {tlEvents.map((e) => <line class="event" x1={tlPct(e.x0)} x2={tlPct(e.x1)} y1={T.axis} y2={T.axis} />)}
+  </svg>
+)}
+
+<style>
+  .type-list { margin: 0; padding: 0; list-style: none; }
+  /* 三線表（AD 5.7 的 booktabs 慣例）：表頂、表底 1.5px 墨線，欄名下 0.75px 墨線；表名在表頂線上方 */
+  .work-types { border-collapse: collapse; font-size: var(--fs-ui); line-height: var(--lh-ui); }
+  .work-types caption { caption-side: top; text-align: start; padding-bottom: calc(var(--row) / 4); font-weight: 600; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); } /* 表名：黑體 600、--fs-label、--ink-2、離線 0.25 行 */
+  .work-types thead tr { border-top: var(--rule-heavy) solid var(--ink); border-bottom: var(--stroke-aux) solid var(--ink); }
+  .work-types thead th { text-align: start; padding-block: calc(var(--gap-tight) / 2); padding-inline-end: var(--gutter); font-weight: 400; font-size: var(--fs-label); color: var(--ink-2); }
+  .work-types tbody { border-bottom: var(--rule-heavy) solid var(--ink); }
+  .work-types:not(:has(thead)) tbody { border-top: var(--rule-heavy) solid var(--ink); }
+  .work-types td { padding-block: calc(var(--gap-tight) / 2); padding-inline-end: var(--gutter); vertical-align: top; }
+  .counts { display: flex; flex-wrap: wrap; gap: var(--gap-group) var(--gutter); }
+  .band { display: grid; gap: var(--gap-icon); align-content: start; }
+  .count-label { font-size: var(--fs-label); color: var(--ink-2); } /* AD 6.1：圖內標籤 13px ink-2 */
+  .dot { fill: none; stroke: var(--fold-edge); stroke-width: 1px; }
+  .dot.led { stroke: none; } /* 實心點不加描邊，點與點之間留 1px（手機 5px 點留 2px） */
+  .dot.led.story { fill: var(--story); }
+  .dot.led.place { fill: var(--place); }
+  .dot.led.people { fill: var(--people); }
+  @media (max-width: 767px) { .dot { r: 2.5px; } } /* 手機點徑 5px，同點圖 */
+  @media (forced-colors: active) { .dot { stroke: CanvasText; } .dot.led { fill: CanvasText; } }
+  .pending { color: var(--ink-2); font-size: var(--fs-small); }
+  /* 77 天時間條：軸 1.25px（--stroke-obj）、展覽 4px（--stroke-band）、引線與刻度 1px（--rule）。展覽段加粗、軸改 --fold-edge，展覽段和軸的粗細與顏色都拉開（交接清單 §4；原本展覽 2px 綠疊在 1.25px 墨線上分不太出來） */
+  .timeline { display: block; overflow: visible; max-width: 100%; }
+  .timeline text { font-size: var(--fs-label); fill: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
+  .timeline .base { stroke: var(--fold-edge); stroke-width: var(--stroke-obj); }
+  .timeline .tick, .timeline .lead { stroke: var(--fold-edge); stroke-width: var(--rule); }
+  .timeline .event { stroke: var(--story); stroke-width: var(--stroke-band); stroke-linecap: butt; }
+  .timeline .ev { fill: var(--ink); }
+  .timeline .halo { stroke: var(--paper); stroke-width: var(--label-halo); stroke-linejoin: round; paint-order: stroke; }
+  @media (forced-colors: active) { .timeline .base, .timeline .tick, .timeline .lead, .timeline .event { stroke: CanvasText; } .timeline text { fill: CanvasText; } .timeline .halo { stroke: Canvas; } }
+</style>

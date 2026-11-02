@@ -1,0 +1,15 @@
+---
+/**
+ * 全站唯一能套用中文標題字（源流明體）的入口（TS 6.2 第 1 點；spec 3.2）。
+ * 只用在「她的判斷」：主張句、發現大標、名字、404 大標、經歷題詞（spec 3.1）。
+ * 子集化 integration 接上後，這裡要記錄用到的字（recordGlyphs）。
+ */
+interface Props {
+  as?: 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'blockquote';
+  class?: string;
+  id?: string;
+  lang?: string;
+}
+const { as: Tag = 'span', class: cls, ...rest } = Astro.props;
+---
+<Tag class:list={['ff-display', cls]} {...rest}><slot /></Tag>

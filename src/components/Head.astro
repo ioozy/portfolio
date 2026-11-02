@@ -1,0 +1,119 @@
+---
+/**
+ * <head>：canonical、三組 hreflang（x-default＝英文）、og、JSON-LD Person（spec 5.4；TS 3.3）、字型標籤（FontLinks）。
+ * og 圖（P-15、spec 5.4）：這裡用 og.ts 算出這一頁的 og SVG 與它的雜湊，和 public/og/manifest.json（npm run og 寫的）比對：
+ *   一樣＝輸出 og:image（?v＝雜湊）；缺圖或雜湊不符＝正式版 build 失敗、預覽版警告（E-SEO-06：文字、資料或版面改了，要重跑 npm run og）。
+ *   OG_CHECK=1（npm run og:check，pre-push hook 跑的）時不論模式一律失敗：push 之前先擋一次（spec 5.4）。
+ *   OG_EXPORT=1（npm run og 的那次 build）時把 SVG 放進 <meta name="og-svg">，給 scripts/og.ts 算成 PNG；平常的 build 不輸出這個標籤。
+ */
+import { localePath, hreflang, ogLocale, other, type Locale } from '~/i18n/locale';
+import { PRODUCTION, STRICT } from '~/lib/env';
+import site from '../../site.config';
+import { existsSync, readFileSync } from 'node:fs';
+import type { Meta } from '~/lib/seo';
+import FontLinks from './FontLinks.astro';
+import { ogSvg, ogHash } from '~/lib/og';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  meta: Meta;
+  isCase?: boolean;
+  noindex?: boolean;
+  person: { name: { zh: string; en?: string }; nameShort?: { zh: string; en?: string }; linkedin: string };
+}
+const { locale, path, meta, isCase = false, noindex = false, person } = Astro.props;
+const { title, description } = meta;
+// og 圖（P-15）：npm run og 產生的圖與雜湊寫在 public/og/manifest.json；og: 'static' 時全站用同一張。還沒產生時不輸出 og:image
+const manifestFile = 'public/og/manifest.json';
+const manifest: Record<string, string> = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : {};
+const ogPath = site.og === 'static' ? `/og/${locale}/default.png` : meta.ogPath;
+const OG_EXPORT = process.env.OG_EXPORT === '1';
+const hasOg = Boolean(meta.ogPath); // dev 頁（/dev/*）沒有 og 圖
+const pad2 = (n: number) => String(n).padStart(2, '0');
+// 底部署名（AD 6.5）：中文頁「陳竹筠 Chu-Yun (Rita) Chen　作品 No. 01」，英文頁「Chu-Yun (Rita) Chen | Work No. 01」（SVG 會把連續空白併成一個，英文用標題的分隔「 | 」）
+const byline = locale === 'zh' ? [person.name.zh, person.name.en].filter(Boolean).join(' ') : (person.name.en ?? person.name.zh);
+const ogFooter = meta.ogNo ? `${byline}${locale === 'zh' ? '　' : ' | '}${ui[locale].nav.work} No. ${pad2(meta.ogNo)}` : byline;
+const svg = ogSvg({ locale, lines: meta.ogLines, label: meta.ogLabel, sub: meta.ogSub, footer: ogFooter, figure: meta.ogFigure });
+const expected = ogHash(svg);
+if (hasOg && site.og !== 'static' && !OG_EXPORT && manifest[ogPath] !== expected) {
+  const why = manifest[ogPath] ? `雜湊不符（manifest ${manifest[ogPath]}，這一頁算出 ${expected}）` : '還沒有圖';
+  const msg = `[og] E-SEO-06 ${ogPath}：${why}。文字、資料或 og 版面改了：執行 npm run og 再 commit 產生的圖`;
+  if (STRICT || process.env.OG_CHECK === '1') throw new Error(msg);
+  console.warn(msg);
+}
+const ogFile = `public${ogPath}`;
+const ogImage = hasOg && manifest[ogPath] && existsSync(ogFile) ? new URL(`${ogPath}?v=${manifest[ogPath]}`, Astro.site).href : undefined;
+const abs = (l: Locale) => new URL(localePath(l, path), Astro.site).href;
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name.en ?? person.name.zh,
+  // 英文署名 Chu-Yun (Rita) Chen（D-C13）；別名：Rita Chen、陳竹筠
+  alternateName: [...new Set([person.nameShort?.en, person.name.zh].filter((x): x is string => Boolean(x)))],
+  url: abs('en'),
+  // 不放電話、地址（spec 5.4）；LinkedIn 還是佔位時不輸出
+  ...(person.linkedin.includes('example.invalid') ? {} : { sameAs: [person.linkedin] }),
+});
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={abs(locale)} />
+<link rel="alternate" hreflang={hreflang.zh} href={abs('zh')} />
+<link rel="alternate" hreflang={hreflang.en} href={abs('en')} />
+<link rel="alternate" hreflang="x-default" href={abs('en')} />
+<meta property="og:type" content={isCase ? 'article' : 'website'} />
+<meta property="og:url" content={abs(locale)} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{ogImage && (
+  <Fragment>
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={meta.ogAlt} />
+  </Fragment>
+)}
+<meta name="twitter:card" content="summary_large_image" />
+{OG_EXPORT && hasOg && <meta name="og-svg" data-path={ogPath} data-hash={expected} content={Buffer.from(svg).toString('base64')} />}
+<FontLinks {locale} />
+<meta property="og:locale" content={ogLocale[locale]} />
+<meta property="og:locale:alternate" content={ogLocale[other(locale)]} />
+{(!STRICT || noindex) && <meta name="robots" content="noindex" />}
+{/*
+  換頁動態（spec §11；tech-spec 4.5；D-C26）：資料夾打開成案例視窗（case-open.html ②）。跨頁 View Transitions 的共享元素：
+    首頁 → 案例頁：首頁的資料夾圖示（[data-folder] .fi）與案例頁的視窗（[data-case-win]）同一個名稱 casewin，視窗從資料夾的位置放大（0.28 秒）；
+    案例頁 → 首頁：反過來，視窗縮回資料夾（資料夾要在畫面內，否則一般換頁）。名稱只在換頁當下、只給這一個元素。
+  其他換頁（別的作品、中英切換）、減少動態、找不到對應的元素一律 skipTransition＝一般換頁。
+  放在 <head>、不打包：pagereveal 在第一次繪製前觸發，打包成 module 的 script 會來不及。不支援 View Transitions 的瀏覽器沒有這兩個事件，照常換頁。
+*/}
+<script is:inline>
+  (() => {
+    const slug = (u) => (new URL(u, location.href).pathname.match(/\/work\/([^/]+)\//) || [])[1];
+    const bare = (u) => new URL(u, location.href).pathname.replace(/^\/en\//, '/');
+    const folder = (s) => document.querySelector('[data-folder="' + s + '"] .fi');
+    const win = () => document.querySelector('[data-case-win]');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    addEventListener('pageswap', (e) => {
+      const vt = e.viewTransition, to = e.activation && e.activation.entry && e.activation.entry.url;
+      if (!vt || !to) return;
+      const el = still.matches || bare(to) === bare(location.href) ? null : slug(to) ? (slug(location.href) ? null : folder(slug(to))) : win();
+      if (el) el.style.viewTransitionName = 'casewin';
+      else vt.skipTransition();
+    });
+    addEventListener('pagereveal', (e) => {
+      const vt = e.viewTransition, from = navigation.activation && navigation.activation.from && navigation.activation.from.url;
+      if (!vt || !from) return;
+      const el = still.matches || bare(from) === bare(location.href) ? null : slug(location.href) ? (slug(from) ? null : win()) : folder(slug(from));
+      const r = el && el.getBoundingClientRect();
+      if (!r || r.bottom < 0 || r.top > innerHeight) return vt.skipTransition();
+      el.style.viewTransitionName = 'casewin';
+      vt.finished.finally(() => (el.style.viewTransitionName = ''));
+    });
+  })();
+</script>
+<script type="application/ld+json" set:html={jsonLd} />
+{PRODUCTION && site.analytics && <script is:inline defer src="/_vercel/insights/script.js"></script>}

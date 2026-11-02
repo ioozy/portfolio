@@ -1,0 +1,53 @@
+---
+/**
+ * 大巨蛋點圖視窗（視覺方向定案 ab2；首頁 No.1 卡片的圖與案例頁圖 1 共用；樣式在 src/styles/plot.css）。
+ * 外框四角十字記號、技術註記（center ≈ 25.04°N 121.56°E、n = 180，用她的真資料）、距離環篩選（全部／0.5／1／1.25 km）、點圖（slot）、圖例、狀態列。
+ * 距離環篩選是原生 radio＋CSS :has()，0 行 JS；狀態列依選取的環顯示「標出 0.5 km 以內的 N 筆」（N 由 build 從資料算出，不輸出距離）。
+ * 每一頁只能有一組 name="dome-ring" 的 radio（首頁只有 No.1 卡片，案例頁只有圖 1）。
+ * caption slot：狀態列的第二句（首頁卡片放圖說；案例頁的圖說在 figcaption，這裡不放）。
+ */
+import { graph } from '~/lib/graph';
+import { RING_STEPS } from '~/lib/dome';
+import { ui } from '~/i18n/ui';
+import type { Locale } from '~/i18n/locale';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { dome } = await graph();
+const u = ui[locale].dome;
+const r = u.rings;
+const total = dome.stats.total;
+const c = dome.study.center;
+---
+<div class="pw">
+  <div class="pw-frame">
+    <span class="xh a" aria-hidden="true"></span><span class="xh b" aria-hidden="true"></span><span class="xh c" aria-hidden="true"></span><span class="xh d" aria-hidden="true"></span>
+    <div class="pw-top" aria-hidden="true">
+      {c && <span class="tnote">center ≈ <b>{c.lat}°N {c.lng}°E</b></span>}
+      <span class="tnote">n = <b>{total}</b></span>
+    </div>
+    <div class="pw-tool" role="radiogroup" aria-labelledby="ring-l">
+      <span class="seg-lbl" id="ring-l">{r.label}</span>
+      <div class="seg">
+        <label><input class="vh" type="radio" name="dome-ring" value="all" checked /><span>{r.all}</span></label>
+        {RING_STEPS.map((m) => <label><input class="vh" type="radio" name="dome-ring" value={m} /><span>{r.ring(m)}</span></label>)}
+      </div>
+    </div>
+    <div class="pw-in">
+      <div class="pw-plot"><slot /></div>
+      <ul class="pw-legend">
+        <li><b>+</b><span>{r.legendCenter}</span></li>
+        <li><b>○</b><span>{r.legendRings}</span></li>
+        <li><b>┅</b><span>{r.legendOuter}</span></li>
+        <li><b>•</b><span>{r.legendDot}</span></li>
+      </ul>
+    </div>
+    <p class="status pw-status">
+      <span class="st st-all">{r.statusAll(total)}</span>
+      {RING_STEPS.map((m) => <span class={`st st-${m}`}>{r.status(m, dome.stats.within[m], total)}</span>)}
+      <span class="cap"><slot name="caption" /></span>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+---
+/**
+ * 案例頁 圖 1：180 筆交易點圖（spec 8.2；視覺方向定案的點圖視窗）。
+ * 控制項是原生 radio 加 :has()，0 行 JS：時期（三個選項依時間排列，預設停工期，在視窗外）與距離環（全部／0.5／1／1.25 km，在視窗裡，PlotWindow）。
+ * 文字替代直接顯示在圖下方（摘要＋表 1），不收合；svg 用 aria-labelledby 指向摘要。
+ */
+import DomeSvg from './DomeSvg.astro';
+import PlotWindow from './PlotWindow.astro';
+import '~/styles/plot.css';
+import { graph } from '~/lib/graph';
+import { PERIODS } from '~/lib/dome';
+import { t, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+import { monthRange, meters, km } from '~/i18n/format';
+
+interface Props {
+  locale: Locale;
+  figNo: number;
+  tableNo: number;
+}
+const { locale, figNo, tableNo } = Astro.props;
+const { dome } = await graph();
+const u = ui[locale];
+const label = (id: string) => t(dome.study.periods.find((p) => p.id === id)!.label, locale);
+const periods = dome.stats.periods.map((p) => ({ ...p, label: label(p.id), dates: monthRange(p.firstMonth, p.lastMonth, locale) }));
+const summaryId = 'dome-summary';
+const s = dome.stats;
+---
+<figure class="dome dome-interactive">
+  <fieldset class="periods ff-ui">
+    <legend>{u.dome.legend}</legend>
+    {periods.map((p) => (
+      <label class={p.id}>
+        <input class="vh" type="radio" name="dome-period" value={p.id} checked={p.id === 'halt'} />
+        <svg class="key" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3.5" /></svg>
+        <span class="name">{p.label}</span>
+        <span class="sub"><span class="nb">{p.dates}</span>　<span class="nb">n = {p.n}</span>　{u.dome.byDate}</span>
+      </label>
+    ))}
+  </fieldset>
+  <p class="readout ff-ui">
+    {periods.map((p) => <span class={p.id}>{u.dome.readout(p.label, p.n, meters(s.periods.find((x) => x.id === p.id)!.medianDist_m))}</span>)}
+  </p>
+  <div class="plot">
+    <PlotWindow {locale}><DomeSvg layout={dome.layout} {locale} labelledby={summaryId} /></PlotWindow>
+  </div>
+  <figcaption class="caption">
+    <span class="no">{u.fig(figNo)}</span>{'　'}{u.dome.caption(s.total, s.within1250, String(dome.layout.maxOffsetDeg), String(s.concentrated.from_m / 1000), String(s.concentrated.to_m / 1000))}
+  </figcaption>
+  <p id={summaryId} class="summary">
+    {u.dome.summary(periods.map((p) => u.dome.summaryPart(p.label, p.n, p.dates)), `${meters(s.minDist_m)}–${km(s.maxDist_m)}`)}
+  </p>
+  <table class="bands ff-ui">
+    <caption><span class="no">{u.table(tableNo)}</span>{'　'}{u.dome.tableTitle}</caption>
+    <thead>
+      <tr><th scope="col">{u.dome.band}</th>{periods.map((p) => <th scope="col">{p.label}</th>)}</tr>
+    </thead>
+    <tbody>
+      {s.bands.map((b) => (
+        <tr><th scope="row" class="nb">{b.from_m / 1000}–{km(b.to_m)}</th>{PERIODS.map((id) => <td>{b.n[id]}</td>)}</tr>
+      ))}
+    </tbody>
+    <tfoot>
+      <tr><th scope="row">{u.dome.total}</th>{periods.map((p) => <td>{p.n}</td>)}</tr>
+    </tfoot>
+  </table>
+  <p class="band-note">{u.dome.tableNote}</p>
+</figure>
+
+<style>
+  /* 狀態由 :has() 驅動（spec 8.2：0 行 JS） */
+  .dome-interactive:has(input[value='plan']:checked) :global(.top .plan),
+  .dome-interactive:has(input[value='halt']:checked) :global(.top .halt),
+  .dome-interactive:has(input[value='operate']:checked) :global(.top .operate) { opacity: 1; }
+  .readout > span { display: none; }
+  .dome-interactive:has(input[value='plan']:checked) .readout .plan,
+  .dome-interactive:has(input[value='halt']:checked) .readout .halt,
+  .dome-interactive:has(input[value='operate']:checked) .readout .operate { display: inline; }
+
+  .periods { border: 0; margin: 0; padding: 0; }
+  .periods label { display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-icon); align-items: baseline; min-height: var(--target); } /* D-A24 */
+  .periods .key { width: var(--key-d); height: var(--key-d); } /* AD 5.4 視角點 8px */
+  .periods .key circle { fill: none; stroke: var(--ui); stroke-width: 1; }
+  .periods label:has(input:checked) .key circle { fill: var(--ui); } /* spec 8.2：前面是實心藍點 */
+  .periods label:has(input:checked) .name { border-bottom: var(--sel-rule) solid var(--ui); } /* spec 8.2：2px 底線（鈷藍＝選取） */
+  .periods label:has(input:focus-visible) { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
+  .periods .name { font-weight: 700; font-size: var(--fs-ui); } /* AD 5.9：黑體 15px，粗體 */
+  .periods .sub { grid-column: 2; font-size: var(--fs-label); color: var(--ink-2); } /* AD 5.9：13px ink-2 */
+  .caption, .summary { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); } /* AD 7-4 */
+  .band-note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); } /* 表 1 的註：距離帶含下限、不含上限（審查 HM#6） */
+  .no { font-weight: 700; color: var(--ink); } /* AD 7-4：編號粗體 ink */
+
+  /* 三線表（AD 5.7 的 booktabs 慣例）：表頂、表底 1.5px 墨線，欄名下 0.75px 墨線 */
+  .bands { border-collapse: collapse; font-size: var(--fs-small); }
+  .bands caption { text-align: start; }
+  .bands thead tr { border-top: var(--rule-heavy) solid var(--ink); border-bottom: var(--stroke-aux) solid var(--ink); }
+  .bands tfoot tr { border-bottom: var(--rule-heavy) solid var(--ink); }
+  .bands td { text-align: end; }
+
+  /* 圖寬在 src/styles/plot.css（首頁卡片同一條規則）。桌面：點圖視窗 c3–7（--plot-cols 欄），控制項與讀數 c9–12（中間空 c8），
+     圖說、摘要、表 1 用 T 欄 c3–8（AD 40-G2 R-04、10-AD Q-08）；手機：控制項在圖的上方（spec 8.2） */
+  @media (min-width: 1200px) {
+    .dome-interactive { display: grid; grid-template-columns: subgrid; grid-column: 3 / -1; }
+    .plot { grid-column: 1 / span var(--plot-cols); grid-row: 1 / span 3; }
+    .caption, .summary, .bands, .band-note { grid-column: 1 / 7; }
+    .periods, .readout { grid-column: 7 / -1; }
+  }
+</style>

@@ -1,0 +1,195 @@
+---
+/**
+ * 封面（第一屏，spec 6.2；視覺方向定案 ab2 的「首頁封面」）。
+ * 左（wall）：歡迎詞（一般內文字，D-C63：取代經歷地層上方的大字題詞）→ 署名 → 主張句（Chiron 900，RGB 色偏，重點詞螢光筆，旁邊兩顆像素星：一顆全息、一顆鈷藍）
+ *   → 主張句的技術註記（十字記號＋註記）→ 英文主張句（中文頁：斜體窄體，重點詞草寫）。
+ *   封面沒有「索取履歷」對話框（委託人 2026-10-20，D-C48：放在頁首太突兀、和頂列按鈕、頁尾、下方表單區重複）。索取履歷的入口＝頂列按鈕（每一頁）＋頁尾前的表單區；LinkedIn 在頁尾。
+ * 右（side）：藍色雙色調照片位（準星、選取框與 8 個控制點、全息斜帶、草寫簽名、掃描線）→ Now 定義表。
+ *   拿掉的裝飾字（委託人 2026-11-01，D-C60；impeccable：等寬字當「技術感」裝飾）：左上「file No. 00 · portfolio」、照片位的「subject is found」「4:5」。
+ * 下（guides）：三條導讀，前面是小資料夾（FolderIcon sm）。
+ * 資訊層（署名、主張句、Now、導讀）平整：不傾斜、不疊色；設計層圍在它的周圍與背後。英文頁：主張句是英文（斜體窄體粗體，重點詞草寫），沒有第二行英文主張句。
+ * 手機（≤767）的順序（審查 IA#2、HR#1，PM 決定）：名字與主張句 → Now（職位、可到職、交換、語言）→ 照片（縮小到 50% 寬、置右）→ 三條導讀 → 作品。
+ *   做法：≤767 時 .wall、.side 變 display: contents，封面改成直排的 flex，用 order 排（桌面順序不動）。375×667 第一屏看得到主張句與「可到職」。
+ *   Now 與照片位沒有可聚焦的元素，用 order 搬不影響 Tab 順序。
+ * 導讀列直接連到案例頁（和資料夾、閱讀案例一致，審查 IA#12）；封面不印「updated」（保留 Now 的「更新於」與頁尾，審查 IA#11）。
+ * 待補的欄位（導讀的說明、Now 的值）整行不輸出（src/lib/pending.ts）。
+ */
+import Display from './Display.astro';
+import FolderIcon from './FolderIcon.astro';
+import Lines from './Lines.astro';
+import PhotoSlot from './PhotoSlot.astro';
+import Pixel from './Pixel.astro';
+import { t, inlineLang, localePath, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+import { month, monthSpan } from '~/i18n/format';
+import { plain } from '~/lib/text';
+import { pick } from '~/lib/pending';
+import type { NowItem } from '~/lib/now';
+import type { Work } from '~/lib/graph';
+
+interface Props {
+  locale: Locale;
+  /** 左上角的歡迎詞（D-C63）：中英文頁都是同一句英文 */
+  greeting: string;
+  name: { zh: string; en?: string };
+  claim: { zh: string; en?: string };
+  claimMark?: { zh: string; en?: string };
+  claimNote?: { zh: string; en?: string };
+  now: NowItem[];
+  leads: Work[];
+  /** 可到職月份與交換期間，用在照片位的技術註記（她的真資料） */
+  availableFrom?: string;
+  exchange?: { start: string; end: string };
+}
+const { locale, greeting, name, claim, claimMark, claimNote, now, leads, availableFrom, exchange } = Astro.props;
+const u = ui[locale];
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const claimText = t(claim, locale);
+const mark = claimMark ? (locale === 'zh' ? claimMark.zh : claimMark.en) : undefined;
+// 中文頁的第二行英文主張句：把「｜」換成空格，重點詞用草寫
+const enClaim = locale === 'zh' && claim.en ? plain(claim.en, 'en').replace(/,\s/g, ' ') : undefined;
+const enClaimParts = enClaim && claimMark?.en && enClaim.includes(claimMark.en) ? enClaim.split(claimMark.en) : undefined;
+const noteText = pick(claimNote, locale);
+// 照片位的註記：全部取自她的資料（可到職月份、交換起訖），日期寫法跟頁面語言一致（審查 IA#15）。
+// 不印「photo pending · 授權後放入」：照片卡保留成一張刻意設計的名片（委託人喜歡），不是待辦的佔位（交接清單 §4，2026-10-20）
+const photoMeta = [
+  [
+    availableFrom ? `available ${month(availableFrom, locale)}` : '',
+    exchange ? `exchange ${locale === 'zh' ? `${month(exchange.start, 'zh')}–${month(exchange.end, 'zh').slice(5)}` : monthSpan(exchange.start, exchange.end, 'en')}` : '',
+  ].filter(Boolean).join(' · '),
+].filter(Boolean);
+// 導讀：角色（該列最大的字）是必要的；說明、數字待補就不輸出。連到案例頁
+const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), note: pick(w.data.cover!.note, locale), figure: pick(w.data.cover!.figure, locale) })).filter((g) => g.role);
+---
+<section class="cover grid" aria-labelledby="claim">
+  <div class="wall">
+    <p class="greet" lang={locale === 'zh' ? inlineLang.en : undefined}>{greeting}</p>
+    {locale === 'zh' ? (
+      <p class="who"><Display class="who-main">{name.zh}</Display><span class="who-en" lang={inlineLang.en}>{name.en}</span></p>
+    ) : (
+      <p class="who"><Display class="who-main">{name.en}</Display><span class="who-zh" lang={inlineLang.zh}>{name.zh}</span></p>
+    )}
+    <div class="claim-wrap">
+      {/* h1＝主張句：畫面上最大的字就是頁面的第一個標題（D-A17） */}
+      <Display as="h1" id="claim" class="claim rgb"><Lines text={claimText} {locale} {mark} /></Display>
+      <Pixel kind="star" tone="holo" class="star s1" /><Pixel kind="star" tone="ui" class="star s2" />
+    </div>
+    {noteText && <div class="claim-note"><span class="plus xh" aria-hidden="true"></span><p class="tnote">{noteText}</p></div>}
+    {enClaim && (
+      <p class="en-claim" lang="en">{enClaimParts ? <Fragment>{enClaimParts[0]}<span class="acc">{claimMark!.en}</span>{enClaimParts[1]}</Fragment> : enClaim}</p>
+    )}
+
+  </div>
+
+  <aside class="side" aria-label={u.cover.side}>
+    <PhotoSlot variant="portrait" label={u.cover.photoLabel} script="Chu-Yun" meta={photoMeta} />
+    <dl class="now">
+      {now.map((i, k) => (
+        <div class:list={{ key: k === 0 }}>
+          <dt>{i.label}</dt>
+          <dd>{i.value}{i.note && <Fragment><br />{i.note}</Fragment>}</dd>
+        </div>
+      ))}
+    </dl>
+  </aside>
+
+  <ol class="guides" aria-label={u.cover.guides}>
+    {guides.map(({ w, role, note, figure }) => (
+      <li>
+        <a class="folder-host" href={localePath(locale, `/work/${w.id}/`)}>
+          <FolderIcon size="sm" class="mini" />
+          <span class="g-main">
+            <span class="g-no">No. {pad2(w.data.featured!)}</span>
+            <span class="g-role">{role}</span>
+            {note && <span class="g-note">{note}</span>}
+          </span>
+          {figure && <span class="g-fig nb">{figure}</span>}
+          <span class="g-arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .cover { position: relative; row-gap: 32px; padding-block: 28px 56px; }
+  .wall, .side, .guides { grid-column: 1 / -1; min-width: 0; }
+  @media (min-width: 1200px) {
+    .cover { row-gap: 36px; align-items: start; }
+    .wall { grid-column: 1 / 8; grid-row: 1; }
+    .side { grid-column: 8 / -1; grid-row: 1 / 3; padding-left: 24px; }
+    .guides { grid-column: 1 / 8; grid-row: 2; }
+  }
+
+  .greet { margin: 0 0 18px; font-size: var(--fs-ui); line-height: var(--lh-ui); color: var(--ink-2); } /* D-C63：一般內文字，不用展示字、不用等寬字 */
+  .who { margin: 0 0 10px; font-size: var(--fs-name); line-height: 1.3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .who-en, .who-zh { font-family: var(--font-latin); font-weight: 600; font-size: .72em; color: var(--ink-2); }
+  .who-zh { font-family: var(--font-cjk); }
+
+  .claim-wrap { position: relative; }
+  .claim { margin: 0; font-size: var(--fs-claim); line-height: var(--lh-claim); letter-spacing: var(--ls-claim); color: var(--ink); }
+  .claim-wrap :global(.star) { position: absolute; width: 28px; height: 28px; filter: drop-shadow(0 0 .6px var(--ui-deep)) drop-shadow(0 0 .6px var(--ui-deep)); }
+  .claim-wrap :global(.star.s1) { right: 4%; top: -8px; }
+  .claim-wrap :global(.star.s2) { right: 12%; top: 46%; width: 14px; height: 14px; }
+  @media (max-width: 600px) {
+    .claim-wrap :global(.star.s1) { right: 0; top: -14px; }
+    .claim-wrap :global(.star.s2) { display: none; }
+  }
+  .claim-note { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+  .plus { position: relative; width: 15px; height: 15px; flex: none; }
+
+  /* 英文主張句（中文頁的第二行）：斜體窄體粗體，微傾；重點詞用草寫 */
+  .en-claim { margin: 30px 0 0 .8em; font-family: var(--font-en-display); font-style: italic; font-weight: 700; font-stretch: 75%; font-size: var(--fs-en-claim); line-height: 1.25; max-width: 17em; transform: rotate(-2deg); transform-origin: 0 50%; }
+  @media (max-width: 600px) { .en-claim { margin-left: .3em; } }
+
+  /* 英文頁：主張句是英文大字，斜體窄體粗體；重點詞草寫（Allura）放大 1.5 倍 */
+  :global(:root:lang(en)) .claim { font-style: italic; }
+  :global(:root:lang(en)) .claim :global(.acc) { padding-inline: .1em; }
+
+  /* 右欄：雙色調照片位＋Now。平板：照片在左、Now 在右；手機：疊放 */
+  .side { display: grid; gap: 26px; align-content: start; }
+  @media (min-width: 768px) and (max-width: 1199px) { .side { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; } }
+
+  /* Now 定義表（spec 6.2）：欄名 13px ink-2，值 15px ink；可到職放大一級。所有寬度都是兩欄（欄名｜值，欄名欄用 subgrid 對齊；故事線 N-4、Q-19） */
+  .now { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); column-gap: 12px; margin: 0; font-family: var(--font-ui); border-top: var(--rule-list) solid var(--ink); }
+  .now > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; padding: 9px 0; border-bottom: var(--rule) solid var(--line); }
+  .now dt { font-size: var(--fs-label); color: var(--ink-2); line-height: var(--lh-label); letter-spacing: var(--ls-label); padding-top: .15em; }
+  .now dd { margin: 0; font-size: var(--fs-ui); color: var(--ink); line-height: var(--lh-ui); }
+  .now .key dd { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-now-key); line-height: 1.4; }
+
+  /* 三條導讀（資訊層）：最上方 2px 墨線，列與列之間 1px --line；小資料夾｜（數字）｜角色與說明｜箭頭 */
+  .guides { margin: 0; padding: 0; list-style: none; border-top: var(--rule-list) solid var(--ink); }
+  .guides li { border-bottom: var(--rule) solid var(--line); }
+  .guides a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: 'ic main arrow' 'ic fig arrow'; gap: 2px 14px; align-items: center; padding: 14px 0; text-decoration: none; }
+  .guides :global(.mini) { grid-area: ic; align-self: start; margin-top: .7em; }
+  .guides a:hover .g-role, .guides a:focus-visible .g-role { color: var(--ui); }
+  .g-main { grid-area: main; display: grid; gap: 1px; min-width: 0; }
+  .g-no { font-family: var(--font-tech); font-size: var(--fs-tnote-s); color: var(--ink-2); }
+  .g-role { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-lead-role); line-height: 1.4; text-wrap: balance; }
+  .g-note { font-size: var(--fs-small); color: var(--ink-2); line-height: 1.5; }
+  .g-fig { grid-area: fig; font-family: var(--font-latin); font-size: var(--fs-ui); font-variant-numeric: tabular-nums; white-space: nowrap; align-self: start; padding-top: 0; }
+  .g-arrow { grid-area: arrow; font-size: var(--fs-arrow); color: var(--ink-2); }
+  @media (min-width: 768px) {
+    .guides a { grid-template-columns: 34px 9.4em minmax(0, 1fr) 1.4em; grid-template-areas: 'ic fig main arrow'; }
+    .g-fig { padding-top: 1.35em; }
+  }
+
+  /* 手機（≤767）的順序（審查 IA#2、HR#1）：名字與主張句 → Now → 照片 → 三條導讀。
+     .wall、.side 不產生盒子（display: contents），它們的子元素直接成為封面（直排 flex）的項目，用 order 重排；DOM 順序不變，桌面不動。
+     照片位縮到 50% 寬、置右（4:5 → 375 寬時約 209px 高，≤220px）；照片位底部的註記（可到職、交換）在 Now 已經有，手機收掉，免得 50% 寬放不下。
+     375×667 的第一屏要看得到主張句與「可到職」（scripts/stress-check.mjs 量）。 */
+  @media (max-width: 767px) {
+    .cover { display: flex; flex-direction: column; row-gap: 0; }
+    .wall, .side { display: contents; }
+    .greet { order: 1; }
+    .who { order: 2; }
+    .claim-wrap { order: 3; }
+    .claim-note { order: 4; }
+    .en-claim { order: 5; }
+    .now { order: 6; margin-top: 26px; }
+    .cover :global(.portrait) { order: 7; width: 50%; margin: 26px 0 0 auto; }
+    .cover :global(.portrait .meta) { display: none; }
+    .cover :global(.portrait .script) { font-size: calc(var(--fs-script) * 50 / 84); } /* 照片位從 84% 縮到 50%，簽名草寫照比例縮（46px → 27px，仍 ≥26px，Allura 的下限），才不會被框裁掉 */
+    .guides { order: 8; margin-top: 32px; }
+  }
+</style>

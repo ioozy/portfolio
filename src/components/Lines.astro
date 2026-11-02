@@ -1,0 +1,35 @@
+---
+/**
+ * 依「｜」斷行（spec §4、P-13）。斷行處不放標點；報讀器另外讀一個隱藏的逗號，
+ * 接法和 <title>、description 同一個函式（breakJoiner，Q-20），所以畫面以外的各處念出來都一樣。
+ *
+ * mark（視覺方向定案 D-C22）：標出一句話裡的重點詞。中文頁用螢光筆（.hl，進入畫面時由左畫到右，data-anim），
+ * 英文頁用草寫（.acc，Allura，1.5 倍放大）。重點詞必須是這句話的一段連續文字（integrity E-INT-34 核對）；
+ * 重點詞所在的那一行不做「含連字號的詞不斷行」的處理（兩者不會同時出現在同一段）。
+ */
+import { lines, breakJoiner, hyphenated } from '~/lib/text';
+import type { Locale } from '~/i18n/locale';
+
+interface Props {
+  text: string;
+  locale: Locale;
+  /** 重點詞（該語言的那一版）；沒有就不標 */
+  mark?: string;
+}
+const { text, locale, mark } = Astro.props;
+const parts = lines(text);
+/** 一行拆成 [前, 重點詞, 後]；這一行沒有重點詞時回傳 undefined */
+const around = (p: string): [string, string, string] | undefined => {
+  if (!mark) return undefined;
+  const at = p.indexOf(mark);
+  return at < 0 ? undefined : [p.slice(0, at), mark, p.slice(at + mark.length)];
+};
+---
+{/* 英文：含連字號的詞不在連字號處斷行（R-10） */}
+{parts.map((p, i) => {
+  const m = around(p);
+  const body = m
+    ? <Fragment>{m[0]}{locale === 'zh' ? <span class="hl" data-anim>{m[1]}</span> : <span class="acc">{m[1]}</span>}{m[2]}</Fragment>
+    : locale === 'en' ? hyphenated(p).map((x) => (x.nb ? <span class="nb">{x.text}</span> : x.text)) : p;
+  return i < parts.length - 1 ? <Fragment>{body}<span class="vh">{breakJoiner(p, locale)}</span><br /></Fragment> : body;
+})}

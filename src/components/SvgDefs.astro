@@ -1,0 +1,12 @@
+---
+/**
+ * 頁面共用的 SVG 定義（每頁放一次，Base.astro）：#holo 全息漸層（像素星）、#fi-grad／#fi-gloss／#fi-clip（資料夾圖示，FolderIcon.astro）。
+ * 顏色讀 tokens；用 class 而不是 style 屬性（CSP 不允許 style 屬性），對應的規則在 y2k.css。
+ */
+---
+<svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="holo" x1="0" y1="0" x2="1" y2="1"><stop class="h1" offset="0"/><stop class="h2" offset=".3"/><stop class="h3" offset=".55"/><stop class="h4" offset=".8"/><stop class="h5" offset="1"/></linearGradient>
+  <linearGradient id="fi-grad" x1="0" y1="0" x2="0" y2="1"><stop class="fg1" offset="0"/><stop class="fg2" offset="1"/></linearGradient>
+  <linearGradient id="fi-gloss" x1="0" y1="0" x2="0" y2="1"><stop class="gl1" offset="0"/><stop class="gl2" offset="1"/></linearGradient>
+  <clipPath id="fi-clip" clipPathUnits="userSpaceOnUse"><path d="M2 19a4 4 0 0 1 4-4h52a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z"/></clipPath>
+</defs></svg>

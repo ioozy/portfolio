@@ -1,0 +1,15 @@
+---
+/** 案例頁：只為 page: true 的作品產生；slug 就是檔名（TS 3.2） */
+import Case from '~/layouts/Case.astro';
+import { graph } from '~/lib/graph';
+import { LOCALES, paramOf } from '~/i18n/locale';
+
+export async function getStaticPaths() {
+  const { works } = await graph();
+  return LOCALES.flatMap((locale) =>
+    works.filter((w) => w.data.page).map((work) => ({ params: { locale: paramOf(locale), slug: work.id }, props: { locale, work } })),
+  );
+}
+const { locale, work } = Astro.props;
+---
+<Case {locale} {work} />

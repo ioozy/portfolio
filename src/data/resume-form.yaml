@@ -1,0 +1,58 @@
+# 「索取履歷」表單（D-C16）：網站自己的表單，背後送到委託人的 Google 表單；不嵌入 iframe。
+# 她拿到 Google 表單之後，只改這個檔：
+#   1. formId：表單網址 https://docs.google.com/forms/d/e/【這一段】/viewform 的那一段。留空字串＝網站自己的表單整個不輸出（有 fallbackUrl 就只顯示連到 Google 表單的按鈕，沒有就只顯示「表單準備中」）。
+#   2. 每個欄位的 entry：在 Google 表單按「⋮ → 取得預先填入的連結」，每一題填一個值，送出後看網址裡的 entry.1234567890，只填後面的數字（加引號）。
+#   3. 選項的 value：要和 Google 表單上的選項文字逐字一致（包含標點與全形半形），否則 Google 會把答案當成「其他」或丟掉。zh、en 是中文頁、英文頁顯示的字，不會送出。
+# 2026-10-19：表單改成中英並列（題目與選項都是「中文 English」），entry 編號與第一個選項的原文取自委託人給的「預先填入的連結」；其餘選項照同一份建立指令的文字。
+# 改了 Google 表單的題目或選項之後，要重新取得「預先填入的連結」並更新這裡的 entry 編號，否則送出的資料會缺欄位。
+# 2026-10-20（D-C32）：必填只留稱呼、Email、履歷語言；公司或單位、身分、索取目的改選填。Google 表單上這三題的「必填」也要關掉，否則留空送出會被 Google 擋下。
+# formId 有值、但任何必填欄位的 entry 還是空的：build 失敗（E-FORM-01）。選填欄位的 entry 空著只警告。
+# fallbackUrl：她的 Google 表單公開連結（委託人 2026-10-19）。formId 還是空字串時，首頁不輸出網站自己的表單，改顯示「填寫索取表單（Google 表單）」按鈕連到這裡（新分頁）；
+#   formId 有值之後，這個連結改放在表單下方當備援（送出有問題、沒有 JS 時也找得到）。
+- id: form
+  formId: "1FAIpQLSfBJPSsbyTMWjQev6hyolMwHdjwEKAqYN1a0dhUv7AulOItgQ"
+  fallbackUrl: "https://forms.gle/RoLTmoUbCw3KXqW99"
+  fields:
+    name:
+      entry: "906868234"
+      required: true
+      label: { zh: 稱呼, en: Your name }
+    org:
+      entry: "2028351724"
+      required: false # D-C32（委託人 2026-10-20）：必填只留稱呼、Email、履歷語言
+      label: { zh: 公司或單位, en: Company or organization }
+    identity:
+      entry: "244053649"
+      required: false # D-C32（委託人 2026-10-20）：必填只留稱呼、Email、履歷語言
+      label: { zh: 身分, en: You are }
+      options:
+        - { value: 人資／招募 HR / recruiting, zh: 人資／招募, en: HR / recruiting }
+        - { value: 用人主管 Hiring manager, zh: 用人主管, en: Hiring manager }
+        - { value: 同業 Industry peer, zh: 同業, en: Industry peer }
+        - { value: 學校或研究單位 School or research institute, zh: 學校或研究單位, en: School or research institute }
+        - { value: 其他 Other, zh: 其他, en: Other }
+    purpose:
+      entry: "1015631021"
+      required: false # D-C32（委託人 2026-10-20）：必填只留稱呼、Email、履歷語言
+      label: { zh: 索取目的, en: Why you are asking }
+      options:
+        - { value: 職缺評估 Evaluating for an opening, zh: 職缺評估, en: Evaluating for an opening }
+        - { value: 實習或專案合作 Internship or project collaboration, zh: 實習或專案合作, en: Internship or project collaboration }
+        - { value: 業界交流 Industry exchange, zh: 業界交流, en: Industry exchange }
+        - { value: 其他 Other, zh: 其他, en: Other }
+    interest:
+      entry: "2137724748"
+      required: false
+      label: { zh: 想了解的職缺或方向, en: Role or area you are interested in }
+    email:
+      entry: "1076602884"
+      required: true
+      label: { zh: Email, en: Email }
+    language:
+      entry: "2078495698"
+      required: true
+      label: { zh: 履歷語言, en: Résumé language }
+      options:
+        - { value: 中文 Chinese, zh: 中文, en: Chinese }
+        - { value: English, en: English }
+        - { value: 兩者皆要 Both, zh: 兩者皆要, en: Both }
