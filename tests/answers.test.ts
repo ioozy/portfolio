@@ -305,7 +305,8 @@ test('索取履歷的連結：resumeRequestUrl 留空 → 首頁的 #resume-requ
   assert.match(c, /<dialog id=\{RESUME_ANCHOR\} class="dlg resume-dialog" aria-labelledby="request-dlg-h" data-resume-dialog>/);
   assert.match(c, /<a class="b95 main" href=\{`#\$\{RESUME_ANCHOR\}`\}>\{u\.open\}<\/a>/);
   assert.match(c, /<button class="dlg-x" type="button" aria-label=\{u\.close\} data-resume-close>×<\/button>/);
-  assert.match(c, /\.resume-dialog::backdrop \{ background: var\(--scrim\); \}/);
+  assert.match(read('src/styles/y2k.css'), /dialog\.dlg::backdrop \{ background: var\(--scrim\); \}/, '灰色背景（索取履歷與歡迎視窗共用）');
+  assert.match(read('src/styles/y2k.css'), /dialog\.dlg:modal \{ position: fixed; \}/);
   assert.match(c, /\.resume-dialog:target:not\(\[open\]\) \{ display: block; position: static;/);
   const js = read('src/scripts/resume-dialog.ts');
   assert.match(js, /dialog\.showModal\(\)/);
@@ -510,6 +511,19 @@ test('check-head：索取履歷表單的結構 → E-FORM-02：action 只能是 
     assert.match(r.out, /E-FORM-02/, name);
     assert.equal(r.code, 1, name);
   }
+});
+
+test('D-C68：歡迎視窗只在第一次進站時彈出（記在 localStorage，存不進去就不彈）；中英並列、兩顆按鈕連到這一頁的中文版與英文版；開發頁不放；沒有 JS 不出現', () => {
+  const c = read('src/components/WelcomeDialog.astro');
+  assert.match(c, /<dialog class="dlg welcome-dialog" aria-labelledby="welcome-h" aria-describedby="welcome-d" data-welcome data-locale=\{locale\}>/);
+  assert.match(c, /<span lang=\{inlineLang\.zh\}>\{ui\.zh\.welcome\.prompt\}<\/span>\{'　'\}<span lang=\{inlineLang\.en\}>\{ui\.en\.welcome\.prompt\}<\/span>/, '提示中英並列');
+  assert.match(c, /href: localePath\(l, path\)/, '按鈕連到同一頁的兩種語言');
+  assert.match(c, /\{greeting\}/, '歡迎詞用封面同一句（profile.greeting）');
+  assert.match(read('src/layouts/Base.astro'), /\{!noindex && <WelcomeDialog \{locale\} \{path\} greeting=\{p\.greeting\} \/>\}/);
+  const js = read('src/scripts/welcome.ts');
+  assert.match(js, /if \(welcome && stored\(\) === null && !document\.querySelector\('dialog\[open\]'\)\)/, '看過就不再彈；讀不到 localStorage（undefined）也不彈；已經有視窗開著不疊');
+  assert.match(js, /welcome\.showModal\(\);\n  remember\(here\);/, '一彈出就記下來');
+  assert.doesNotMatch(c, /<dialog[^>]*\bopen\b/, '沒有 JS 時不出現（HTML 裡是關著的）');
 });
 
 test('索取履歷表單的順序：必填三題（稱呼、Email、履歷語言）在前，選填四題在後，選填不收合（D-C37）', () => {

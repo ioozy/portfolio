@@ -130,18 +130,12 @@ const SINK = 'resume-sink';
   @media (min-width: 1200px) { .request h2 { margin: 0; } }
   .invite { display: grid; justify-items: start; gap: var(--gap-group); }
   .invite .intro { margin: 0; max-width: 34em; }
-  /* 懸浮視窗（D-C67）：原生 <dialog> 的 showModal()，瀏覽器負責置中、焦點鎖在視窗裡、Esc 關閉 */
-  .resume-dialog { box-sizing: border-box; width: min(34rem, calc(100vw - 2 * var(--gutter))); max-width: none; max-height: calc(100dvh - 2 * var(--gutter)); margin: auto; padding: 0; color: var(--ink); box-shadow: 0 0 0 1px var(--ink-2), 6px 6px 0 var(--ui-soft); }
+  /* 懸浮視窗（D-C67）：置中、灰色背景、× 的觸控範圍等共用規則在 y2k.css 的 dialog.dlg；這裡只定寬度與內容捲動 */
+  .resume-dialog { box-sizing: border-box; width: min(34rem, calc(100vw - 2 * var(--gutter))); }
   .resume-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
-  .resume-dialog:modal { position: fixed; } /* y2k.css 的 .dlg 是 position: relative，會蓋掉瀏覽器給 :modal 的 fixed，視窗就跑到文件最上面、頁面跟著捲上去 */
   .resume-dialog[open] .body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; } /* 表單比視窗高時只捲內容，標題列留著 */
-  .resume-dialog::backdrop { background: var(--scrim); } /* 背景刷一層灰（委託人 2026-11-02） */
-  :root:has(.resume-dialog[open]) { overflow: hidden; } /* 視窗開著時後面的頁面不跟著捲 */
   /* 沒有 JS：連到 #resume-request 時，視窗直接攤開在邀請段下方（和改版前一樣） */
   .resume-dialog:target:not([open]) { display: block; position: static; margin: var(--gap-card) auto 0; }
-  /* 標題列的 ×：畫面上維持 ab2 的小方鈕，觸控範圍往外撐到 44px */
-  .dlg-x { position: relative; padding: 0; font-family: inherit; cursor: pointer; }
-  .dlg-x::after { content: ''; position: absolute; inset: calc((16px - var(--target)) / 2) calc((18px - var(--target)) / 2); } /* 16×18 是 y2k.css 的 .dlg-x 尺寸 */
   .body { padding: 16px 16px 20px; }
   .intro { margin-top: 0; font-size: var(--fs-ui); line-height: var(--lh-ui); }
   .form { display: grid; gap: var(--gap-group); }

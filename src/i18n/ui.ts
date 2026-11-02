@@ -79,6 +79,11 @@ const zh = {
    * 首頁的「索取履歷」區塊（D-C10、D-C16）：履歷 PDF 不公開放在網頁上，頂列與頁尾的按鈕連到這裡。網站自己的表單，背後送到委託人的 Google 表單。
    * errors 的 {label} 由 src/scripts/resume-form.ts 換成欄位名稱（字串，不是函式：要能放進 data 屬性）。文案是團隊代寫稿，她上線前簽核（D-C09）。
    */
+  welcome: {
+    title: '歡迎', // D-C68：歡迎視窗的標題列中英文頁都用英文那一個（ui.en.welcome.title）；這裡只為了兩種語言的 key 一致
+    prompt: '請選擇介面語言', // 視窗裡中英並列（訪客還沒選語言）
+    close: '關閉',
+  },
   resumeRequest: {
     heading: '索取履歷',
     open: '填寫索取表單', // D-C67：首頁最下方的按鈕，按下去彈出表單視窗
@@ -296,6 +301,11 @@ const en: typeof zh = {
   campus: {
     heading: 'Clubs and activities',
     cols: { org: 'Organization', role: 'Role', period: 'Period' },
+  },
+  welcome: {
+    title: 'Welcome',
+    prompt: 'Choose a language',
+    close: 'Close',
   },
   resumeRequest: {
     heading: 'Request my résumé',
