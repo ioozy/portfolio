@@ -434,21 +434,20 @@ test('LinkedIn 寫進 profile；email 換成長期個人信箱（D-C50）；學�
 });
 
 /* ───────── D-C13：英文署名、D-C14：網域 ───────── */
-test('D-C13：英文署名 Chu-Yun (Rita) Chen；中文不變；手機英文頂列用短名 Rita Chen；JSON-LD 的別名有 Rita Chen 與陳竹筠', () => {
+test('D-C72（取代 D-C13 的英文署名）：英文署名 Rita Chen，網頁上不寫括號；中文不變；JSON-LD 的別名是陳竹筠，不重複列全名', () => {
   const p = read('src/data/profile.yaml');
-  assert.match(p, /name: \{ zh: 陳竹筠, en: "Chu-Yun \(Rita\) Chen" \}/);
+  assert.match(p, /name: \{ zh: 陳竹筠, en: Rita Chen \}/);
   assert.match(p, /nameShort: \{ zh: 陳竹筠, en: Rita Chen \}/);
-  assert.ok('Chu-Yun (Rita) Chen'.length <= 30 && 'Rita Chen'.length <= 20);
   const head = read('src/components/Head.astro');
   assert.match(head, /name: person\.name\.en \?\? person\.name\.zh/);
-  assert.match(head, /alternateName: \[\.\.\.new Set\(\[person\.nameShort\?\.en, person\.name\.zh\]/);
+  assert.match(head, /alternateName: \[\.\.\.new Set\(\[person\.nameShort\?\.en, person\.name\.zh\]\.filter\(\(x\): x is string => Boolean\(x\) && x !== \(person\.name\.en \?\? person\.name\.zh\)\)\)\]/);
   const m = read('src/components/Masthead.astro');
   assert.match(m, /<span class="name-short">\{nameShort\.en\}<\/span>/);
   assert.match(m, /:lang\(en\)\) \.masthead-name \.name-short \{ display: inline; \}/);
   // 沒有舊的英文署名殘留在畫面來源（註解與紀錄除外）
   for (const f of walk('src').filter((x) => /\.(astro|ts|yaml|md)$/.test(x) && !x.endsWith('proper-nouns.ts'))) {
     const body = read(f).replace(/^\s*(\/\/|\*|\/\*\*?|#).*$/gm, '').replace(/\s#.*$/gm, '');
-    assert.doesNotMatch(body, /Chu-Yun Chen/, f);
+    assert.doesNotMatch(body, /Chu-Yun Chen|Chu-Yun \(Rita\) Chen/, f);
   }
 });
 

@@ -148,6 +148,12 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
 
   /* 右欄：雙色調照片位＋Now。平板：照片在左、Now 在右；手機：疊放 */
   .side { display: grid; gap: 26px; align-content: start; }
+  /* ≥1200：左右兩條 2px 墨線（導讀表頂、Now 表頂）對齊（D-C71）。右欄用封面的列（subgrid），照片在第 1 列、Now 在第 2 列，和導讀同一列起頭；
+     照片貼第 1 列底部，照片到 Now 的距離＝左欄主張句到導讀的距離（封面的 row-gap）。要寫在上一行之後：subgrid 的列間距和封面不同時，項目會偏移兩者差的一半 */
+  @media (min-width: 1200px) {
+    .side { grid-template-rows: subgrid; row-gap: inherit; }
+    .side :global(.portrait) { align-self: end; }
+  }
   @media (min-width: 768px) and (max-width: 1199px) { .side { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; } }
 
   /* Now 定義表（spec 6.2）：欄名 13px ink-2，值 15px ink；可到職放大一級。所有寬度都是兩欄（欄名｜值，欄名欄用 subgrid 對齊；故事線 N-4、Q-19） */
