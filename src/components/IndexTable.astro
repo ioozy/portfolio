@@ -8,6 +8,7 @@
  * 團隊作品的角色格寫「團隊作品：{我的角色}」（審查 IA#1，CLAUDE.md）；期間還沒查證的不印年份，也不印〔未查證〕（審查 HR#3）；待補的欄位整格不輸出。
  * 連結只放在「作品」那一格，不把 tr 包進連結；有案例頁的列，hover 時底色改成 --ui-tint。
  */
+import Sparkle from '~/components/Sparkle.astro';
 import TypeSwatch from './TypeSwatch.astro';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -30,6 +31,7 @@ const hasOutcome = rows.some((r) => r.outcome);
 ---
 {rows.length > 0 && (
 <section class="index grid" aria-labelledby="index-h">
+  <Sparkle side="left" at="end" size="s" />
   <h2 id="index-h" class="index-name z-main">{u.index.heading}</h2>
   <table class="z-main" aria-labelledby="index-h">
     <thead class="ff-ui">

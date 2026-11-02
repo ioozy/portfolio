@@ -15,6 +15,7 @@
  * 圖號只在案例頁使用，每一個都要在內文中被引用（integrity E-INT-16）；圖號依頁面上出現的順序（src/lib/figures.ts）。
  * 手機的「No. 01 / 05」只留視窗標題列一處（審查 IA#11）：頁首那一行與照片位上的收起來。
  */
+import Sparkle from '~/components/Sparkle.astro';
 import Base from './Base.astro';
 import Display from '~/components/Display.astro';
 import FolderIcon from '~/components/FolderIcon.astro';
@@ -116,6 +117,7 @@ const nextLabel = nb && wraps(nb.next) ? u.case.backTo : s.nextWork;
   {/* 案例視窗（case-open.html）：標題列＋視窗內容。視窗比內容的欄位寬出一個內距，所以裡面的 12 欄網格和原本一樣寬（點圖的圖寬算式不變）。
       開啟轉場：首頁的資料夾放大成這個視窗（跨頁 View Transitions，Head.astro；D-C26）。標題列右邊的「← 作品」回到首頁的作品區（審查 IA#12） */}
   <div class="cwin-wrap">
+  <Sparkle side="right" at="top" tone="holo" /><Sparkle side="left" at="mid" size="s" />{/* 背景點綴（D-C76）：放在視窗外，視窗會裁掉超出邊框的東西 */}
   <section class="win cwin" aria-label={title} data-case-win>
     <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a><span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}｜</Fragment>}{title}</span></div>
     <div class="wbody">

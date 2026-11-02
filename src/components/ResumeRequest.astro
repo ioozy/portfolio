@@ -15,6 +15,7 @@
  *   - 表單無障礙：每個欄位有 <label>／<legend>，必填寫成字（「必填」），不只靠星號或顏色；錯誤訊息在欄位下面、欄位標 aria-invalid；觸控目標 ≥44px。
  *   - CSP：astro.config.ts 與 vercel.json 只放行 form-action 與 frame-src 的 docs.google.com。
  */
+import Sparkle from '~/components/Sparkle.astro';
 import { graph } from '~/lib/graph';
 import { t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -35,6 +36,7 @@ const choice = (o: { value: string; zh?: string; en: string }) => (locale === 'z
 const SINK = 'resume-sink';
 ---
 <section class="request grid" aria-labelledby="request-h">
+  <Sparkle side="left" at="top" />
   {/* 區塊名看得到（Q-02）：桌面在旁注欄 M，平板、手機自成一行在內容上方（同方法與工具） */}
   <h2 id="request-h" class="z-m">{u.heading}</h2>
   <div class="z-main invite">

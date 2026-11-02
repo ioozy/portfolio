@@ -5,6 +5,7 @@
  * 「不動產分析」組排第一；不寫件數句型；不放 logo（D-C66：商標規範，也不增加資訊）。
  * 每個工具名有錨點 tool-{id}：案例頁規格列的工具連回這裡（/#tool-{id}），落點用 :target 標出。
  */
+import Sparkle from '~/components/Sparkle.astro';
 import type { Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { pick, isPendingText } from '~/lib/pending';
@@ -22,6 +23,7 @@ const shown = groups
   .filter((g) => g.tools.length && !isPendingText(u.tools.groups[g.group]));
 ---
 <section id="tools" class="tools grid" aria-labelledby="tools-h">
+  <Sparkle side="right" at="end" tone="holo" />
   {/* 區塊名看得到（Q-02）：桌面在旁注欄 M，平板、手機自成一行在內容上方 */}
   <h2 id="tools-h" class="z-m">{u.tools.heading}</h2>
   <div class="z-main">
