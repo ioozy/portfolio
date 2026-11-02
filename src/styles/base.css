@@ -16,10 +16,8 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 /* 錨點跳轉的偏移：全站只有這一處（R-06）；不用 scroll-margin-top（會和 scroll-padding 相加，手機約 110px）。
-   手機頂列固定 48px，目標上方留「頂列高度＋半行」（AD Q-02）；平板、桌面的頂列不固定，不需要偏移 */
-@media (max-width: 767px) {
-  html { scroll-padding-top: calc(var(--header-h) + var(--gap-tight)); }
-}
+   頂列在所有寬度都固定（D-C69：手機 48px、平板與桌面 64px，--header-h），目標上方留「頂列高度＋半行」（AD Q-02） */
+html { scroll-padding-top: calc(var(--header-h) + var(--gap-tight)); }
 
 figure { margin: 0; } /* 瀏覽器預設有左右 40px 外距；圖的寬度由各元件決定（手機圖說只剩 255px 的問題） */
 
