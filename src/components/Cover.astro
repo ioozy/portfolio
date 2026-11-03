@@ -5,10 +5,10 @@
  *   → 主張句的技術註記（十字記號＋註記）→ 英文主張句（中文頁：斜體窄體，重點詞草寫）。
  *   封面沒有「索取履歷」對話框（委託人 2026-10-20，D-C48：放在頁首太突兀、和頂列按鈕、頁尾、下方表單區重複）。索取履歷的入口＝頂列按鈕（每一頁）＋頁尾前的表單區；LinkedIn 在頁尾。
  * 右（side）：藍色雙色調照片位（準星、選取框與 8 個控制點、全息斜帶、草寫簽名、掃描線）→ Now 定義表。
- *   拿掉的裝飾字（委託人 2026-11-01，D-C60；impeccable：等寬字當「技術感」裝飾）：左上「file No. 00 · portfolio」、照片位的「subject is found」「4:5」。
+ *   拿掉的裝飾字（委託人 2026-11-01，D-C60；impeccable：等寬字當「技術感」裝飾）：左上「file No. 00 · portfolio」、照片位的「subject is found」「4:5」；導讀標題上方的「No. 0x」（D-C87，委託人 2026-11-03：同一個理由，編號在作品區的資料夾上已經有）。
  * 下（guides）：三條導讀，前面是小資料夾（FolderIcon sm）。
  * 資訊層（署名、主張句、Now、導讀）平整：不傾斜、不疊色；設計層圍在它的周圍與背後。英文頁：主張句是英文（斜體窄體粗體，重點詞草寫），沒有第二行英文主張句。
- * 手機（≤767）的順序（審查 IA#2、HR#1，PM 決定）：名字與主張句 → Now（職位、可到職、交換、語言）→ 照片（縮小到 50% 寬、置右）→ 三條導讀 → 作品。
+ * 手機（≤767）的順序（審查 IA#2、HR#1，PM 決定）：名字與主張句 → Now（職位、可到職、交換、語言）→ 照片（70% 寬、置中，D-C86）→ 三條導讀 → 作品。
  *   做法：≤767 時 .wall、.side 變 display: contents，封面改成直排的 flex，用 order 排（桌面順序不動）。375×667 第一屏看得到主張句與「可到職」。
  *   Now 與照片位沒有可聚焦的元素，用 order 搬不影響 Tab 順序。
  * 導讀列直接連到案例頁（和資料夾、閱讀案例一致，審查 IA#12）；封面不印「updated」（保留 Now 的「更新於」與頁尾，審查 IA#11）。
@@ -44,7 +44,6 @@ interface Props {
 }
 const { locale, greeting, name, claim, claimMark, claimNote, now, leads, availableFrom, exchange } = Astro.props;
 const u = ui[locale];
-const pad2 = (n: number) => String(n).padStart(2, '0');
 const claimText = t(claim, locale);
 const mark = claimMark ? (locale === 'zh' ? claimMark.zh : claimMark.en) : undefined;
 // 中文頁的第二行英文主張句：把「｜」換成空格，重點詞用草寫
@@ -99,7 +98,6 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
         <a class="folder-host" href={localePath(locale, `/work/${w.id}/`)}>
           <FolderIcon size="sm" class="mini" />
           <span class="g-main">
-            <span class="g-no">No. {pad2(w.data.featured!)}</span>
             <span class="g-role">{role}</span>
             {note && <span class="g-note">{note}</span>}
           </span>
@@ -170,7 +168,6 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   .guides :global(.mini) { grid-area: ic; align-self: start; margin-top: .7em; }
   .guides a:hover .g-role, .guides a:focus-visible .g-role { color: var(--ui); }
   .g-main { grid-area: main; display: grid; gap: 1px; min-width: 0; }
-  .g-no { font-family: var(--font-tech); font-size: var(--fs-tnote-s); color: var(--ink-2); }
   .g-role { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-lead-role); line-height: 1.4; text-wrap: balance; }
   .g-note { font-size: var(--fs-small); color: var(--ink-2); line-height: 1.5; }
   .g-fig { grid-area: fig; font-family: var(--font-latin); font-size: var(--fs-ui); font-variant-numeric: tabular-nums; white-space: nowrap; align-self: start; padding-top: 0; }
@@ -182,7 +179,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
 
   /* 手機（≤767）的順序（審查 IA#2、HR#1）：名字與主張句 → Now → 照片 → 三條導讀。
      .wall、.side 不產生盒子（display: contents），它們的子元素直接成為封面（直排 flex）的項目，用 order 重排；DOM 順序不變，桌面不動。
-     照片位縮到 50% 寬、置右（4:5 → 375 寬時約 209px 高，≤220px）；照片位底部的註記（可到職、交換）在 Now 已經有，手機收掉，免得 50% 寬放不下。
+     照片位 70% 寬、置中（D-C86，委託人 2026-11-03；原本 50% 靠右）；照片位底部的註記（可到職、交換）在 Now 已經有，手機收掉。
      375×667 的第一屏要看得到主張句與「可到職」（scripts/stress-check.mjs 量）。 */
   @media (max-width: 767px) {
     .cover { display: flex; flex-direction: column; row-gap: 0; }
@@ -193,9 +190,9 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
     .claim-note { order: 4; }
     .en-claim { order: 5; }
     .now { order: 6; margin-top: 26px; }
-    .cover :global(.portrait) { order: 7; width: 50%; margin: 26px 0 0 auto; }
+    .cover :global(.portrait) { order: 7; width: 70%; margin: 26px auto 0; } /* D-C86：置中、70% 寬（原本 50% 靠右，放了真照片後左半邊空著） */
     .cover :global(.portrait .meta) { display: none; }
-    .cover :global(.portrait .script) { font-size: calc(var(--fs-script) * 50 / 84); } /* 照片位從 84% 縮到 50%，簽名草寫照比例縮（46px → 27px，仍 ≥26px，Allura 的下限），才不會被框裁掉 */
+    .cover :global(.portrait .script) { font-size: calc(var(--fs-script) * 70 / 84); } /* 照片位從 84% 縮到 70%，簽名草寫照比例縮（46px → 38px，仍 ≥26px，Allura 的下限），才不會被框裁掉 */
     .guides { order: 8; margin-top: 32px; }
   }
 </style>
