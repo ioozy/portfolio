@@ -118,7 +118,7 @@ const postsHeading = practice && pick(practice.postsHeading, locale);
 const picks = (xs: { zh: string; en?: string }[] | undefined) => (xs ?? []).flatMap((x) => pick(x, locale) ?? []);
 const posts = practice ? (practice.posts ?? []).flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href }] : []; }) : [];
 const cmp = practice?.compare?.verified ? practice.compare : undefined;
-const cmpSide = (x: { name: { zh: string; en?: string }; period: { zh: string; en?: string }; href?: string }) => ({ name: pick(x.name, locale), period: pick(x.period, locale), href: x.href });
+const cmpSide = (x: { label: { zh: string; en?: string }; name: { zh: string; en?: string }; period: { zh: string; en?: string }; href?: string }) => ({ label: pick(x.label, locale), name: pick(x.name, locale), period: pick(x.period, locale), href: x.href });
 const cmpBefore = cmp && cmpSide(cmp.before);
 const cmpAfter = cmp && cmpSide(cmp.after);
 // 長條：每一列各自的比例（前後兩條共用這一列的最大值），最長的一條佔欄寬 72%，右邊留給數字
@@ -281,19 +281,22 @@ const ldWork =
                 {cmpRows.map((r) => (
                   <div class="cmp-row">
                     <dt class="ff-ui">{r.label}</dt>
+                    {/* 每條長條前面直接寫「期中／期末」（D-C94：不用回頭對圖例）；同一組的兩條靠近、組與組之間拉開 */}
                     <dd>
-                      <svg class="cmp-bars" width="100%" height="34" aria-hidden="true" focusable="false">
-                        <rect class="cmp-before" x="0" y="2" width={r.wb} height="12" /><text x={r.wb} dx="6" y="12.5">{r.bt}</text>
-                        <rect class="cmp-after" x="0" y="20" width={r.wa} height="12" /><text class="after" x={r.wa} dx="6" y="30.5">{r.at}</text>
-                      </svg>
-                      <span class="vh">{cmpBefore.name} {r.bt}{sep}{cmpAfter.name} {r.at}</span>
+                      {[[cmpBefore, r.wb, r.bt, 'cmp-before'], [cmpAfter, r.wa, r.at, 'cmp-after']].map(([side, w, t, cls]) => (
+                        <span class:list={['cmp-bar', cls]}>
+                          <span class="cmp-who ff-ui">{(side as typeof cmpBefore).label}</span>
+                          <svg width="100%" height="14" aria-hidden="true" focusable="false"><rect x="0" y="2" width={w as string} height="10" /><text x={w as string} dx="6" y="11.5">{t as string}</text></svg>
+                          <span class="vh">{t as string}</span>
+                        </span>
+                      ))}
                     </dd>
                   </div>
                 ))}
               </dl>
               <figcaption class="caption">
                 {[cmpBefore, cmpAfter].map((x, k) => (
-                  <span class="cmp-key nb"><svg class:list={['key', k ? 'cmp-after' : 'cmp-before']} width="10" height="10" aria-hidden="true" focusable="false"><rect width="10" height="10" /></svg>{x.href ? <a class="ext" href={x.href}>{x.name}<span class="vh">{u.external}</span></a> : x.name}（{x.period}）</span>
+                  <span class="cmp-key">{x.label}{locale === 'zh' ? '：' : ': '}{x.href ? <a class="ext" href={x.href}>{x.name}<span class="vh">{u.external}</span></a> : x.name}{locale === 'zh' ? '' : ' '}<span class="nb">{locale === 'zh' ? `（${x.period}）` : `(${x.period})`}</span></span>
                 ))}
                 {cmpNote && <span class="cmp-note"><Marked text={cmpNote} mark={cmpNoteMark} /></span>}
               </figcaption>
@@ -421,20 +424,22 @@ const ldWork =
   .compare { margin: 0; }
   .cmp-h { word-break: keep-all; } /* 「期中 → 期末」不在箭頭前後折行（箭頭兩邊是不換行空格），只在冒號後折 */
   .cmp { margin: 0; }
-  .cmp-row + .cmp-row { margin-top: var(--gap-tight); }
+  .cmp-row + .cmp-row { margin-top: var(--gap-group); }
   .cmp dt { font-size: var(--fs-label); color: var(--ink-2); }
-  .cmp dd { margin: 0; }
-  .cmp-bars { display: block; overflow: visible; }
-  .cmp-bars text { font-family: var(--font-ui); font-size: var(--fs-label); fill: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
-  .cmp-bars text.after { font-weight: 600; } /* 期末的數字粗體（D-C93） */
+  .cmp dd { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--gap-icon); row-gap: 3px; align-items: center; } /* 標籤欄照字寬（中文「期中」、英文 Midterm）；每一組的標籤相同，長條起點對齊。同一組兩條只隔 3px，組與組之間隔 --gap-group */
+  .cmp-bar { display: contents; }
+  .cmp-who { font-size: var(--fs-label); color: var(--ink-2); }
+  .cmp-bar svg { display: block; overflow: visible; }
+  .cmp-bar text { font-family: var(--font-ui); font-size: var(--fs-label); fill: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+  .cmp-after text, .cmp-after .cmp-who { font-weight: 600; } /* 期末的數字與標籤粗體（D-C93） */
+  .cmp-after .cmp-who { color: var(--ink); }
   .body :global(.num) { font-weight: 600; color: var(--ink); } /* 關鍵數字粗體（D-C93）：在 ink-2 的結果行裡也用墨色 */
-  .cmp-before { fill: var(--fold-edge); }
-  .cmp-after { fill: var(--ui); }
+  .cmp-before rect { fill: var(--fold-edge); }
+  .cmp-after rect { fill: var(--ui); }
   .compare .caption { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); }
-  .cmp-key { margin-inline-end: var(--gap-text); }
-  .key { display: inline-block; margin-inline-end: 4px; vertical-align: -1px; }
+  .cmp-key { display: block; } /* 一行一份大禮包；放不下時正常折行（英文名較長） */
   .cmp-note { display: block; margin-top: var(--gap-icon); }
-  @media (forced-colors: active) { .cmp-before { fill: GrayText; } .cmp-after, .key.cmp-after rect { fill: CanvasText; } }
+  @media (forced-colors: active) { .cmp-before rect { fill: GrayText; } .cmp-after rect { fill: CanvasText; } }
   .plate-main { max-width: 100%; margin-block: var(--gap-group); } /* 主圖是一組，和上下的段落隔 1 行（D-A24） */
   .plate-main .caption { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); } /* 主圖的圖說：figcaption --fs-small（N-8、AD 7-4） */
   .next-line { display: block; font-size: var(--fs-ui); }

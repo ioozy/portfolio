@@ -191,8 +191,9 @@ export const PracticeCase = z.strictObject(
     compare: z
       .strictObject({
         heading: bi(L.title), //       段落名（h2），團隊作品後面接「（團隊）」
-        before: z.strictObject({ name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
-        after: z.strictObject({ name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
+        // label：每條長條前面直接寫的短名（期中／期末，D-C94：不用回頭對圖例）
+        before: z.strictObject({ label: bi(L.shortLabel), name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
+        after: z.strictObject({ label: bi(L.shortLabel), name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
         rows: z.array(z.strictObject({ label: bi(L.shortLabel), before: z.number().positive(), after: z.number().positive(), beforeText: bi(L.shortLabel), afterText: bi(L.shortLabel) })).min(1).max(4),
         note: bi(L.caption),
         noteMark: bi(L.textMark).optional(), // 圖說裡的重點（螢光筆，D-C93）
