@@ -44,8 +44,8 @@ case:
   # 期中 → 期末大禮包（D-C92；PDF p.7–9）：團隊專案。圖說只寫期末的調整，不寫內部困境（委託人 2026-11-03）
   compare:
     heading: { zh: "大禮包：期中 → 期末", en: "Resource packs: midterm → final" } # 箭頭兩邊是不換行空格（U+00A0），標題不在箭頭前後折行
-    before: { name: { zh: 期中學習歷程大禮包, en: Midterm learning-portfolio pack }, period: { zh: 2023.06–07, en: Jun–Jul 2023 }, href: "https://drive.google.com/file/d/1QtP4NoSEyeIjEE8yuaJvae510fOacUlO/view" }
-    after: { name: { zh: 期末讀書技巧大禮包, en: Final study-skills pack }, period: { zh: 2023.09–12, en: Sep–Dec 2023 }, href: "https://drive.google.com/file/d/1320Ttn1kMJb9RSytZ6RZ4OgFZHtCxcEy/view" }
+    before: { label: { zh: 期中, en: Midterm }, name: { zh: 期中學習歷程大禮包, en: Midterm learning-portfolio pack }, period: { zh: 2023.06–07, en: Jun–Jul 2023 }, href: "https://drive.google.com/file/d/1QtP4NoSEyeIjEE8yuaJvae510fOacUlO/view" }
+    after: { label: { zh: 期末, en: Final }, name: { zh: 期末讀書技巧大禮包, en: Final study-skills pack }, period: { zh: 2023.09–12, en: Sep–Dec 2023 }, href: "https://drive.google.com/file/d/1320Ttn1kMJb9RSytZ6RZ4OgFZHtCxcEy/view" }
     rows:
       - { label: { zh: 領取人數, en: Downloads }, before: 1292, after: 1359, beforeText: { zh: "1,292", en: "1,292" }, afterText: { zh: "1,359", en: "1,359" } }
       - { label: { zh: 新增粉絲, en: New followers }, before: 1500, after: 2222, beforeText: { zh: "約 1,500", en: "about 1,500" }, afterText: { zh: "2,222", en: "2,222" } }
