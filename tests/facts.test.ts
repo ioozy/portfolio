@@ -1,14 +1,12 @@
-// 委託人 2026-10-16 補的事實 → 內容檔、地層資料與檢查（讀真實的 src/content、src/data，不另外抄一份）。
+// 委託人 2026-10-16 補的事實 → 內容檔、經歷資料與檢查（讀真實的 src/content、src/data，不另外抄一份）。
 //   1. 雨山祭第一屆：活動組員 2023.02–2023.09
 //   2. 雨山祭第二屆：活動組長 2024.06–2025.06；和另一位組長共同擔任活動組所有活動的 PM 與企劃
 //   3. 攤位 74、店家 29：她帶的活動組一起完成的團隊成果（2026-10-19 補了出處、確認是各自獨立的活動、已查證）
 //   4. KPMG：她是協助的實習生（「協助」已確認）→ 拿掉〔未查證〕
 // 2026-10-19 的回覆（大巨蛋期間與引用、104 三段、GDSC／AIESEC、ACSEA 時間條、語言列、索取履歷…）在 tests/answers.test.ts。
-// 地層升遷分段的畫法與版面（桌面兩段、手機兩行）在 tests/strata.test.ts、scripts/check-head.ts（E-STRATA-02）、scripts/stress-check.mjs。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildStrata, segmentOf, windowOf, stateAt, indexIn, segLabelFits } from '../src/lib/strata.ts';
 import { collectIssues, assertIntegrity, type Issue } from '../src/lib/integrity.ts';
 import { displayWidth, normalizeLead } from '../src/lib/text.ts';
 import { countRows, PLATE_TYPES } from '../src/lib/plate.ts';
@@ -41,24 +39,10 @@ const roleRows = yamlBlocks('src/data/roles.yaml').map((b) => ({
   id: b.id,
   data: {
     period: parsePeriod(b.text.match(/^  period: \{ (.*?) \}/m)![1]),
-    stratum: b.text.match(/^  stratum: (\S+)/m) ? { id: b.text.match(/^  stratum: (\S+)/m)![1] } : undefined,
     type: b.text.match(/^  type: (\S+)/m)![1],
-    segment: indented(b.text, 'segment'),
     title: indented(b.text, 'title'),
   },
 }));
-const strataRows = yamlBlocks('src/data/strata.yaml').map((b) => ({
-  id: b.id,
-  data: {
-    order: Number(b.text.match(/^  order: (\d+)/m)![1]),
-    label: indented(b.text, 'label')!,
-    type: b.text.match(/^  type: (\S+)/m)![1],
-    highlight: /^  highlight: true/m.test(b.text),
-    link: b.text.match(/^  link: (\S+)/m) ? { id: b.text.match(/^  link: (\S+)/m)![1] } : undefined,
-  },
-}));
-const model = (asOf = '2026-10') => buildStrata(strataRows as never, roleRows as never, asOf, (slug) => ({ 'curating-taiwan-canada': 5, 'kpmg-advisory': 2, 'taipei-dome': 1, 'yushan-2025': 3 })[slug]);
-
 /* ───────── 1、2：雨山祭的角色與期間 ───────── */
 test('雨山祭作品檔：期間 2024.06–2025.06 已查證；角色是活動組長，並寫出「與另一位組長共同擔任活動組 PM 與企劃」', () => {
   const y = frontmatter('yushan-2025');
@@ -148,8 +132,8 @@ test('攤位、店家已查證：預覽版與正式版都標「（團隊）」�
       tools: [], metrics: [], plate: { type: 'stakeholder-dots' }, locations: [], draft: false, page: false, stakeholders: list,
     },
   });
-  const profile = { reviewedAt: '2026-10-01', boreholeDefault: '2025-08', greeting: bi('歡迎'), email: 'a@b.co', linkedin: 'https://l.in/x' };
-  const run = (list: typeof stakeholders) => collectIssues({ works: [mk(list)], roles: [], strata: [], profile, study: { samplingRadius_m: 2500, sampling: bi('s'), periods: [], effects: [], reportedAs: 'hidden' }, uiPending: [], today: '2026-10-15' } as never).filter((i) => i.code === 'E-INT-22');
+  const profile = { reviewedAt: '2026-10-01', greeting: bi('歡迎'), email: 'a@b.co', linkedin: 'https://l.in/x' };
+  const run = (list: typeof stakeholders) => collectIssues({ works: [mk(list)], roles: [], profile, study: { samplingRadius_m: 2500, sampling: bi('s'), periods: [], effects: [], reportedAs: 'hidden' }, uiPending: [], today: '2026-10-15' } as never).filter((i) => i.code === 'E-INT-22');
   assert.deepEqual(run(stakeholders), [], '三組都已查證：不擋');
   // 擋得住：把其中一組改回未查證，正式版 build 失敗
   const e22 = run(stakeholders.map((s) => (s.type === 'shop' ? { ...s, verified: false } : s)));
@@ -159,46 +143,16 @@ test('攤位、店家已查證：預覽版與正式版都標「（團隊）」�
   assert.doesNotThrow(() => assertIntegrity(e22, false));
 });
 
-/* ───────── 雨山祭的兩段（地層資料） ───────── */
-test('roles.yaml：雨山祭兩筆（第一屆活動組員 2023.02–09、第二屆活動組長 2024.06–2025.06），都已查證，同一層 yushan，各有段首角色', () => {
-  const ys = roleRows.filter((r) => r.data.stratum?.id === 'yushan');
+/* ───────── 雨山祭的兩屆（經歷資料） ───────── */
+test('roles.yaml：雨山祭兩筆（第一屆活動組員 2023.02–09、第二屆活動組長 2024.06–2025.06），都已查證', () => {
+  const ys = roleRows.filter((r) => r.id.startsWith('yushan-'));
   assert.deepEqual(ys.map((r) => r.id), ['yushan-member', 'yushan-lead']);
   assert.deepEqual(ys.map((r) => r.data.period), [
     { start: '2023-02', end: '2023-09', verified: true },
     { start: '2024-06', end: '2025-06', verified: true },
   ]);
   assert.deepEqual(ys.map((r) => r.data.title?.zh), ['活動組員', '活動組長']);
-  assert.deepEqual(ys.map((r) => r.data.segment?.zh), ['組員', '組長']);
   assert.ok(ys.every((r) => r.data.type === 'extracurricular'));
-  assert.ok(ys.every((r) => displayWidth(r.data.segment!.zh) <= L.segment.zh && (r.data.segment!.en ?? '').length <= L.segment.en));
-});
-
-test('地層：雨山祭是同一層的兩段，兩段之間的空白期（2023.10–2024.05）不畫、不算同時進行；層名不再寫「（組員 → 組長）」', () => {
-  const m = model();
-  const y = m.layers.find((l) => l.id === 'yushan')!;
-  assert.equal(y.data.label.zh, '雨山祭');
-  assert.deepEqual(y.spans.map((s) => [s.start, s.end, s.verified, s.role?.zh]), [['2023-02', '2023-09', true, '組員'], ['2024-06', '2025-06', true, '組長']]);
-  const win = windowOf('2026-10');
-  const [a, b] = y.spans.map((s) => segmentOf(win, s)!);
-  assert.deepEqual(a, { i0: indexIn(win, '2023-02'), i1: indexIn(win, '2023-09') });
-  assert.deepEqual(b, { i0: indexIn(win, '2024-06'), i1: indexIn(win, '2025-06') });
-  assert.ok(a.i1 + 1 < b.i0, '兩段之間有空白月份');
-  for (const ym of ['2023-02', '2023-09', '2024-06', '2025-06']) assert.equal(stateAt(y, ym), 'verified', ym);
-  for (const ym of ['2023-01', '2023-10', '2024-01', '2024-05', '2025-07']) assert.equal(stateAt(y, ym), 'none', `${ym}：空白期與期間外不算`);
-  // 空白期的每個月：雨山祭不在進行中的名單裡，同時進行的件數少一
-  assert.ok(!m.at('2024-01').counted.some((l) => l.id === 'yushan'));
-  assert.ok(m.at('2023-05').counted.some((l) => l.id === 'yushan'));
-  assert.ok(segLabelFits(a.i1 - a.i0 + 1, '組員') && segLabelFits(b.i1 - b.i0 + 1, '組長'), '兩段都放得下段首的角色字');
-});
-
-test('N-5：2025.08 的讀數（2026-10-19 事實更新後）：KPMG、大巨蛋（2025.04–10 已查證）、104（領頭羊 2024.01–2026.07）三項同時進行，沒有未查證的項目', () => {
-  const at = model().at('2025-08');
-  assert.deepEqual(at.counted.map((l) => l.id), ['kpmg', 'dome', 'job104']);
-  assert.deepEqual(at.pending, []);
-  // 2025.03：第二屆組長期間內；大巨蛋 2025.04 才開始；104 進行中
-  const mar = model().at('2025-03');
-  assert.deepEqual(mar.counted.map((l) => l.id), ['yushan', 'job104']);
-  assert.deepEqual(mar.pending, []);
 });
 
 /* ───────── 4：KPMG ───────── */
@@ -227,9 +181,9 @@ test('KPMG 的角色與 H1 不再被 E-INT-01 當成佔位（其他「待補」�
       role: bi(field(k, 'role')!.zh), team: { size: 'withheld', note: bi('n') }, tools: [], metrics: [], plate: { type: 'type-only' }, locations: [], draft: false, page: false,
     },
   };
-  const profile = { reviewedAt: '2026-10-01', boreholeDefault: '2025-08', greeting: bi('歡迎'), email: 'a@b.co', linkedin: 'https://l.in/x' };
+  const profile = { reviewedAt: '2026-10-01', greeting: bi('歡迎'), email: 'a@b.co', linkedin: 'https://l.in/x' };
   const study = { samplingRadius_m: 2500, sampling: bi('s'), periods: [], effects: [], reportedAs: 'percent' };
-  const run = (work: typeof w) => collectIssues({ works: [work], roles: [], strata: [], profile, study, uiPending: [], today: '2026-10-15' } as never).filter((i) => i.code === 'E-INT-01');
+  const run = (work: typeof w) => collectIssues({ works: [work], roles: [], profile, study, uiPending: [], today: '2026-10-15' } as never).filter((i) => i.code === 'E-INT-01');
   assert.deepEqual(run(w), []);
   const marked = run({ ...w, data: { ...w.data, role: bi('協助複核與資料整理〔未查證〕') } });
   assert.equal(marked.length, 2, '中英各一條');

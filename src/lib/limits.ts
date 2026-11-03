@@ -20,8 +20,6 @@ export const L = {
   role: { zh: 24, en: 60 },
   team: { zh: 20, en: 48 },
   outcome: { zh: 16, en: 40 }, //        Index 成果
-  stratum: { zh: 12, en: 30 }, //        地層名稱
-  segment: { zh: 6, en: 16 }, //         地層同一層分段時，段首標的角色短名（例：組員、組長；D-A55）
   dek: { zh: 60, en: 140 }, //           導言
   decision: { zh: 20, en: 70 }, //       「決策」不編號、不縮排（Q-24 補、L5），無縮排時 375px 一行放得下 20.5 字；回到 spec §10 的值
   oneLine: { zh: 40, en: 110 }, //       限制、下一步
