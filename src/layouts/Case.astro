@@ -181,6 +181,13 @@ const ldWork =
         {findingLine && <p class="finding-line"><Marked text={findingLine} mark={findingMark} /></p>}
         {/* 規格列：角色寫完整 role（身分＋三個動作，N-1；上限 24／60，用 §10 的角色上限）。資訊層，平整。待補的列整列不輸出 */}
         <dl class="spec ff-ui">
+          {/* 成果（D-C97，委託人 2026-11-03：第一屏就看得到成果）：實務頁的成果放在規格表第一列，一條一行；共用的期間寫在下面小字。頁尾不再有成果段 */}
+          {outcomes.length > 0 && (
+            <div class="outcomes-row"><dt>{s.outcomes}</dt><dd>
+              <ul class="spec-outcomes">{outcomes.map((x) => <li><Marked text={x.text} mark={pick(x.mark, locale)} />{x.scope === 'team' && teamMark(locale, u.meta.team)}{x.basis && <span class="basis">{locale === 'zh' ? '　' : ' '}{x.basis}</span>}</li>)}</ul>
+              {outcomesNote && <span class="outcomes-note">{outcomesNote}</span>}
+            </dd></div>
+          )}
           {d.period.verified && <div><dt>{u.meta.period}</dt><dd><Period period={d.period} {locale} />{published && <Fragment><br /><span class="published">{published}</span></Fragment>}</dd></div>}
           {role && <div class="role"><dt>{u.meta.role}</dt><dd>{role}</dd></div>}
           {team && <div><dt>{u.meta.team}</dt><dd>{team}</dd></div>}
@@ -284,8 +291,8 @@ const ldWork =
                 <li>
                   <span class="post-top">{p.tag && <span class="tag post-tag">{p.tag}</span>}{p.date && <time class="post-date ff-ui" datetime={p.date}>{month(p.date, locale)}</time>}</span>
                   <span class="post-name">{p.href ? <a class="ext" href={p.href}>{p.name}<span class="vh">{u.external}</span></a> : p.name}</span>
-                  <span class="post-did">{p.did}</span>
                   <span class="post-result"><Marked text={p.result} mark={p.mark} bold={p.bold} /></span>
+                  <span class="post-did">{s.how}{locale === 'zh' ? '：' : ': '}{p.did}</span>{/* D-C97：結果大、做法小 */}
                 </li>
               ))}
             </ul>
@@ -371,14 +378,7 @@ const ldWork =
             <ul class="body z-t plain">{also.map((a) => <li>{a.parts.length === 3 ? <Fragment><Marked text={a.parts[0]} bold={a.bold} /><a class="ext" href={a.href}>{a.parts[1]}<span class="vh">{u.external}</span></a><Marked text={a.parts[2]} bold={a.bold} /></Fragment> : <Marked text={a.parts[0]} bold={a.bold} />}{a.scope === 'team' && teamMark(locale, u.meta.team)}</li>)}</ul>
           </section>
         )}
-        {/* 7 成果（沒有可公開的內容就整節不出現；未查證的不上畫面） */}
-        {outcomes.length > 0 && (
-          <section class="part">
-            <h2 class="label">{s.outcomes}</h2>
-            {outcomesNote && <p class="body z-t outcomes-note">{outcomesNote}</p>}{/* D-C96：成果共用的期間與範圍，寫一次 */}
-            <ul class="body z-t plain">{outcomes.map((x) => <li><Marked text={x.text} mark={pick(x.mark, locale)} />{x.scope === 'team' && teamMark(locale, u.meta.team)}{x.basis && <span class="basis">{locale === 'zh' ? '　' : ' '}{x.basis}</span>}</li>)}</ul>
-          </section>
-        )}
+        {/* 7 成果：D-C97 起放在頁首規格表的第一列（第一屏就看得到），這裡不再重複 */}
         {/* 保密說明：圖說（plate.caption，spec 8.4）已經寫了就不重複；沒寫圖說時由介面字串補上 */}
         {d.kind === 'professional' && !pick(d.plate.caption, locale) && <section class="part"><p class="body z-t notice">{s.confidential}</p></section>}
       </Fragment>
@@ -467,7 +467,10 @@ const ldWork =
   /* 320 寬時中文條目一行放不下，折行時不留單字（N7；UX G1 Q-24 條件 2） */
   .body li { text-wrap: pretty; }
   .basis { color: var(--ink-2); font-size: var(--fs-small); } /* 成果旁邊的期間、n 或出處（N17） */
-  .outcomes-note { margin: 0 0 var(--gap-tight); color: var(--ink-2); font-size: var(--fs-small); } /* D-C96：成果共用的期間（同 .basis 的字級與顏色），在清單上方 */
+  /* 規格表裡的成果（D-C97）：一條一行，期間小字在下面（D-C96） */
+  .spec-outcomes { list-style: none; margin: 0; padding: 0; }
+  .spec-outcomes li + li { margin-top: 2px; }
+  .outcomes-note { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--fs-label); }
   /* 段落分隔（D-C93，委託人 2026-11-03：段落間的分隔不明顯）：所有作品頁，第二個有標籤的段落起，上緣一條 --line 細線、線下空半行 */
   section.part:has(> .label) ~ section.part:has(> .label) { border-top: var(--rule) solid var(--line); padding-top: var(--gap-tight); }
   /* 代表貼文（D-C92、D-C93）：上排類型標籤（同「團隊作品」）與發文月份靠右，篇名黑體 600，做法內文，結果 ink-2（重點螢光筆、結果數字粗體）；篇與篇之間虛線 */
@@ -477,7 +480,7 @@ const ldWork =
   .post-tag { font-size: var(--fs-label); font-weight: 600; padding: 0 6px; }
   .post-date { font-size: var(--fs-label); color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
   .post-name { font-weight: 600; }
-  .post-result { font-size: var(--fs-small); color: var(--ink-2); }
+  .post-did { font-size: var(--fs-small); color: var(--ink-2); } /* D-C97：結果大、做法小 */
   /* 專案小視窗（D-C95）：沿用 y2k.css 的 .win／.tbar／.status；內容列左欄小字（ink-2）、右欄內文；同一個視窗的第二段上面畫虛線 */
   .projects { display: grid; gap: var(--gap-group); align-items: start; }
   .proj-body { padding: 12px 14px 14px; }

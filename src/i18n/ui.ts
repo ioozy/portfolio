@@ -140,6 +140,7 @@ const zh = {
       evidence: '證據',
       also: '其他參與', // D-C92：實務頁的選填段落
       projects: '專案', // D-C95：Y2K 小視窗的段落名
+      how: '做法', // D-C97：代表貼文的做法（小字，排在結果後面）
       nextWork: '下一件',
       // 實務模板（R-11）：情境、成果；professional 另有保密說明（spec 8.4 的圖說用字）
       situation: '情境',
@@ -358,6 +359,7 @@ const en: typeof zh = {
       evidence: 'Evidence',
       also: 'Also involved',
       projects: 'Projects',
+      how: 'How',
       nextWork: 'Next',
       situation: 'Context',
       outcomes: 'Outcomes',
