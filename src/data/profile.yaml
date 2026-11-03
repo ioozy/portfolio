@@ -16,13 +16,13 @@
   # 兩個學程沒有官方英文名稱，委託人 2026-10-21 請團隊翻譯（D-C51）：Real Estate Appraiser Program、Interdisciplinary AI Micro-Program 是譯名。
   # 英文上限 120（L.languages）放不下 Department of 與 Program 全稱，系組縮成 Dept. of Land Economics, Land Management
   education:
-    value: { zh: 國立政治大學地政學系土地管理組 五年級, en: "National Chengchi University, 5th year" }
+    value: { zh: 國立政治大學地政學系土地管理組, en: National Chengchi University } # 委託人 2026-11-03（D-C101）：中英都不寫年級，只寫校系；交換與畢業時間在其他列
     note: { zh: 修畢不動產估價師學分學程、人工智慧跨域微學程, en: "Dept. of Land Economics, Land Management; completed Real Estate Appraiser Program and Interdisciplinary AI Micro-Program" }
   # 學校（委託人 2026-11-02，D-C81）：只進 JSON-LD，畫面不印。系所英文全稱同 D-R39（大巨蛋研究單位）；網址是學校官網（系所網站另有，這裡只放學校）
   affiliation: { name: { zh: 國立政治大學, en: National Chengchi University }, department: { zh: 地政學系, en: Department of Land Economics }, url: https://www.nccu.edu.tw/ }
   languages:
-    zh: 在加拿大以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強） # 77 天含多倫多 6 天，不全在溫哥華（成果報告，委託人 2026-10-20；D-C41）
-    en: "77 days working bilingually in Canada; English: professional working proficiency (stronger in reading and listening)"
+    zh: 在加拿大以中英雙語工作 77 天；英文：專業工作程度 # 委託人 2026-11-03（D-C101）：拿掉括號「閱讀、聽力較強」。77 天含多倫多 6 天，不全在溫哥華（成果報告，委託人 2026-10-20；D-C41）
+    en: "77 days working bilingually in Canada; English: professional working proficiency"
   greeting: "Welcome to Rita's desktop." # 委託人 2026-11-01（D-C63）：要像「welcome to…」那樣輕鬆、貼合她的風格，不強調經歷、不替自己貼標籤；中文頁也用這句英文，不另寫中文（中文的「桌面」讀起來像直譯）
   reviewedAt: "2026-11-02" # 委託人最近一次確認事實的日期（2026-11-01：KPMG 辦公地點、104 團隊與遠端協作、雨山祭團隊人數；2026-11-02：嘉義土管的期間與工具）
   # 公開 email：長期個人信箱（委託人 2026-10-21，D-C50；取代 D-C15 暫用的學校信箱）。網域是 nccu.edu.tw 時正式版 build 失敗（E-INT-07，S8）
