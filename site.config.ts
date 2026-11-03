@@ -6,8 +6,6 @@
 export default {
   /** false → 中文標題改用系統明體，版面不變 */
   fonts: { cjkSubset: true },
-  /** spec 6.5：只實作 rows */
-  strata: { mode: 'rows' as const },
   /** 'static' → 全站共用一張預設 og 圖 */
   og: 'generated' as 'generated' | 'static',
   /** Vercel Web Analytics：只在正式版載入（spec 14、P-14） */

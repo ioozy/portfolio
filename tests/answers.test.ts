@@ -2,13 +2,12 @@
 //   1 大巨蛋：研究期間 2025.04–2025.10、完整引用與期刊連結、精確係數不上網站（D-C11）、180 筆是樣本說明
 //   2 KPMG：資產類型、工作類型、人數不公開   3 雨山祭：見 tests/facts.test.ts   4 104：三段、總量數字（團隊）
 //   5 加拿大：77 天時間條、兩檔展覽、團隊欄、不指定城市   6 嘉義土管：團隊作品、成果欄留空   7 交換 2027.02–07
-//   8 校內社團：GDSC、AIESEC、地層連到首頁區塊   9 語言列（D-C12）   10、D-C10、D-C16 索取履歷   11 LinkedIn、email（D-C15）
+//   8 校內社團：GDSC、AIESEC（D-C91 起併入「其他經歷」表）   9 語言列（D-C12）   10、D-C10、D-C16 索取履歷   11 LinkedIn、email（D-C15）
 //   D-C13 英文署名  D-C14 網域
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildStrata, segmentOf, windowOf, indexIn, segLabelFits } from '../src/lib/strata.ts';
 import { collectIssues, assertIntegrity, formIssues, type Issue } from '../src/lib/integrity.ts';
 import { coefficientPattern, SCHOOL_MAIL, AUTHOR } from '../src/lib/integrity-patterns.ts';
 import { timelineGeom, dayCount, daysBetween, eventLabel } from '../src/lib/plate.ts';
@@ -28,7 +27,6 @@ const bi = (zh: string, en = zh) => ({ zh, en });
 /** roles.yaml 的一筆（只讀這個檔用到的一行寫法） */
 const roleBlock = (id: string) => read('src/data/roles.yaml').split(/^- id: /m).slice(1).find((b) => b.startsWith(id + '\n'))!;
 const period = (id: string) => roleBlock(id).match(/period: \{ start: ([\d-]+), end: ([\w-]+), verified: (\w+) \}/)!.slice(1);
-const stratumOf = (id: string) => roleBlock(id).match(/^  stratum: (\S+)/m)![1];
 
 const base = (over: Record<string, unknown> = {}) => ({
   id: 'w',
@@ -37,13 +35,13 @@ const base = (over: Record<string, unknown> = {}) => ({
     role: bi('r'), team: { size: 5, note: bi('n') }, tools: [], metrics: [], plate: { type: 'dome-dots' }, locations: [], draft: false, page: false, ...over,
   },
 });
-const profile = (over: Record<string, unknown> = {}) => ({ reviewedAt: '2026-10-15', boreholeDefault: '2025-08', greeting: bi('歡迎'), email: 'a@b.co', linkedin: 'https://l.in/x', ...over });
+const profile = (over: Record<string, unknown> = {}) => ({ reviewedAt: '2026-10-15', greeting: bi('歡迎'), email: 'a@b.co', linkedin: 'https://l.in/x', ...over });
 const study = (over: Record<string, unknown> = {}) => ({
   samplingRadius_m: 2500, sampling: bi('s'), periods: [], reportedAs: 'hidden',
   effects: [{ period: 'plan', reported: -10.23, sig: 'none' }, { period: 'halt', reported: -11.43, sig: 'none' }, { period: 'operate', reported: 0, sig: 'ref' }], ...over,
 });
 const run = (works: ReturnType<typeof base>[], extra: Record<string, unknown> = {}): Issue[] =>
-  collectIssues({ works, roles: [], strata: [], profile: profile(), study: study(), uiPending: [], today: '2026-10-19', ...extra } as never);
+  collectIssues({ works, roles: [], profile: profile(), study: study(), uiPending: [], today: '2026-10-19', ...extra } as never);
 const codes = (issues: Issue[], code: string) => issues.filter((i) => i.code === code);
 
 /* ───────── 1：大巨蛋 ───────── */
@@ -139,41 +137,14 @@ test('KPMG：資產類型 商辦、廠房、住宅、土地；工作類型併入
 });
 
 /* ───────── 4：104 ───────── */
-test('104：校園大使 2023.01–2024.01、大使領頭羊 2024.01–2026.07、社群合作夥伴 2026.07 起（進行中）；三段同一層、都已查證；英文名 104 Job Bank', () => {
+test('104：校園大使 2023.01–2024.01、大使領頭羊 2024.01–2026.07、社群合作夥伴 2026.07 起（進行中）；三段都已查證；英文名 104 Job Bank', () => {
   assert.deepEqual(period('job104-ambassador'), ['2023-01', '2024-01', 'true']);
   assert.deepEqual(period('job104-lead'), ['2024-01', '2026-07', 'true']);
   assert.deepEqual(period('job104-partner'), ['2026-07', 'present', 'true']);
   for (const id of ['job104-ambassador', 'job104-lead', 'job104-partner']) {
-    assert.equal(stratumOf(id), 'job104');
     assert.match(roleBlock(id), /org: \{ zh: 104人力銀行, en: 104 Job Bank \}/); // D-C91：「其他經歷」表裡只寫 104 看不出是什麼
-    assert.match(roleBlock(id), /segment: \{ zh: \S+, en: [^}]+ \}/);
   }
   assert.match(roleBlock('job104-partner'), /title: \{ zh: 社群合作夥伴, en: Social media partner \}/);
-  const strata = read('src/data/strata.yaml');
-  assert.match(strata, /label: \{ zh: "104", en: 104 Job Bank \}/);
-  assert.doesNotMatch(strata, /大使 → 領頭羊/);
-});
-
-const mkRole = (id: string, stratum: string, start: string, end: string, segment?: string) =>
-  ({ id, data: { org: bi('o'), title: bi('t'), type: 'internship', period: { start, end, verified: true }, stratum: { id: stratum }, ...(segment ? { segment: bi(segment) } : {}) } });
-const strata104 = [{ id: 'job104', data: { order: 1, label: bi('104'), type: 'internship', highlight: false } }];
-
-test('地層：104 的三段交接月（2024.01、2026.07）畫給後一段，三段相接不重疊；進行中的段標 present；同時進行以層計（交接月只算一次）', () => {
-  const roles = [mkRole('a', 'job104', '2023-01', '2024-01', '大使'), mkRole('b', 'job104', '2024-01', '2026-07', '領頭羊'), mkRole('c', 'job104', '2026-07', 'present', '合作夥伴')];
-  const m = buildStrata(strata104 as never, roles as never, '2026-10');
-  const [a, b, c] = m.layers[0].spans;
-  assert.deepEqual([a.drawEnd, b.drawEnd, c.drawEnd], ['2023-12', '2026-06', undefined]);
-  assert.deepEqual([a.end, b.end, c.end, c.present], ['2024-01', '2026-07', '2026-10', true], '期間文字與讀數仍用原值');
-  const win = windowOf('2026-10');
-  const segs = [a, b, c].map((s) => segmentOf(win, s)!);
-  assert.equal(segs[0].i1 + 1, segs[1].i0, '一、二段相接');
-  assert.equal(segs[1].i1 + 1, segs[2].i0, '二、三段相接');
-  assert.equal(segs[2].i1, indexIn(win, '2026-10'), '進行中的段畫到現在');
-  assert.equal(m.at('2024-01').counted.length, 1, '交接月這一層只算一項');
-  // 一段 12 個月（2023.01–12）放得下「大使」；窄版（6.8px／月）仍成立
-  assert.ok(segLabelFits(segs[0].i1 - segs[0].i0 + 1, '大使'));
-  assert.ok(segLabelFits(segs[1].i1 - segs[1].i0 + 1, '領頭羊'));
-  assert.ok(!segLabelFits(segs[2].i1 - segs[2].i0 + 1, '合作夥伴'), '第三段只有 4 個月，放不下的段不寫（手機清單與讀數仍有）');
 });
 
 test('104：作品檔的數字是總量數字（粉絲約 2 萬 → 3.2 萬、總觸及 349.5 萬、平均互動率 15.7%），皆標團隊、已查證、有出處；沒有月度數據', () => {
@@ -266,7 +237,8 @@ test('D-C91：經歷區拿掉；「其他經歷」表（原本的課外活動與
   const home = read('src/pages/[...locale]/index.astro');
   assert.match(home, /<IndexTable \{locale\} works=\{g\.index\} \/>\s*<Campus \{locale\} \/>/);
   assert.doesNotMatch(home, /Strata/);
-  assert.equal(existsSync('src/components/Strata.astro'), false);
+  for (const f of ['src/components/Strata.astro', 'src/lib/strata.ts', 'src/data/strata.yaml']) assert.equal(existsSync(f), false, `${f}：經歷區留下的程式與資料已清掉（D-R41）`);
+  assert.doesNotMatch(read('src/data/roles.yaml'), /^  (stratum|segment):/m, '層與段首角色的欄位已刪除（D-R41）');
   assert.doesNotMatch(read('src/components/Masthead.astro'), /experience/);
   assert.match(read('src/components/Campus.astro'), /\.filter\(\(r\) => r\.data\.other\)/);
 });

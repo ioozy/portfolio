@@ -25,7 +25,6 @@
     en: "77 days working bilingually in Canada; English: professional working proficiency (stronger in reading and listening)"
   greeting: "Welcome to Rita's desktop." # 委託人 2026-11-01（D-C63）：要像「welcome to…」那樣輕鬆、貼合她的風格，不強調經歷、不替自己貼標籤；中文頁也用這句英文，不另寫中文（中文的「桌面」讀起來像直譯）
   reviewedAt: "2026-11-02" # 委託人最近一次確認事實的日期（2026-11-01：KPMG 辦公地點、104 團隊與遠端協作、雨山祭團隊人數；2026-11-02：嘉義土管的期間與工具）
-  boreholeDefault: 2025-08 # spec 6.5
   # 公開 email：長期個人信箱（委託人 2026-10-21，D-C50；取代 D-C15 暫用的學校信箱）。網域是 nccu.edu.tw 時正式版 build 失敗（E-INT-07，S8）
   email: ioozy.yun@gmail.com
   linkedin: https://www.linkedin.com/in/chu-yun-chen-22774725b/ # 委託人 2026-10-19

@@ -101,13 +101,12 @@ test('刪除的灰階（--paper-2、--ink-3、--ink-4）不再出現：次要文
   assert.doesNotMatch(css, /--(paper-2|ink-3|ink-4):/);
 });
 
-/** 水洗色＝實色以 20% 混進白紙（AD 3.4 第 4 點）。tokens.css 只留有使用者的 --place-wash；另外兩個由實色算出，對比檢查三個都算 */
+/** 水洗色＝實色以 20% 混進白紙（AD 3.4 第 4 點）。tokens.css 只留有使用者的水洗色：唯一的使用者（地層 highlight）拿掉後一個都不留（D-R41），對比檢查由實色算出三個 */
 const washOf = (solid: RGB): RGB => solid.map((v) => 0.2 * v + 0.8) as RGB;
 const WASH = LENS.map((l) => [l, washOf(rgb(color(l)))] as const);
 
-test('水洗色＝實色以 20% 混進白紙：tokens.css 裡的 --place-wash 和算出來的一致', () => {
-  const wash = rgb(color('place-wash'));
-  washOf(rgb(color('place'))).forEach((v, i) => assert.ok(Math.abs(v - wash[i]) <= 1 / 255, `--place-wash 的第 ${i} 個通道`));
+test('tokens.css 沒有用不到的水洗色（--place-wash 的唯一使用者是地層 highlight，D-R41）', () => {
+  assert.doesNotMatch(css, /--(place|people|story)-wash:/);
 });
 
 test('畫在水洗底上的文字只能用 --ink、--ink-2（兩者在三個水洗底上都 ≥ 4.6）；視角色（--place／--people／--story）的字在水洗底上不夠', () => {
