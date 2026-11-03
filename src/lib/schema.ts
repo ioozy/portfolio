@@ -164,7 +164,7 @@ export const ResearchCase = z.object({
 
 /**
  * 實務模板（R-11，AD 40-G2；待委託人確認）：非研究類的作品（KPMG、104、雨山祭、加拿大）。
- * 正文只有：我做的部分（必填，3 個動作）→ 情境（必填，一段）→ 主圖與圖說（讀作品的 plate）→ 成果（選填）→ 證據（選填）。
+ * 正文只有：情境（必填，一段）→ 我做的部分（必填）→ 代表貼文（posts，選填）→ 前後對照圖（compare，選填）→ 主圖與圖說（讀作品的 plate）→ 其他參與（also，選填）→ 成果（選填）→ 證據（選填）。
  *   - 情境：這份工作是什麼、為哪一類對象做的；不寫客戶、案名、案情。
  *   - 成果：只列已公開的數字，每一條要有 scope（團隊或她個人）、basis（旁邊寫出的期間、n 或出處，N17）、
  *     verified／source（查證狀態與出處，E-INT-22）；沒有公開數字就不寫這個欄位，頁面不出這一節。
@@ -178,6 +178,31 @@ export const PracticeCase = z.strictObject(
     situation: bi(L.situation),
     outcomes: z
       .array(z.object({ text: bi(L.oneLine), mark: bi(L.textMark).optional(), basis: bi(L.basis).optional(), scope: Scope, ...checkedShape }).superRefine(needsSource)) // mark：成果裡的重點詞（D-C77）
+      .max(3)
+      .default([]),
+    // D-C92（委託人 2026-11-03，104 頁）：三個選填段落，順序是 我做的部分 → posts → compare → also → 成果。只寫公開成果與她負責的部分；連結直接放在文字上（不另列證據）
+    // posts：同一個帳號的幾篇代表貼文，每篇寫做法（did）與結果（result）；href＝原始網址（不用短網址）
+    postsHeading: bi(L.shortLabel).optional(),
+    posts: z
+      .array(z.strictObject({ tag: bi(L.shortLabel), name: bi(L.title), did: bi(L.dek), result: bi(L.oneLine), href: z.url().optional(), ...checkedShape }).superRefine(needsSource))
+      .max(3)
+      .default([]),
+    // compare：同一類專案前後兩次的成效對照（長條圖）；note 寫第二次調整了什麼（只寫調整，不寫內部困境）
+    compare: z
+      .strictObject({
+        heading: bi(L.title), //       段落名（h2），團隊作品後面接「（團隊）」
+        before: z.strictObject({ name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
+        after: z.strictObject({ name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
+        rows: z.array(z.strictObject({ label: bi(L.shortLabel), before: z.number().positive(), after: z.number().positive(), beforeText: bi(L.shortLabel), afterText: bi(L.shortLabel) })).min(1).max(4),
+        note: bi(L.caption),
+        scope: Scope,
+        ...checkedShape,
+      })
+      .superRefine(needsSource)
+      .optional(),
+    // also：其他參與（一條一件事）；link.text 必須是 text 裡的一段，那幾個字變成站外連結
+    also: z
+      .array(z.strictObject({ text: bi(L.dek), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(), scope: Scope, ...checkedShape }).superRefine(needsSource))
       .max(3)
       .default([]),
   },

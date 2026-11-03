@@ -15,7 +15,7 @@ lenses: [people] # TS 10.2：先用 v1 的指派
 role: { zh: 校園大使、大使領頭羊, en: "Campus Ambassador, then Ambassador Lead" } # 英文暫用，待委託人確認（c-11）
 team: { size: 4, note: { zh: 104 校園大使社群影音組, en: 104 campus ambassador social & video team }, detail: { zh: 校園大使那一年約 3–4 人，遠端協作, en: "About 3–4 people in the ambassador year, remote" } } # 委託人 2026-11-01（D-C62）：校園大使期間（2023.01–2024.01）約 3–4 人，人員變動過幾次，畫面寫「約 3–4 人」；size 只用來判斷是不是團隊作品，填上限 4
 belongsTo: job104-lead
-tools: [canva, google-docs, google-sheets, google-slides, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Google 系列（雲端共編、遠端協作）
+tools: [canva, excel, google-docs, google-sheets, google-slides, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Google 系列（雲端共編、遠端協作）
 metrics: # 總量數字，團隊經營的帳號（委託人 2026-10-19）；沒有月度數據。數字帶中文字的用 valueEn 給英文頁
   - { value: 約 2 → 3.2, valueEn: about 20K → 32K, unit: { zh: 萬, en: followers }, label: { zh: 粉絲數, en: Account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（團隊經營帳號的總量數字） }
   - { value: "349.5", valueEn: 3.495M, unit: { zh: 萬, en: reach }, label: { zh: 總觸及, en: In total }, scope: team, verified: true, source: 委託人 2026-10-19 回覆（團隊經營帳號的總量數字） }
@@ -29,13 +29,38 @@ locations:
 case:
   # 實務模板（R-11）：我做的部分、情境、主圖、成果（選填，逐條標團隊與查證）；沒有月度數據欄位（不對外公開）
   template: practice
-  # 動作 1、2 取自她的青年百億成果報告（「在 104 人力銀行校園大使計畫中經營社群、產製新媒體內容」；委託人 2026-10-20 同意，D-C47）。動作 3 是委託人 2026-10-21 從 PM 的選項挑的（D-C56）；三個帳號寫在導言。帳號是團隊經營的（成果標團隊）
-  myPart: [{ zh: 經營 104 高中生社群帳號, en: Managed the 104 Job Bank high school social media account }, { zh: 產製新媒體內容, en: Produced new-media content }, { zh: 帶領校園大使分工產出內容, en: Led the campus ambassadors and assigned content work }]
-  # 提問句定稿（PM、AD 105，2026-10-19）：答案是已公開的貼文主題，不需要受眾數據或月度數據。提問句之後的情境句還沒寫；不寫客戶、案名
-  situation: { zh: 104 該對還不用找工作的高中生說什麼？, en: "What should 104 Job Bank say to high school students not yet job hunting?" } # 「104 Job Bank」以官網為準
+  # D-C92（委託人 2026-11-03）：內容取自她整理的「個人作品集（陳竹筠）」PDF（10 頁，104 校園大使那一年），委託人確認檔案裡的資料都可以公開。
+  # 原本的三個動作（經營帳號、產製新媒體內容、帶領校園大使分工，D-C47、D-C56）換成 PDF 裡更具體的三件；領頭羊的角色仍在規格列與導言
+  myPart: [{ zh: 每週一篇貼文，限動配合高中生行事曆, en: "One post a week, with stories timed to the school calendar" }, { zh: 把 IG 數據做成 Excel 週報、月報, en: Logged Instagram insights in Excel for weekly and monthly reviews }, { zh: 和 50 多位 IG 創作者合作宣傳, en: Promoted posts with more than 50 Instagram creators }]
+  # 提問句定稿（PM、AD 105，2026-10-19）；情境句（D-C92）取自 PDF：依 TA 行事曆、學測、學習歷程
+  situation: { zh: 104 該對還不用找工作的高中生說什麼？讀者離找工作還很遠，內容先接住他們當下的事：開學、段考、學測、學習歷程。, en: "What should 104 Job Bank say to high school students not yet job hunting? Readers were years from a job search, so the content met them where they were: new terms, exams, college applications." } # 「104 Job Bank」以官網為準
+  # 三篇貼文（D-C92）：她寫的貼文，數字是單篇成效（PDF p.2–4）。後兩篇的短網址失效，委託人 2026-11-03：先不放連結
+  postsHeading: { zh: 三篇貼文, en: Three posts }
+  posts:
+    - { tag: { zh: 情境共鳴, en: Shared moment }, name: { zh: 開學通勤歌單, en: Back-to-school commute playlist }, did: { zh: 從恢復通勤上學的心情出發，分享中、英、韓文歌單；留言區再請粉絲補上日文歌，帶起留言, en: "Built on the feeling of commuting to school again: Chinese, English and Korean songs, then an invite to add Japanese picks in the comments" }, result: { zh: "帳號年度最熱門貼文：總觸及逾 12 萬、互動率逾 20%", en: "The account's top post of the year: over 120K reach, over 20% engagement" }, href: "https://www.instagram.com/p/CxDWyZiSG3O/", verified: true, source: 個人作品集 PDF p.2（委託人 2026-11-03） }
+    - { tag: { zh: 句型模仿, en: Copyable pattern }, name: { zh: 「報復性＊＊」, en: "“Revenge ___”" }, did: { zh: 一個好模仿的句型，套進高中生常見的人際現象，讀者能自己舉一反三留言, en: "One easy pattern applied to everyday high-school social life, so readers made their own versions in the comments" }, result: { zh: "當月互動最多的貼文：愛心近 6,600、分享近 1,000", en: "Most interactions that month: about 6,600 likes and 1,000 shares" }, verified: true, source: 個人作品集 PDF p.3（委託人 2026-11-03） }
+    - { tag: { zh: 硬主題實驗, en: Harder topic }, name: { zh: 學測時事統整, en: Exam-season news roundup }, did: { zh: 依 Google Trends 選題，每三個月整理一次學測生要知道的時事, en: "Topics picked from Google Trends: a roundup every three months of news college-entrance exam takers should know" }, result: { zh: "收藏近 600；統整型內容搭不上時事，擴散有限", en: "About 600 saves; a roundup couldn't ride the news cycle, so it spread less" }, verified: true, source: 個人作品集 PDF p.4（委託人 2026-11-03） }
+  # 期中 → 期末大禮包（D-C92；PDF p.7–9）：團隊專案。圖說只寫期末的調整，不寫內部困境（委託人 2026-11-03）
+  compare:
+    heading: { zh: "大禮包：期中 → 期末", en: "Resource packs: midterm → final" } # 箭頭兩邊是不換行空格（U+00A0），標題不在箭頭前後折行
+    before: { name: { zh: 期中學習歷程大禮包, en: Midterm learning-portfolio pack }, period: { zh: 2023.06–07, en: Jun–Jul 2023 }, href: "https://drive.google.com/file/d/1QtP4NoSEyeIjEE8yuaJvae510fOacUlO/view" }
+    after: { name: { zh: 期末讀書技巧大禮包, en: Final study-skills pack }, period: { zh: 2023.09–12, en: Sep–Dec 2023 }, href: "https://drive.google.com/file/d/1320Ttn1kMJb9RSytZ6RZ4OgFZHtCxcEy/view" }
+    rows:
+      - { label: { zh: 領取人數, en: Downloads }, before: 1292, after: 1359, beforeText: { zh: "1,292", en: "1,292" }, afterText: { zh: "1,359", en: "1,359" } }
+      - { label: { zh: 新增粉絲, en: New followers }, before: 1500, after: 2222, beforeText: { zh: "約 1,500", en: "about 1,500" }, afterText: { zh: "2,222", en: "2,222" } }
+      - { label: { zh: 宣傳觸及, en: Promo reach }, before: 100680, after: 260761, beforeText: { zh: 約 10.1 萬, en: about 101K }, afterText: { zh: 約 26.1 萬, en: about 261K } }
+    note: { zh: 期末改了三件事：和 KOL 合作 Reels、截止後再開第二階段發放、依高中生的行事曆選主題。整體成效比期中多一倍以上。, en: "For the final pack the team changed three things: Reels made with KOLs, a second round after the deadline, and a topic picked from the students' calendar. Overall results more than doubled." }
+    scope: team
+    verified: true
+    source: 個人作品集 PDF p.7–9（委託人 2026-11-03）
+  # 其他參與（D-C92；PDF p.5、p.6、p.10）：連結放在文字上
+  also:
+    - { text: { zh: 講座：3 人小組從邀講師、寫文書、排流程到宣傳與主持，830 人報名，滿意度約 4.5／5, en: "Talk: a three-person team handled speakers, documents, run of show, promotion and hosting; 830 sign-ups, satisfaction about 4.5/5" }, scope: team, verified: true, source: 個人作品集 PDF p.5（委託人 2026-11-03） }
+    - { text: { zh: "講座禮包：發放逾 1,000 份，至今仍在 104 官網發放", en: "Talk resource pack: over 1,000 copies given out, still offered on the 104 site" }, link: { text: { zh: 講座禮包, en: Talk resource pack }, href: "https://heybar.an9.104.com.tw/resource/2p7ue46bdJTmqBpLaB9WiUJn4Vuy8u268WFyaNV5Fku2RgZz2rJCtZfREhuS31jWs2mBf88SyAM3E7vHkvbG8Hkj" }, scope: team, verified: true, source: 個人作品集 PDF p.6（委託人 2026-11-03） }
+    - { text: { zh: Podcast 畢業季單集：企劃、邀來賓、寫訪綱、協助主持；7 天下載 724 次，高於近十集平均約 500 次, en: "Graduation-season podcast episode: pitch, guests, interview outline, co-hosting; 724 downloads in 7 days, above the usual ~500" }, link: { text: { zh: Podcast 畢業季單集, en: Graduation-season podcast episode }, href: "https://podcasts.apple.com/tw/podcast/%E9%9D%92%E6%98%A5%E9%80%9A%E8%AD%98%E8%AA%B2-%E5%BE%9E%E9%AB%98%E4%B8%AD%E5%88%B0%E5%A4%A7%E5%AD%B8/id1609340208?i=1000615121904" }, scope: team, verified: true, source: 個人作品集 PDF p.10（委託人 2026-11-03） }
   # 成果：總量數字，團隊經營的帳號，不寫月度數據（委託人 2026-10-19）
   outcomes:
     - { text: { zh: 粉絲約 2 萬增加到 3.2 萬, en: Followers grew from about 20K to 32K }, mark: { zh: 約 2 萬增加到 3.2 萬, en: about 20K to 32K }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
-    - { text: { zh: 總觸及 349.5 萬, en: Total reach of 3.495M }, mark: { zh: 總觸及 349.5 萬, en: Total reach of 3.495M }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
+    - { text: { zh: 總觸及 349.5 萬，每篇平均逾 2.5 萬, en: "Total reach of 3.495M, over 25K per post" }, mark: { zh: 總觸及 349.5 萬, en: Total reach of 3.495M }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
     - { text: { zh: 平均互動率 15.7%, en: Average engagement rate of 15.7% }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
 ---
