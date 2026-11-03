@@ -128,9 +128,7 @@ function lacking(bi: BiLike): Locale[] {
 export interface PendingInput {
   works: { id: string; data: Record<string, unknown> & { featured?: number; page?: boolean } }[];
   profile: Record<string, unknown>;
-  /** 地層每一層實際會顯示的名稱（graph 算好的；沒有就是 undefined） */
-  layers?: { id: string; name: { zh?: string; en?: string } }[];
-  roles?: { id: string; data: Record<string, unknown> & { stratum?: { id: string }; type?: string } }[];
+  roles?: { id: string; data: Record<string, unknown> & { other?: boolean; type?: string } }[];
   /** 有作品佐證、會顯示的工具 */
   tools?: { id: string; data: { name: BiLike } }[];
   study: Record<string, unknown>;
@@ -164,15 +162,11 @@ export function collectPending(input: PendingInput): PendingItem[] {
   }
 
   for (const n of biNodes(input.profile)) add('src/data/profile.yaml', n.path, n.bi, ['home']);
-  for (const l of input.layers ?? []) {
-    for (const loc of ['zh', 'en'] as const) {
-      if (isPendingText(l.name[loc])) out.push({ source: 'src/data/strata.yaml', path: `${l.id}.label`, locale: loc, kind: l.name[loc] == null ? 'missing' : 'pending', text: l.name.zh ?? '', pages: ['home'] });
-    }
-  }
   for (const r of input.roles ?? []) {
-    const shown = r.data.stratum?.id === 'campus' || r.data.type === 'exchange';
+    // 首頁只印「其他經歷」表（other: true，D-C91）與 Now 列的交換
+    const shown = r.data.other || r.data.type === 'exchange';
     for (const n of biNodes(r.data)) {
-      if (n.path === 'segment' || (shown && ['org', 'title', 'term'].includes(n.path))) add('src/data/roles.yaml', `${r.id}.${n.path}`, n.bi, ['home']);
+      if (shown && ['org', 'title', 'term'].includes(n.path)) add('src/data/roles.yaml', `${r.id}.${n.path}`, n.bi, ['home']);
     }
   }
   for (const t of input.tools ?? []) add('src/data/tools.yaml', `${t.id}.name`, t.data.name, ['home']);

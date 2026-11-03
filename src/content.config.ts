@@ -142,21 +142,7 @@ const work = defineCollection({
       }),
 });
 
-/* ───────── roles／strata（經歷與地層） ───────── */
-const strata = defineCollection({
-  loader: file('./src/data/strata.yaml'),
-  schema: z.object({
-    order: z.number().int().positive(), //     由新到舊（spec 6.5）；file() 載入不保證 YAML 的順序
-    label: bi(L.stratum), //                  層名；nameFrom: title 的層優先用作品的 title（label 是 title 還沒定、或放不進上限時的備用，src/lib/strata.ts 的 layerName）
-    nameFrom: z.literal('title').optional(),
-    type: Context, //                          類型圖樣（spec 6.5：4 種，對應 4 個類型）
-    typeLabel: bi(L.typeLabel).optional(), //  類型欄改寫的字：有寫就取代類型名稱、不畫類型圖樣（D-C31）
-    highlight: z.boolean().default(false), //  只有 kpmg、dome（spec 9.2）
-    link: reference('work').optional(),
-    anchor: z.string().regex(/^[a-z][a-z0-9-]*$/).optional(), // 沒有作品頁的層（校內社團）：層名連到首頁內的這個區塊（#anchor）。link 與 anchor 不同時寫
-  }),
-});
-
+/* ───────── roles（經歷） ───────── */
 const roles = defineCollection({
   loader: file('./src/data/roles.yaml'),
   schema: z.object({
@@ -165,9 +151,7 @@ const roles = defineCollection({
     // 4 個顯示類型，另外保留 education、exchange 兩個不顯示的值給 Now 列（spec 9.2）
     type: z.enum(['internship', 'research', 'coursework', 'extracurricular', 'education', 'exchange']),
     term: bi({ zh: 8, en: 20 }).optional(), // 交換的學期寫法，例：2027 春（spec 6.2）
-    segment: bi(L.segment).optional(), //     地層同一層分段時，段首標的角色短名（升遷：雨山祭 組員 → 組長；D-A55）。同一層只要有一段寫了，每一段都要寫（integrity E-INT-32）
     period: Period,
-    stratum: reference('strata').optional(),
     other: z.boolean().optional(), // D-C91：列在首頁「其他經歷」表（作品沒涵蓋的經歷：104 社群合作夥伴、GDSC、雨山祭第一屆組員）
     location: Place.optional(),
   }),
@@ -209,7 +193,6 @@ const profile = defineCollection({
     affiliation: z.object({ name: bi(L.specValue), department: bi(L.specValue).optional(), url: z.url().optional() }).optional(),
     greeting: z.string().min(1), //            封面左上角的歡迎詞：中英文頁都用同一句英文（委託人 2026-11-01，D-C63：取代經歷地層上方的大字題詞；輕鬆、不替自己貼標籤）
     reviewedAt: z.iso.date(), //               「更新於」：她確認內容的日期，不是 build 日期
-    boreholeDefault: Month, //                 地層預設月份（spec 6.5：2025.08）
     email: z.email(), //                       長期用的個人信箱。暫用學校信箱（D-C15）：預覽版警告、正式版 build 失敗（E-INT-07，S8）
     linkedin: z.url(),
     showColophon: z.literal(false).default(false), // 固定 false（spec 9.2）
@@ -276,4 +259,4 @@ const resumeForm = defineCollection({
   }),
 });
 
-export const collections = { work, roles, strata, tools, profile, domeTx, domeStudy, resumeForm };
+export const collections = { work, roles, tools, profile, domeTx, domeStudy, resumeForm };

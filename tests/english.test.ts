@@ -93,14 +93,10 @@ test('術語統一：實價登錄＝Taiwan\'s actual-price registration (實價�
   assert.match(read('scripts/check-head.ts'), /E-INT-37/);
 });
 
-test('術語統一：104 領頭羊＝Ambassador Lead、雨山祭組長＝Events Lead（角色與地層段首標籤同步）', () => {
+test('術語統一：104 領頭羊＝Ambassador Lead、雨山祭組長＝Events Lead（作品的角色欄）', () => {
   assert.match(frontmatter('teen-audience-104'), /en: "Campus Ambassador, then Ambassador Lead"/);
   assert.match(frontmatter('yushan-2025'), /en: "Events Lead: /);
   assert.match(frontmatter('yushan-2025'), /en: Yushan Fest Events Lead/);
-  const roles = read('src/data/roles.yaml');
-  assert.match(roles, /id: job104-lead[\s\S]*?segment: \{ zh: 領頭羊, en: Ambassador Lead \}/);
-  assert.match(roles, /id: yushan-lead[\s\S]*?segment: \{ zh: 組長, en: Events Lead \}/);
-  assert.doesNotMatch(roles, /segment: \{ zh: (領頭羊|組長), en: Lead \}/, '不再用單字 Lead 同時代表兩種角色');
 });
 
 test('數字同精度：349.5 萬＝3.495M（卡片與案例頁成果）；約一成＝about a tenth lower，不寫 10%', () => {

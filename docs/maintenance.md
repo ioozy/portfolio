@@ -15,7 +15,7 @@
 |---|---|
 | 發現句 | 她「讀懂」了什麼（主詞是被量的對象，不寫「我」） |
 | 角色欄、我做的部分 | 是不是她做的（團隊做的寫「團隊」） |
-| 經歷（地層、讀數） | 同時性（只用已查證的期間；兩件事重疊的區間寫得出來） |
+| ~~經歷（地層、讀數）~~ | 已不適用：經歷區整個拿掉（D-C91） |
 | 工具區 | 方法有沒有出現在作品裡（只列她在「我做的部分」用過的工具，每條一個對應動作） |
 | 提問句（案例頁「問題」「情境」的第一句） | 問句（定稿由 PM、AD 105 寫，委託人 2026-10-16 授權；G4 她親手改寫至少兩句）：每句 ≤30 字，五頁不同句型，團隊作品不用「我」；KPMG 是陳述句 |
 
@@ -31,7 +31,7 @@
 | 模組 | 檔案（估計行數） | 合計 | 什麼時候可能壞 | 壞掉時她要怎麼處理（一句） | 退路開關 |
 |---|---|---|---|---|---|
 | **cjk-subset**（中文標題字子集化） | `integrations/cjk-subset.ts`（160，含 T-5 的 1–2 個字重）、`src/lib/glyphs.ts`（30）、`components/Display.astro`（15） | ~205 | 字型超過預算（`E-FONT-01`）；`subset-font` 升級後不相容（`E-FONT-02`） | 超過預算時，看 log 裡的字數，把太長的標題改短；工具本身壞掉時，先把開關關掉照常上線，再請 AI 修 | `fonts.cjkSubset: false` → 標題改用系統明體，版面不變 |
-| **strata**（地層幾何） | `src/lib/strata.ts`（125，實測）、`Strata.astro`（264，含手機清單與樣式） | ~390 | 地層超過 8 層（`E-INT-13`）；build 後檢查：尺規、讀數、游標、地表線對不上（`E-STRATA-01`） | 超過 8 層時，在 `strata.yaml` 把舊的層合併；標籤放不下時，把層名改短（名稱上限 12 字／30 字元） | `strata.mode: 'rows'`（目前只有這一種：一層一列） |
+| ~~**strata**（地層幾何）~~ | 已刪除：經歷區拿掉（D-C91），留下的程式與資料清掉（D-R41） | — | — | — | — |
 | **dome**（點圖幾何） | `src/lib/dome.ts`（120）、`DomeDots.astro`（100）、`DomePlate.astro`（40）、`scripts/import-dome.ts`（45） | ~305 | 只有資料檔被改動時才會壞（`E-DOME-01` 筆數不是 180、各期不是 45／63／72、`-02` 出現多餘欄位） | 資料應該永遠不變：用 `git checkout src/data/dome/` 還原就好 | **不提供**（A5：絕不能用錯的資料出圖） |
 | **og**（分享預覽圖） | `src/lib/og.ts`（SVG 版面與雜湊，約 200）、`src/lib/og-figure.ts`（資料圖，50）、`scripts/og.ts`（resvg 算圖，80）、`Head.astro` 的比對 | ~330 | 改了字或資料卻沒重跑 `npm run og`（`E-SEO-06`，正式版 build 失敗）；本機的 resvg、sharp 原生模組在換 Node 版本後載入失敗 | 前者：`npm run og` 再 commit `public/og/`。後者只影響本機的 `npm run og`（Vercel 的 build 不跑 resvg）：`npm install` 重裝原生模組，還是不行再請 AI 修 | `og: 'static'` → 全站共用一張預設 og 圖（`public/og/{zh,en}/default.png`，要另外放；J11 暫時不達標） |
 | **integrity**（誠信檢查） | `src/lib/integrity.ts`（170） | ~170 | 這不是「壞掉」，是內容沒過關：缺英文、出現「待補」、日期未查證、團隊數字沒標註等（`E-INT-xx`） | 照訊息裡的檔案與欄位改內容；只想先看預覽時，預覽環境本來就只會警告 | **不提供**（正式環境一定嚴格；這是 M2、R5 的核心） |
@@ -49,15 +49,15 @@
 | 版型展示頁 | `pages/dev/[page].astro`、`lib/photos-demo.ts` | 想看五種版型長什麼樣：`npm run dev` 開 `/dev/photo-layouts` | 只在 dev 輸出；`E-DEV-01` 保證不進正式版（不要在 Vercel 設 `SHOW_DEV_PAGES`） |
 | 距離環篩選 | `components/figures/PlotWindow.astro`、`styles/plot.css`、`lib/dome.ts` 的 `RING_STEPS` | 改環的距離時改 `RING_STEPS` 與 `plot.css`（兩處同步，`tests/dome.test.ts` 核對） | 純 CSS（radio＋`:has()`），沒有 JS 可壞；不支援 `:has()` 的瀏覽器只是沒有篩選效果 |
 
-**瀏覽器端 JS**：`strata.ts`（約 30，只移動游標線、換讀數）、`toolkit.ts`（50）、`lang.ts`（10）、View Transitions inline（25），合計約 130 行，每支都獨立，壞掉只影響那一個互動；沒有 JS 時，網站本來就要能用（U13）。
+**瀏覽器端 JS**：`toolkit.ts`（50）、`lang.ts`（10）、View Transitions inline（25），合計約 85 行，每支都獨立，壞掉只影響那一個互動；沒有 JS 時，網站本來就要能用（U13）。
 
-**測試**（約 340 行，實測遠多於估計）：`strata.test.ts`、`effects.test.ts`、`narrative.test.ts`、`pending.test.ts`、`names.test.ts`、`english.test.ts`、`check-head.test.ts`（用假的 dist 試 build 後檢查）、`dome.test.ts`（60，筆數、外框、最大位移）、`integrity.test.ts`（60）、`i18n.test.ts`（60）。每次 build 前自動執行；失敗時，訊息會直接指出是哪一個組合。
+**測試**（約 340 行，實測遠多於估計）：`effects.test.ts`、`narrative.test.ts`、`pending.test.ts`、`names.test.ts`、`english.test.ts`、`check-head.test.ts`（用假的 dist 試 build 後檢查）、`dome.test.ts`（60，筆數、外框、最大位移）、`integrity.test.ts`（60）、`i18n.test.ts`（60）。每次 build 前自動執行；失敗時，訊息會直接指出是哪一個組合。
 
 ## 3. 三年內她實際要做的事
 
 | 頻率 | 事情 | 會碰到的模組 | 時間 |
 |---|---|---|---|
-| 每次新增作品 | 新增一個 `.md`；需要的話在 `tools.yaml` 加工具 | integrity（擋錯）、venn、strata 自動重算 | 30 分鐘內（S7） |
+| 每次新增作品 | 新增一個 `.md`；需要的話在 `tools.yaml` 加工具 | integrity（擋錯）、venn 自動重算 | 30 分鐘內（S7） |
 | 每季或身分改變時 | 改 `profile.yaml` 的 `status`、`reviewedAt` | integrity（超過 120 天會警告） | 5 分鐘 |
 | 索取履歷表單 | 履歷 PDF 不公開放在網頁上（D-C10）。拿到 Google 表單後改 `src/data/resume-form.yaml` 的 `formId` 與各欄位 `entry`；改了表單的題目或選項要重新取得「預先填入的連結」並更新 `entry`（README 有步驟） | integrity（E-INT-08、E-FORM-01）、check-head（E-FORM-02、E-RESUME-01） | 10 分鐘 |
 | 每年一次 | `npx @astrojs/upgrade`，把套件升到新版；跑 `npm run verify` | 全部；最可能出問題的是 og（原生模組）與 cjk-subset（WASM） | 1–2 小時；卡住時先開退路開關上線 |
@@ -72,7 +72,7 @@
 | 1 | 中文標題字只做一檔，不分首屏與其餘（目前規格已經寫明：合計 < 60 KB 就只產生一檔） | ~30 行 | 首屏字型多 50–90 KB，LCP 可能慢 0.2–0.4 s，仍在 P2 範圍內 |
 | 2 | 拿掉 pre-push hook，只在 Vercel build 時掃描 | ~5 行，少一個本機設定 | 有問題的 commit 會先進到 repo 歷史（repo 公開時風險較高，見委託人問題 #5） |
 | 3 | ~~文氏圖拿掉「面積自動校準」~~ | — | 已不適用：文氏圖整個拿掉（D-C29） |
-| 4 | 地層只做一層一列（等 K08 判定） | ~70 行 | 失去「頂部輪廓＝同時件數」 |
+| 4 | ~~地層只做一層一列~~ | — | 已不適用：經歷區整個拿掉（D-C91） |
 | 5 | ~~文氏圖改成三圓~~ | — | 已不適用：文氏圖整個拿掉（D-C29） |
 
 **不建議減的**：integrity、dome 的檢查、privacy-scan。它們是誠信與隱私的防線，而且是寫一次就幾乎不用再動的程式。

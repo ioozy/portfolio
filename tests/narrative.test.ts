@@ -163,13 +163,12 @@ test('N-4：Now 表在所有寬度都是兩欄（欄名｜值，subgrid 對齊�
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\.now div \{ display: grid; grid-template-columns: max-content 1fr/, '兩欄不再只在 ≥768');
 });
 
-test('N-5：經歷讀數只算已查證的期間；案例頁不顯示「同時進行」的作品（委託人 2026-10-20，D-C27：資訊太亂），overlap 計算與介面字串都已移除', async () => {
-  assert.match(read('src/lib/strata.ts'), /stateAt\(l, ym\) === 'verified'/);
+test('N-5：案例頁不顯示「同時進行」的作品（委託人 2026-10-20，D-C27：資訊太亂），overlap 計算與介面字串都已移除（首頁的經歷讀數也隨經歷區拿掉，D-C91）', async () => {
   assert.ok(!existsSync('src/lib/overlap.ts'), 'overlap 只服務案例頁那一列，列移除後一併移除');
   assert.doesNotMatch(caseSrc, /overlap|simultaneous|同時期|同時進行|Concurrent/i);
   const { ui } = await import('../src/i18n/ui.ts');
   for (const l of ['zh', 'en'] as const) assert.ok(!('overlap' in ui[l].meta) && !('overlapRange' in ui[l].meta), `ui.${l}.meta 沒有案例頁用的「同時進行／重疊」`);
-  assert.match(ui.zh.experience.readout('2025.08', 2, 'A、B'), /同時進行 2 項/, '首頁經歷區的讀數仍寫「同時進行」（地表線 D-C65 拿掉）');
+  for (const l of ['zh', 'en'] as const) assert.ok(!('experience' in ui[l]), `ui.${l} 沒有經歷區的字串（D-R41）`);
 });
 
 test('N-6：圖 1 圖說保留「不代表價格」（卡片圖說與案例頁圖說，中英）；圖 1 與圖 2 不連動', () => {
