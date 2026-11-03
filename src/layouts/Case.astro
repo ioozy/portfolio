@@ -128,6 +128,23 @@ const cmpNote = cmp && pick(cmp.note, locale);
 const cmpHeading = cmp && pick(cmp.heading, locale);
 const cmpNoteMark = cmp && pick(cmp.noteMark, locale);
 // 其他參與：link.text 是 text 裡的一段，那幾個字變成站外連結（連結放在文字上，不另列證據）
+// 專案小視窗（D-C95）：一列一件事；link.text 變成站外連結；量表的寬度以最大值為 100%
+const splitLink = (text: string, lt: string | undefined) => { const i = lt ? text.indexOf(lt) : -1; return i >= 0 ? [text.slice(0, i), lt!, text.slice(i + lt!.length)] : [text]; };
+const pctOf = (v: number, max: number) => `${+((v / max) * 100).toFixed(2)}%`;
+const projects = practice ? (practice.projects ?? []).flatMap((p) => {
+  const title = pick(p.title, locale);
+  const status = pick(p.status, locale);
+  if (!title || !status || !p.verified) return [];
+  const rows = p.rows.flatMap((r) => { const k = pick(r.k, locale), v = pick(r.v, locale); return k && v ? [{ k, divider: r.divider, bold: picks(r.bold), href: r.link?.href, parts: splitLink(v, r.link && pick(r.link.text, locale)) }] : []; });
+  const m = p.meter;
+  const max = m ? Math.max(...m.fills.map((f) => f.value), m.tick?.value ?? 0) : 1;
+  const meter = m && pick(m.label, locale) ? {
+    label: pick(m.label, locale)!,
+    fills: [...m.fills].sort((a, b) => b.value - a.value).map((f) => ({ w: pctOf(f.value, max), r: f.value / max, tone: f.tone, text: pick(f.text, locale) })),
+    tick: m.tick && { w: pctOf(m.tick.value, max), r: m.tick.value / max, text: pick(m.tick.text, locale) },
+  } : undefined;
+  return [{ title, status, lede: pick(p.lede, locale), sub: pick(p.sub, locale), rows, meter, link: p.link && pick(p.link.text, locale) ? { href: p.link.href, text: pick(p.link.text, locale)! } : undefined }];
+}) : [];
 const also = practice ? (practice.also ?? []).flatMap((a) => { const text = pick(a.text, locale); if (!text || !a.verified) return []; const lt = a.link && pick(a.link.text, locale); const i = lt ? text.indexOf(lt) : -1; return [{ scope: a.scope, href: a.link?.href, bold: picks(a.bold), parts: i >= 0 ? [text.slice(0, i), lt!, text.slice(i + lt!.length)] : [text] }]; }) : [];
 
 // 上一件／下一件：最後一件的「下一件」循環回第一件時，寫「回到 No. 01」（審查 IA#12）
@@ -309,6 +326,44 @@ const ldWork =
             <figure class="plate-main"><Plate work={work} {locale} />{pick(d.plate.caption, locale) && <figcaption class="caption">{pick(d.plate.caption, locale)}</figcaption>}</figure>
           </div>
         )}
+        {/* 6c 專案（D-C95）：她從企劃做到執行的小專案，一個專案一個 Y2K 小視窗（標題列、內容列、量表、底部狀態列＝團隊作品與分工）；手機上下排，平板以上並排 */}
+        {projects.length > 0 && (
+          <section class="part"><h2 class="label">{s.projects}</h2>
+            <div class="projects">
+              {projects.map((p) => (
+                <section class="win proj" aria-label={p.title}>
+                  <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">{p.title}</span></div>
+                  <div class="proj-body">
+                    {p.lede && <p class="proj-lede">{p.lede}</p>}
+                    {p.sub && <p class="proj-sub">{p.sub}</p>}
+                    <dl class="proj-rows">
+                      {p.rows.map((r) => (
+                        <div class:list={['proj-row', { divider: r.divider }]}>
+                          <dt class="ff-ui">{r.k}</dt>
+                          <dd>{r.parts.length === 3 ? <Fragment><Marked text={r.parts[0]} bold={r.bold} /><a class="ext" href={r.href}>{r.parts[1]}<span class="vh">{u.external}</span></a><Marked text={r.parts[2]} bold={r.bold} /></Fragment> : <Marked text={r.parts[0]} bold={r.bold} />}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {p.meter && (
+                      <figure class="meter">
+                        <figcaption class="ff-ui">{p.meter.label}</figcaption>
+                        {/* 量表（三層，字不互相碰到）：上層＝較短那條的數字，對齊它的條尾；中層＝長條（長的淺色先畫、短的深色疊上），最長那條的數字在條尾內側；下層＝對照值的說明，豎線穿過長條 */}
+                        <svg width="100%" height="58" aria-hidden="true" focusable="false">
+                          {p.meter.fills.map((f) => <rect class:list={['m-fill', f.tone]} x="0" y="18" width={f.w} height="20" />)}
+                          {p.meter.fills.map((f, k) => <text class:list={['m-num', f.tone, { out: k > 0 }]} x={f.w} dx={k > 0 ? 0 : -6} y={k > 0 ? 12 : 32.5} text-anchor="end">{f.text}</text>)}
+                          {p.meter.tick && <Fragment><line class="m-tick" x1={p.meter.tick.w} x2={p.meter.tick.w} y1="16" y2="41" /><text class="m-tick-t" x={p.meter.tick.w} y="54" text-anchor={p.meter.tick.r > 0.6 ? 'end' : 'start'}>{p.meter.tick.text}</text></Fragment>}
+                        </svg>
+                        <p class="vh">{[...p.meter.fills.map((f) => f.text), p.meter.tick?.text].filter(Boolean).join(sep)}</p>
+                      </figure>
+                    )}
+                    {p.link && <p class="proj-link"><a class="ext" href={p.link.href}>{p.link.text}<span class="vh">{u.external}</span></a></p>}
+                  </div>
+                  <p class="status">{p.status}</p>
+                </section>
+              ))}
+            </div>
+          </section>
+        )}
         {/* 6b 其他參與（D-C92）：一件事一條；連結放在文字上 */}
         {also.length > 0 && (
           <section class="part"><h2 class="label">{s.also}</h2>
@@ -420,6 +475,29 @@ const ldWork =
   .post-date { font-size: var(--fs-label); color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
   .post-name { font-weight: 600; }
   .post-result { font-size: var(--fs-small); color: var(--ink-2); }
+  /* 專案小視窗（D-C95）：沿用 y2k.css 的 .win／.tbar／.status；內容列左欄小字（ink-2）、右欄內文；同一個視窗的第二段上面畫虛線 */
+  .projects { display: grid; gap: var(--gap-group); align-items: start; }
+  .proj-body { padding: 12px 14px 14px; }
+  .proj-lede { margin: 0; font-weight: 600; }
+  .proj-sub { margin: 0 0 var(--gap-icon); font-size: var(--fs-label); color: var(--ink-2); }
+  .proj-rows { margin: 0; }
+  .proj-row { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); column-gap: var(--gap-icon); align-items: baseline; }
+  .proj-row + .proj-row { margin-top: 2px; }
+  .proj-row.divider { border-top: var(--rule) dashed var(--line); margin-top: var(--gap-tight); padding-top: var(--gap-tight); }
+  .proj-row dt { font-size: var(--fs-label); color: var(--ink-2); }
+  .proj-row dd { margin: 0; }
+  .meter { margin: var(--gap-tight) 0 0; }
+  .meter figcaption { font-size: var(--fs-label); color: var(--ink-2); }
+  .meter svg { display: block; overflow: visible; margin-top: 4px; }
+  .m-fill.light { fill: var(--ui-soft); }
+  .m-fill.dark { fill: var(--ui); }
+  .meter text { font-family: var(--font-ui); font-size: var(--fs-label); font-variant-numeric: tabular-nums lining-nums; }
+  .m-num { font-weight: 600; fill: var(--ink); }
+  .m-num.dark:not(.out) { fill: var(--paper); }
+  .m-tick { stroke: var(--ink); stroke-width: 1.5; }
+  .m-tick-t { fill: var(--ink-2); }
+  .proj-link { margin: var(--gap-tight) 0 0; }
+  @media (forced-colors: active) { .m-fill.light { fill: Canvas; stroke: CanvasText; } .m-fill.dark { fill: CanvasText; } .m-num.dark:not(.out) { fill: Canvas; } .m-tick { stroke: CanvasText; } }
   /* 前後對照圖（D-C92）：列名在上、兩條長條在下；條的顏色只用 token（前 --fold-edge、後 --ui），數字用介面字 */
   .compare { margin: 0; }
   .cmp-h { word-break: keep-all; } /* 「期中 → 期末」不在箭頭前後折行（箭頭兩邊是不換行空格），只在冒號後折 */
@@ -433,7 +511,7 @@ const ldWork =
   .cmp-bar text { font-family: var(--font-ui); font-size: var(--fs-label); fill: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
   .cmp-after text, .cmp-after .cmp-who { font-weight: 600; } /* 期末的數字與標籤粗體（D-C93） */
   .cmp-after .cmp-who { color: var(--ink); }
-  .body :global(.num) { font-weight: 600; color: var(--ink); } /* 關鍵數字粗體（D-C93）：在 ink-2 的結果行裡也用墨色 */
+  .body :global(.num), .proj :global(.num) { font-weight: 600; color: var(--ink); white-space: nowrap; } /* 關鍵數字粗體（D-C93）：在 ink-2 的結果行裡也用墨色；不在數字中間折行（4.5／5） */
   .cmp-before rect { fill: var(--fold-edge); }
   .cmp-after rect { fill: var(--ui); }
   .compare .caption { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); }
@@ -459,6 +537,8 @@ const ldWork =
 
   /* 平板：取消旁注欄，標籤在內文上方，內文 第 1–6 欄（AD 4.1） */
   @media (min-width: 768px) {
+    .projects { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); } /* 專案小視窗並排（D-C95） */
+    .part > .projects { grid-column: 1 / -1; }
     .part { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
     .part > .label, .part > :global(figure) { grid-column: 1 / -1; }
     .part > .body { grid-column: 1 / 7; }
@@ -468,6 +548,7 @@ const ldWork =
     .part > .label { grid-column: 1 / 3; }
     .part > .body { grid-column: 3 / 9; }
     .part > :global(figure) { grid-column: 3 / -1; }
+    .part > .projects { grid-column: 3 / -1; } /* 專案小視窗從 c3 到右緣（同主圖），兩個並排才放得下 */
     .next-work > .body { grid-column: 3 / -1; }
   }
 </style>

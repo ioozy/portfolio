@@ -18,13 +18,16 @@ test('D-C92：其他參與的連結字（link.text）是該條文字裡的一段
     }
 });
 
-test('D-C92：104 頁有三篇貼文、期中 → 期末對照（三列都是期末比期中多）、三條其他參與', () => {
+test('D-C92、D-C95：104 頁有三篇貼文、期中 → 期末對照（三列都是期末比期中多）、兩個專案小視窗（講座 → 禮包、Podcast 量表）', () => {
   const f = read('src/content/work/teen-audience-104.md');
   assert.equal((f.match(/^    - \{ tag: /gm) ?? []).length, 3);
   const rows = [...f.matchAll(/^      - \{ label: .*?, before: (\d+), after: (\d+),/gm)].map((m) => +m[2] > +m[1]);
   assert.deepEqual(rows, [true, true, true]);
-  const also = f.match(/^  also:\n([\s\S]*?)(?=^  [#a-z])/m)![1];
-  assert.equal((also.match(/^    - \{ text: \{ zh: /gm) ?? []).length, 3);
+  const projects = f.match(/^  projects:\n([\s\S]*?)(?=^  [#a-z])/m)![1];
+  assert.equal((projects.match(/^    - title: /gm) ?? []).length, 2);
+  assert.match(projects, /divider: true/, '講座 → 禮包是同一個視窗的兩段');
+  assert.match(projects, /meter:\n        label: \{ zh: 不重複下載數/);
+  assert.doesNotMatch(f, /^  also:/m, '其他參與換成專案小視窗');
 });
 
 test('D-C92：版面順序是 情境 → 我做的部分 → 代表貼文 → 前後對照 → 主圖 → 其他參與 → 成果；連結用 .ext（站外箭頭）', () => {
@@ -43,9 +46,9 @@ test('D-C93：代表貼文的 mark、bold 都是 result 裡的一段；date 是 
   const biAt = (s: string, key: string) => { const m = s.match(new RegExp(`${key}: \\{ zh: ${V}, en: ${V} \\}`)); return m && [m[1] ?? m[2], m[3] ?? m[4]]; };
   const items = (s: string) => [...s.matchAll(new RegExp(`\\{ zh: ${V}, en: ${V} \\}`, 'g'))].map((m) => [m[1] ?? m[2], m[3] ?? m[4]]);
   let checked = 0;
-  for (const [line] of f.matchAll(/^    - \{ (?:tag|text): .*$/gm)) {
-    const res = biAt(line, line.includes(' result: ') ? 'result' : 'text')!;
-    const terms = [...(biAt(line, 'mark') ? [biAt(line, 'mark')!] : []), ...items(line.match(/bold: \[(.*?)\]/)?.[1] ?? '')];
+  for (const [line] of f.matchAll(/^ +- \{ (?:tag|text|k): .*$/gm)) {
+    const res = biAt(line, line.includes(' result: ') ? 'result' : line.includes(' v: ') ? 'v' : 'text')!;
+    const terms = [...(biAt(line, 'mark') ? [biAt(line, 'mark')!] : []), ...items(line.match(/bold: \[(.*?)\]/)?.[1] ?? ''), ...(line.includes('link: { text:') ? [biAt(line, 'link: \\{ text')!] : [])];
     for (const [zh, en] of terms) { assert.ok(res[0].includes(zh) && res[1].includes(en), `「${zh}／${en}」不在「${res[0]}／${res[1]}」裡`); checked++; }
     const date = line.match(/ date: ([^,]+),/)?.[1];
     if (date) assert.match(date, /^\d{4}-(0[1-9]|1[0-2])$/);
