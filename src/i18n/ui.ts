@@ -138,6 +138,7 @@ const zh = {
       next: '下一步',
       citation: '出處',
       evidence: '證據',
+      also: '其他參與', // D-C92：實務頁的選填段落
       nextWork: '下一件',
       // 實務模板（R-11）：情境、成果；professional 另有保密說明（spec 8.4 的圖說用字）
       situation: '情境',
@@ -354,6 +355,7 @@ const en: typeof zh = {
       next: 'Next steps',
       citation: 'Citation',
       evidence: 'Evidence',
+      also: 'Also involved',
       nextWork: 'Next',
       situation: 'Context',
       outcomes: 'Outcomes',

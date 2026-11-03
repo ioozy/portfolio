@@ -187,9 +187,10 @@ test('104：作品檔的數字是總量數字（粉絲約 2 萬 → 3.2 萬、�
   assert.equal(rows[1][2], '3.495M', '英文與中文同一個精度（349.5 萬＝3.495M，審查 IA#15）');
   for (const r of rows) assert.ok(displayWidth(r[5]) + 4 <= L.metricLabel.zh, `${r[5]} 加上（團隊）放得進 ${L.metricLabel.zh}`);
   assert.match(f, /^period: \{ start: 2023-01, end: 2026-07, verified: true \}/m);
-  assert.doesNotMatch(noComments(f), /月度|每月|monthly|0\.8 萬|11\.2 萬/, '月度數據與觸及拆分不放');
+  assert.doesNotMatch(noComments(f), /月度|每月|monthly(?! reviews)|0\.8 萬|11\.2 萬/, '月度數據與觸及拆分不放（「週報、月報」是她的做法，不是數據，D-C92）');
   // 案例頁的成果同樣標團隊
-  assert.equal([...f.matchAll(/scope: team, verified: true/g)].length, 3 + 3);
+  assert.equal([...f.matchAll(/scope: team, verified: true/g)].length, 3 + 3 + 3, '成果、metrics、其他參與（D-C92）都標團隊');
+  assert.match(f, /^  compare:[\s\S]*?^    scope: team$/m, '期中 → 期末對照圖標團隊（D-C92）');
 });
 
 test('104：數字裡有中文字（約 2 → 3.2）卻沒有 valueEn → E-INT-02（strict）；純數字不需要', () => {
