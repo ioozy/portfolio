@@ -35,7 +35,7 @@ stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數
   - { type: stall, count: 74, scope: team, verified: true, source: "https://www.instagram.com/p/DF1n6ixIM_k/" }
   - { type: shop, count: 29, scope: team, verified: true, source: "https://www.instagram.com/p/DGHpeqXpGEp/" }
 cover:
-  figure: { zh: 9 人（團隊）, en: 9 people (team) } # 組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19，D-A46 的條件：確定是她帶領的人數才放這一列）；團隊的數字標（團隊）（審查 IA#8，D-A55 N-2）；志工不寫
+  figure: { zh: 9 人（團隊）, en: 9 members (team) } # 組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19，D-A46 的條件：確定是她帶領的人數才放這一列）；團隊的數字標（團隊）（審查 IA#8，D-A55 N-2）；志工不寫
   role: { zh: 雨山祭活動組長, en: Yushan Fest Events Lead }
   note: { zh: 與另一位組長帶領組員, en: Co-led the team with another lead } # 團隊代寫稿，她上線前簽核（D-C09）
 locations:
@@ -46,13 +46,13 @@ case:
   # 動作 1 是委託人 2026-10-16 給的事實（18／18 字寬）。動作 2、3 要她自己寫；寫了之後 role 也要含這兩個動作（同詞），
   # 但 role 上限 24 字寬、目前已用 23：到時要把動作 1 縮短，或請 AD 重新分配 role 與動作的字數。
   myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 規劃現場動線, en: Planned on-site visitor flow }, { zh: 負責周邊商圈合作與跨組協調, en: Coordinated nearby-business partnerships and cross-team work }] # 動作 2、3 取自她的成果報告（「負責現場動線、周邊商圈合作與跨組協調」），委託人 2026-10-20 同意（D-C44）；英文團隊翻譯，上線前簽核
-  # 成果（D-C57）：音樂節當天的市集由活動組談成大兵市集（委託人 2026-10-21；計畫申請書 1.6.2）。公開的只有 IG 貼文的「市集統籌：大兵市集」：報價與合作條件是私下談判，不寫（CLAUDE.md）。大兵市集沒有官方英文名，英文不寫名字
+  # 成果（D-C57）：音樂節當天的市集由活動組談成大兵市集（委託人 2026-10-21；計畫申請書 1.6.2）。公開的只有 IG 貼文的「市集統籌：大兵市集」：報價與合作條件是私下談判，不寫（CLAUDE.md）。大兵市集沒有官方英文名：英文寫拼音並附中文 Dabing Market (大兵市集)（委託人 2026-11-03，D-C104；原本寫 A market brand from Taichung，中文沒有「台中」這個事實）
   outcomes:
-    - { text: { zh: 談成音樂節當天的合作市集, en: Signed a festival-day market partner }, mark: { zh: 談成音樂節當天的合作市集, en: Signed a festival-day market partner }, basis: { zh: 大兵市集（市集統籌）, en: A market brand from Taichung }, scope: team, verified: true, source: "委託人 2026-10-21；https://www.instagram.com/p/DGHpeqXpGEp/（市集統籌：大兵市集）" }
+    - { text: { zh: 談成音樂節當天的合作市集, en: Secured a festival-day market partner }, mark: { zh: 談成音樂節當天的合作市集, en: Secured a festival-day market partner }, basis: { zh: 大兵市集（市集統籌）, en: "Market organizer: Dabing Market (大兵市集)" }, scope: team, verified: true, source: "委託人 2026-10-21；https://www.instagram.com/p/DGHpeqXpGEp/（市集統籌：大兵市集）" }
   evidence: # 攤位與店家件數的出處（委託人 2026-10-19；網址已去掉追蹤參數）
     - { label: { zh: 前導市集貼文（Instagram）, en: Pre-festival market post (Instagram) }, href: "https://www.instagram.com/p/DF1n6ixIM_k/", kind: post }
     - { label: { zh: 一番賞貼文（Instagram）, en: Ichiban Kuji post (Instagram) }, href: "https://www.instagram.com/p/DGHpeqXpGEp/", kind: post }
   # 提問句定稿（PM、AD 105，2026-10-19）：主詞是活動組，不寫誰負責招商，也不寫 74、29。
   # 情境句（D-C54 → D-C57）：三件招商的事——前導市集 74 攤由活動組招（委託人 2026-10-21）、一番賞走訪文山區店家、音樂節當天的市集由活動組談成大兵市集（計畫申請書 1.6.2；IG 貼文「市集統籌：大兵市集」）
-  situation: { zh: 雨山祭活動組招商時，攤商與店家要看到什麼？雨山祭是政大學生自己辦的音樂祭。前導市集要招攤商，一番賞要說服文山區店家加入，音樂節當天的市集也要找品牌合作。, en: "When the events team recruited vendors, what did stalls and shops need to see? Yushan Fest is a student-run music festival at National Chengchi University. The pre-festival market needed vendors, the prize draw needed local shops, and festival day needed a market partner." }
+  situation: { zh: 雨山祭活動組招商時，攤商與店家要看到什麼？雨山祭是政大學生自己辦的音樂祭。前導市集要招攤商，一番賞要說服文山區店家加入，音樂節當天的市集也要找品牌合作。, en: "When the events team recruited vendors, what did stallholders and shops need to see? Yushan Fest is a student-run music festival at National Chengchi University. The pre-festival market needed vendors, the prize draw needed local shops, and the festival itself needed a market partner." }
 ---

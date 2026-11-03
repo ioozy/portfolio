@@ -6,13 +6,13 @@ kind: professional
 org: { zh: KPMG, en: KPMG }
 workTypes: # spec §1、8.4。英文是團隊忠實翻譯（D-C09，上線前簽核），受 workType 英文上限 30 字元限制
   - { zh: 估價報告書複核, en: Valuation report review }
-  - { zh: 重大交易資料彙整, en: Compiling major transactions }
+  - { zh: 重大交易資料彙整, en: Major transaction compilation } # D-C103：和另外三項一樣用名詞
   - { zh: 顧問案資料整理與簡報, en: Advisory data prep and slides } # 委託人 2026-10-15 刪掉「的」（D-C03）
   - { zh: 市場趨勢研究資料蒐集, en: Market trend data collection } # 依職缺說明併入（委託人 2026-10-19：字數允許就併入）；10 字，剛好是 workType 的上限
 assetTypes: # 委託人 2026-10-19（spec §17 #2）
   - { zh: 商辦, en: Offices }
   - { zh: 廠房, en: Factories }
-  - { zh: 住宅, en: Residential }
+  - { zh: 住宅, en: Housing } # D-C103：和另外三項一樣用名詞
   - { zh: 土地, en: Land }
 short: { zh: KPMG 兼職實習, en: KPMG part-time intern } # title 的截短（審查 IA#4；tests/names.test.ts）
 folder: { zh: KPMG, en: KPMG } # 首頁資料夾的名字（委託人 2026-11-01，D-C59）
@@ -23,7 +23,7 @@ dek: { zh: 在 KPMG 不動產顧問兼職實習一年，協助估價報告書複
 period: { start: 2025-07, end: 2026-06, verified: true }
 context: internship
 lenses: [place] # TS 10.2：先用 v1 的指派
-role: { zh: 協助複核與資料整理, en: Assisting with review and data organization } # 同上（「協助」已確認；N-8）
+role: { zh: 協助複核與資料整理, en: Review support and data organization } # D-C103：和其他頁的角色一樣用名詞片語 # 同上（「協助」已確認；N-8）
 team:
   size: withheld # 人數不公開（D-T17）。委託人 2026-10-19 確認：維持不公開；畫面顯示「人數不公開」，團隊列仍寫她在團隊裡的身分
   note: { zh: 協助正職同事, en: Assisting full-time colleagues } # 審查 IA#8（PM 決定）：不加團隊作品印章（KPMG 是專業工作，她是協助的實習生）；畫面「協助正職同事（人數不公開）」

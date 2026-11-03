@@ -52,11 +52,11 @@ case:
   # 提問句定稿（PM、AD 105，2026-10-19）：只用到兩檔展覽與臺灣節。提問句之後的情境句：團隊代寫稿，她上線前簽核（D-C09）；不指定城市
   # 成果（成果報告，委託人 2026-10-20；D-C41）：小冊與專訪是她自己的（mine）；十面展板是共同策展那一檔的（team）
   outcomes:
-    - { text: { zh: 四面十二欄中英對照展覽小冊, en: A 4-panel, 12-column bilingual exhibition booklet }, basis: { zh: 獨立策展的那一檔, en: The solo-curated exhibition }, scope: mine, verified: true, source: 成果報告書（委託人 2026-10-20 提供） }
+    - { text: { zh: 四面十二欄中英對照展覽小冊, en: "A 4-panel, 12-column bilingual exhibition booklet" }, basis: { zh: 獨立策展的那一檔, en: The solo-curated exhibition }, scope: mine, verified: true, source: 成果報告書（委託人 2026-10-20 提供） } # D-R42：英文原本沒加引號，逗號後被吃掉，英文頁只顯示 A 4-panel
     - { text: { zh: 十面中英雙語展板, en: 10 bilingual exhibition panels }, basis: { zh: 與另一位實習生共同策展, en: Co-curated with a fellow intern }, scope: team, verified: true, source: 成果報告書（委託人 2026-10-20 提供） }
-    - { text: { zh: Pancouver 刊登英文專訪, en: English feature published by Pancouver }, mark: { zh: Pancouver 刊登英文專訪, en: English feature published by Pancouver }, basis: { zh: 2026.09.22 刊登, en: Published Sep 22, 2026 }, scope: mine, verified: true, source: 成果報告書（委託人 2026-10-20 提供）；網址在 evidence }
+    - { text: { zh: Pancouver 刊登英文專訪, en: English feature published by Pancouver }, mark: { zh: Pancouver 刊登英文專訪, en: English feature published by Pancouver }, basis: { zh: 2026.09.22 刊登, en: "Published Sep 22, 2026" }, scope: mine, verified: true, source: 成果報告書（委託人 2026-10-20 提供）；網址在 evidence }
   evidence:
     - { label: { zh: 多倫多臺灣節展覽頁（英文，署名策展人）, en: Toronto TAIWANfest exhibition page (curator credit) }, href: "https://programs.torontotaiwanfest.ca/?p=4333", kind: press } # 主辦單位的公開頁面寫「Curator: Rita Chen」（D-C42）
     - { label: { zh: Pancouver 專訪（英文）, en: Pancouver feature }, href: "https://pancouver.ca/a-people-whose-name-means-guest-welcome-visitors-to-hakka-house-in-vancouvers-chinatown/", kind: press }
-  situation: { zh: 臺灣節的兩檔展覽，寫給誰看？《北台灣的紅磚年代》由我獨立策展，與李乾朗教授合作；另一檔與另一位實習生共同策展。, en: "Who were the two TAIWANfest exhibitions written for? I was the sole curator of The Red Brick Era of Northern Taiwan and co-curated the other with a fellow intern." }
+  situation: { zh: 臺灣節的兩檔展覽，寫給誰看？《北台灣的紅磚年代》由我獨立策展，與李乾朗教授合作；另一檔與另一位實習生共同策展。, en: "Who were the two TAIWANfest exhibitions for? I was the sole curator of The Red Brick Era of Northern Taiwan and co-curated the other with a fellow intern." }
 ---

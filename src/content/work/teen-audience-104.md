@@ -7,7 +7,7 @@ short: { zh: 104 高中生帳號, en: 104 high school account } # title 的截�
 folder: { zh: 104人力銀行, en: 104 Job Bank } # 首頁資料夾的名字（委託人 2026-11-01，D-C59）；和類型欄 typeLabel 同字（D-C31）
 title: { zh: 104 高中生帳號經營, en: 104 Job Bank high school account management } # 暫用 AD 4.4 草稿，待確認
 headline: { zh: 104 對還不用找工作的高中生，先陪他們預習大學生活。, en: "For high school students not yet job hunting, 104 Job Bank starts by helping them preview college life." } # D-C61（原本是大標「先陪高中生｜預習大學生活」，D-C53）：回答提問句；取自 104 公開的帳號定位（104職場力 2026-05-28：「透過104seniorhigh IG陪高中生，預習大學生活」），委託人確認她經營的就是 104seniorhigh
-dek: { zh: 校園大使那一年經營 104seniorhigh；升上大使領頭羊後，帶領高中生、高職生、大學生三個帳號。, en: "A year running 104seniorhigh as a campus ambassador, then Ambassador Lead for the high school, vocational school and college accounts." } # D-C56（委託人 2026-10-21）
+dek: { zh: 校園大使那一年經營 104seniorhigh；升上大使領頭羊後，帶領高中生、高職生、大學生三個帳號。, en: "A year running 104seniorhigh as a Campus Ambassador, then Ambassador Lead for the high school, vocational school and college accounts." } # D-C56（委託人 2026-10-21）
 period: { start: 2023-01, end: 2026-07, verified: true } # 校園大使＋大使領頭羊（委託人 2026-10-19）。2026.07 起的接案階段也寫這三個帳號（委託人 2026-10-21），但這件作品講的是校園大使計畫（角色、動作都是大使與領頭羊），接案是地層的另一段，作品期間維持到 2026.07（D-C56）
 context: internship # D-C02（資料上仍歸實習，和 roles 一致，E-INT-19）
 typeLabel: { zh: 104人力銀行, en: 104 Job Bank } # D-C31（委託人 2026-10-20）：類型欄不寫「實習」，改寫機構名，不畫實習圖樣
@@ -43,14 +43,14 @@ case:
     - { tag: { zh: 硬主題實驗, en: Harder topic }, name: { zh: 學測時事統整, en: Exam-season news roundup }, date: 2023-10, did: { zh: 依 Google Trends 選題，每三個月整理一次學測時事, en: "Topics from Google Trends, rounded up every three months for exam takers" }, result: { zh: "收藏近 600；統整型內容搭不上時事，擴散有限", en: "About 600 saves; a roundup couldn't ride the news cycle, so it spread less" }, bold: [{ zh: "600", en: "600" }], href: "https://www.instagram.com/p/CyioIfHSBe6/", verified: true, source: 個人作品集 PDF p.4；連結委託人 2026-11-03 提供，發文時間由網址推得 2023-10-18 }
   # 期中 → 期末大禮包（D-C92；PDF p.7–9）：團隊專案。圖說只寫期末的調整，不寫內部困境（委託人 2026-11-03）
   compare:
-    heading: { zh: "大禮包：期中 → 期末", en: "Resource packs: midterm → final" } # 箭頭兩邊是不換行空格（U+00A0），標題不在箭頭前後折行
-    before: { label: { zh: 期中, en: Midterm }, name: { zh: 期中學習歷程大禮包, en: Midterm learning-portfolio pack }, period: { zh: 2023.06–07, en: Jun–Jul 2023 }, href: "https://drive.google.com/file/d/1QtP4NoSEyeIjEE8yuaJvae510fOacUlO/view" }
-    after: { label: { zh: 期末, en: Final }, name: { zh: 期末讀書技巧大禮包, en: Final study-skills pack }, period: { zh: 2023.09–12, en: Sep–Dec 2023 }, href: "https://drive.google.com/file/d/1320Ttn1kMJb9RSytZ6RZ4OgFZHtCxcEy/view" }
+    heading: { zh: "大禮包：期中 → 期末", en: "Resource packs: mid → end of program" } # 箭頭兩邊是不換行空格（U+00A0），標題不在箭頭前後折行
+    before: { label: { zh: 期中, en: Mid }, name: { zh: 期中學習歷程大禮包, en: Mid-program learning-portfolio pack }, period: { zh: 2023.06–07, en: Jun–Jul 2023 }, href: "https://drive.google.com/file/d/1QtP4NoSEyeIjEE8yuaJvae510fOacUlO/view" }
+    after: { label: { zh: 期末, en: End }, name: { zh: 期末讀書技巧大禮包, en: End-of-program study-skills pack }, period: { zh: 2023.09–12, en: Sep–Dec 2023 }, href: "https://drive.google.com/file/d/1320Ttn1kMJb9RSytZ6RZ4OgFZHtCxcEy/view" }
     rows:
       - { label: { zh: 領取人數, en: Downloads }, before: 1292, after: 1359, beforeText: { zh: "1,292", en: "1,292" }, afterText: { zh: "1,359", en: "1,359" } }
       - { label: { zh: 新增粉絲, en: New followers }, before: 1500, after: 2222, beforeText: { zh: "約 1,500", en: "about 1,500" }, afterText: { zh: "2,222", en: "2,222" } }
       - { label: { zh: 宣傳觸及, en: Promo reach }, before: 100680, after: 260761, beforeText: { zh: 約 10.1 萬, en: about 101K }, afterText: { zh: 約 26.1 萬, en: about 261K } }
-    note: { zh: 期末改了三件事：和 KOL 合作 Reels、截止後再開第二階段發放、依高中生的行事曆選主題。整體成效比期中多一倍以上。, en: "For the final pack the team changed three things: Reels made with KOLs, a second round after the deadline, and a topic picked from the students' calendar. Overall results more than doubled." }
+    note: { zh: 期末改了三件事：和 KOL 合作 Reels、截止後再開第二階段發放、依高中生的行事曆選主題。整體成效比期中多一倍以上。, en: "For the end-of-program pack the team changed three things: Reels made with creators, a second round after the deadline, and a topic picked from the students' calendar. Overall results more than doubled." }
     noteMark: { zh: 整體成效比期中多一倍以上, en: Overall results more than doubled } # D-C93：螢光筆
     scope: team
     verified: true
@@ -60,7 +60,7 @@ case:
     - title: { zh: "升學講座 → 講座禮包", en: "Talk → resource pack" } # 箭頭兩邊是不換行空格
       rows:
         - { k: { zh: 講座, en: Talk }, v: { zh: "2023.02–04，3 人小組", en: "Feb–Apr 2023, three-person team" } }
-        - { k: { zh: 我做的, en: My part }, v: { zh: 邀學長姐講者、寫文書、排流程、宣傳、主持, en: "Invited student speakers, wrote documents, ran the schedule, promotion and hosting" } }
+        - { k: { zh: 我做的, en: My part }, v: { zh: 邀學長姐講者、寫文書、排流程、宣傳、主持, en: "Invited senior students to speak, wrote the paperwork, planned the rundown, promoted and hosted" } }
         - { k: { zh: 結果, en: Result }, v: { zh: 830 人報名、滿意度約 4.5／5, en: "830 sign-ups, satisfaction about 4.5/5" }, bold: [{ zh: 830 人, en: "830" }, { zh: 4.5／5, en: 4.5/5 }] }
         - { k: { zh: 禮包, en: Pack }, v: { zh: 2023.05–2024.07, en: May 2023–Jul 2024 }, divider: true }
         - { k: { zh: 接著做, en: Then }, v: { zh: 把講座內容整理成禮包；照講座的檢討，排程多留緩衝, en: "Turned the talk into a resource pack, with more slack in the schedule after the talk's review" } }
@@ -76,11 +76,11 @@ case:
         - { k: { zh: 期間, en: Period }, v: { zh: 2023.03–06, en: Mar–Jun 2023 } }
         - { k: { zh: 我做的, en: My part }, v: { zh: 企劃提案、邀來賓、寫訪綱、協助主持, en: "Pitch, guest booking, interview outline, co-hosting" } }
       meter:
-        label: { zh: 不重複下載數, en: Unique downloads }
+        label: { zh: 不重複下載數, en: "Unique downloads (line: last 10 episodes' 7-day average)" }
         fills:
           - { value: 1374, text: { zh: "30 天 1,374", en: "30 days: 1,374" }, tone: light }
           - { value: 724, text: { zh: 7 天 724, en: "7 days: 724" }, tone: dark }
-        tick: { value: 500, text: { zh: 近十集 7 天平均約 500, en: "Recent 7-day average: about 500" } }
+        tick: { value: 500, text: { zh: 近十集 7 天平均約 500, en: "Average: about 500" } }
       link: { text: { zh: 收聽這一集, en: Listen to the episode }, href: "https://podcasts.apple.com/tw/podcast/%E9%9D%92%E6%98%A5%E9%80%9A%E8%AD%98%E8%AA%B2-%E5%BE%9E%E9%AB%98%E4%B8%AD%E5%88%B0%E5%A4%A7%E5%AD%B8/id1609340208?i=1000615121904" }
       status: { zh: 團隊作品｜跨團隊合作, en: "Team project | Cross-team" }
       scope: team

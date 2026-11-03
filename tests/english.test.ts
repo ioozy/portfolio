@@ -9,6 +9,7 @@ import { nowItems } from '../src/lib/now.ts';
 import { INTERNAL_WORDING } from '../src/lib/pending.ts';
 import { L } from '../src/lib/limits.ts';
 import { charCount } from '../src/lib/text.ts';
+import { bi } from '../src/lib/schema.ts';
 
 const read = (f: string) => readFileSync(f, 'utf8');
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
@@ -53,7 +54,7 @@ test('日期格式：中文 2026.10.19、英文 Oct 19, 2026 與 Sep 2027；同�
 const profile = {
   status: { kind: 'seeking', availableFrom: '2027-09', seeking: { zh: '不動產估價／顧問／研究 Analyst', en: 'Real estate valuation / advisory / research analyst' } },
   graduation: '2027-07',
-  languages: { zh: '中文語言', en: '77 days working bilingually in Canada; English: professional working proficiency (stronger in reading and listening)' },
+  languages: { zh: '中文語言', en: '77 days working bilingually in Canada; English: professional working proficiency' },
   reviewedAt: '2026-10-19',
 };
 const roles = [{ id: 'utrecht', data: { type: 'exchange', org: { zh: '烏特勒支大學', en: 'Utrecht University' }, term: { zh: '2027 春' }, period: { start: '2027-02', end: '2027-07', verified: true } } }];
@@ -112,7 +113,7 @@ test('數字同精度：349.5 萬＝3.495M（卡片與案例頁成果）；約�
 
 test('團隊數字標示（審查 IA#8）：導讀 No. 03「9 人（團隊）」；雨山祭案例頁團隊列「組員 9 人，與另一位活動組長共同帶領」；英文同步', () => {
   const y = frontmatter('yushan-2025');
-  assert.match(y, /figure: \{ zh: 9 人（團隊）, en: 9 people \(team\) \}/);
+  assert.match(y, /figure: \{ zh: 9 人（團隊）, en: 9 members \(team\) \}/);
   assert.match(y, /detail: \{ zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" \}/);
   assert.match(read('src/layouts/Case.astro'), /teamText\(d\.team, locale, u\.meta\.teamWithheld, true\)/, '案例頁的團隊列帶 detail');
 });
@@ -133,3 +134,13 @@ test('官方英文不自己翻：有官方出處的才寫（D-C42：計畫＝青
   // 李乾朗的拼法只用展覽頁的那一種
   assert.doesNotMatch(all.replace(/#.*$/gm, ''), /Lee Chien|Lee Chian|Lee Qian/, '李乾朗只用 Li Chien-lang');
 });
+
+test('D-R42：雙語欄位不接受多出來的鍵（YAML 一行寫法裡沒加引號的半形逗號會把英文拆成兩個鍵，前半留在 en、後半變成多出來的鍵）', () => {
+  // 加拿大成果原本寫 en: A 4-panel, 12-column bilingual exhibition booklet（沒加引號），英文頁只顯示 A 4-panel
+  const split = bi().safeParse({ zh: '四面十二欄中英對照展覽小冊', en: 'A 4-panel', '12-column bilingual exhibition booklet': null });
+  assert.equal(split.success, false);
+  assert.ok(bi().safeParse({ zh: '四面十二欄中英對照展覽小冊', en: 'A 4-panel, 12-column bilingual exhibition booklet' }).success);
+  assert.match(frontmatter('curating-taiwan-canada'), /en: "A 4-panel, 12-column bilingual exhibition booklet"/);
+  assert.match(frontmatter('curating-taiwan-canada'), /en: "Published Sep 22, 2026"/);
+});
+
