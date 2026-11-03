@@ -55,20 +55,12 @@ const zh = {
   }, // AD 5.4、4.6
   teamOf: (n: number) => `${n} 人`,
   context: { internship: '實習', research: '研究', coursework: '課程', extracurricular: '課外' }, // spec 6.6（P-05）
-  experience: {
-    heading: '經歷',
-    readout: (m: string, n: number, list: string) => `${m}　同時進行 ${n} 項：${list}`, // spec 6.5；只在已查證的項目 ≥2 時用（N-5）
-    readoutOne: (m: string, list: string) => `${m}　進行中：${list}`, // 只有一項時不說「同時」
-    readoutNone: (m: string) => `${m}　沒有進行中的項目`,
-    readoutPending: (list: string) => `（期間未查證，未計入：${list}）`, // 預覽版才有：未查證的期間不算進「同時進行」（N-5）
-    present: '現在', // 進行中的段：手機清單寫「2026.07–現在」（104 社群合作夥伴）
-  },
   index: {
     heading: '其他作品', // AD 4.3
     cols: { year: '年份', work: '作品', type: '類型', role: '我的角色', outcome: '成果' }, // spec 6.6（視角欄拿掉，D-C29）
     note: '註：只列公開數據；標「（團隊）」的是團隊成果。', // AD 40-G2 R-05：手機沒有欄，不提「成果欄」
   },
-  /** 首頁的「課外活動與社團」小區塊（委託人 2026-10-19 建議；Campus.astro）：地層「課外活動與社團」一層連到這裡 */
+  /** 首頁的「其他經歷」表（Campus.astro；原本是委託人 2026-10-19 建議的「課外活動與社團」小區塊） */
   campus: {
     heading: '其他經歷', // D-C91：原本「課外活動與社團」；經歷區拿掉後，作品沒涵蓋的經歷都列在這裡
     cols: { org: '組織', role: '角色', period: '期間' },
@@ -290,14 +282,6 @@ const en: typeof zh = {
   },
   teamOf: (n) => `${n} people`,
   context: { internship: 'Internship', research: 'Research', coursework: 'Coursework', extracurricular: 'Extracurricular' }, // spec 6.6
-  experience: {
-    heading: 'Experience',
-    readout: (m, n, list) => `${m}: ${n} at the same time: ${list}`,
-    readoutOne: (m, list) => `${m}: in progress: ${list}`,
-    readoutNone: (m) => `${m}: nothing in progress`,
-    readoutPending: (list) => `(period not verified, not counted: ${list})`,
-    present: 'present',
-  },
   campus: {
     heading: 'Other experience',
     cols: { org: 'Organization', role: 'Role', period: 'Period' },

@@ -27,7 +27,6 @@ export interface Issue {
 export interface IntegrityInput {
   works: CollectionEntry<'work'>[];
   roles: CollectionEntry<'roles'>[];
-  strata: CollectionEntry<'strata'>[];
   /** tools.yaml 的工具 id（myPart.tools 要對得上，N-9） */
   tools?: { id: string }[];
   profile: CollectionEntry<'profile'>['data'];
@@ -79,7 +78,7 @@ import { isPendingText, isTruncationOf } from './pending.ts';
 
 /** 英文欄位裡的「YYYY.MM」：英文頁期間一律寫成 Jul 2025（R-07）。完整日期 YYYY.MM.DD（D-C06）不算 */
 const DOT_MONTH = /\b\d{4}\.\d{2}\b(?!\.\d)/;
-/** 英文標題類欄位：作品名、發現句、地層名稱、期別名稱 */
+/** 英文標題類欄位：作品名、發現句、期別名稱 */
 const TITLE_LIKE = /(^|[.\]])(title|headline|label)\.en$/;
 
 /** 走過所有雙語欄位的字串：路徑結尾是 .zh／.en，另外加上引用全文 */
@@ -210,7 +209,7 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.p
 
 export function collectIssues(input: IntegrityInput): Issue[] {
   const out: Issue[] = [];
-  const { works, roles, strata, profile, study } = input;
+  const { works, roles, profile, study } = input;
 
   for (const w of works) {
     const where = `src/content/work/${w.id}.md`;
@@ -245,30 +244,13 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     }
   }
 
-  // 類型一致（A12；D-C07 這種改類型的更正要三個檔一起改）：作品的 context、所屬經歷的 type、地層的 type
+  // 類型一致（A12；D-C07 這種改類型的更正要兩個檔一起改）：作品的 context、所屬經歷的 type
   const roleById = new Map(roles.map((r) => [r.id, r]));
   const DISPLAY = ['internship', 'research', 'coursework', 'extracurricular'];
   for (const w of works) {
     const r = w.data.belongsTo && roleById.get(w.data.belongsTo.id);
     if (r && DISPLAY.includes(r.data.type) && r.data.type !== w.data.context)
       out.push({ code: 'E-INT-19', severity: 'strict', where: `src/content/work/${w.id}.md: context`, message: `類型是 ${w.data.context}，所屬經歷 ${r.id} 是 ${r.data.type}` });
-  }
-  for (const st of strata) {
-    for (const r of roles.filter((x) => x.data.stratum?.id === st.id))
-      if (r.data.type !== st.data.type) out.push({ code: 'E-INT-19', severity: 'strict', where: `src/data/strata.yaml: ${st.id}.type`, message: `地層是 ${st.data.type}，經歷 ${r.id} 是 ${r.data.type}` });
-    // 升遷分段（D-A55）：同一層只要有一段寫了 segment（段首標的角色），每一段都要寫；段與段不能重疊（畫成同一列的兩段，重疊會畫成一團）
-    const segs = roles.filter((x) => x.data.stratum?.id === st.id).sort((a, b) => a.data.period.start.localeCompare(b.data.period.start));
-    if (segs.some((r) => r.data.segment)) {
-      for (const r of segs) if (!r.data.segment) out.push({ code: 'E-INT-32', severity: 'strict', where: `src/data/roles.yaml: ${r.id}.segment`, message: `地層 ${st.id} 已分段（同一層的其他角色有 segment），這一段也要寫 segment（段首標的角色，D-A55）` });
-      for (let i = 1; i < segs.length; i++) {
-        const before = segs[i - 1];
-        // 交接月（前一段的結束月＝下一段的開始月）可以：地層把交接月畫給後一段。結束月晚於下一段的開始月、或前一段還在進行中，才是重疊
-        if (before.data.period.end === 'present' || before.data.period.end > segs[i].data.period.start)
-          out.push({ code: 'E-INT-32', severity: 'strict', where: `src/data/roles.yaml: ${segs[i].id}.period`, message: `地層 ${st.id} 的兩段重疊：${before.id}（到 ${before.data.period.end}）與 ${segs[i].id}（從 ${segs[i].data.period.start}）；同一列的分段不能重疊，只有交接月（前一段的結束月＝下一段的開始月）可以相同（D-A55）` });
-      }
-    }
-    const lw = st.data.link && works.find((w) => w.id === st.data.link!.id);
-    if (lw && lw.data.context !== st.data.type) out.push({ code: 'E-INT-19', severity: 'strict', where: `src/data/strata.yaml: ${st.id}.type`, message: `地層是 ${st.data.type}，連到的作品 ${lw.id} 是 ${lw.data.context}` });
   }
 
   for (const w of works) {
@@ -367,7 +349,7 @@ export function collectIssues(input: IntegrityInput): Issue[] {
   // E-INT-39 首頁作品分組（D-C29）：精選作品都要寫 group，否則首頁的資料夾與作品卡放不進任何一組（不會輸出）
   for (const w of works) if (w.data.featured && !w.data.group) out.push({ code: 'E-INT-39', severity: 'always', where: `src/content/work/${w.id}.md: group`, message: '精選作品要寫 group（realestate＝不動產分析、communication＝溝通與企劃；D-C29）' });
 
-  // E-INT-38 一件作品一個名字（審查 IA#4）：資料夾短名只能是 title 的截短（只刪字、不改字）；沒有 nameFrom 的地層（雨山祭、104）層名同理。title 還待補時不比
+  // E-INT-38 一件作品一個名字（審查 IA#4）：資料夾短名只能是 title 的截短（只刪字、不改字）。title 還待補時不比
   for (const w of works) {
     const where = `src/content/work/${w.id}.md`;
     for (const l of ['zh', 'en'] as const) {
@@ -375,16 +357,6 @@ export function collectIssues(input: IntegrityInput): Issue[] {
       const short = w.data.short?.[l];
       if (title && short && !isPendingText(title) && !isPendingText(short) && !isTruncationOf(short, title))
         out.push({ code: 'E-INT-38', severity: 'strict', where: `${where}: short.${l}`, message: `資料夾短名「${short}」不是 title「${title}」的截短：一件作品一個名字（審查 IA#4）；短名只能從 title 刪字` });
-    }
-  }
-  for (const st of strata) {
-    const lw = st.data.link && works.find((w) => w.id === st.data.link!.id);
-    if (!lw || st.data.nameFrom) continue;
-    for (const l of ['zh', 'en'] as const) {
-      const title = lw.data.title[l];
-      const label = st.data.label[l];
-      if (title && label && !isPendingText(title) && !isPendingText(label) && !isTruncationOf(label, title))
-        out.push({ code: 'E-INT-38', severity: 'strict', where: `src/data/strata.yaml: ${st.id}.label.${l}`, message: `地層層名「${label}」不是作品 title「${title}」的截短：用 nameFrom: title 讓層名跟著 title，或把層名改成 title 的截短（審查 IA#4）` });
     }
   }
 
@@ -401,12 +373,6 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     scanContent(where, r.data, out);
     if (!r.data.period.verified) out.push({ code: 'E-INT-03', severity: 'strict', where: `${where}.period`, message: '期間還沒查證（verified: false）' });
   }
-
-  // 地層：只有 6 層、≤ 8；highlight 只給 kpmg、dome（spec 6.5、9.2）
-  for (const s of strata) scanContent(`src/data/strata.yaml: ${s.id}`, s.data, out);
-  if (strata.length > 8) out.push({ code: 'E-INT-13', severity: 'strict', where: 'src/data/strata.yaml', message: `${strata.length} 層，超過 8 層；要套溢出規則（spec 6.5）` });
-  const hl = strata.filter((s) => s.data.highlight).map((s) => s.id).sort();
-  if (hl.join() !== 'dome,kpmg') out.push({ code: 'E-INT-13', severity: 'strict', where: 'src/data/strata.yaml', message: `highlight 只能給 kpmg、dome，目前是 ${hl.join('、') || '無'}` });
 
   // profile
   scanContent('src/data/profile.yaml', profile, out);

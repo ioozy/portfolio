@@ -19,12 +19,12 @@ const work = (id: string, overrides: Record<string, unknown> = {}) => ({
 });
 const profile = {
   name: bi('名', 'Name'), claim: bi('主張', 'Claim'), status: { kind: 'seeking', availableFrom: '2027-09', seeking: bi('職位', 'Role') }, graduation: '2027-07',
-  languages: bi('語言', 'Lang'), greeting: bi('歡迎', 'Welcome'), reviewedAt: '2026-10-01', boreholeDefault: '2025-08', email: 'a@b.co', linkedin: 'https://l.in/x',
+  languages: bi('語言', 'Lang'), greeting: bi('歡迎', 'Welcome'), reviewedAt: '2026-10-01', email: 'a@b.co', linkedin: 'https://l.in/x',
   resume: { zh: '/files/chu-yun-chen-resume-zh.pdf', en: '/files/chu-yun-chen-resume-en.pdf', updated: '2026-10-01' }, showColophon: false,
 };
 const study = { samplingRadius_m: 2500, sampling: bi('抽樣', 'Sampling'), periods: [], effects: [], reportedAs: 'percent' };
 const run = (works: ReturnType<typeof work>[], extra: Record<string, unknown> = {}): Issue[] =>
-  collectIssues({ works, roles: [], strata: [], profile, study, uiPending: [], today: '2026-10-15', ...extra } as never);
+  collectIssues({ works, roles: [], profile, study, uiPending: [], today: '2026-10-15', ...extra } as never);
 const codes = (issues: Issue[], code: string) => issues.filter((i) => i.code === code);
 
 /* ───────── A1：因果用語（大巨蛋的文字） ───────── */
@@ -286,41 +286,14 @@ test('E-INT-24：英文標題中段的大寫詞（不在專有名詞清單）→
   assert.equal(codes(run([work('w', { title: bi('標題', 'The Taipei Dome and nearby housing prices') })]), 'E-INT-24').length, 0);
 });
 
-/* ───────── E-INT-32：地層升遷分段（D-A55） ───────── */
-test('E-INT-32：同一層的角色有的寫了 segment、有的沒寫，或兩段期間重疊 → strict；兩段都寫、不重疊、只有一段、完全沒寫都放行', () => {
-  const role = (id: string, start: string, end: string, segment?: string) =>
-    ({ id, data: { org: bi('o'), title: bi('t'), type: 'extracurricular', period: { start, end, verified: true }, stratum: { id: 'yushan' }, ...(segment ? { segment: bi(segment) } : {}) } });
-  const strata = [{ id: 'yushan', data: { order: 1, label: bi('雨山祭'), type: 'extracurricular', highlight: false } }];
-  const run32 = (roles: ReturnType<typeof role>[]) => codes(run([], { roles, strata }), 'E-INT-32');
-  // 放行
-  assert.equal(run32([role('a', '2023-02', '2023-09', '組員'), role('b', '2024-06', '2025-06', '組長')]).length, 0, '雨山祭的真實寫法');
-  assert.equal(run32([role('a', '2023-02', '2023-09', '組員'), role('b', '2023-10', '2025-06', '組長')]).length, 0, '緊接著（沒有空白期）也可以');
-  assert.equal(run32([role('a', '2023-02', '2023-09'), role('b', '2024-06', '2025-06')]).length, 0, '沒有分段（都沒寫 segment）：不檢查');
-  assert.equal(run32([role('a', '2023-02', '2023-09', '組員')]).length, 0, '只有一段');
-  // 擋下
-  const missing = run32([role('a', '2023-02', '2023-09', '組員'), role('b', '2024-06', '2025-06')]);
-  assert.equal(missing.length, 1);
-  assert.match(missing[0].where, /roles\.yaml: b\.segment/);
-  assert.equal(missing[0].severity, 'strict');
-  // 交接月（前一段的結束月＝下一段的開始月，例：104 校園大使 2023.01–2024.01 → 領頭羊 2024.01–）放行；結束月晚於下一段的開始月才是重疊
-  assert.equal(run32([role('a', '2023-01', '2024-01', '大使'), role('b', '2024-01', '2026-07', '領頭羊'), role('c', '2026-07', 'present', '合作夥伴')]).length, 0, '104 的真實寫法：交接月相同');
-  const overlap = run32([role('a', '2023-02', '2024-07', '組員'), role('b', '2024-06', '2025-06', '組長')]);
-  assert.equal(overlap.length, 1, '2024-06、2024-07 同時是兩段的月份');
-  assert.match(overlap[0].message, /重疊/);
-  assert.equal(run32([role('a', '2023-02', 'present', '組員'), role('b', '2024-06', '2025-06', '組長')]).length, 1, '前一段到現在，後一段不可能再開始');
-  // 預覽版只警告、正式版擋下
-  assert.doesNotThrow(() => assertIntegrity(missing, false));
-  assert.throws(() => assertIntegrity(missing, true), /E-INT-32/);
-});
-
 /* ───────── E-INT-19：類型一致 ───────── */
-test('E-INT-19：作品、經歷、地層的類型不一致 → strict（D-C07 這種更正要三個檔一起改）', () => {
-  const roles = [{ id: 'acsea', data: { org: bi('o'), title: bi('t'), type: 'internship', period, stratum: { id: 'acsea' } } }];
-  const strata = [{ id: 'acsea', data: { order: 1, label: bi('l'), type: 'extracurricular', highlight: false } }];
-  const w = work('canada', { context: 'internship', belongsTo: { id: 'acsea' } });
-  const issues = codes(run([w], { roles, strata }), 'E-INT-19');
-  assert.equal(issues.length, 1, '只有地層類型不一致');
-  assert.match(issues[0].where, /strata\.yaml/);
+test('E-INT-19：作品與所屬經歷的類型不一致 → strict（D-C07 這種更正要兩個檔一起改）', () => {
+  const roles = [{ id: 'acsea', data: { org: bi('o'), title: bi('t'), type: 'internship', period } }];
+  assert.deepEqual(codes(run([work('canada', { context: 'internship', belongsTo: { id: 'acsea' } })], { roles }), 'E-INT-19'), []);
+  const issues = codes(run([work('canada', { context: 'extracurricular', belongsTo: { id: 'acsea' } })], { roles }), 'E-INT-19');
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].severity, 'strict');
+  assert.match(issues[0].where, /canada\.md: context/);
 });
 
 /* ───────── 重點詞（E-INT-34）與照片圖說（E-INT-35） ───────── */

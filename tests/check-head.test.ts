@@ -1,5 +1,5 @@
 // build 後檢查（scripts/check-head.ts）的新增項目：用假的 dist 試，確認放過對的、擋下錯的。
-// 假的 dist 只有一頁最小的 HTML；<head> 的 SEO 項目在預覽模式只警告，所以只看 always 的項目（E-VENN-05、E-STRATA-01、E-FIG2-01、E-CSS-01、E-JS-01、E-IMG-01、E-DEV-01、E-INT-23）。
+// 假的 dist 只有一頁最小的 HTML；<head> 的 SEO 項目在預覽模式只警告，所以只看 always 的項目（E-VENN-05、E-FIG2-01、E-CSS-01、E-JS-01、E-IMG-01、E-DEV-01、E-INT-23）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -27,7 +27,7 @@ function run(parts: Partial<typeof good>, css = '', extra = '', files: Record<st
     rmSync(dir, { recursive: true, force: true });
   }
 }
-const codesIn = (out: string) => new Set([...out.matchAll(/\b(E-(?:VENN|STRATA|FIG2|CSS|JS|IMG|DEV|INT|CASE)-\d+)\b/g)].map((m) => m[1]));
+const codesIn = (out: string) => new Set([...out.matchAll(/\b(E-(?:VENN|FIG2|CSS|JS|IMG|DEV|INT|CASE)-\d+)\b/g)].map((m) => m[1]));
 
 test('正確的文氏圖、地層、圖 2 與乾淨的 CSS：新增項目一個都不報', () => {
   const r = run({}, '.a{transition:fill-opacity .6s}');
@@ -155,7 +155,7 @@ test('E-INT-36：畫面文字、屬性、註解、meta、地層的 data 裡出�
     ['屬性：aria-label', '<button aria-label="待補：關閉選單">x</button>'],
     ['屬性：alt', '<img alt="EN pending" src="/a.webp">'],
     ['HTML 註解', '<!-- 規格列：委託人確認 -->'],
-    ['地層讀數的 data 屬性', '<div data-strata="{&quot;t&quot;:[&quot;2025.08 〔EN pending〕&quot;]}"></div>'],
+    ['data 屬性', '<div data-note="{&quot;t&quot;:[&quot;2025.08 〔EN pending〕&quot;]}"></div>'],
   ];
   for (const [name, extra] of cases) {
     const r = run({}, '', extra);

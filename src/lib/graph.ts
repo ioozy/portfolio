@@ -10,7 +10,6 @@ import { lines } from './text.ts';
 import { meters, km } from '../i18n/format.ts';
 import { LOCALES } from '../i18n/locale.ts';
 import { collectIssues, assertIntegrity } from './integrity.ts';
-import { buildStrata } from './strata.ts';
 import site from '../../site.config';
 import { pendingUiKeys } from '../i18n/ui.ts';
 
@@ -32,10 +31,9 @@ export const graph = () => (memo ??= build());
 
 async function build() {
   const works = (await getCollection('work')).filter((w) => !(STRICT && w.data.draft));
-  const [tools, roles, strataEntries, me, study, tx, form] = await Promise.all([
+  const [tools, roles, me, study, tx, form] = await Promise.all([
     getCollection('tools'),
     getCollection('roles'),
-    getCollection('strata'),
     getEntry('profile', 'me'),
     getEntry('domeStudy', 'study'),
     getCollection('domeTx'),
@@ -69,14 +67,11 @@ async function build() {
   for (const line of hitsReport(dome.layout)) console.log(`[dome] ${line}`);
 
   const now = asOf();
-  // 層名用作品的 title（審查 IA#4）；featured 編號讓讀數指回 No. 01
-  const strata = buildStrata(strataEntries, roles, now, (slug) => works.find((w) => w.id === slug)?.data.featured, (slug) => works.find((w) => w.id === slug)?.data);
 
   const issues = collectIssues({
     works,
     roles,
     tools,
-    strata: strataEntries,
     profile: me.data,
     study: study.data,
     uiPending: pendingUiKeys(),
@@ -94,7 +89,6 @@ async function build() {
     toolGroups,
     toolsById: new Map(tools.map((t) => [t.id, t])),
     roles,
-    strata,
     dome,
     profile: me.data,
     asOf: now,

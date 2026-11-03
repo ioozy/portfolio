@@ -3,7 +3,7 @@
  * 輸入：dist/ 的 HTML。輸出：問題清單（錯誤代碼、檔案、說明）。
  * 失敗：
  *   always（任何模式）  E-INT-11 畫面文字出現「第一作者」類用語；E-INT-10 「+」湊整；
- *                        E-INT-36 畫面上出現內部字樣（待補、未查證、委託人、spec、EN pending、TODO／TBD；審查 HR#3）：掃畫面文字、屬性、HTML 註解、meta、地層的 data-strata；dev 頁不掃；
+ *                        E-INT-36 畫面上出現內部字樣（待補、未查證、委託人、spec、EN pending、TODO／TBD；審查 HR#3）：掃畫面文字、屬性、HTML 註解、meta、data 屬性；dev 頁不掃；
  *                        E-INT-37 英文頁第一次出現「actual-price registration」沒有寫成 “Taiwan's actual-price registration (實價登錄)”（審查 IA#15：術語統一，首次出現附中文）；
  *                        E-FIG2-02 圖 2 畫了百分比刻度數字或格線（審查 HM#6：縱軸只留 0 基準線與「約一成」標籤，D-C11）；
  *                        E-CASE-01 案例頁規格列有「同時進行／同時期／Concurrent」（D-C27：委託人決定案例頁不顯示同時進行的作品）；
@@ -186,7 +186,7 @@ for (const file of pages) {
     if (hit) add('E-INT-23', 'always', where, `${name}出現因果用語「${hit[0]}」；只能寫相關，並寫出參照期（A1）`);
   }
 
-  // 內部字樣一律不出現在 HTML（任何模式；審查 HR#3）。掃整份 HTML：畫面文字、屬性值、註解、meta、data-strata；script／style 與 class／id／網址屬性不掃（class="spec" 之類是樣式名稱）
+  // 內部字樣一律不出現在 HTML（任何模式；審查 HR#3）。掃整份 HTML：畫面文字、屬性值、註解、meta、data 屬性；script／style 與 class／id／網址屬性不掃（class="spec" 之類是樣式名稱）
   {
     const raw = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/\s(?:class|id|href|src|srcset|d|points|for|name|type|rel|hreflang|data-astro-cid-[\w-]+)="[^"]*"/g, ' ');
     const hit = raw.match(INTERNAL_WORDING);
