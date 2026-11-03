@@ -32,8 +32,10 @@ test('研究頁的順序：導言 → 問題 → 方法（圖 1、表 1）→ �
   assert.doesNotMatch(findings, /<DomeDots/);
 });
 
-test('實務頁預設「情境在前」（PM 決定）：情境 → 我做的部分 → 主圖 → 成果 → 證據 → 下一件；dek 只進 meta、不印出', () => {
-  inOrder(practicePart, ['s.situation', 's.myPart', 'class="plate-main"', 's.outcomes', 's.evidence', 's.nextWork']);
+test('實務頁預設「情境在前」（PM 決定）：情境 → 我做的部分 → 主圖 → 證據 → 下一件；成果在頁首規格表第一列（D-C97）；dek 只進 meta、不印出', () => {
+  inOrder(practicePart, ['s.situation', 's.myPart', 'class="plate-main"', 's.evidence', 's.nextWork']);
+  assert.doesNotMatch(practicePart, /s\.outcomes/, '頁尾不再有成果段');
+  assert.match(read('src/layouts/Case.astro'), /<dl class="spec ff-ui">\s*\{\/\*[^*]*D-C97[^*]*\*\/\}\s*\{outcomes\.length > 0 && \(\s*<div class="outcomes-row"><dt>\{s\.outcomes\}<\/dt>/);
   // 實務模板的區段裡沒有印出 dek；研究模板才有導言段落
   assert.doesNotMatch(practicePart, /\bdek\b/);
   assert.match(researchPart, /\{dek && <p class="lede/);
@@ -84,7 +86,8 @@ test('N-7：提問句是 PM 定稿（AD 105，委託人 2026-10-16 授權團隊�
     'kpmg-advisory.md': { zh: /^兼職實習期間，跟著正職同事協助四類工作。$/, en: /^As a part-time intern, I assisted full-time colleagues with four types of work\.$/ },
     // 雨山祭：提問句之後接情境句（D-C54，2026-10-21），所以只比提問句那一句
     'yushan-2025.md': { zh: /^雨山祭活動組招商時，攤商與店家要看到什麼？/, en: /^When the events team recruited vendors, what did stalls and shops need to see\?/ },
-    'teen-audience-104.md': { zh: /^104 該對還不用找工作的高中生說什麼？$/, en: /^What should 104 Job Bank say to high school students not yet job hunting\?$/ },
+    // 104：提問句之後接情境句（D-C92，2026-11-03），所以只比提問句那一句
+    'teen-audience-104.md': { zh: /^104 該對還不用找工作的高中生說什麼？/, en: /^What should 104 Job Bank say to high school students not yet job hunting\?/ },
     // 加拿大：提問句之後接情境句（兩檔中有一檔由她獨立策展，不指定城市；2026-10-19），所以只比提問句那一句
     'curating-taiwan-canada.md': { zh: /^臺灣節的兩檔展覽，寫給誰看？/, en: /^Who were the two TAIWANfest exhibitions written for\?/ },
   };
