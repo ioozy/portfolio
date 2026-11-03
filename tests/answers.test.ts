@@ -394,13 +394,13 @@ test('表單元件：原生 <form method="POST" action=…/formResponse>、name=
   }
 });
 
-test('D-C16 的 CSP：astro.config.ts 與 vercel.json 只放行 form-action（self＋docs.google.com）與 frame-src（docs.google.com）；其他來源不放寬', () => {
+test('D-C16 的 CSP：astro.config.ts 與 vercel.json 只放行 form-action（self＋docs.google.com）與 frame-src（docs.google.com）；其他來源不放寬；HTTP 標頭另有 frame-ancestors none（D-R40）', () => {
   const a = read('astro.config.ts');
   assert.match(a, /directives: \["form-action 'self' https:\/\/docs\.google\.com", 'frame-src https:\/\/docs\.google\.com'\]/);
   assert.match(a, /scriptDirective: \{ resources: \["'self'"\] \}/, 'script 仍只有 self');
   const v = JSON.parse(read('vercel.json'));
   const csp = v.headers.flatMap((h: { headers: { key: string; value: string }[] }) => h.headers).find((h: { key: string }) => h.key === 'Content-Security-Policy').value as string;
-  assert.equal(csp, "form-action 'self' https://docs.google.com; frame-src https://docs.google.com");
+  assert.equal(csp, "form-action 'self' https://docs.google.com; frame-src https://docs.google.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'", 'D-R40：frame-ancestors 只能放在 HTTP 標頭（meta CSP 不支援），防點擊劫持；base-uri、object-src 收緊');
   assert.doesNotMatch(csp + a, /unsafe-inline|unsafe-eval|\*\s|default-src \*/);
 });
 
