@@ -30,9 +30,9 @@ test('D-C92、D-C95：104 頁有三篇貼文、期中 → 期末對照（三列�
   assert.doesNotMatch(f, /^  also:/m, '其他參與換成專案小視窗');
 });
 
-test('D-C92：版面順序是 情境 → 我做的部分 → 代表貼文 → 前後對照 → 主圖 → 其他參與 → 成果；連結用 .ext（站外箭頭）', () => {
+test('D-C92、D-C97：版面順序是 情境 → 我做的部分 → 代表貼文 → 前後對照 → 主圖 → 專案 → 其他參與（成果在頁首規格表）；連結用 .ext（站外箭頭）', () => {
   const caseSrc = read('src/layouts/Case.astro');
-  const order = ['{/* 5 我做的部分', '{/* 5a 代表貼文', '{/* 5b 前後對照圖', '{/* 6 主圖', '{/* 6b 其他參與', '{/* 7 成果'].map((k) => caseSrc.indexOf(k));
+  const order = ['{/* 5 我做的部分', '{/* 5a 代表貼文', '{/* 5b 前後對照圖', '{/* 6 主圖', '{/* 6c 專案', '{/* 6b 其他參與'].map((k) => caseSrc.indexOf(k));
   assert.ok(order.every((x) => x > 0), String(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.match(caseSrc, /<a class="ext" href=\{p\.href\}>/);

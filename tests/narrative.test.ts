@@ -32,8 +32,10 @@ test('研究頁的順序：導言 → 問題 → 方法（圖 1、表 1）→ �
   assert.doesNotMatch(findings, /<DomeDots/);
 });
 
-test('實務頁預設「情境在前」（PM 決定）：情境 → 我做的部分 → 主圖 → 成果 → 證據 → 下一件；dek 只進 meta、不印出', () => {
-  inOrder(practicePart, ['s.situation', 's.myPart', 'class="plate-main"', 's.outcomes', 's.evidence', 's.nextWork']);
+test('實務頁預設「情境在前」（PM 決定）：情境 → 我做的部分 → 主圖 → 證據 → 下一件；成果在頁首規格表第一列（D-C97）；dek 只進 meta、不印出', () => {
+  inOrder(practicePart, ['s.situation', 's.myPart', 'class="plate-main"', 's.evidence', 's.nextWork']);
+  assert.doesNotMatch(practicePart, /s\.outcomes/, '頁尾不再有成果段');
+  assert.match(read('src/layouts/Case.astro'), /<dl class="spec ff-ui">\s*\{\/\*[^*]*D-C97[^*]*\*\/\}\s*\{outcomes\.length > 0 && \(\s*<div class="outcomes-row"><dt>\{s\.outcomes\}<\/dt>/);
   // 實務模板的區段裡沒有印出 dek；研究模板才有導言段落
   assert.doesNotMatch(practicePart, /\bdek\b/);
   assert.match(researchPart, /\{dek && <p class="lede/);
