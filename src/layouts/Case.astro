@@ -420,9 +420,9 @@ const ldWork =
     .t-name { display: none; }
   }
 
-  /* 頁首（ab2 的案例頁頁首）：桌面左 7 欄是文字、右 5 欄是照片位；手機疊放 */
+  /* 頁首（ab2 的案例頁頁首）：桌面原本左 7 欄是文字、右 5 欄留給照片位；頁首不放照片後，D-C99（委託人 2026-11-03：右側好空、線像斷掉）改成整排，線尾和下方段落的分隔線對齊；手機疊放 */
   .case-head { display: grid; gap: 36px; margin-bottom: var(--gap-card); }
-  @media (min-width: 1200px) { .case-head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; } .case-main { grid-column: 1 / 8; } }
+  @media (min-width: 1200px) { .case-head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; } .case-main { grid-column: 1 / -1; } }
   .case-main { display: grid; gap: 16px; align-content: start; min-width: 0; }
   .case-no { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; font-size: var(--fs-small); padding: 10px 0; margin: 0; border-top: var(--rule-block) solid var(--ink); border-bottom: var(--rule) solid var(--line); }
   .case-no .n { font-family: var(--font-tech); margin-right: auto; }
