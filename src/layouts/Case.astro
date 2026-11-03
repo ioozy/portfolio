@@ -472,7 +472,12 @@ const ldWork =
   .spec-outcomes li + li { margin-top: 2px; }
   .outcomes-note { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--fs-label); }
   /* 段落分隔（D-C93，委託人 2026-11-03：段落間的分隔不明顯）：所有作品頁，第二個有標籤的段落起，上緣一條 --line 細線、線下空半行 */
-  section.part:has(> .label) ~ section.part:has(> .label) { border-top: var(--rule) solid var(--line); padding-top: var(--gap-tight); }
+  section.part:has(> .label) ~ section.part:has(> .label) { border-top: var(--rule) solid var(--line); margin-top: var(--gap-group); padding-top: var(--gap-group); }
+  /* 段落留白統一（D-C98，委託人 2026-11-03：分隔線離上一段的字太近）：分隔線上下各一行（--gap-group）；段內第一個與最後一個元素不帶自己的外距，
+     不然清單、段落、標題的預設外距（12–17px）和圖、視窗（0）不一樣，每條線上下的空白都不同。標籤與內文之間（手機上下疊）半行 */
+  section.part:has(> .label) > .label { margin: 0 0 var(--gap-tight); }
+  section.part:has(> .label) > .body { margin-block: 0; }
+  section.part:has(> .label) > .body > :last-child { margin-bottom: 0; }
   /* 代表貼文（D-C92、D-C93）：上排類型標籤（同「團隊作品」）與發文月份靠右，篇名黑體 600，做法內文，結果 ink-2（重點螢光筆、結果數字粗體）；篇與篇之間虛線 */
   .posts li { display: grid; }
   .posts li + li { margin-top: var(--gap-tight); padding-top: var(--gap-tight); border-top: var(--rule) dashed var(--line); }
