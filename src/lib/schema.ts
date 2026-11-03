@@ -164,7 +164,7 @@ export const ResearchCase = z.object({
 
 /**
  * 實務模板（R-11，AD 40-G2；待委託人確認）：非研究類的作品（KPMG、104、雨山祭、加拿大）。
- * 正文只有：我做的部分（必填，3 個動作）→ 情境（必填，一段）→ 主圖與圖說（讀作品的 plate）→ 成果（選填）→ 證據（選填）。
+ * 正文只有：情境（必填，一段）→ 我做的部分（必填）→ 代表貼文（posts，選填）→ 前後對照圖（compare，選填）→ 主圖與圖說（讀作品的 plate）→ 其他參與（also，選填）→ 成果（選填）→ 證據（選填）。
  *   - 情境：這份工作是什麼、為哪一類對象做的；不寫客戶、案名、案情。
  *   - 成果：只列已公開的數字，每一條要有 scope（團隊或她個人）、basis（旁邊寫出的期間、n 或出處，N17）、
  *     verified／source（查證狀態與出處，E-INT-22）；沒有公開數字就不寫這個欄位，頁面不出這一節。
@@ -176,8 +176,63 @@ export const PracticeCase = z.strictObject(
     template: z.literal('practice'),
     ...caseCommon,
     situation: bi(L.situation),
+    outcomesNote: bi(L.dek).optional(), // D-C96：成果共用的期間與範圍（例：校園大使期間 2023.01–2024.01，團隊經營的帳號），寫一次在成果上方，不在每條重複
     outcomes: z
       .array(z.object({ text: bi(L.oneLine), mark: bi(L.textMark).optional(), basis: bi(L.basis).optional(), scope: Scope, ...checkedShape }).superRefine(needsSource)) // mark：成果裡的重點詞（D-C77）
+      .max(3)
+      .default([]),
+    // D-C92（委託人 2026-11-03，104 頁）：三個選填段落，順序是 我做的部分 → posts → compare → also → 成果。只寫公開成果與她負責的部分；連結直接放在文字上（不另列證據）
+    // posts：同一個帳號的幾篇代表貼文，每篇寫做法（did）與結果（result）；href＝原始網址（不用短網址）
+    postsHeading: bi(L.shortLabel).optional(),
+    posts: z
+      .array(z.strictObject({ tag: bi(L.shortLabel), name: bi(L.title), date: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, '格式：YYYY-MM').optional(), did: bi(L.dek), result: bi(L.oneLine), mark: bi(L.textMark).optional(), bold: z.array(bi(L.textMark)).default([]), href: z.url().optional(), ...checkedShape }).superRefine(needsSource)) // date：發文月份（演算法會變，D-C93）；mark＝螢光筆、bold＝粗體的結果數字（都要是 result 裡的一段）
+      .max(3)
+      .default([]),
+    // compare：同一類專案前後兩次的成效對照（長條圖）；note 寫第二次調整了什麼（只寫調整，不寫內部困境）
+    compare: z
+      .strictObject({
+        heading: bi(L.title), //       段落名（h2），團隊作品後面接「（團隊）」
+        // label：每條長條前面直接寫的短名（期中／期末，D-C94：不用回頭對圖例）
+        before: z.strictObject({ label: bi(L.shortLabel), name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
+        after: z.strictObject({ label: bi(L.shortLabel), name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
+        rows: z.array(z.strictObject({ label: bi(L.shortLabel), before: z.number().positive(), after: z.number().positive(), beforeText: bi(L.shortLabel), afterText: bi(L.shortLabel) })).min(1).max(4),
+        note: bi(L.caption),
+        noteMark: bi(L.textMark).optional(), // 圖說裡的重點（螢光筆，D-C93）
+        scope: Scope,
+        ...checkedShape,
+      })
+      .superRefine(needsSource)
+      .optional(),
+    // projects（D-C95）：她從企劃做到執行的小專案，各畫成一個 Y2K 小視窗（標題列＋內容列＋底部狀態列），最多 3 個。
+    //   rows：一列一件事（k＝左欄小字、v＝內容）；divider＝這一列上面畫虛線（同一個視窗裡的第二段，例：講座 → 講座禮包）；link.text、bold 要是 v 裡的一段
+    //   meter：一條量表（例：Podcast 下載數）：fills 由長到短疊畫（light／dark），tick＝對照值（例：近十集平均），文字直接標在條上
+    projects: z
+      .array(
+        z
+          .strictObject({
+            title: bi(L.title),
+            lede: bi(L.oneLine).optional(),
+            sub: bi(L.dek).optional(),
+            rows: z.array(z.strictObject({ k: bi(L.shortLabel), v: bi(L.dek), divider: z.boolean().optional(), bold: z.array(bi(L.textMark)).default([]), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional() })).min(1).max(8),
+            meter: z
+              .strictObject({
+                label: bi(L.title),
+                fills: z.array(z.strictObject({ value: z.number().positive(), text: bi(L.shortLabel), tone: z.enum(['light', 'dark']) })).min(1).max(2),
+                tick: z.strictObject({ value: z.number().positive(), text: bi(L.title) }).optional(),
+              })
+              .optional(),
+            link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(),
+            status: bi(L.dek),
+            scope: Scope,
+            ...checkedShape,
+          })
+          .superRefine(needsSource),
+      )
+      .max(3)
+      .default([]),
+    // also：其他參與（一條一件事）；link.text 必須是 text 裡的一段，那幾個字變成站外連結
+    also: z
+      .array(z.strictObject({ text: bi(L.dek), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(), bold: z.array(bi(L.textMark)).default([]), scope: Scope, ...checkedShape }).superRefine(needsSource)) // bold：粗體的結果數字（D-C93）
       .max(3)
       .default([]),
   },

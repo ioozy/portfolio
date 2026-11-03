@@ -1,0 +1,66 @@
+// 實務頁的選填段落（D-C92）：代表貼文、前後對照圖、其他參與。資料規則與版面順序
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const read = (f: string) => readFileSync(f, 'utf8');
+const workFiles = readdirSync('src/content/work').filter((f) => f.endsWith('.md'));
+
+test('D-C92：作品檔的網址用原始網址：沒有短網址、沒有追蹤參數', () => {
+  for (const f of workFiles) for (const [u] of read(`src/content/work/${f}`).matchAll(/https?:\/\/[^\s"'}]+/g)) assert.doesNotMatch(u, /reurl\.cc|bit\.ly|tinyurl|igsh=|utm_/, `${f}：${u}`);
+});
+
+test('D-C92：其他參與的連結字（link.text）是該條文字裡的一段（中英各自），找不到時頁面不會有連結', () => {
+  for (const f of workFiles)
+    for (const [line] of read(`src/content/work/${f}`).matchAll(/^    - \{ text: \{ zh: .*link: \{ text: .*$/gm)) {
+      const zh = line.match(/^    - \{ text: \{ zh: "?(.*?)"?, en: "?(.*?)"? \}, link: \{ text: \{ zh: "?(.*?)"?, en: "?(.*?)"? \}/)!;
+      assert.ok(zh[1].includes(zh[3]) && zh[2].includes(zh[4]), `${f}：${zh[3]}／${zh[4]}`);
+    }
+});
+
+test('D-C92、D-C95：104 頁有三篇貼文、期中 → 期末對照（三列都是期末比期中多）、兩個專案小視窗（講座 → 禮包、Podcast 量表）', () => {
+  const f = read('src/content/work/teen-audience-104.md');
+  assert.equal((f.match(/^    - \{ tag: /gm) ?? []).length, 3);
+  const rows = [...f.matchAll(/^      - \{ label: .*?, before: (\d+), after: (\d+),/gm)].map((m) => +m[2] > +m[1]);
+  assert.deepEqual(rows, [true, true, true]);
+  const projects = f.match(/^  projects:\n([\s\S]*?)(?=^  [#a-z])/m)![1];
+  assert.equal((projects.match(/^    - title: /gm) ?? []).length, 2);
+  assert.match(projects, /divider: true/, '講座 → 禮包是同一個視窗的兩段');
+  assert.match(projects, /meter:\n        label: \{ zh: 不重複下載數/);
+  assert.doesNotMatch(f, /^  also:/m, '其他參與換成專案小視窗');
+});
+
+test('D-C92、D-C97：版面順序是 情境 → 我做的部分 → 代表貼文 → 前後對照 → 主圖 → 專案 → 其他參與（成果在頁首規格表）；連結用 .ext（站外箭頭）', () => {
+  const caseSrc = read('src/layouts/Case.astro');
+  const order = ['{/* 5 我做的部分', '{/* 5a 代表貼文', '{/* 5b 前後對照圖', '{/* 6 主圖', '{/* 6c 專案', '{/* 6b 其他參與'].map((k) => caseSrc.indexOf(k));
+  assert.ok(order.every((x) => x > 0), String(order));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert.match(caseSrc, /<a class="ext" href=\{p\.href\}>/);
+  assert.match(caseSrc, /<a class="ext" href=\{a\.href\}>\{a\.parts\[1\]\}/);
+});
+
+test('D-C93：代表貼文的 mark、bold 都是 result 裡的一段；date 是 YYYY-MM；其他參與的 bold 在 text 裡；對照圖的 noteMark 在 note 裡', () => {
+  const f = read('src/content/work/teen-audience-104.md');
+  // 一個 { zh: …, en: … }：值可能有引號（含逗號的數字）
+  const V = String.raw`(?:"([^"]*)"|([^,}]*?))`;
+  const biAt = (s: string, key: string) => { const m = s.match(new RegExp(`${key}: \\{ zh: ${V}, en: ${V} \\}`)); return m && [m[1] ?? m[2], m[3] ?? m[4]]; };
+  const items = (s: string) => [...s.matchAll(new RegExp(`\\{ zh: ${V}, en: ${V} \\}`, 'g'))].map((m) => [m[1] ?? m[2], m[3] ?? m[4]]);
+  let checked = 0;
+  for (const [line] of f.matchAll(/^ +- \{ (?:tag|text|k): .*$/gm)) {
+    const res = biAt(line, line.includes(' result: ') ? 'result' : line.includes(' v: ') ? 'v' : 'text')!;
+    const terms = [...(biAt(line, 'mark') ? [biAt(line, 'mark')!] : []), ...items(line.match(/bold: \[(.*?)\]/)?.[1] ?? ''), ...(line.includes('link: { text:') ? [biAt(line, 'link: \\{ text')!] : [])];
+    for (const [zh, en] of terms) { assert.ok(res[0].includes(zh) && res[1].includes(en), `「${zh}／${en}」不在「${res[0]}／${res[1]}」裡`); checked++; }
+    const date = line.match(/ date: ([^,]+),/)?.[1];
+    if (date) assert.match(date, /^\d{4}-(0[1-9]|1[0-2])$/);
+  }
+  assert.ok(checked >= 10, `檢查了 ${checked} 個詞`);
+  const note = biAt(f, '    note')!;
+  const mark = biAt(f, 'noteMark')!;
+  assert.ok(note[0].includes(mark[0]) && note[1].includes(mark[1]));
+});
+
+test('D-C93：所有作品頁第二個有標籤的段落起有上緣細線（--line）；代表貼文之間是虛線', () => {
+  const caseSrc = read('src/layouts/Case.astro');
+  assert.match(caseSrc, /section\.part:has\(> \.label\) ~ section\.part:has\(> \.label\) \{ border-top: var\(--rule\) solid var\(--line\); padding-top: var\(--gap-tight\); \}/);
+  assert.match(caseSrc, /\.posts li \+ li \{[^}]*border-top: var\(--rule\) dashed var\(--line\)/);
+});
