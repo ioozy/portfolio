@@ -202,6 +202,33 @@ export const PracticeCase = z.strictObject(
       })
       .superRefine(needsSource)
       .optional(),
+    // projects（D-C95）：她從企劃做到執行的小專案，各畫成一個 Y2K 小視窗（標題列＋內容列＋底部狀態列），最多 3 個。
+    //   rows：一列一件事（k＝左欄小字、v＝內容）；divider＝這一列上面畫虛線（同一個視窗裡的第二段，例：講座 → 講座禮包）；link.text、bold 要是 v 裡的一段
+    //   meter：一條量表（例：Podcast 下載數）：fills 由長到短疊畫（light／dark），tick＝對照值（例：近十集平均），文字直接標在條上
+    projects: z
+      .array(
+        z
+          .strictObject({
+            title: bi(L.title),
+            lede: bi(L.oneLine).optional(),
+            sub: bi(L.dek).optional(),
+            rows: z.array(z.strictObject({ k: bi(L.shortLabel), v: bi(L.dek), divider: z.boolean().optional(), bold: z.array(bi(L.textMark)).default([]), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional() })).min(1).max(8),
+            meter: z
+              .strictObject({
+                label: bi(L.title),
+                fills: z.array(z.strictObject({ value: z.number().positive(), text: bi(L.shortLabel), tone: z.enum(['light', 'dark']) })).min(1).max(2),
+                tick: z.strictObject({ value: z.number().positive(), text: bi(L.title) }).optional(),
+              })
+              .optional(),
+            link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(),
+            status: bi(L.dek),
+            scope: Scope,
+            ...checkedShape,
+          })
+          .superRefine(needsSource),
+      )
+      .max(3)
+      .default([]),
     // also：其他參與（一條一件事）；link.text 必須是 text 裡的一段，那幾個字變成站外連結
     also: z
       .array(z.strictObject({ text: bi(L.dek), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(), bold: z.array(bi(L.textMark)).default([]), scope: Scope, ...checkedShape }).superRefine(needsSource)) // bold：粗體的結果數字（D-C93）

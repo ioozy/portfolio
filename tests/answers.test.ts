@@ -189,7 +189,8 @@ test('104：作品檔的數字是總量數字（粉絲約 2 萬 → 3.2 萬、�
   assert.match(f, /^period: \{ start: 2023-01, end: 2026-07, verified: true \}/m);
   assert.doesNotMatch(noComments(f), /月度|每月|monthly(?! reviews)|0\.8 萬|11\.2 萬/, '月度數據與觸及拆分不放（「週報、月報」是她的做法，不是數據，D-C92）');
   // 案例頁的成果同樣標團隊
-  assert.equal([...f.matchAll(/scope: team, verified: true/g)].length, 3 + 3 + 3, '成果、metrics、其他參與（D-C92）都標團隊');
+  assert.equal([...f.matchAll(/scope: team, verified: true/g)].length, 3 + 3, '成果、metrics 都標團隊');
+  assert.equal([...f.matchAll(/^      scope: team$/gm)].length, 2, '兩個專案小視窗（D-C95）都標團隊');
   assert.match(f, /^  compare:[\s\S]*?^    scope: team$/m, '期中 → 期末對照圖標團隊（D-C92）');
 });
 
