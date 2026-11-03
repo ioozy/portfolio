@@ -184,7 +184,7 @@ export const PracticeCase = z.strictObject(
     // posts：同一個帳號的幾篇代表貼文，每篇寫做法（did）與結果（result）；href＝原始網址（不用短網址）
     postsHeading: bi(L.shortLabel).optional(),
     posts: z
-      .array(z.strictObject({ tag: bi(L.shortLabel), name: bi(L.title), did: bi(L.dek), result: bi(L.oneLine), href: z.url().optional(), ...checkedShape }).superRefine(needsSource))
+      .array(z.strictObject({ tag: bi(L.shortLabel), name: bi(L.title), date: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, '格式：YYYY-MM').optional(), did: bi(L.dek), result: bi(L.oneLine), mark: bi(L.textMark).optional(), bold: z.array(bi(L.textMark)).default([]), href: z.url().optional(), ...checkedShape }).superRefine(needsSource)) // date：發文月份（演算法會變，D-C93）；mark＝螢光筆、bold＝粗體的結果數字（都要是 result 裡的一段）
       .max(3)
       .default([]),
     // compare：同一類專案前後兩次的成效對照（長條圖）；note 寫第二次調整了什麼（只寫調整，不寫內部困境）
@@ -195,6 +195,7 @@ export const PracticeCase = z.strictObject(
         after: z.strictObject({ name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
         rows: z.array(z.strictObject({ label: bi(L.shortLabel), before: z.number().positive(), after: z.number().positive(), beforeText: bi(L.shortLabel), afterText: bi(L.shortLabel) })).min(1).max(4),
         note: bi(L.caption),
+        noteMark: bi(L.textMark).optional(), // 圖說裡的重點（螢光筆，D-C93）
         scope: Scope,
         ...checkedShape,
       })
@@ -202,7 +203,7 @@ export const PracticeCase = z.strictObject(
       .optional(),
     // also：其他參與（一條一件事）；link.text 必須是 text 裡的一段，那幾個字變成站外連結
     also: z
-      .array(z.strictObject({ text: bi(L.dek), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(), scope: Scope, ...checkedShape }).superRefine(needsSource))
+      .array(z.strictObject({ text: bi(L.dek), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(), bold: z.array(bi(L.textMark)).default([]), scope: Scope, ...checkedShape }).superRefine(needsSource)) // bold：粗體的結果數字（D-C93）
       .max(3)
       .default([]),
   },

@@ -3,6 +3,7 @@
  * 內文的標記（D-C77、D-C78）：
  *   mark   重點：text 裡第一次出現的 mark 畫黃色螢光筆（y2k.css 的 .hl，進入畫面時由左畫到右）。只畫結果數字或她自己做的事。
  *   lines  工具與方法：每個詞第一次出現的地方，字下面畫一條細的黃色螢光筆線（.tl，不動、不是連結），對應首頁「方法與工具」。
+ *   bold   關鍵數字（D-C93）：每個詞第一次出現的地方用粗體（.num），讓讀者掃得到結果；只列真正的結果，不自動把所有數字加粗。
  * 中英文頁都用螢光筆：英文頁大標的重點詞用草寫（Lines.astro），內文字小，草寫不好讀。
  * 詞不是 text 的一段連續文字時那一處不畫（integrity E-INT-34 會擋下）；彼此重疊的只畫先出現的那個。
  */
@@ -10,12 +11,14 @@ interface Props {
   text: string;
   mark?: string;
   lines?: string[];
+  bold?: string[];
 }
-const { text, mark, lines = [] } = Astro.props;
-type Hit = { at: number; len: number; cls: 'hl' | 'tl' };
+const { text, mark, lines = [], bold = [] } = Astro.props;
+type Hit = { at: number; len: number; cls: 'hl' | 'tl' | 'num' };
 const found = [
   ...(mark ? [{ term: mark, cls: 'hl' as const }] : []),
   ...lines.map((term) => ({ term, cls: 'tl' as const })),
+  ...bold.map((term) => ({ term, cls: 'num' as const })),
 ].flatMap(({ term, cls }): Hit[] => { const at = term ? text.indexOf(term) : -1; return at < 0 ? [] : [{ at, len: term.length, cls }]; })
   .sort((a, b) => a.at - b.at);
 const hits = found.filter((h, i) => i === 0 || h.at >= found[i - 1].at + found[i - 1].len);
@@ -27,4 +30,4 @@ for (const h of hits) {
 }
 parts.push(text.slice(pos));
 ---
-{parts.map((p) => (typeof p === 'string' ? p : p.cls === 'hl' ? <span class="hl" data-anim>{text.slice(p.at, p.at + p.len)}</span> : <span class="tl">{text.slice(p.at, p.at + p.len)}</span>))}
+{parts.map((p) => (typeof p === 'string' ? p : p.cls === 'hl' ? <span class="hl" data-anim>{text.slice(p.at, p.at + p.len)}</span> : p.cls === 'num' ? <b class="num">{text.slice(p.at, p.at + p.len)}</b> : <span class="tl">{text.slice(p.at, p.at + p.len)}</span>))}

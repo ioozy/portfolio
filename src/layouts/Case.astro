@@ -115,7 +115,8 @@ const outcomes = practice ? practice.outcomes.flatMap((x) => { const text = pick
 const showQuestion = q && (q.ask || q.rest);
 // 實務頁的三個選填段落（D-C92）：代表貼文、前後對照圖、其他參與。這個語言缺字或未查證的整條不輸出
 const postsHeading = practice && pick(practice.postsHeading, locale);
-const posts = practice ? (practice.posts ?? []).flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, href: p.href }] : []; }) : [];
+const picks = (xs: { zh: string; en?: string }[] | undefined) => (xs ?? []).flatMap((x) => pick(x, locale) ?? []);
+const posts = practice ? (practice.posts ?? []).flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href }] : []; }) : [];
 const cmp = practice?.compare?.verified ? practice.compare : undefined;
 const cmpSide = (x: { name: { zh: string; en?: string }; period: { zh: string; en?: string }; href?: string }) => ({ name: pick(x.name, locale), period: pick(x.period, locale), href: x.href });
 const cmpBefore = cmp && cmpSide(cmp.before);
@@ -125,8 +126,9 @@ const barW = (v: number) => `${+(v * 72).toFixed(2)}%`;
 const cmpRows = cmp ? cmp.rows.flatMap((r) => { const [label, bt, at] = [r.label, r.beforeText, r.afterText].map((v) => pick(v, locale)); const max = Math.max(r.before, r.after); return label && bt && at ? [{ label, bt, at, wb: barW(r.before / max), wa: barW(r.after / max) }] : []; }) : [];
 const cmpNote = cmp && pick(cmp.note, locale);
 const cmpHeading = cmp && pick(cmp.heading, locale);
+const cmpNoteMark = cmp && pick(cmp.noteMark, locale);
 // 其他參與：link.text 是 text 裡的一段，那幾個字變成站外連結（連結放在文字上，不另列證據）
-const also = practice ? (practice.also ?? []).flatMap((a) => { const text = pick(a.text, locale); if (!text || !a.verified) return []; const lt = a.link && pick(a.link.text, locale); const i = lt ? text.indexOf(lt) : -1; return [{ scope: a.scope, href: a.link?.href, parts: i >= 0 ? [text.slice(0, i), lt!, text.slice(i + lt!.length)] : [text] }]; }) : [];
+const also = practice ? (practice.also ?? []).flatMap((a) => { const text = pick(a.text, locale); if (!text || !a.verified) return []; const lt = a.link && pick(a.link.text, locale); const i = lt ? text.indexOf(lt) : -1; return [{ scope: a.scope, href: a.link?.href, bold: picks(a.bold), parts: i >= 0 ? [text.slice(0, i), lt!, text.slice(i + lt!.length)] : [text] }]; }) : [];
 
 // 上一件／下一件：最後一件的「下一件」循環回第一件時，寫「回到 No. 01」（審查 IA#12）
 const wraps = (to: Work) => Boolean(nb && d.featured && to.data.featured! < d.featured);
@@ -262,10 +264,10 @@ const ldWork =
             <ul class="body z-t plain posts">
               {posts.map((p) => (
                 <li>
-                  {p.tag && <span class="post-tag ff-ui">{p.tag}</span>}
+                  <span class="post-top">{p.tag && <span class="tag post-tag">{p.tag}</span>}{p.date && <time class="post-date ff-ui" datetime={p.date}>{month(p.date, locale)}</time>}</span>
                   <span class="post-name">{p.href ? <a class="ext" href={p.href}>{p.name}<span class="vh">{u.external}</span></a> : p.name}</span>
                   <span class="post-did">{p.did}</span>
-                  <span class="post-result">{p.result}</span>
+                  <span class="post-result"><Marked text={p.result} mark={p.mark} bold={p.bold} /></span>
                 </li>
               ))}
             </ul>
@@ -282,7 +284,7 @@ const ldWork =
                     <dd>
                       <svg class="cmp-bars" width="100%" height="34" aria-hidden="true" focusable="false">
                         <rect class="cmp-before" x="0" y="2" width={r.wb} height="12" /><text x={r.wb} dx="6" y="12.5">{r.bt}</text>
-                        <rect class="cmp-after" x="0" y="20" width={r.wa} height="12" /><text x={r.wa} dx="6" y="30.5">{r.at}</text>
+                        <rect class="cmp-after" x="0" y="20" width={r.wa} height="12" /><text class="after" x={r.wa} dx="6" y="30.5">{r.at}</text>
                       </svg>
                       <span class="vh">{cmpBefore.name} {r.bt}{sep}{cmpAfter.name} {r.at}</span>
                     </dd>
@@ -293,7 +295,7 @@ const ldWork =
                 {[cmpBefore, cmpAfter].map((x, k) => (
                   <span class="cmp-key nb"><svg class:list={['key', k ? 'cmp-after' : 'cmp-before']} width="10" height="10" aria-hidden="true" focusable="false"><rect width="10" height="10" /></svg>{x.href ? <a class="ext" href={x.href}>{x.name}<span class="vh">{u.external}</span></a> : x.name}（{x.period}）</span>
                 ))}
-                {cmpNote && <span class="cmp-note">{cmpNote}</span>}
+                {cmpNote && <span class="cmp-note"><Marked text={cmpNote} mark={cmpNoteMark} /></span>}
               </figcaption>
             </figure>
           </section>
@@ -307,7 +309,7 @@ const ldWork =
         {/* 6b 其他參與（D-C92）：一件事一條；連結放在文字上 */}
         {also.length > 0 && (
           <section class="part"><h2 class="label">{s.also}</h2>
-            <ul class="body z-t plain">{also.map((a) => <li>{a.parts.length === 3 ? <Fragment>{a.parts[0]}<a class="ext" href={a.href}>{a.parts[1]}<span class="vh">{u.external}</span></a>{a.parts[2]}</Fragment> : a.parts[0]}{a.scope === 'team' && teamMark(locale, u.meta.team)}</li>)}</ul>
+            <ul class="body z-t plain">{also.map((a) => <li>{a.parts.length === 3 ? <Fragment><Marked text={a.parts[0]} bold={a.bold} /><a class="ext" href={a.href}>{a.parts[1]}<span class="vh">{u.external}</span></a><Marked text={a.parts[2]} bold={a.bold} /></Fragment> : <Marked text={a.parts[0]} bold={a.bold} />}{a.scope === 'team' && teamMark(locale, u.meta.team)}</li>)}</ul>
           </section>
         )}
         {/* 7 成果（沒有可公開的內容就整節不出現；未查證的不上畫面） */}
@@ -405,9 +407,14 @@ const ldWork =
   /* 320 寬時中文條目一行放不下，折行時不留單字（N7；UX G1 Q-24 條件 2） */
   .body li { text-wrap: pretty; }
   .basis { color: var(--ink-2); font-size: var(--fs-small); } /* 成果旁邊的期間、n 或出處（N17） */
-  /* 代表貼文（D-C92）：類型小字在上，篇名黑體 600，做法內文，結果 ink-2 */
+  /* 段落分隔（D-C93，委託人 2026-11-03：段落間的分隔不明顯）：所有作品頁，第二個有標籤的段落起，上緣一條 --line 細線、線下空半行 */
+  section.part:has(> .label) ~ section.part:has(> .label) { border-top: var(--rule) solid var(--line); padding-top: var(--gap-tight); }
+  /* 代表貼文（D-C92、D-C93）：上排類型標籤（同「團隊作品」）與發文月份靠右，篇名黑體 600，做法內文，結果 ink-2（重點螢光筆、結果數字粗體）；篇與篇之間虛線 */
   .posts li { display: grid; }
-  .post-tag { font-size: var(--fs-label); color: var(--ink-2); }
+  .posts li + li { margin-top: var(--gap-tight); padding-top: var(--gap-tight); border-top: var(--rule) dashed var(--line); }
+  .post-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-text); margin-bottom: 2px; }
+  .post-tag { font-size: var(--fs-label); font-weight: 600; padding: 0 6px; }
+  .post-date { font-size: var(--fs-label); color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
   .post-name { font-weight: 600; }
   .post-result { font-size: var(--fs-small); color: var(--ink-2); }
   /* 前後對照圖（D-C92）：列名在上、兩條長條在下；條的顏色只用 token（前 --fold-edge、後 --ui），數字用介面字 */
@@ -419,6 +426,8 @@ const ldWork =
   .cmp dd { margin: 0; }
   .cmp-bars { display: block; overflow: visible; }
   .cmp-bars text { font-family: var(--font-ui); font-size: var(--fs-label); fill: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+  .cmp-bars text.after { font-weight: 600; } /* 期末的數字粗體（D-C93） */
+  .body :global(.num) { font-weight: 600; color: var(--ink); } /* 關鍵數字粗體（D-C93）：在 ink-2 的結果行裡也用墨色 */
   .cmp-before { fill: var(--fold-edge); }
   .cmp-after { fill: var(--ui); }
   .compare .caption { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); }
