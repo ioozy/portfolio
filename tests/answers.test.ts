@@ -247,11 +247,11 @@ test('D-C91：經歷區拿掉；「其他經歷」表（原本的課外活動與
 test('語言列（D-C12）：保守寫法，不放 TOEIC 分數；中英照委託人的字', () => {
   const p = read('src/data/profile.yaml');
   // 77 天含多倫多 6 天，不全在溫哥華（成果報告，D-C41）
-  assert.match(p, /zh: 在加拿大以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強）/);
-  assert.match(p, /en: "77 days working bilingually in Canada; English: professional working proficiency \(stronger in reading and listening\)"/);
+  assert.match(p, /zh: 在加拿大以中英雙語工作 77 天；英文：專業工作程度 #/); // D-C101：拿掉括號
+  assert.match(p, /en: "77 days working bilingually in Canada; English: professional working proficiency"/);
   for (const f of walk('src').filter((x) => /\.(md|yaml|ts|astro)$/.test(x))) assert.doesNotMatch(noComments(read(f)), /TOEIC|多益/i, f);
-  assert.ok(displayWidth('在加拿大以中英雙語工作 77 天；英文：專業工作程度（閱讀、聽力較強）') <= L.languages.zh);
-  assert.ok('77 days working bilingually in Canada; English: professional working proficiency (stronger in reading and listening)'.length <= L.languages.en);
+  assert.ok(displayWidth('在加拿大以中英雙語工作 77 天；英文：專業工作程度') <= L.languages.zh);
+  assert.ok('77 days working bilingually in Canada; English: professional working proficiency'.length <= L.languages.en);
 });
 
 /* ───────── 10：履歷不公開，改用索取表單 ───────── */
@@ -505,7 +505,7 @@ test('索取履歷表單的順序：必填三題（稱呼、Email、履歷語言
 
 test('學歷（D-C49、D-C51）：Now 表「職位」之後一行；學程用官方中文名稱；學程沒有官方英文名稱，用團隊譯名（委託人 2026-10-21）', () => {
   const p = read('src/data/profile.yaml');
-  assert.match(p, /value: \{ zh: 國立政治大學地政學系土地管理組 五年級, en: "National Chengchi University, 5th year" \}/);
+  assert.match(p, /value: \{ zh: 國立政治大學地政學系土地管理組, en: National Chengchi University \}/); // D-C101：不寫年級
   assert.match(p, /note: \{ zh: 修畢不動產估價師學分學程、人工智慧跨域微學程, en: "Dept\. of Land Economics, Land Management; completed Real Estate Appraiser Program and Interdisciplinary AI Micro-Program" \}/);
   const now = read('src/lib/now.ts');
   assert.ok(now.indexOf('u.role, value: seeking') < now.indexOf('u.education') && now.indexOf('u.education') < now.indexOf('u.exchange'), '順序：職位 → 學歷 → 交換');
