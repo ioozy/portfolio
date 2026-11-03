@@ -86,9 +86,10 @@ case:
       scope: team
       verified: true
       source: 個人作品集 PDF p.10（委託人 2026-11-03）
-  # 成果：總量數字，團隊經營的帳號，不寫月度數據（委託人 2026-10-19）
+  # 成果：總量數字，團隊經營的帳號，不寫月度數據（委託人 2026-10-19）。D-C96（委託人 2026-11-03）：寫出是校園大使那一年（PDF p.1：Jan 2023 – Jan 2024；roles.yaml job104-ambassador 同），期間寫一次在上方，每條不再重複「團隊經營的帳號」
+  outcomesNote: { zh: 校園大使期間 2023.01–2024.01，團隊經營的帳號, en: "Campus ambassador year, Jan 2023–Jan 2024; team-run account" }
   outcomes:
-    - { text: { zh: 粉絲約 2 萬增加到 3.2 萬, en: Followers grew from about 20K to 32K }, mark: { zh: 約 2 萬增加到 3.2 萬, en: about 20K to 32K }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
-    - { text: { zh: 總觸及 349.5 萬，每篇平均逾 2.5 萬, en: "Total reach of 3.495M, over 25K per post" }, mark: { zh: 總觸及 349.5 萬, en: Total reach of 3.495M }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
-    - { text: { zh: 平均互動率 15.7%, en: Average engagement rate of 15.7% }, basis: { zh: 團隊經營的帳號, en: Team-run account }, scope: team, verified: true, source: 委託人 2026-10-19 回覆 }
+    - { text: { zh: 粉絲約 2 萬增加到 3.2 萬, en: Followers grew from about 20K to 32K }, mark: { zh: 約 2 萬增加到 3.2 萬, en: about 20K to 32K }, scope: team, verified: true, source: 委託人 2026-10-19 回覆；期間見個人作品集 PDF p.1 }
+    - { text: { zh: 總觸及 349.5 萬，每篇平均逾 2.5 萬, en: "Total reach of 3.495M, over 25K per post" }, mark: { zh: 總觸及 349.5 萬, en: Total reach of 3.495M }, scope: team, verified: true, source: 委託人 2026-10-19 回覆；期間見個人作品集 PDF p.1 }
+    - { text: { zh: 平均互動率 15.7%, en: Average engagement rate of 15.7% }, scope: team, verified: true, source: 委託人 2026-10-19 回覆；期間見個人作品集 PDF p.1 }
 ---

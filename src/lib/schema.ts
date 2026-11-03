@@ -176,6 +176,7 @@ export const PracticeCase = z.strictObject(
     template: z.literal('practice'),
     ...caseCommon,
     situation: bi(L.situation),
+    outcomesNote: bi(L.dek).optional(), // D-C96：成果共用的期間與範圍（例：校園大使期間 2023.01–2024.01，團隊經營的帳號），寫一次在成果上方，不在每條重複
     outcomes: z
       .array(z.object({ text: bi(L.oneLine), mark: bi(L.textMark).optional(), basis: bi(L.basis).optional(), scope: Scope, ...checkedShape }).superRefine(needsSource)) // mark：成果裡的重點詞（D-C77）
       .max(3)
