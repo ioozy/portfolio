@@ -35,3 +35,29 @@ test('D-C92：版面順序是 情境 → 我做的部分 → 代表貼文 → �
   assert.match(caseSrc, /<a class="ext" href=\{p\.href\}>/);
   assert.match(caseSrc, /<a class="ext" href=\{a\.href\}>\{a\.parts\[1\]\}/);
 });
+
+test('D-C93：代表貼文的 mark、bold 都是 result 裡的一段；date 是 YYYY-MM；其他參與的 bold 在 text 裡；對照圖的 noteMark 在 note 裡', () => {
+  const f = read('src/content/work/teen-audience-104.md');
+  // 一個 { zh: …, en: … }：值可能有引號（含逗號的數字）
+  const V = String.raw`(?:"([^"]*)"|([^,}]*?))`;
+  const biAt = (s: string, key: string) => { const m = s.match(new RegExp(`${key}: \\{ zh: ${V}, en: ${V} \\}`)); return m && [m[1] ?? m[2], m[3] ?? m[4]]; };
+  const items = (s: string) => [...s.matchAll(new RegExp(`\\{ zh: ${V}, en: ${V} \\}`, 'g'))].map((m) => [m[1] ?? m[2], m[3] ?? m[4]]);
+  let checked = 0;
+  for (const [line] of f.matchAll(/^    - \{ (?:tag|text): .*$/gm)) {
+    const res = biAt(line, line.includes(' result: ') ? 'result' : 'text')!;
+    const terms = [...(biAt(line, 'mark') ? [biAt(line, 'mark')!] : []), ...items(line.match(/bold: \[(.*?)\]/)?.[1] ?? '')];
+    for (const [zh, en] of terms) { assert.ok(res[0].includes(zh) && res[1].includes(en), `「${zh}／${en}」不在「${res[0]}／${res[1]}」裡`); checked++; }
+    const date = line.match(/ date: ([^,]+),/)?.[1];
+    if (date) assert.match(date, /^\d{4}-(0[1-9]|1[0-2])$/);
+  }
+  assert.ok(checked >= 10, `檢查了 ${checked} 個詞`);
+  const note = biAt(f, '    note')!;
+  const mark = biAt(f, 'noteMark')!;
+  assert.ok(note[0].includes(mark[0]) && note[1].includes(mark[1]));
+});
+
+test('D-C93：所有作品頁第二個有標籤的段落起有上緣細線（--line）；代表貼文之間是虛線', () => {
+  const caseSrc = read('src/layouts/Case.astro');
+  assert.match(caseSrc, /section\.part:has\(> \.label\) ~ section\.part:has\(> \.label\) \{ border-top: var\(--rule\) solid var\(--line\); padding-top: var\(--gap-tight\); \}/);
+  assert.match(caseSrc, /\.posts li \+ li \{[^}]*border-top: var\(--rule\) dashed var\(--line\)/);
+});

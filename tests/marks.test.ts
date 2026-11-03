@@ -21,11 +21,12 @@ test('E-INT-34 也檢查內文的重點詞：不在原文裡就擋下', () => {
   assert.match(read('src/lib/integrity.ts'), /markIssues\(where, `case\.outcomes\[\$\{i\}\]`, o\.text, o\.mark\)/);
 });
 
-test('每件作品的內文重點最多 2 處（大標的重點詞另計；委託人 2026-11-02 拿掉大巨蛋與雨山祭件數的重點，D-C78）；封面只固定畫「可到職」', () => {
+test('每件作品的內文重點最多 2 處（104 例外 4 處，D-C93；大標的重點詞另計；委託人 2026-11-02 拿掉大巨蛋與雨山祭件數的重點，D-C78）；封面只固定畫「可到職」', () => {
   for (const w of ['taipei-dome', 'kpmg-advisory', 'yushan-2025', 'teen-audience-104', 'curating-taiwan-canada']) {
     const f = read(`src/content/work/${w}.md`).split('\n---')[0];
-    const n = (f.match(/^dekMark:|^  leadMark:|, mark: \{|mark: true/gm) ?? []).length + (f.includes('template: practice') && /^headlineMark:/m.test(f) ? 1 : 0);
-    assert.ok(n <= 2, `${w}：內文重點 ${n} 處`);
+    const n = (f.match(/^dekMark:|^  leadMark:|, mark: \{|mark: true|^    noteMark:/gm) ?? []).length + (f.includes('template: practice') && /^headlineMark:/m.test(f) ? 1 : 0);
+    const max = w === 'teen-audience-104' ? 4 : 2; // D-C93：委託人 2026-11-03 選「四處都畫」（104 頁資訊多，成果兩處＋年度最熱門貼文＋大禮包成效翻倍）
+    assert.ok(n <= max, `${w}：內文重點 ${n} 處`);
   }
   assert.match(read('src/components/Cover.astro'), /\{k === 0 \? <span class="hl" data-anim>\{i\.value\}<\/span> : i\.value\}/);
 });
