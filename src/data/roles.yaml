@@ -18,6 +18,7 @@
   type: extracurricular
   period: { start: 2023-02, end: 2023-09, verified: true } # 委託人 2026-10-16：第一屆
   stratum: yushan
+  other: true # D-C91：首頁「其他經歷」表
 - id: yushan-lead
   org: { zh: 雨山祭, en: Yushan Fest }
   title: { zh: 活動組長, en: Events lead } # LinkedIn 的寫法待委託人確認（A13）；英文 sentence case（D-R39）
@@ -36,26 +37,27 @@
 # 三段都屬同一層 job104；交接月（2024.01、2026.07）畫給後一段。第三段是接案，不是實習，但顯示類型只有四種（P-05），層的類型維持實習（D-C02、D-C07），待委託人／AD 確認要不要另列。
 # segment 的英文暫用，待委託人確認（c-11）。英文機構名 104 Job Bank（委託人 2026-10-19）。
 - id: job104-ambassador
-  org: { zh: "104", en: 104 Job Bank }
+  org: { zh: 104人力銀行, en: 104 Job Bank }
   title: { zh: 校園大使, en: Campus ambassador } # 英文是團隊翻譯，職稱用 sentence case（E-INT-24，D-R39）
   segment: { zh: 大使, en: Ambassador }
   type: internship
   period: { start: 2023-01, end: 2024-01, verified: true }
   stratum: job104
 - id: job104-lead
-  org: { zh: "104", en: 104 Job Bank }
+  org: { zh: 104人力銀行, en: 104 Job Bank }
   title: { zh: 大使領頭羊, en: Ambassador lead }
   segment: { zh: 領頭羊, en: Ambassador Lead } # 審查 IA#15：104 領頭羊
   type: internship
   period: { start: 2024-01, end: 2026-07, verified: true }
   stratum: job104
 - id: job104-partner
-  org: { zh: "104", en: 104 Job Bank }
+  org: { zh: 104人力銀行, en: 104 Job Bank }
   title: { zh: 社群合作夥伴, en: Social media partner } # 接案性質，進行中。中文和 LinkedIn 一字不差（委託人 2026-10-21，D-C58）；英文是團隊翻譯，用 sentence case（E-INT-24）
   segment: { zh: 合作夥伴, en: Partner }
   type: internship
   period: { start: 2026-07, end: present, verified: true }
   stratum: job104
+  other: true # D-C91：首頁「其他經歷」表
 - id: acsea
   org: { zh: ACSEA, en: ACSEA } # 縮寫照用；全名 Asian-Canadian Special Events Association（加拿大亞裔活動協會，acsea.ca；D-C42）寫在加拿大作品的導言
   title: { zh: 臺灣節策展見習, en: TAIWANfest curatorial intern }
@@ -64,7 +66,7 @@
   stratum: acsea
 # 校內社團與活動（委託人 2026-10-19）：GDSC 2023.09–2024.06，期間已查證。AIESEC（2022.09–2023.01）拿掉（委託人 2026-10-20，D-C40：只是社員，原本要辦的營隊取消，沒有可以呈現的產出）。
 # 其他社團與活動（包種茶節、地政之夜、經濟營、宿營、ITlab）還沒有期間，先不放。
-# 地層的分段寫社團名（segment）；首頁的「課外活動與社團」區塊（Campus.astro）列出這一層所有角色。
+# 地層的分段寫社團名（segment）；首頁的「其他經歷」表（Campus.astro，D-C91）列出 other: true 的角色。
 - id: campus-gdsc
   org: { zh: GDSC, en: GDSC }
   title: { zh: 行銷, en: Marketing } # 取自 AD 的草稿「GDSC NCCU 行銷」，委託人說角色正確；LinkedIn 的寫法待確認（A13）
@@ -72,6 +74,7 @@
   type: extracurricular
   period: { start: 2023-09, end: 2024-06, verified: true }
   stratum: campus
+  other: true # D-C91：首頁「其他經歷」表
 - id: utrecht
   org: { zh: 烏特勒支大學, en: Utrecht University }
   title: { zh: 交換學生, en: Exchange student }

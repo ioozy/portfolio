@@ -8,5 +8,3 @@ export const KEY_D = 8;
 export const SWATCH = 12;
 /** 跨視角時兩個色點交疊的 px（AD 5.4；沒有對應的 token） */
 export const LENS_OVERLAP = 3;
-/** 經歷地層（桌面 SVG）的垂直尺寸 px：頂端放游標月份字的高度＝--strata-top；一列的高度＝--target。tests/tokens-sync.test.ts 核對 */
-export const STRATA = { top: 18, row: 44 } as const;

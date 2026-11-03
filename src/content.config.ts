@@ -168,6 +168,7 @@ const roles = defineCollection({
     segment: bi(L.segment).optional(), //     地層同一層分段時，段首標的角色短名（升遷：雨山祭 組員 → 組長；D-A55）。同一層只要有一段寫了，每一段都要寫（integrity E-INT-32）
     period: Period,
     stratum: reference('strata').optional(),
+    other: z.boolean().optional(), // D-C91：列在首頁「其他經歷」表（作品沒涵蓋的經歷：104 社群合作夥伴、GDSC、雨山祭第一屆組員）
     location: Place.optional(),
   }),
 });

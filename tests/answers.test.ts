@@ -6,7 +6,7 @@
 //   D-C13 英文署名  D-C14 網域
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildStrata, segmentOf, windowOf, indexIn, segLabelFits } from '../src/lib/strata.ts';
 import { collectIssues, assertIntegrity, formIssues, type Issue } from '../src/lib/integrity.ts';
@@ -145,7 +145,7 @@ test('104：校園大使 2023.01–2024.01、大使領頭羊 2024.01–2026.07�
   assert.deepEqual(period('job104-partner'), ['2026-07', 'present', 'true']);
   for (const id of ['job104-ambassador', 'job104-lead', 'job104-partner']) {
     assert.equal(stratumOf(id), 'job104');
-    assert.match(roleBlock(id), /org: \{ zh: "104", en: 104 Job Bank \}/);
+    assert.match(roleBlock(id), /org: \{ zh: 104人力銀行, en: 104 Job Bank \}/); // D-C91：「其他經歷」表裡只寫 104 看不出是什麼
     assert.match(roleBlock(id), /segment: \{ zh: \S+, en: [^}]+ \}/);
   }
   assert.match(roleBlock('job104-partner'), /title: \{ zh: 社群合作夥伴, en: Social media partner \}/);
@@ -256,21 +256,17 @@ test('烏特勒支交換 2027.02–07 已查證（Now 列「2027 春 烏特勒�
 });
 
 /* ───────── 8：校內社團 ───────── */
-test('校內社團與活動：GDSC 2023.09–2024.06，期間已查證；AIESEC 拿掉（D-C40）；地層「課外活動與社團」連到首頁內的區塊', () => {
+test('D-C91：經歷區拿掉；「其他經歷」表（原本的課外活動與社團）接在其他作品下面，列 other: true 的角色：104 社群合作夥伴、GDSC、雨山祭第一屆組員', () => {
   assert.deepEqual(period('campus-gdsc'), ['2023-09', '2024-06', 'true']);
-  assert.equal(stratumOf('campus-gdsc'), 'campus');
   assert.doesNotMatch(read('src/data/roles.yaml'), /^- id: campus-aiesec$/m, 'AIESEC 拿掉（D-C40）');
-  const strata = read('src/data/strata.yaml');
-  assert.match(strata, /label: \{ zh: 課外活動與社團(?:, en: [^}]*)? \}/);
-  assert.match(strata, /anchor: campus/);
-  assert.match(read('src/components/Strata.astro'), /href=\{`#\$\{l\.data\.anchor\}`\}/);
-  assert.match(read('src/components/Campus.astro'), /<section id="campus"/);
-  assert.match(read('src/pages/[...locale]/index.astro'), /<Campus \{locale\} \/>/);
-  // 兩段不重疊、不相接（中間有空白期）
-  const roles = [mkRole('x', 'campus', '2022-09', '2023-01', 'AIESEC'), mkRole('y', 'campus', '2023-09', '2024-06', 'GDSC')];
-  const m = buildStrata([{ id: 'campus', data: { order: 1, label: bi('課外活動與社團'), type: 'extracurricular', highlight: false } }] as never, roles as never, '2026-10');
-  assert.deepEqual(m.layers[0].spans.map((s) => s.drawEnd), [undefined, undefined]);
-  assert.deepEqual(codes(run([], { roles: roles.map((r) => ({ ...r, data: { ...r.data, type: 'extracurricular' } })), strata: [{ id: 'campus', data: { order: 1, label: bi('l'), type: 'extracurricular', highlight: false } }] }), 'E-INT-32'), []);
+  for (const id of ['job104-partner', 'campus-gdsc', 'yushan-member']) assert.match(roleBlock(id), /\n  other: true/, id);
+  assert.equal((read('src/data/roles.yaml').match(/^  other: true/gm) ?? []).length, 3);
+  const home = read('src/pages/[...locale]/index.astro');
+  assert.match(home, /<IndexTable \{locale\} works=\{g\.index\} \/>\s*<Campus \{locale\} \/>/);
+  assert.doesNotMatch(home, /Strata/);
+  assert.equal(existsSync('src/components/Strata.astro'), false);
+  assert.doesNotMatch(read('src/components/Masthead.astro'), /experience/);
+  assert.match(read('src/components/Campus.astro'), /\.filter\(\(r\) => r\.data\.other\)/);
 });
 
 /* ───────── 9：語言列 ───────── */

@@ -34,6 +34,6 @@
   link: teen-audience-104
 - id: campus
   order: 6
-  label: { zh: 課外活動與社團, en: Clubs and activities } # 委託人 2026-10-19 建議用「課外活動與社團」集中呈現；層名連到首頁內同名的小區塊（Campus.astro），不新增路由（D-C09 之外的新決定見 D-C17）
+  label: { zh: GDSC, en: GDSC } # D-C90（委託人 2026-11-03）：原本寫「課外活動與社團」，和下面同名的區塊在手機上重複；現在這層只有 GDSC，層名直接寫社團名，仍連到首頁內的「課外活動與社團」區塊（Campus.astro，D-C17）。之後加社團時再改回總稱
   type: extracurricular
   anchor: campus
