@@ -22,7 +22,7 @@ metrics:
   # 委託人 2026-10-19（D-C11 同日）：「180 筆」只是從實價登錄平台抓來的樣本數，寫成樣本說明、不標「（團隊）」→ scope: data（卡片上說明在前：「樣本：實價登錄 180 筆」）
   - { value: "180", unit: { zh: 筆, en: sales }, label: { zh: "樣本：實價登錄", en: "Sample: actual-price registration" }, scope: data, verified: true, source: "src/data/dome/transactions.json（build 時檢查總數 180 與各期筆數）；來源：實價登錄平台（委託人 2026-10-19）" }
 cover:
-  figure: { zh: 1 篇, en: 1 paper } # spec 9.3
+  figure: { zh: 2025.12 刊登, en: Published Dec 2025 } # 委託人 2026-11-03（D-C102）：原本「1 篇」和角色欄「期刊論文共同作者」重複，改寫刊登月份（和 published、citation 的 2025.12 一致）
   role: { zh: 期刊論文共同作者, en: Journal paper co-author }
   note: { zh: 土地問題研究季刊 96 期, en: "Land Issues Research Quarterly, No. 96" } # spec 6.2。期刊沒有官方英文刊名（期刊頁面、華藝都沒有），委託人 2026-10-21 請團隊翻譯（D-C51）：英文是譯名
 featured: 1
@@ -44,14 +44,14 @@ case:
   question: { zh: 大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。, en: "How did construction-halt prices near the Taipei Dome compare with post-restart levels? After controlling for property characteristics, construction-halt prices ran about a tenth lower, and planning-period prices did too." }
   # 方法段主詞是團隊，不用「我」（N-6）；圖 1（樣本位置，不代表價格）與表 1 放在這一節，要在內文被引用
   # D-C46：依刊登版論文的研究方法用自己的話寫（不抄原文、不放係數表與敘述統計表）；資料來源寫在圖 1 圖說，英文這裡不重複
-  approach: { zh: "研究團隊從實價登錄取出大巨蛋 2.5 km 內、2012.08–2025.03 的 180 筆住宅交易，分布在信義、松山、大安三區（圖 1、表 1）。以總價取對數為依變數建立特徵價格模型，控制面積、屋齡、房廳衛數、車位、行政區、到大巨蛋與最近捷運站的直線距離，以及鄰近路口的道路服務水準；三個時期以虛擬變數比較，參照期是復工至營運期。", en: "The team used 180 home sales within 2.5 km of the Dome (Aug 2012–Mar 2025) in Xinyi, Songshan and Da'an (Fig. 1, Table 1). A hedonic model on log total price controls for area, age, rooms, parking, district, distance to the Dome and the nearest MRT station, and intersection level of service; the post-restart period is the reference." }
+  approach: { zh: "研究團隊從實價登錄取出大巨蛋 2.5 km 內、2012.08–2025.03 的 180 筆住宅交易，分布在信義、松山、大安三區（圖 1、表 1）。以總價取對數為依變數建立特徵價格模型，控制面積、屋齡、房廳衛數、車位、行政區、到大巨蛋與最近捷運站的直線距離，以及鄰近路口的道路服務水準；三個時期以虛擬變數比較，參照期是復工至營運期。", en: "The team used 180 sales within 2.5 km of the Dome (Aug 2012–⁠Mar 2025) in Xinyi, Songshan and Da'an (Fig. 1, Table 1). A hedonic model on log total price controls for area, building age, room count, parking, district, distance to the Dome and nearest MRT station, and intersection level of service; the post-restart period is the reference." }
   myPart: # spec 7、D-C01。規格列的角色寫完整 role（身分＋這三個動作，N-1），動作要和 role 同詞（E-INT-20；英文不分大小寫）。tools：她做這個動作用到的工具（N-9，首頁工具區的反查讀這裡）
     - { zh: 實價登錄清理, en: Data cleaning, tools: [re-cleaning] }
     - { zh: 地理編碼與距離計算, en: Geocoding & distance, tools: [geocoding] } # 論文：Google Maps Geocoding API 轉座標、Places API 確認位置、Haversine 公式算直線距離（JavaScript）；不是 Excel（D-C46）
     - { zh: 迴歸, en: Regression, tools: [hedonic-regression, excel] } # 論文：以 Excel 做多元線性迴歸（D-C46）
   # D-C46：決策＝研究團隊在論文裡公開的分析設定；發現、限制、意涵、下一步依論文改寫。不寫係數、顯著水準（D-C11），只寫「約一成」；沒有因果詞（A1）
   decisions:
-    - { zh: "以實價登錄上路、停工令、重發建照切分三期", en: "Periods split at registration launch, halt order and new permit" }
+    - { zh: "以實價登錄上路、停工令、重發建照切分三期", en: "Split periods at registration launch, halt order and new permit" } # D-C102：和另外兩條一樣用動詞開頭
     - { zh: "依變數用總價取對數", en: "Used log total price as the dependent variable" }
     - { zh: "服務水準 A 級只有 1 筆，與 B 級合併", en: "Merged level-of-service grade A (one sale) into grade B" }
   findings:

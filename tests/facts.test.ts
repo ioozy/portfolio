@@ -112,7 +112,7 @@ test('組員 9：她與另一位組長帶領的人數，團隊的數字、已查
   assert.deepEqual([crew.count, crew.scope, crew.verified], [9, 'team', true]);
   assert.ok(crew.source && crew.source.length > 0);
   const y = frontmatter('yushan-2025');
-  assert.match(y, /^  figure: \{ zh: 9 人（團隊）, en: 9 people \(team\) \}/m, '封面導讀第 3 列的數字欄：團隊的數字標（團隊）（審查 IA#8）');
+  assert.match(y, /^  figure: \{ zh: 9 人（團隊）, en: 9 members \(team\) \}/m, '封面導讀第 3 列的數字欄：團隊的數字標（團隊）（審查 IA#8）');
   assert.deepEqual(PLATE_TYPES, ['stall', 'shop']);
   assert.ok(!stakeholders.filter((s) => (PLATE_TYPES as readonly string[]).includes(s.type)).some((s) => s.type === 'crew'));
   assert.equal(ui.zh.stakeholder.stall, '前導市集攤位'); // 74 攤是前導市集（雨山軼市），不是音樂節當天的市集（委託人 2026-10-21，D-C57）

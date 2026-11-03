@@ -27,7 +27,7 @@ export const enText = (max: number, unit: Limit['enUnit'] = 'chars') =>
     });
 
 /** 雙語欄位。en 可以暫缺；正式版缺 en 由 integrity 擋下（TS 2.1、M9） */
-export const bi = (max: Limit = L.long) => z.object({ zh: zhText(max.zh), en: enText(max.en, max.enUnit).optional() });
+export const bi = (max: Limit = L.long) => z.strictObject({ zh: zhText(max.zh), en: enText(max.en, max.enUnit).optional() }); // strict：YAML 一行寫法裡沒加引號的半形逗號會把值拆成多出來的鍵（D-R42），直接擋下
 
 /* ───────── 公開數字的查證狀態與出處（D-T16） ───────── */
 /**
