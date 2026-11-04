@@ -38,7 +38,7 @@ const RULES: [RegExp, string][] = [
 /** 只准出現在這些檔案裡的形式（D-C20、D-C22：窗、資料夾、按鈕、雙色調照片位、英文大字、螢光筆） */
 const ONLY_IN: [RegExp, string, string[]][] = [
   [/border-radius\s*:(?!\s*0\s*[;}])/, '圓角', [
-    'src/styles/y2k.css', 'src/styles/plot.css', 'src/components/Masthead.astro', 'src/components/WorkFolders.astro',
+    'src/styles/y2k.css', 'src/styles/plot.css', 'src/components/Masthead.astro', 'src/components/WorkFolders.astro', 'src/components/ProjectFolders.astro', // 專案資料夾視窗（D-C107）同首頁作品區
     'src/components/PhotoSlot.astro', 'src/components/PhotoStory.astro', 'src/components/StoryShot.astro', 'src/layouts/Case.astro',
   ]],
   [/box-shadow\s*:\s*(?!none)/, '陰影', ['src/styles/base.css', 'src/styles/y2k.css', 'src/components/PhotoSlot.astro', 'src/components/PhotoStory.astro', 'src/components/ResumeRequest.astro']],

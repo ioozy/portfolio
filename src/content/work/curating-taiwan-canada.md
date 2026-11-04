@@ -3,7 +3,7 @@
 # 事實來源（委託人 2026-10-20 提供計畫簡章與成果報告；D-C41）：
 #   計畫：教育部青年發展署「青年百億海外圓夢基金計畫」海外翱翔組，I-5-4 加拿大藝文特攻；見習機構 加拿大亞裔活動協會（ACSEA）；見習名額 3 名。
 #   兩檔展覽是兩個主題，兩檔都在多倫多（Harbourfront Centre）與溫哥華（溫哥華美術館周邊、Granville Street）兩地的臺灣節展出（以前的「多倫多展覽／溫哥華展覽」是誤解）：
-#     《北台灣的紅磚年代》（The Red Brick Era of Northern Taiwan）：她獨立負責企劃、史料考證、四個展區的中英雙語展板、四面十二欄中英對照小冊（編輯與翻譯）；與李乾朗教授及一位建築師合作（只寫李乾朗教授，另一位不寫名字，委託人 2026-10-19）。
+#     《北台灣的紅磚年代》（The Red Brick Era of Northern Taiwan）：她獨立負責企劃、史料考證、四個展區的中英雙語展板、四面十二欄中英對照小冊（編輯與翻譯）；與李乾朗教授及謝樹榮建築師（Ron Shieh，加拿大安大略省註冊建築師）合作。委託人 2026-10-19 原本只寫李乾朗教授；2026-11-04 說兩位都可以寫（D-C106）。
 #     《從蘇格蘭格紋，探索加拿大與台灣的文化符號》（From Tartan to Floral Fabric: Cultural Symbols or Stereotypes?）：與另一位實習生共同策展；十面中英雙語展板。團隊作品，不寫對方名字。
 #   Pancouver 英文專訪：她獨立撰寫，2026-09-22 刊登（網址在 evidence）。
 #   成果報告裡的個資（身分證字號、出生日期、電話）、經費、協會內部的決策與檢討不放進 repo（CLAUDE.md）。
@@ -42,12 +42,12 @@ case:
   template: practice
   leadMark: { zh: 由我獨立策展, en: sole curator } # D-C77：情境那一段的重點（她個人做的事）
   # 起源（委託人 2026-10-20，D-C39、D-C41）：她錄取青年百億海外圓夢基金計畫才有這份見習
-  origin: { zh: 錄取青年百億海外圓夢基金計畫, en: Taiwan Global Pathfinders Initiative } # 中文取自計畫簡章（教育部青年發展署，海外翱翔組）；英文取自青年發展署官網 twpathfinder.yda.gov.tw（D-C42）。海外翱翔組沒有官方英文，不寫
+  origin: { zh: 錄取青年百億海外圓夢基金計畫（共 3 名）, en: Taiwan Global Pathfinders Initiative (3 places) } # D-C106：I-5-4 見習名額 3 名（計畫簡章 p.2） # 中文取自計畫簡章（教育部青年發展署，海外翱翔組）；英文取自青年發展署官網 twpathfinder.yda.gov.tw（D-C42）。海外翱翔組沒有官方英文，不寫
   # 動作 1、2 是委託人 2026-10-19 給的事實（只寫李乾朗教授，另一位建築師不寫名字）；動作 3 取自她的成果報告（報導由她獨立撰寫），D-C41，上線前請她簽核
   # 展名照成果報告改成《北台灣的紅磚年代》（沒有「展」字）；英文展名取自成果報告，和多倫多臺灣節展覽頁一致
   myPart:
     - { zh: 獨立策展《北台灣的紅磚年代》, en: Sole curator of The Red Brick Era of Northern Taiwan }
-    - { zh: 與李乾朗教授合作, en: Collaborated with Professor Li Chien-lang } # 英文拼法照多倫多臺灣節展覽頁的署名「Li Chien-lang」（她策展的那一檔；文化部 Books from Taiwan 寫 Lee Chian-Lang），D-C42
+    - { zh: 另一檔負責飲食線的研究與展板, en: Researched and wrote the food strand of the co-curated exhibition } # D-C106：原本「與李乾朗教授合作」移到情境句與第一個專案視窗的狀態列。展覽一律寫正式名稱，不用簡稱（委託人 2026-11-04） # 英文拼法照多倫多臺灣節展覽頁的署名「Li Chien-lang」（她策展的那一檔；文化部 Books from Taiwan 寫 Lee Chian-Lang），D-C42
     - { zh: 獨立撰寫 Pancouver 英文專訪, en: Wrote an English feature published by Pancouver }
   # 提問句定稿（PM、AD 105，2026-10-19）：只用到兩檔展覽與臺灣節。提問句之後的情境句：團隊代寫稿，她上線前簽核（D-C09）；不指定城市
   # 成果（成果報告，委託人 2026-10-20；D-C41）：小冊與專訪是她自己的（mine）；十面展板是共同策展那一檔的（team）
@@ -58,5 +58,17 @@ case:
   evidence:
     - { label: { zh: 多倫多臺灣節展覽頁（英文，署名策展人）, en: Toronto TAIWANfest exhibition page (curator credit) }, href: "https://programs.torontotaiwanfest.ca/?p=4333", kind: press } # 主辦單位的公開頁面寫「Curator: Rita Chen」（D-C42）
     - { label: { zh: Pancouver 專訪（英文）, en: Pancouver feature }, href: "https://pancouver.ca/a-people-whose-name-means-guest-welcome-visitors-to-hakka-house-in-vancouvers-chinatown/", kind: press }
-  situation: { zh: 臺灣節的兩檔展覽，寫給誰看？《北台灣的紅磚年代》由我獨立策展，與李乾朗教授合作；另一檔與另一位實習生共同策展。, en: "Who were the two TAIWANfest exhibitions for? I was the sole curator of The Red Brick Era of Northern Taiwan and co-curated the other with a fellow intern." }
+    - { label: { zh: 見習週記（Threads，中英）, en: Weekly internship notes (Threads) }, href: "https://www.threads.com/@cy.5ding", kind: post } # D-C106：委託人 2026-11-04 說是公開的、可以放
+  # 情境（D-C106）：提問句取自她成果報告的核心提問（精簡到 30 字內），接著是她出發前的假設（報告原句精簡）
+  situation: { zh: 校園的企劃經驗，能把臺灣的故事說給北美的陌生觀眾聽嗎？我的假設是：先找到不同群體共通的生活經驗，再說自己的文化。《北台灣的紅磚年代》由我獨立策展，與李乾朗教授、謝樹榮建築師合作；另一檔與另一位實習生共同策展。, en: "Could campus event-planning experience tell Taiwan's story to strangers in North America? My hypothesis: start from experiences different groups share, then tell your own culture. I was the sole curator of The Red Brick Era of Northern Taiwan and co-curated the other with a fellow intern." }
+  # 專案（D-C107，委託人 2026-11-04）：兩檔展覽與 Pancouver 專訪各有一個專案頁（src/content/projects/，parent: curating-taiwan-canada），
+  #   作品頁的專案區畫成資料夾（ProjectFolders）。原本的三個長條小視窗（D-C106）拿掉：委託人覺得不好讀
+  # 其他參與（D-C106）：推廣信與現場導覽
+  also:
+    - { text: { zh: 撰寫英文推廣信，聯繫溫哥華與多倫多的藝文、教育與社群團體, en: "Wrote English outreach letters to arts, education and community groups in Vancouver and Toronto" }, scope: mine, verified: true, source: 成果報告書（委託人 2026-11-04 提供） }
+    - { text: { zh: 兩地臺灣節全日駐點導覽，並參與編寫現場志工手冊, en: "Gave all-day tours at both TAIWANfests and helped write the volunteer handbook" }, scope: mine, verified: true, source: 成果報告書（委託人 2026-11-04 提供） }
+  # 學到的、還沒解決的（D-C106）：她報告裡自己的反思（精簡）。不寫協會建議調整內容深度這類內部決定
+  learned: { zh: 學會追問「誰在說這個故事」。同樣是原住民族接受政府配給的歷史，寫成麵粉與豬油「逐漸進入」原住民族社群，或寫成 bannock 曾是保留區裡「防止挨餓的必需品」，讀者感受到的強制程度完全不同。, en: "I learned to ask who is telling the story. The same history of government rations reads very differently as flour and lard “gradually entering” Indigenous communities, or as bannock being “a necessity against starvation” on reserves." }
+  learnedMark: { zh: 誰在說這個故事, en: who is telling the story }
+  unresolved: { zh: 節慶觀眾停留時間短：內容要夠淺才會被看見，太淺又難引發思考。怎麼取得平衡，是我這次沒有解決、之後還想繼續練習的問題。, en: "Festival visitors stay only briefly: content has to be light to be noticed, but too light and it does not make people think. Finding that balance is something I did not solve this time and want to keep practicing." }
 ---

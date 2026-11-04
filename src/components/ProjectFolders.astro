@@ -1,0 +1,63 @@
+---
+/**
+ * 作品頁的「專案」區（D-C107，委託人 2026-11-04：用專案資料夾裝三個專案的分頁；原本的長條小視窗不好讀）。
+ * 同首頁作品區的資料夾視窗（WorkFolders）：標題列（C:\{作品短名}\專案　n 個資料夾）＋ 資料夾 ＋ 狀態列；每個資料夾是一個連結，打開專案頁。
+ * 資料夾下寫專案的正式名稱（不用簡稱）與她的角色；團隊作品加「團隊作品」標籤（CLAUDE.md）。
+ * 桌面：一排並列；手機：一列一個，圖示在左、名稱在右（正式名稱長，並列會擠成很多行）。
+ */
+import FolderIcon from './FolderIcon.astro';
+import { localePath, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+import { pick } from '~/lib/pending';
+import type { Project, Work } from '~/lib/graph';
+
+interface Props {
+  locale: Locale;
+  work: Work;
+  projects: Project[];
+}
+const { locale, work, projects } = Astro.props;
+const u = ui[locale];
+const short = pick(work.data.short, locale) ?? pick(work.data.title, locale);
+const items = projects.flatMap((p) => {
+  const name = pick(p.data.folder, locale) ?? pick(p.data.title, locale);
+  const role = pick(p.data.role, locale);
+  return name && role ? [{ id: p.id, name, role, team: p.data.scope === 'team', href: localePath(locale, `/work/${work.id}/${p.id}/`) }] : [];
+});
+---
+{items.length > 0 && (
+  <div class="win pf-win">
+    <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">C:\{short}\{u.case.sections.projects}　{items.length} {u.work.folders}</span></div>
+    <ul class="wbody pf-list">
+      {items.map((x) => (
+        <li>
+          <a class="pf-link folder-host" href={x.href}>
+            <FolderIcon size="lg" peek="sheet" />
+            <span class="pf-text">
+              <span class="pf-name">{x.name}</span>
+              <span class="pf-role ff-ui">{x.role}{x.team && <span class="tag">{u.work.teamTagShort}</span>}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="status">{u.project.status}</p>
+  </div>
+)}
+
+<style>
+  .pf-list { list-style: none; margin: 0; display: grid; gap: 22px 16px; padding: 22px 16px 18px; }
+  .pf-link { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; text-decoration: none; color: var(--ink); padding: 8px; border-radius: var(--radius-m); }
+  .pf-text { display: grid; gap: 6px; }
+  .pf-name { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-ui); line-height: 1.45; }
+  .pf-role { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--fs-label); color: var(--ink-2); }
+  .pf-link:hover .pf-name, .pf-link:focus-visible .pf-name { text-decoration: underline var(--underline-hover); text-underline-offset: 3px; }
+  .tag { display: inline-block; font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); border: var(--rule) solid var(--ui); border-radius: var(--radius-s); padding: 1px 8px; }
+  /* 平板以上：一排並列，圖示在上、名稱置中在下（同首頁作品區） */
+  @media (min-width: 768px) {
+    .pf-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .pf-link { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 12px; }
+    .pf-role { justify-content: center; }
+    .pf-name { word-break: keep-all; overflow-wrap: anywhere; } /* 正式名稱只在標點、空格處換行，不落單字（「…文化／符號」）；手機欄寬窄，照一般斷行 */
+  }
+</style>

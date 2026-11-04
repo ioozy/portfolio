@@ -318,3 +318,18 @@ test('E-INT-35：照片沒有圖說（caption）→ strict（預覽警告、正�
   assert.doesNotThrow(() => assertIntegrity(bad, false), '預覽版只警告');
   assert.throws(() => assertIntegrity(bad, true), /E-INT-35/);
 });
+
+/* ───────── E-INT-40：專案頁（D-C107） ───────── */
+test('E-INT-40：專案頁的 parent 要是有案例頁的作品、同一件作品底下的 order 不重複；專案頁的內容照一般規則掃（缺英文 E-INT-02）', () => {
+  const page = { ...work('canada'), data: { ...work('canada').data, page: true } };
+  const proj = (id: string, parent: string, order: number, extra: Record<string, unknown> = {}) =>
+    ({ id, data: { parent, order, title: bi('展名', 'Title'), role: bi('角色', 'Role'), scope: 'mine', lede: bi('導言', 'Lede'), facts: [{ k: bi('k', 'k'), v: bi('v', 'v') }], sections: [{ heading: bi('h', 'h'), paras: [bi('段', 'Para')], rows: [], items: [] }], links: [], photos: [], verified: true, source: 's', ...extra } });
+  assert.deepEqual(codes(run([page], { projects: [proj('a', 'canada', 1), proj('b', 'canada', 2)] }), 'E-INT-40'), []);
+  assert.equal(codes(run([page], { projects: [proj('a', 'nope', 1)] }), 'E-INT-40').length, 1, '找不到 parent');
+  assert.equal(codes(run([work('canada')], { projects: [proj('a', 'canada', 1)] }), 'E-INT-40').length, 1, 'parent 沒有案例頁');
+  assert.equal(codes(run([page], { projects: [proj('a', 'canada', 1), proj('b', 'canada', 1)] }), 'E-INT-40').length, 2, 'order 重複（兩個都報）');
+  const missing = codes(run([page], { projects: [proj('a', 'canada', 1, { lede: bi('導言') })] }), 'E-INT-02');
+  assert.ok(missing.some((i) => /projects\/a\.md: lede$/.test(i.where)), '專案頁缺英文');
+  // 正式名稱照原名大寫（展覽名、報導題名）：不發 sentence case 的警告
+  assert.deepEqual(codes(run([page], { projects: [proj('a', 'canada', 1, { title: bi('展名', 'The Red Brick Era of Northern Taiwan') })] }), 'E-INT-24'), []);
+});

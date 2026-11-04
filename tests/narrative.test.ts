@@ -19,7 +19,8 @@ const inOrder = (text: string, marks: (string | RegExp)[]) => {
 };
 
 const caseSrc = body('src/layouts/Case.astro');
-const [researchPart, practicePart] = [caseSrc.slice(caseSrc.indexOf('{research && ('), caseSrc.indexOf('{practice && (')), caseSrc.slice(caseSrc.indexOf('{practice && ('))];
+// 專案模式（D-C107）的作品頁正文前面多了 !project &&
+const [researchPart, practicePart] = [caseSrc.slice(caseSrc.indexOf('{!project && research && ('), caseSrc.indexOf('{!project && practice && (')), caseSrc.slice(caseSrc.indexOf('{!project && practice && ('))];
 
 test('研究頁的順序：導言 → 問題 → 方法（圖 1、表 1）→ 我做的部分 → 決策 → 發現（圖 2）→ 限制 → 意涵 → 下一步 → 出處 → 證據 → 下一件（限制先於意涵：審查 HM#5，PM 決定）', () => {
   inOrder(caseSrc, ['class="lede', 's.question', 's.approach', '<DomeDots', 's.myPart', 's.decisions', 's.findings', '<PeriodEffects', 's.limitation', 's.implication', 's.next}', 's.citation', 's.evidence', 's.nextWork']);
@@ -88,8 +89,8 @@ test('N-7：提問句是 PM 定稿（AD 105，委託人 2026-10-16 授權團隊�
     'yushan-2025.md': { zh: /^雨山祭活動組招商時，攤商與店家要看到什麼？/, en: /^When the events team recruited vendors, what did stallholders and shops need to see\?/ },
     // 104：提問句之後接情境句（D-C92，2026-11-03），所以只比提問句那一句
     'teen-audience-104.md': { zh: /^104 該對還不用找工作的高中生說什麼？/, en: /^What should 104 Job Bank say to high school students not yet job hunting\?/ },
-    // 加拿大：提問句之後接情境句（兩檔中有一檔由她獨立策展，不指定城市；2026-10-19），所以只比提問句那一句
-    'curating-taiwan-canada.md': { zh: /^臺灣節的兩檔展覽，寫給誰看？/, en: /^Who were the two TAIWANfest exhibitions for\?/ },
+    // 加拿大：提問句改用她成果報告的核心提問（D-C106，2026-11-04），之後接她的假設與情境句，所以只比提問句那一句
+    'curating-taiwan-canada.md': { zh: /^校園的企劃經驗，能把臺灣的故事說給北美的陌生觀眾聽嗎？/, en: /^Could campus event-planning experience tell Taiwan's story to strangers in North America\?/ },
   };
   for (const f of readdirSync('src/content/work').filter((x) => x.endsWith('.md'))) {
     const text = read(join('src/content/work', f));

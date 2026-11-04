@@ -113,6 +113,16 @@ const zh = {
     edition: (n: number) => `第 ${n} 版`, // AD 4.4
     domeSource: '大巨蛋交易：內政部實價登錄；座標以 Google Maps API 地理編碼', // AD 4.4
   },
+  /** 作品底下的專案頁（D-C107）：作品頁的專案資料夾、專案頁的頁首與下一個 */
+  project: {
+    no: (i: number, n: number) => `專案 ${i} / ${n}`,
+    prev: '上一個',
+    next: '下一個',
+    partOf: '屬於', // 頁首：「屬於：加拿大臺灣節策展見習」，連回作品頁
+    links: '連結',
+    nextProject: '下一個專案',
+    status: '點一下資料夾，打開專案。',
+  },
   case: {
     no: (n: number, total: number) => `No. ${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`, // ab2：技術註記的寫法
     photoLabel: '照片位置，授權後放入，套藍色雙色調',
@@ -132,6 +142,8 @@ const zh = {
       evidence: '證據',
       also: '其他參與', // D-C92：實務頁的選填段落
       projects: '專案', // D-C95：Y2K 小視窗的段落名
+      learned: '學到的', // D-C106：實務頁她自己的反思
+      unresolved: '還沒解決的', // D-C106
       how: '做法', // D-C97：代表貼文的做法（小字，排在結果後面）
       nextWork: '下一件',
       // 實務模板（R-11）：情境、成果；professional 另有保密說明（spec 8.4 的圖說用字）
@@ -324,6 +336,15 @@ const en: typeof zh = {
     edition: (n) => `Edition ${n}`,
     domeSource: "Taipei Dome sales: Taiwan's actual-price registration (Ministry of the Interior); coordinates geocoded with the Google Maps API",
   },
+  project: {
+    no: (i, n) => `Project ${i} / ${n}`,
+    prev: 'Previous',
+    next: 'Next',
+    partOf: 'Part of',
+    links: 'Links',
+    nextProject: 'Next project',
+    status: 'Open a folder to read the project.',
+  },
   case: {
     no: (n, total) => `No. ${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`,
     photoLabel: 'Photo placeholder; to be added, in blue duotone',
@@ -343,6 +364,8 @@ const en: typeof zh = {
       evidence: 'Evidence',
       also: 'Also involved',
       projects: 'Projects',
+      learned: 'What I learned',
+      unresolved: 'Still unresolved',
       how: 'How',
       nextWork: 'Next',
       situation: 'Context',
