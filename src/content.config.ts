@@ -8,7 +8,7 @@ import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { PERIODS } from './lib/dome.ts';
 import { L } from './lib/limits.ts';
-import { bi, Scope, Metric, Stakeholder, Outcome, Photo, CaseSchema, caseRuleIssues } from './lib/schema.ts';
+import { bi, Scope, Metric, Stakeholder, Outcome, Photo, CaseSchema, caseRuleIssues, ProjectPage } from './lib/schema.ts';
 import { photoIssues, type StoryPhoto } from './lib/photos.ts';
 
 /* ───────── 共用型別 ───────── */
@@ -142,6 +142,12 @@ const work = defineCollection({
       }),
 });
 
+/* ───────── projects（作品底下的專案頁，D-C107） ───────── */
+const projects = defineCollection({
+  loader: glob({ base: './src/content/projects', pattern: '*.md' }),
+  schema: ({ image }) => ProjectPage(Photo(image())),
+});
+
 /* ───────── roles（經歷） ───────── */
 const roles = defineCollection({
   loader: file('./src/data/roles.yaml'),
@@ -259,4 +265,4 @@ const resumeForm = defineCollection({
   }),
 });
 
-export const collections = { work, roles, tools, profile, domeTx, domeStudy, resumeForm };
+export const collections = { work, projects, roles, tools, profile, domeTx, domeStudy, resumeForm };

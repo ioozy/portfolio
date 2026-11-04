@@ -199,8 +199,8 @@ test('加拿大作品檔（D-C41：兩檔展覽兩地都有展出）：時間條
   assert.match(text, /獨立策展《北台灣的紅磚年代》/);
   assert.match(text, /另一檔與另一位實習生共同策展/);
   assert.doesNotMatch(text, /紅磚年代展》/, '展名沒有「展」字（成果報告）');
-  assert.match(text, /與李乾朗教授合作/);
-  assert.doesNotMatch(text, /建築師/, '另一位建築師不寫');
+  assert.match(text, /與李乾朗教授、謝樹榮建築師合作/); // D-C106
+  assert.match(text, /謝樹榮建築師/, '委託人 2026-11-04：李乾朗教授、謝樹榮建築師兩位都可以寫（D-C106；原本 2026-10-19 只寫李乾朗教授）');
   assert.doesNotMatch(text, /(多倫多|溫哥華)[^。\n]{0,12}獨立策展|獨立策展[^。\n]{0,12}(多倫多|溫哥華)/, '不指定城市');
   assert.match(f, /^team: \{ size: 5, note: \{ zh: 青年百億同梯 5 人（兩梯次）/m);
   // 成果（成果報告，D-C41）：小冊、專訪是她自己的（mine）；十面展板是共同策展那一檔的（team）；專訪有網址

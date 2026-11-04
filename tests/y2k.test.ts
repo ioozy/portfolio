@@ -53,7 +53,7 @@ test('資料夾圖示是單一可替換的元件（FolderIcon.astro）：導讀�
   assert.match(icon, /viewBox="0 0 64 48"/);
   assert.doesNotMatch(icon.split('---')[2].split('<style>')[0], /\sstyle=/, 'CSP 不允許 style 屬性');
   const users = files('src').filter((f) => /\.astro$/.test(f) && f !== 'src/components/FolderIcon.astro' && /<FolderIcon\b/.test(read(f))).sort();
-  assert.deepEqual(users, ['src/components/Cover.astro', 'src/components/WorkFolders.astro', 'src/layouts/Case.astro', 'src/pages/dev/[page].astro']);
+  assert.deepEqual(users, ['src/components/Cover.astro', 'src/components/ProjectFolders.astro', 'src/components/WorkFolders.astro', 'src/layouts/Case.astro', 'src/pages/dev/[page].astro']); // ProjectFolders：作品頁的專案資料夾（D-C107）
   assert.match(read('src/components/Cover.astro'), /<FolderIcon size="sm"/);
   assert.match(read('src/components/WorkFolders.astro'), /<FolderIcon size="lg"/);
   assert.match(read('src/layouts/Case.astro'), /<FolderIcon size="xs" state="open" \/>/);

@@ -38,6 +38,8 @@ export interface IntegrityInput {
   resumeForm?: ResumeFormInput;
   /** site.config.ts 的 resumeRequestUrl（D-C10）；沒傳當作空字串 */
   resumeRequestUrl?: string;
+  /** 作品底下的專案頁（D-C107，src/content/projects）；沒傳就不檢查 */
+  projects?: CollectionEntry<'projects'>[];
   /** 今天（YYYY-MM-DD），用來算 reviewedAt 過了幾天 */
   today: string;
 }
@@ -230,6 +232,7 @@ export function collectIssues(input: IntegrityInput): Issue[] {
       out.push(...markIssues(where, 'case.lead', leadText, cc.leadMark));
       if (cc.template === 'research' && cc.approachTerms) for (const l of ['zh', 'en'] as const) (cc.approachTerms[l] ?? []).forEach((t, i) => out.push(...markIssues(where, `case.approachTerms[${i}]`, cc.approach, { [l]: t })));
       if (cc.template === 'practice') cc.outcomes.forEach((o, i) => out.push(...markIssues(where, `case.outcomes[${i}]`, o.text, o.mark)));
+      if (cc.template === 'practice' && cc.learned) out.push(...markIssues(where, 'case.learned', cc.learned, cc.learnedMark)); // D-C106
     }
     // E-INT-35：照片（photos）正式版每張都要有圖說；alt、credit 由 schema 擋（沒有就 build 失敗）
     (w.data.photos ?? []).forEach((p, i) => {
@@ -344,6 +347,24 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     const k = Math.min(3, a.length, b.length);
     if (k >= 3 && (a.slice(0, k) === b.slice(0, k) || a.slice(-k) === b.slice(-k)))
       out.push({ code: 'E-INT-30', severity: 'warn', where: `src/content/work/${asks[i].id}.md、${asks[j].id}.md: ask`, message: `兩頁的提問句開頭或結尾的措辭一樣，讀起來像同一個節奏（N-7：五頁不同句型）：「${asks[i].ask}」「${asks[j].ask}」` });
+  }
+
+  // E-INT-40 專案頁（D-C107）：parent 要是有案例頁的作品；同一件作品底下的 order 不重複。
+  //   內容照一般規則掃（第一作者、＋湊整、待補、缺英文…）；title 是正式名稱（展覽名、報導題名），英文照原名大寫，不做 sentence case 檢查（E-INT-24）
+  for (const p of input.projects ?? []) {
+    const where = `src/content/projects/${p.id}.md`;
+    const parent = works.find((w) => w.id === p.data.parent);
+    if (!parent?.data.page) out.push({ code: 'E-INT-40', severity: 'always', where: `${where}: parent`, message: `parent「${p.data.parent}」不是有案例頁的作品（work 檔名、page: true）` });
+    if ((input.projects ?? []).some((q) => q !== p && q.data.parent === p.data.parent && q.data.order === p.data.order)) out.push({ code: 'E-INT-40', severity: 'always', where: `${where}: order`, message: `同一件作品底下的 order ${p.data.order} 重複` });
+    scanContent(where, { ...p.data, title: undefined }, out);
+    scanContent(`${where}: title`, p.data.title, out);
+    // 螢光筆（D-C108）：段落的 mark 要是該節段落裡的一段；卡片的 mark 要是該張的說明裡的一段（E-INT-34）
+    p.data.sections.forEach((x, i) => {
+      const joined = { zh: x.paras.map((t) => t.zh).join(''), en: x.paras.map((t) => t.en ?? '').join(' ') };
+      if (x.mark) out.push(...markIssues(where, `sections[${i}]`, joined, x.mark));
+      x.rows.forEach((r, j) => r.mark && out.push(...markIssues(where, `sections[${i}].rows[${j}]`, r.v, r.mark)));
+    });
+    if (!p.data.verified) out.push({ code: 'E-INT-03', severity: 'strict', where, message: '專案頁還沒查證（verified: false）' });
   }
 
   // E-INT-39 首頁作品分組（D-C29）：精選作品都要寫 group，否則首頁的資料夾與作品卡放不進任何一組（不會輸出）
