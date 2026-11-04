@@ -1,7 +1,7 @@
 // 實務頁的選填段落（D-C92）：代表貼文、前後對照圖、其他參與。資料規則與版面順序
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const read = (f: string) => readFileSync(f, 'utf8');
 const workFiles = readdirSync('src/content/work').filter((f) => f.endsWith('.md'));
@@ -63,4 +63,41 @@ test('D-C93：所有作品頁第二個有標籤的段落起有上緣細線（--l
   const caseSrc = read('src/layouts/Case.astro');
   assert.match(caseSrc, /section\.part:has\(> \.label\) ~ section\.part:has\(> \.label\) \{ border-top: var\(--rule\) solid var\(--line\); padding-top: var\(--gap-tight\); \}/);
   assert.match(caseSrc, /\.posts li \+ li \{[^}]*border-top: var\(--rule\) dashed var\(--line\)/);
+});
+
+test('D-C106、D-C107：加拿大頁的專案改成三個專案頁（兩檔展覽、Pancouver 專訪；展覽寫正式名稱），作品頁畫資料夾；其他參與兩條、學到的與還沒解決的排在其他參與之後；證據有 Threads 見習週記', () => {
+  const f = read('src/content/work/curating-taiwan-canada.md');
+  assert.doesNotMatch(f, /^  projects:/m, '長條小視窗拿掉（D-C107）');
+  const projects = readdirSync('src/content/projects').filter((x) => x.endsWith('.md')).map((x) => read(`src/content/projects/${x}`));
+  const canada = projects.filter((x) => /^parent: curating-taiwan-canada$/m.test(x)).sort((a, b) => +a.match(/^order: (\d+)/m)![1] - +b.match(/^order: (\d+)/m)![1]);
+  assert.deepEqual(canada.map((x) => x.match(/^title: \{ zh: (.*?), en:/m)![1]), ['北台灣的紅磚年代', '從蘇格蘭格紋，探索加拿大與台灣的文化符號', '以「客」為名的族群，在溫哥華唐人街的客家屋迎接來客'], '正式名稱（溫哥華臺灣節官方頁、Pancouver 原文題名）');
+  assert.match(canada[1], /^scope: team$/m, '共同策展那一檔是團隊作品');
+  for (const x of [f, ...canada]) assert.doesNotMatch(x.replace(/#.*$/gm, ''), /紅磚展|格紋展|符號展/, '展覽不用簡稱（委託人 2026-11-04）');
+  assert.doesNotMatch(canada.join('\n').replace(/#.*$/gm, ''), /Shanice|王沛軒/, '共同策展的實習生不寫名字');
+  assert.equal((f.match(/^  also:\n((?:    - .*\n)+)/m)![1].match(/^    - /gm) ?? []).length, 2);
+  const learned = f.match(/^  learned: \{ zh: (.*?), en: "(.*?)" \}$/m)!;
+  const mark = f.match(/^  learnedMark: \{ zh: (.*?), en: (.*?) \}$/m)!;
+  assert.ok(learned[1].includes(mark[1]) && learned[2].includes(mark[2]), '螢光筆的詞是學到的裡的一段（中英各自）');
+  assert.match(f, /^  unresolved: \{ zh: /m);
+  assert.match(f, /href: "https:\/\/www\.threads\.com\/@cy\.5ding", kind: post/);
+  const caseSrc = read('src/layouts/Case.astro');
+  assert.ok(caseSrc.indexOf('{/* 6b 其他參與') < caseSrc.indexOf('{/* 6d 學到的'), '學到的、還沒解決的排在其他參與之後');
+  assert.ok(caseSrc.indexOf("{/* 6c' 專案資料夾") < caseSrc.indexOf('{/* 6b 其他參與'), '專案資料夾在其他參與之前（原本小視窗的位置）');
+  assert.match(caseSrc, /<ProjectFolders \{locale\} \{work\} projects=\{siblings\} \/>/);
+  assert.ok(existsSync('src/pages/[...locale]/work/[slug]/[project].astro'), '專案頁的路由');
+});
+
+test('D-C108：專案頁的畫法（委託人 2026-11-04：文字太多，改列點、畫重點、用 Y2K 元素）：紅磚年代＝展場動線＋四面摺頁＋結語大字；文化符號＝小卡＋復古對話框（試算表 D-C110 拿掉）；Pancouver＝小卡＋地價螢光筆', () => {
+  const display = (f: string) => [...read(`src/content/projects/${f}.md`).matchAll(/^    display: (\w+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(display('red-brick-era-of-northern-taiwan'), ['flow', 'panels']);
+  assert.deepEqual(display('from-tartan-to-floral-fabric'), ['cards', 'cards', 'dialogs']);
+  assert.deepEqual(display('pancouver-hakka-house'), ['cards']);
+  assert.match(read('src/content/projects/red-brick-era-of-northern-taiwan.md'), /quote: \{ zh: 我們這一代留給未來的磚，會說什麼故事？/);
+  assert.match(read('src/content/projects/pancouver-hakka-house.md'), /mark: \{ zh: 高樓開發推高地價/);
+  const caseSrc = read('src/layouts/Case.astro');
+  // 試算表視窗拿掉（D-C110：只有欄位名稱，一句話就說得完）；文案表的做法改成一句話、圖片來源與授權狀態畫螢光筆
+  assert.doesNotMatch(caseSrc, /p-sheet|'sheet'/);
+  assert.match(read('src/content/projects/from-tartan-to-floral-fabric.md'), /mark: \{ zh: 圖片來源與授權狀態/);
+  // 對話框沿用 y2k.css 的 .dlg（歡迎視窗、索取履歷同一套），不另做
+  assert.match(caseSrc, /<li class="dlg p-dlg"><div class="dlg-bar">/);
 });

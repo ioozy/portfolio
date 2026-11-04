@@ -14,6 +14,8 @@
  * 刻意留白：決策旁的旁注欄不放任何東西；不寫「面試時可以問我」。
  * 圖號只在案例頁使用，每一個都要在內文中被引用（integrity E-INT-16）；圖號依頁面上出現的順序（src/lib/figures.ts）。
  * 手機的「No. 01 / 05」只留視窗標題列一處（審查 IA#11）：頁首那一行與照片位上的收起來。
+ * 專案模式（D-C107，傳入 project）：作品底下的專案頁用同一個版型。頁首＝「專案 i / n」＋上一個／下一個、正式名稱（H1）、角色與「屬於：作品」、導言、規格表；
+ * 正文＝專案檔的 sections（段落、兩欄列、條列）→ 連結 → 下一個專案（最後一個回到作品頁）。作品頁的「專案」區畫成資料夾（ProjectFolders）。
  */
 import Sparkle from '~/components/Sparkle.astro';
 import Base from './Base.astro';
@@ -25,14 +27,16 @@ import Marked from '~/components/Marked.astro';
 import Period from '~/components/Period.astro';
 import Plate from '~/components/Plate.astro';
 import WorkNo from '~/components/WorkNo.astro';
+import ProjectFolders from '~/components/ProjectFolders.astro';
+import Pixel from '~/components/Pixel.astro';
 import DomeDots from '~/components/figures/DomeDots.astro';
 import PeriodEffects from '~/components/figures/PeriodEffects.astro';
-import { graph, neighbours, type Work } from '~/lib/graph';
+import { graph, neighbours, type Work, type Project } from '~/lib/graph';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { month } from '~/i18n/format';
 import type { StoryPhoto } from '~/lib/photos';
-import { caseMeta } from '~/lib/seo';
+import { caseMeta, projectMeta } from '~/lib/seo';
 import { ogFigureOf } from '~/lib/og-figure';
 import { teamText, isTeamWork, teamMark } from '~/lib/team';
 import { splitAsk, plain } from '~/lib/text';
@@ -43,8 +47,10 @@ import { articleNode, workNode } from '~/lib/jsonld';
 interface Props {
   locale: Locale;
   work: Work;
+  /** 專案模式（D-C107）：作品底下的專案頁 */
+  project?: Project;
 }
-const { locale, work } = Astro.props;
+const { locale, work, project } = Astro.props;
 const g = await graph();
 const d = work.data;
 const c = d.case!;
@@ -54,7 +60,7 @@ const u = ui[locale];
 const s = u.case.sections;
 const sep = locale === 'zh' ? '、' : ', ';
 const nb = neighbours(g.featured, work);
-const path = `/work/${work.id}/`;
+const path = project ? `/work/${work.id}/${project.id}/` : `/work/${work.id}/`;
 const workHref = (w: Work) => localePath(locale, `/work/${w.id}/`);
 // 作品名：一件作品一個名字（title）；title 待補時用角色或類型（審查 IA#4、HR#3）
 const nameOf = (w: Work) => displayTitle(w.data, locale, u.context)!;
@@ -79,7 +85,30 @@ const sit = practice ? askOf(practice.situation) : undefined;
 // meta：發現大標待補時，標題只有作品名；導言待補時，description 用提問句或情境（都是定稿的字），再沒有就用角色（不發明字）
 const lead = q ?? sit;
 const description = dek ?? (lead && [lead.ask, lead.rest].filter(Boolean).join(locale === 'zh' ? '' : ' ')) ?? pick(d.role, locale) ?? title;
-const meta = caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, headline: h1IsHeadline ? headline : undefined, dek: description, no: d.featured, figure: ogFigureOf(d, locale, g.dome) });
+const caseMetaOf = () => caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, headline: h1IsHeadline ? headline : undefined, dek: description, no: d.featured, figure: ogFigureOf(d, locale, g.dome) });
+
+// 專案模式（D-C107）：同一件作品的專案依 order 排；上一個／下一個在專案之間循環，最後一個的「下一個」回到作品頁
+const siblings = g.projectsOf(work);
+const pd = project?.data;
+const pi = project ? siblings.findIndex((x) => x.id === project.id) : -1;
+const projectHref = (x: Project) => localePath(locale, `/work/${work.id}/${x.id}/`);
+const pTitle = pd && pick(pd.title, locale);
+const pLede = pd && pick(pd.lede, locale);
+const pRole = pd && pick(pd.role, locale);
+const pFacts = pd ? pd.facts.flatMap((f) => { const k = pick(f.k, locale), v = pick(f.v, locale); return k && v ? [{ k, v }] : []; }) : [];
+const pSections = pd ? pd.sections.flatMap((x) => {
+  const heading = pick(x.heading, locale);
+  const quote = pick(x.quote, locale);
+  const paras = x.paras.flatMap((v) => pick(v, locale) ?? []);
+  const rows = x.rows.flatMap((r) => { const k = pick(r.k, locale), v = pick(r.v, locale); return k && v ? [{ k, v, mark: pick(r.mark, locale), mine: r.mine }] : []; });
+  const items = x.items.flatMap((v) => pick(v, locale) ?? []);
+  return heading && (quote || paras.length || rows.length || items.length) ? [{ heading, display: x.display, quote, mark: pick(x.mark, locale), paras, rows, items }] : [];
+}) : [];
+const pLinks = pd ? pd.links.flatMap((l) => { const label = pick(l.label, locale); return label ? [{ label, href: l.href }] : []; }) : [];
+const pNext = project && pi >= 0 && pi < siblings.length - 1 ? siblings[pi + 1] : undefined;
+const pPrev = project && siblings.length > 1 ? siblings[(pi - 1 + siblings.length) % siblings.length] : undefined;
+const pCycleNext = project && siblings.length > 1 ? siblings[(pi + 1) % siblings.length] : undefined;
+const meta = project && pTitle && pLede ? projectMeta(locale, { work: work.id, id: project.id, name: pick(g.profile.name, locale)!, workTitle: title, title: pTitle, lede: pLede, no: d.featured }) : caseMetaOf();
 
 const tools = d.tools.flatMap((ref) => {
   const name = pick(g.toolsById.get(ref.id)!.data.name, locale);
@@ -112,6 +141,10 @@ const implication = research?.implication && pick(research.implication, locale);
 const next = research && pick(research.next, locale);
 const evidence = c.evidence.flatMap((e) => { const label = pick(e.label, locale); return label ? [{ href: e.href, label }] : []; });
 const outcomesNote = practice && pick(practice.outcomesNote, locale);
+// 實務頁她自己的反思（D-C106）：學到的、還沒解決的
+const learned = practice && pick(practice.learned, locale);
+const learnedMark = practice && pick(practice.learnedMark, locale);
+const unresolved = practice && pick(practice.unresolved, locale);
 const outcomes = practice ? practice.outcomes.flatMap((x) => { const text = pick(x.text, locale); return text && x.verified ? [{ ...x, text, basis: pick(x.basis, locale) }] : []; }) : [];
 const showQuestion = q && (q.ask || q.rest);
 // 實務頁的三個選填段落（D-C92）：代表貼文、前後對照圖、其他參與。這個語言缺字或未查證的整條不輸出
@@ -153,19 +186,21 @@ const wraps = (to: Work) => Boolean(nb && d.featured && to.data.featured! < d.fe
 const nextLabel = nb && wraps(nb.next) ? u.case.backTo : s.nextWork;
 
 // JSON-LD 的作品節點（src/lib/jsonld.ts）：論文＝ScholarlyArticle，從完整引用拆出（D-C82）；其他＝CreativeWork＋她的角色，團隊作品標 genre（D-C83）。引用拆不開時退回 CreativeWork
+const ldProject = project && pTitle ? workNode(Astro.site!, `${work.id}/${project.id}`, { name: pTitle, description: pLede, role: pRole, start: d.period.start, end: d.period.end === 'present' ? undefined : d.period.end, teamTag: pd!.scope === 'team' ? u.work.teamTagShort : undefined, tools: [] }) : undefined;
 const ldWork =
   (research?.citation && articleNode(Astro.site!, work.id, { citation: research.citation.text, url: research.citation.url, me: g.profile.name.zh })) ||
   workNode(Astro.site!, work.id, { name: title, description: dek, role, start: d.period.start, end: d.period.end === 'present' ? undefined : d.period.end, teamTag: isTeamWork(d) ? u.work.teamTagShort : undefined, tools: tools.map((t) => t.name) });
 ---
-<Base {locale} {path} {meta} isCase sources={d.plate.type === 'dome-dots'} work={ldWork}>
+<Base {locale} {path} {meta} isCase sources={!project && d.plate.type === 'dome-dots'} work={ldProject ?? ldWork}>
   {/* 案例視窗（case-open.html）：標題列＋視窗內容。視窗比內容的欄位寬出一個內距，所以裡面的 12 欄網格和原本一樣寬（點圖的圖寬算式不變）。
       開啟轉場：首頁的資料夾放大成這個視窗（跨頁 View Transitions，Head.astro；D-C26）。標題列右邊的「← 作品」回到首頁的作品區（審查 IA#12） */}
   <div class="cwin-wrap">
   <Sparkle side="right" at="top" tone="holo" /><Sparkle side="left" at="mid" size="s" />{/* 背景點綴（D-C76）：放在視窗外，視窗會裁掉超出邊框的東西 */}
   <section class="win cwin" aria-label={title} data-case-win>
-    <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a><span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}</Fragment>}<span class="t-name">{d.featured && '｜'}{title}</span></span></div>
+    <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span>{project ? <a class="back" href={workHref(work)}>← {pick(d.short, locale) ?? title}</a> : <a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a>}<span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}</Fragment>}<span class="t-name">{d.featured && '｜'}{title}</span></span></div>
     <div class="wbody">
-  <article class="case grid">
+  <article class:list={['case grid', { 'is-project': project }]}>
+    {!project && (
     <header class="case-head z-all">
       <div class="case-main">
         {/* 1 */}
@@ -199,11 +234,26 @@ const ldWork =
       </div>
       {/* 頁首不放照片位（交接清單 §4，2026-10-20）：還沒有授權的照片時整塊不輸出；照片進來之後由下面的照片故事區（PhotoStory）顯示 */}
     </header>
+    )}
+    {project && pd && (
+      <header class="case-head z-all">
+        <div class="case-main">
+          <p class="case-no ff-ui">
+            <span class="n">{u.project.no(pi + 1, siblings.length)}</span>
+            {pPrev && pCycleNext && <Fragment><a href={projectHref(pPrev)} rel="prev">← {u.project.prev}</a><a href={projectHref(pCycleNext)} rel="next">{u.project.next} →</a></Fragment>}
+          </p>
+          <Display as="h1" class="headline project-title">{pTitle}</Display>
+          <p class="case-type"><span>{pRole}</span>{pd.scope === 'team' && <span class="tag">{u.work.teamTagShort}</span>}<span class="ff-ui">{u.project.partOf}{locale === 'zh' ? '：' : ': '}<a class="part-of" href={workHref(work)}>{title}</a></span></p>
+          {pLede && <p class="finding-line">{pLede}</p>}
+          {pFacts.length > 0 && <dl class="spec ff-ui">{pFacts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>}
+        </div>
+      </header>
+    )}
 
     {/* 照片故事（委託人 2026-10-19；D-C24、D-C25）：頁首與正文之間；photos 是空陣列時整區不輸出 */}
-    <PhotoStory photos={d.photos as unknown as StoryPhoto[]} {locale} />
+    <PhotoStory photos={(pd ? pd.photos : d.photos) as unknown as StoryPhoto[]} {locale} />
 
-    {research && (
+    {!project && research && (
       <Fragment>
         {/* 4 導言（研究模板才印；實務模板的 dek 只進 meta） */}
         {dek && <p class="lede z-t"><Marked text={dek} mark={dekMark} /></p>}
@@ -265,7 +315,7 @@ const ldWork =
       </Fragment>
     )}
 
-    {practice && (
+    {!project && practice && (
       <Fragment>
         {/* 4 情境（B）：情境與導言併成一段：h2「情境」＋提問句＋情境句（≤2 句，--fs-lede）。不寫客戶類型、產業、規模（G2 判定第 4 節） */}
         {(sit!.ask || sit!.rest) && (
@@ -334,6 +384,12 @@ const ldWork =
             <figure class="plate-main"><Plate work={work} {locale} />{pick(d.plate.caption, locale) && <figcaption class="caption">{pick(d.plate.caption, locale)}</figcaption>}</figure>
           </div>
         )}
+        {/* 6c' 專案資料夾（D-C107）：作品底下有專案頁時，專案區畫成資料夾，點一下打開專案頁（取代長條小視窗） */}
+        {siblings.length > 0 && (
+          <section class="part"><h2 class="label">{s.projects}</h2>
+            <div class="proj-folders"><ProjectFolders {locale} {work} projects={siblings} /></div>
+          </section>
+        )}
         {/* 6c 專案（D-C95）：她從企劃做到執行的小專案，一個專案一個 Y2K 小視窗（標題列、內容列、量表、底部狀態列＝團隊作品與分工）；手機上下排，平板以上並排 */}
         {projects.length > 0 && (
           <section class="part"><h2 class="label">{s.projects}</h2>
@@ -378,6 +434,9 @@ const ldWork =
             <ul class="body z-t plain">{also.map((a) => <li>{a.parts.length === 3 ? <Fragment><Marked text={a.parts[0]} bold={a.bold} /><a class="ext" href={a.href}>{a.parts[1]}<span class="vh">{u.external}</span></a><Marked text={a.parts[2]} bold={a.bold} /></Fragment> : <Marked text={a.parts[0]} bold={a.bold} />}{a.scope === 'team' && teamMark(locale, u.meta.team)}</li>)}</ul>
           </section>
         )}
+        {/* 6d 學到的、還沒解決的（D-C106）：她自己的反思，寫在專案與其他參與之後（同研究頁的發現、限制排在後段） */}
+        {learned && <section class="part"><h2 class="label">{s.learned}</h2><p class="body z-t"><Marked text={learned} mark={learnedMark} /></p></section>}
+        {unresolved && <section class="part"><h2 class="label">{s.unresolved}</h2><p class="body z-t">{unresolved}</p></section>}
         {/* 7 成果：D-C97 起放在頁首規格表的第一列（第一屏就看得到），這裡不再重複 */}
         {/* 保密說明：圖說（plate.caption，spec 8.4）已經寫了就不重複；沒寫圖說時由介面字串補上 */}
         {d.kind === 'professional' && !pick(d.plate.caption, locale) && <section class="part"><p class="body z-t notice">{s.confidential}</p></section>}
@@ -385,14 +444,60 @@ const ldWork =
     )}
 
     {/* 證據（兩種模板都是選填；沒有就整節不出現） */}
-    {evidence.length > 0 && (
+    {!project && evidence.length > 0 && (
       <section class="part">
         <h2 class="label">{s.evidence}</h2>
         <ul class="body z-t">{evidence.map((e) => <li><a class="ext" href={e.href}>{e.label}<span class="vh">{u.external}</span></a></li>)}</ul>
       </section>
     )}
     {/* 下一件：兩行，整塊一個連結。第 1 行「下一件　No. n」（最後一件寫「回到　No. 01」），第 2 行作品名稱（明體；D-C61 前是發現大標） */}
-    {nb && (
+    {/* 專案頁的正文（D-C107）：一節一個小標；段落、兩欄列（小標粗體在上、說明在下）、條列 */}
+    {/* display（D-C108，委託人 2026-11-04：文字太多，改列點、畫重點、用 Y2K 元素）：flow＝展場動線、panels＝摺頁、dialogs＝復古對話框、cards＝小卡 */}
+    {project && pSections.map((x) => (
+      <section class="part">
+        <h2 class="label">{x.heading}</h2>
+        <div class:list={['body z-t p-body', { wide: ['flow', 'panels', 'dialogs', 'cards'].includes(x.display) }]}>
+          {x.quote && <Display as="p" class="ask p-quote">{x.quote}</Display>}
+          {/* 段落：摺頁的說明排在圖下（圖說）；其他排在前面（引言） */}
+          {x.display !== 'panels' && x.paras.map((t) => <p><Marked text={t} mark={x.mark} /></p>)}
+          {x.display === 'list' && x.rows.length > 0 && <dl class="p-rows">{x.rows.map((r) => <div><dt>{r.k}</dt><dd><Marked text={r.v} mark={r.mark} /></dd></div>)}</dl>}
+          {x.display === 'flow' && (
+            <ol class="p-flow" role="list">{x.rows.map((r, i) => (
+              <li><span class="p-n ff-tech" aria-hidden="true">{i + 1}</span><span class="p-k">{r.k}</span><span class="p-v">{r.v}</span>{i < x.rows.length - 1 && <Pixel kind="tri" tone="ui" class="p-arrow" />}</li>
+            ))}</ol>
+          )}
+          {x.display === 'panels' && (
+            <ol class="p-fold" role="list">{x.rows.map((r) => <li><span class="p-face ff-tech">{r.k}</span><span class="p-v">{r.v}</span></li>)}</ol>
+          )}
+          {x.display === 'dialogs' && (
+            <ul class="p-dlgs plain" role="list">{x.rows.map((r) => (
+              <li class="dlg p-dlg"><div class="dlg-bar"><span>{r.k}</span><span class="dlg-x" aria-hidden="true">?</span></div><div class="dlg-body"><span class="p-q ff-tech" aria-hidden="true">?</span><p>{r.v}</p></div></li>
+            ))}</ul>
+          )}
+          {x.display === 'cards' && (
+            <ul class="p-cards plain" role="list">{x.rows.map((r) => <li class:list={['p-card', { mine: r.mine }]}><span class="p-k">{r.k}</span><span class="p-v"><Marked text={r.v} mark={r.mark} /></span></li>)}</ul>
+          )}
+          {x.display === 'panels' && x.paras.map((t) => <p><Marked text={t} mark={x.mark} /></p>)}
+          {x.items.length > 0 && <ul class="plain p-items">{x.items.map((t) => <li>{t}</li>)}</ul>}
+        </div>
+      </section>
+    ))}
+    {project && pLinks.length > 0 && (
+      <section class="part">
+        <h2 class="label">{u.project.links}</h2>
+        <ul class="body z-t">{pLinks.map((l) => <li><a class="ext" href={l.href}>{l.label}<span class="vh">{u.external}</span></a></li>)}</ul>
+      </section>
+    )}
+    {project && (
+      <nav class="part next-work p-next" aria-labelledby="next-h">
+        <h2 id="next-h" class="vh">{pNext ? u.project.nextProject : u.case.backTo}</h2>
+        <a class="body z-main" href={pNext ? projectHref(pNext) : workHref(work)}>
+          <span class="next-line ff-ui"><span class="next-label">{pNext ? u.project.nextProject : u.case.backTo}</span>{pNext && u.project.no(pi + 2, siblings.length)}</span>
+          <Display class="next-headline">{pNext ? pick(pNext.data.title, locale) : title} →</Display>
+        </a>
+      </nav>
+    )}
+    {!project && nb && (
       <nav class="part next-work" aria-labelledby="next-h">
         <h2 id="next-h" class="vh">{s.nextWork}</h2>
         <a class="body z-main" href={workHref(nb.next)}>
@@ -534,6 +639,56 @@ const ldWork =
   .next-work { margin-top: var(--gap-card); } /* 下一件和上面的內容隔 2 行（D-A24） */
   .next-work a { text-decoration: none; }
   .next-work a:hover .next-headline { text-decoration: underline var(--underline-hover); }
+  /* 專案頁（D-C107）：大標是正式名稱（展覽名、報導題名，可能很長），比作品頁小一級；正文的兩欄列：小標粗體在上、說明在下，列與列之間虛線 */
+  .project-title { font-size: var(--fs-finding); }
+  /* 專案頁的段落間距（D-C109，委託人 2026-11-04 選 A＋加強小標；只套在專案頁，作品頁不動）：分隔線上下各半行（線上方原本是 0），
+     小標和內容第一行對齊（拿掉 h2 預設外距）；小標用墨色、前面一個像素方點（同列點），左欄一眼看得出有幾個區塊 */
+  .is-project > section.part { padding-bottom: var(--gap-tight); }
+  .is-project > section.part > .label { margin: 0 0 var(--gap-icon); color: var(--ink); }
+  .is-project > section.part > .label::before { content: ''; display: inline-block; width: 7px; height: 7px; background: var(--ui); margin-right: 8px; vertical-align: 2px; }
+  @media (min-width: 1200px) { .is-project > section.part > .label { margin: 0; } } /* 桌面小標在旁注欄，和內容第一行同高 */
+  @media (min-width: 768px) { .project-title, .p-next :global(.next-headline) { word-break: keep-all; overflow-wrap: anywhere; } } /* 正式名稱只在標點、空格處換行，不落單字；手機欄寬窄，照一般斷行 */
+  .part-of { color: var(--ui-deep); }
+  .p-body > * { margin: 0; }
+  .p-body > * + * { margin-top: var(--gap-tight); }
+  .p-rows div { padding-block: var(--gap-icon); }
+  .p-rows div + div { border-top: var(--rule) dashed var(--line); }
+  .p-rows dt { font-weight: 600; color: var(--ink); }
+  .p-rows dd { margin: 0; }
+  .p-items { list-style: none; padding: 0; }
+  .p-items li { display: grid; grid-template-columns: 14px minmax(0, 1fr); align-items: baseline; }
+  .p-items li::before { content: ''; width: 6px; height: 6px; background: var(--ui); translate: 0 -2px; } /* 像素方點（Y2K），不用圓點 */
+  .p-items li + li { margin-top: 6px; }
+  .p-quote { font-size: var(--fs-question); } /* 大字的一句（展覽的提問、結語）：同提問句的明體 */
+  /* D-C108 的畫法：寬的元素（動線、摺頁、對話框、小卡）佔到右緣，文字段落仍是 T 欄寬 */
+  .p-flow, .p-fold, .p-dlgs, .p-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .p-k { font-weight: 700; color: var(--ink); }
+  .p-v { color: var(--ink); }
+  /* 展場動線：四格依序排，格與格之間一個像素三角形；手機上下排 */
+  .p-flow li { position: relative; display: grid; gap: 2px; align-content: start; padding: 10px 12px; border: var(--rule) solid var(--fold-edge); border-radius: var(--radius-s); background: var(--ui-tint); }
+  .p-n { font-size: var(--fs-label); color: var(--ui-deep); }
+  .p-flow :global(.p-arrow) { position: absolute; width: 10px; height: 14px; left: 50%; bottom: -13px; translate: -50% 0; rotate: 90deg; }
+  /* 摺頁：外框一張紙，面與面之間虛線（摺線） */
+  .p-fold { gap: 0; border: var(--rule) solid var(--ink-2); background: var(--paper); }
+  .p-fold li { display: grid; gap: 4px; align-content: start; padding: 10px 12px; min-height: 5.5em; }
+  .p-fold li + li { border-top: var(--rule) dashed var(--ink-2); }
+  .p-face { font-size: var(--fs-label); color: var(--ui-deep); }
+  /* 引導思考板：復古對話框（y2k.css 的 .dlg），兩兩並排 */
+  .p-dlgs { gap: 18px; }
+  .p-dlg { margin: 0; max-width: none; }
+  .p-dlg .dlg-bar span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .p-q { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--ui); color: var(--ui-deep); font-weight: 700; }
+  /* 小卡：她負責的那張加 --ui 框 */
+  .p-card { display: grid; gap: 4px; align-content: start; padding: 10px 12px; border: var(--rule) solid var(--line); border-radius: var(--radius-s); }
+  .p-card.mine { border: 2px solid var(--ui); }
+  @media (min-width: 768px) {
+    .p-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .p-flow :global(.p-arrow) { left: auto; right: -11px; bottom: auto; top: 50%; translate: 0 -50%; rotate: 0deg; }
+    .p-fold { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .p-fold li + li { border-top: 0; border-left: var(--rule) dashed var(--ink-2); }
+    .p-dlgs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .p-cards { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  }
 
   /* 左右對齊只用在案例頁 T 欄的中文段落（spec §4）；手機靠左（AD 2.7 第 7 點）。提問句不對齊（大字 2–3 行，左右對齊會拉開字距） */
   @media (min-width: 768px) {
@@ -544,17 +699,20 @@ const ldWork =
   /* 平板：取消旁注欄，標籤在內文上方，內文 第 1–6 欄（AD 4.1） */
   @media (min-width: 768px) {
     .projects { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); } /* 專案小視窗並排（D-C95） */
-    .part > .projects { grid-column: 1 / -1; }
+    .part > .projects, .part > .proj-folders { grid-column: 1 / -1; }
     .part { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; }
     .part > .label, .part > :global(figure) { grid-column: 1 / -1; }
     .part > .body { grid-column: 1 / 7; }
+    .part > .p-body.wide { grid-column: 1 / -1; } /* D-C108：平板上寬的元素佔滿 */
   }
   /* 桌面：小節標籤放旁注欄（c1–2），內文 T 欄（c3–8），圖從 c3 起（AD 4.6） */
   @media (min-width: 1200px) {
     .part > .label { grid-column: 1 / 3; }
     .part > .body { grid-column: 3 / 9; }
     .part > :global(figure) { grid-column: 3 / -1; }
-    .part > .projects { grid-column: 3 / -1; } /* 專案小視窗從 c3 到右緣（同主圖），兩個並排才放得下 */
+    .part > .projects, .part > .proj-folders { grid-column: 3 / -1; } /* 專案小視窗從 c3 到右緣（同主圖），兩個並排才放得下；專案資料夾同（D-C107） */
     .next-work > .body { grid-column: 3 / -1; }
+    .part > .p-body.wide { grid-column: 3 / -1; } /* D-C108：動線、摺頁、對話框、小卡佔到右緣 */
+    .p-body.wide > p { max-width: 40em; }
   }
 </style>

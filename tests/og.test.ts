@@ -59,10 +59,11 @@ test('seo.ts 給 og 圖的字和頁面標題同一個來源：首頁＝主張句
   assert.equal(pending.ogLabel, undefined);
 });
 
-test('npm run og 的產出：中英各 6 張（首頁＋5 個案例頁），manifest 列出每一張的雜湊，圖檔都在而且是 1200×630 的 PNG', () => {
+test('npm run og 的產出：中英各一張首頁、每個案例頁、每個專案頁（D-C107），manifest 列出每一張的雜湊，圖檔都在而且是 1200×630 的 PNG', () => {
   const manifest = JSON.parse(read('public/og/manifest.json')) as Record<string, string>;
   const works = readdirSync('src/content/work').filter((f) => /^page: true$/m.test(read(`src/content/work/${f}`))).map((f) => f.replace(/\.md$/, ''));
-  const expected = ['zh', 'en'].flatMap((l) => [`/og/${l}/home.png`, ...works.map((w) => `/og/${l}/work/${w}.png`)]).sort();
+  const projects = readdirSync('src/content/projects').filter((f) => f.endsWith('.md')).map((f) => `${read(`src/content/projects/${f}`).match(/^parent: (\S+)$/m)![1]}/${f.replace(/\.md$/, '')}`);
+  const expected = ['zh', 'en'].flatMap((l) => [`/og/${l}/home.png`, ...works.map((w) => `/og/${l}/work/${w}.png`), ...projects.map((p) => `/og/${l}/work/${p}.png`)]).sort();
   assert.deepEqual(Object.keys(manifest).sort(), expected);
   for (const [path, hash] of Object.entries(manifest)) {
     assert.match(hash, /^[0-9a-f]{12}$/, path);

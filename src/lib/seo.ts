@@ -47,6 +47,21 @@ export function homeMeta(l: Locale, x: { name: string; claim: string; seeking: s
   return { title: `${x.name}${TITLE_SEP[l]}${x.seeking}`, description: text, ogText: text, ogAlt: text, ogPath: `/og/${l}/home.png`, ogLines: lines(x.claim), ogSub: [x.seeking, x.available].filter(Boolean) };
 }
 
+/** 專案頁（D-C107）：<title>＝「{專案正式名稱}｜{作品標題}｜{名字}」；description＝專案的導言；og 圖畫專案名稱，下面一行小字是作品標題 */
+export function projectMeta(l: Locale, x: { work: string; id: string; name: string; workTitle: string; title: string; lede: string; no?: number }): Meta {
+  const sep = TITLE_SEP[l];
+  return {
+    title: [x.title, x.workTitle, x.name].join(sep),
+    description: x.lede,
+    ogText: x.title,
+    ogLabel: x.workTitle,
+    ogAlt: `${x.title}${sep}${x.workTitle}`,
+    ogPath: `/og/${l}/work/${x.work}/${x.id}.png`,
+    ogLines: x.title.split(/(?<=[，：])|(?<=: )/).map((t) => t.trim()), // 正式名稱在逗號、冒號後換行（不在詞中間斷開）；放不下時 og.ts 再折行
+    ogNo: x.no,
+  };
+}
+
 export function caseMeta(l: Locale, x: { id: string; name: string; workTitle: string; headline?: string; dek: string; no?: number; figure?: OgFigure }): Meta {
   const headline = x.headline ? plain(x.headline, l) : undefined;
   const sep = TITLE_SEP[l];

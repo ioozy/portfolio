@@ -164,11 +164,12 @@ export const ResearchCase = z.object({
 
 /**
  * 實務模板（R-11，AD 40-G2；待委託人確認）：非研究類的作品（KPMG、104、雨山祭、加拿大）。
- * 正文只有：情境（必填，一段）→ 我做的部分（必填）→ 代表貼文（posts，選填）→ 前後對照圖（compare，選填）→ 主圖與圖說（讀作品的 plate）→ 其他參與（also，選填）→ 成果（選填）→ 證據（選填）。
+ * 正文只有：情境（必填，一段）→ 我做的部分（必填）→ 代表貼文（posts，選填）→ 前後對照圖（compare，選填）→ 主圖與圖說（讀作品的 plate）→ 專案（projects）→ 其他參與（also，選填）→ 學到的（learned）→ 還沒解決的（unresolved）→ 證據（選填）；成果在頁首規格表（D-C97）。
  *   - 情境：這份工作是什麼、為哪一類對象做的；不寫客戶、案名、案情。
  *   - 成果：只列已公開的數字，每一條要有 scope（團隊或她個人）、basis（旁邊寫出的期間、n 或出處，N17）、
  *     verified／source（查證狀態與出處，E-INT-22）；沒有公開數字就不寫這個欄位，頁面不出這一節。
  *   - 沒有問題、方法、決策、發現、意涵、限制、下一步：客戶案的決策與發現屬團隊的私下決策（B13、S5），104 的月度數據不對外公開。
+ *     learned、unresolved（D-C106）是她自己的反思，不是團隊或客戶的決策：只寫她個人學到的與還沒解決的問題，不寫合作單位的內部決定。
  *     用 strictObject：寫了這些欄位就 build 失敗，不靠作者記得。
  */
 export const PracticeCase = z.strictObject(
@@ -235,6 +236,10 @@ export const PracticeCase = z.strictObject(
       .array(z.strictObject({ text: bi(L.dek), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(), bold: z.array(bi(L.textMark)).default([]), scope: Scope, ...checkedShape }).superRefine(needsSource)) // bold：粗體的結果數字（D-C93）
       .max(3)
       .default([]),
+    // learned、unresolved（D-C106，加拿大頁）：她自己的反思，各一段。learnedMark＝learned 裡的一段連續文字（螢光筆，E-INT-34）
+    learned: bi(L.caption).optional(),
+    learnedMark: bi(L.textMark).optional(),
+    unresolved: bi(L.caption).optional(),
   },
   {
     error: (iss) =>
@@ -281,3 +286,46 @@ export function caseRuleIssues(w: CaseRuleInput): { path: (string | number)[]; m
   }
   return out;
 }
+
+/**
+ * 專案頁（D-C107）：一件作品底下的子頁。作品頁的「專案」區畫成資料夾（ProjectFolders.astro），點一下打開這一頁（/work/{作品}/{專案}/）。
+ * 一個檔一個專案（src/content/projects/*.md），中英寫在同一個 frontmatter；parent＝作品檔名（integrity E-INT-40 檢查）。
+ *   title：正式名稱（展覽名、報導題名，不用簡稱，委託人 2026-11-04）；folder：資料夾下的名字，沒寫就用 title。
+ *   role：她在這個專案的角色（獨立策展／共同策展／獨立撰寫）；scope: team 的頁首標「團隊作品」。
+ *   facts：頁首規格表；sections：正文，一節一個小標，內容是大字的一句（quote）、段落（paras，mark＝螢光筆）、兩欄列（rows）或條列（items）。
+ *   display（D-C108）決定 rows／items 怎麼畫：list＝兩欄列（預設）、flow＝展場動線（1 → 2 → 3 → 4）、panels＝摺頁（一面一格）、
+ *   dialogs＝復古對話框（引導思考板）、cards＝小卡（mine＝她負責的那張加框）。（試算表視窗 sheet 在 D-C110 拿掉：只有欄位名稱，資訊一句話就說得完）
+ *   只寫她負責的部分與公開成果，不寫合作單位的內部決定（CLAUDE.md：團隊作品不寫私下決策與困境）。
+ */
+export const ProjectRow = z.strictObject({ k: bi(L.specValue), v: bi(L.caption), mark: bi(L.textMark).optional(), mine: z.boolean().optional() });
+export const ProjectPage = (photo: z.ZodType) =>
+  z
+    .strictObject({
+      parent: z.string().regex(/^[a-z0-9-]+$/),
+      order: z.number().int().positive(),
+      title: bi(L.oneLine),
+      folder: bi(L.title).optional(),
+      role: bi(L.shortLabel),
+      scope: Scope,
+      lede: bi(L.caption),
+      facts: z.array(ProjectRow).min(1).max(6),
+      sections: z
+        .array(
+          z.strictObject({
+            heading: bi(L.shortLabel),
+            display: z.enum(['list', 'flow', 'panels', 'dialogs', 'cards']).default('list'),
+            quote: bi(L.caption).optional(),
+            mark: bi(L.textMark).optional(),
+            paras: z.array(bi(L.caption)).max(4).default([]),
+            rows: z.array(ProjectRow).max(8).default([]),
+            items: z.array(bi(L.caption)).max(8).default([]),
+          }),
+        )
+        .min(1)
+        .max(8),
+      links: z.array(z.strictObject({ label: bi({ zh: 30, en: 80 }), href: z.url() })).max(4).default([]),
+      photos: z.array(photo).default([]), // 照片故事（同作品頁的 PhotoStory）；照片進來之前是空陣列，整區不輸出
+      ...checkedShape,
+    })
+    .superRefine(needsSource);
+

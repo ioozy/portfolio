@@ -15,6 +15,7 @@ import { pendingUiKeys } from '../i18n/ui.ts';
 
 export type Work = CollectionEntry<'work'>;
 export type Tool = CollectionEntry<'tools'>;
+export type Project = CollectionEntry<'projects'>;
 /** 首頁作品分組的順序（D-C29：不動產分析｜溝通與企劃；取代視角篩選）。精選作品都要有 group（integrity E-INT-39） */
 export const WORK_GROUPS = ['realestate', 'communication'] as const;
 export type WorkGroup = (typeof WORK_GROUPS)[number];
@@ -31,13 +32,14 @@ export const graph = () => (memo ??= build());
 
 async function build() {
   const works = (await getCollection('work')).filter((w) => !(STRICT && w.data.draft));
-  const [tools, roles, me, study, tx, form] = await Promise.all([
+  const [tools, roles, me, study, tx, form, projectEntries] = await Promise.all([
     getCollection('tools'),
     getCollection('roles'),
     getEntry('profile', 'me'),
     getEntry('domeStudy', 'study'),
     getCollection('domeTx'),
     getEntry('resumeForm', 'form'),
+    getCollection('projects'),
   ]);
   if (!me) throw new Error('src/data/profile.yaml 需要一筆 id: me');
   if (!study) throw new Error('src/data/dome/study.yaml 需要一筆 id: study');
@@ -67,11 +69,15 @@ async function build() {
   for (const line of hitsReport(dome.layout)) console.log(`[dome] ${line}`);
 
   const now = asOf();
+  // 專案頁（D-C107）：依作品分組、照 order 排；作品沒有案例頁時不輸出（integrity E-INT-40 擋）
+  const projects = [...projectEntries].sort((a, b) => a.data.order - b.data.order);
+  const projectsOf = (w: Work) => projects.filter((p) => p.data.parent === w.id && w.data.page);
 
   const issues = collectIssues({
     works,
     roles,
     tools,
+    projects,
     profile: me.data,
     study: study.data,
     uiPending: pendingUiKeys(),
@@ -89,6 +95,8 @@ async function build() {
     toolGroups,
     toolsById: new Map(tools.map((t) => [t.id, t])),
     roles,
+    projects,
+    projectsOf,
     dome,
     profile: me.data,
     asOf: now,

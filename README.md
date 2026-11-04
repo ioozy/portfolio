@@ -93,6 +93,7 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 | E-INT-37 | build 後檢查：英文頁第一次出現 “actual-price registration” 沒有寫成 “Taiwan's actual-price registration (實價登錄)”（任何模式；D-R17） | 把最先出現的那一處改成全稱並附中文 |
 | E-INT-38 | 資料夾短名（`short`）不是作品 `title` 的截短（只刪字、不改字；只在 title 沒有待補時比；D-R05） | 一件作品一個名字：改短名 |
 | E-INT-39 | 精選作品沒有寫 `group`（任何模式；D-C29） | 在作品檔加 `group: realestate`（不動產分析）或 `group: communication`（溝通與企劃） |
+| E-INT-40 | 專案頁（`src/content/projects`）的 `parent` 不是有案例頁的作品，或同一件作品底下的 `order` 重複（任何模式；D-C107） | `parent` 寫作品檔名（該作品要 `page: true`）；`order` 從 1 起不重複 |
 | E-FORM-01 | `resume-form.yaml` 的 `formId` 有值，但必填欄位的 `entry` 是空的（任何模式）；選填欄位的 `entry` 空著只警告 | 到 Google 表單「取得預先填入的連結」找 `entry.` 後面的數字，填進對應欄位 |
 | E-FORM-02 | build 後檢查：索取履歷表單的結構不對（`action` 不是 docs.google.com 的 formResponse、不是 POST、欄位名稱不是 `entry.數字`、缺隱藏 iframe、欄位沒有 label；任何模式） | 看 `src/components/ResumeRequest.astro` |
 | E-RESUME-01 | build 後檢查：頁面上有 `.pdf` 連結（履歷 PDF 不公開放在網頁上，D-C10；任何模式） | 拿掉連結，改用「索取履歷」 |
