@@ -1,0 +1,15 @@
+---
+/** 專案頁（D-C107）：作品底下的子頁，網址 /work/{作品}/{專案}/；版型同案例頁（Case.astro 的專案模式） */
+import Case from '~/layouts/Case.astro';
+import { graph } from '~/lib/graph';
+import { LOCALES, paramOf } from '~/i18n/locale';
+
+export async function getStaticPaths() {
+  const { works, projectsOf } = await graph();
+  return LOCALES.flatMap((locale) =>
+    works.flatMap((work) => projectsOf(work).map((project) => ({ params: { locale: paramOf(locale), slug: work.id, project: project.id }, props: { locale, work, project } }))),
+  );
+}
+const { locale, work, project } = Astro.props;
+---
+<Case {locale} {work} {project} />

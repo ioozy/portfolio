@@ -31,7 +31,7 @@ test('每頁的 <head> 都連到三個小圖示', () => {
 
 test('sitemap 列中英首頁與每件有案例頁的作品，附中、英、x-default（英文）三個 alternate；robots 允許全部並寫出 sitemap', () => {
   const sm = read('src/pages/sitemap.xml.ts');
-  assert.match(sm, /const paths = \['\/', \.\.\.works\.filter\(\(w\) => w\.data\.page\)\.map\(\(w\) => `\/work\/\$\{w\.id\}\/`\)\];/);
+  assert.match(sm, /const paths = \['\/', \.\.\.works\.filter\(\(w\) => w\.data\.page\)\.flatMap\(\(w\) => \[`\/work\/\$\{w\.id\}\/`, \.\.\.projectsOf\(w\)\.map\(\(p\) => `\/work\/\$\{w\.id\}\/\$\{p\.id\}\/`\)\]\)\];/); // D-C107：作品底下的專案頁也列
   assert.match(sm, /hreflang="x-default" href="\$\{abs\('en', p\)\}"/, 'x-default＝英文（同 Head.astro）');
   const robots = read('src/pages/robots.txt.ts');
   assert.match(robots, /User-agent: \*\\nAllow: \/\\n\\nSitemap: \$\{new URL\('\/sitemap\.xml', site\)\.href\}/);

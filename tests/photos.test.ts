@@ -120,7 +120,7 @@ test('案例頁的插槽：照片故事在頁首與正文之間（photos 從 fro
   const c = read('src/layouts/Case.astro');
   const body = c.slice(c.indexOf('---', 10) + 3);
   const at = (needle: string) => { const i = body.indexOf(needle); assert.ok(i >= 0, needle); return i; };
-  assert.ok(at('<header') < at('<PhotoStory photos={d.photos as unknown as StoryPhoto[]} {locale} />'));
+  assert.ok(at('<header') < at('<PhotoStory photos={(pd ? pd.photos : d.photos) as unknown as StoryPhoto[]} {locale} />')); // 專案頁（D-C107）用專案檔的照片
   assert.ok(at('<PhotoStory photos=') < at('class="body'), '照片故事在正文之前');
   assert.doesNotMatch(c, /PhotoSlot/, '照片還沒有時案例頁整塊不輸出，不放佔位照片位');
 });
