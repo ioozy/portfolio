@@ -611,9 +611,13 @@ const ldWork =
   ol.body { list-style: none; padding: 0; counter-reset: n; }
   ol.body li { display: grid; grid-template-columns: var(--list-indent) 1fr; align-items: baseline; }
   ol.body li::before { counter-increment: n; content: counter(n); font-family: var(--font-ui); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; color: var(--ink-2); }
-  /* 「決策」沒有先後，不編號、不縮排（L5）；條與條之間 --gap-tight */
+  /* 「決策」「其他參與」「我做的部分（清單版）」沒有先後，不編號；條與條之間 --gap-tight。
+     每條前面一個像素方點（和專案頁的 .p-items 同款），讀起來是一條一條（D-C118，委託人 2026-11-05：可以列點的內容列點；取代 L5 的不縮排）。貼文列表（.posts）有自己的分隔線，不加 */
   ul.body.plain { list-style: none; padding: 0; }
   ul.body.plain li + li { margin-top: var(--gap-tight); }
+  ul.body:not(.posts) { list-style: none; padding: 0; } /* 證據、專案頁的連結清單也換成同款方點，一頁裡不混圓點與方點 */
+  ul.body:not(.posts) li { position: relative; padding-left: 14px; }
+  ul.body:not(.posts) li::before { content: ''; position: absolute; left: 0; top: calc(.5lh - 4px); width: 6px; height: 6px; background: var(--ui); }
   /* 320 寬時中文條目一行放不下，折行時不留單字（N7；UX G1 Q-24 條件 2） */
   .body li { text-wrap: pretty; }
   .basis { color: var(--ink-2); font-size: var(--fs-small); } /* 成果旁邊的期間、n 或出處（N17） */
@@ -784,10 +788,10 @@ const ldWork =
     .part > .body { grid-column: 1 / 7; }
     .part > .p-body.wide { grid-column: 1 / -1; } /* D-C108：平板上寬的元素佔滿 */
   }
-  /* 桌面：小節標籤放旁注欄（c1–2），內文 T 欄（c3–8），圖從 c3 起（AD 4.6） */
+  /* 桌面：小節標籤放旁注欄（c1–2），內文 T 欄（c3–9；D-C118 委託人 2026-11-05 選「多一欄」，原本 AD 4.6 是 c3–8），圖從 c3 起（AD 4.6） */
   @media (min-width: 1200px) {
     .part > .label { grid-column: 1 / 3; }
-    .part > .body { grid-column: 3 / 9; }
+    .part > .body { grid-column: 3 / 10; }
     .part > :global(figure) { grid-column: 3 / -1; }
     .part > .projects, .part > .proj-folders { grid-column: 3 / -1; } /* 專案小視窗從 c3 到右緣（同主圖），兩個並排才放得下；專案資料夾同（D-C107） */
     .next-work > .body { grid-column: 3 / -1; }
