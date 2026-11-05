@@ -52,6 +52,10 @@
 .px .p { fill: var(--doodle-pk); }   /* 愛心貼紙的粉（照片故事 scrap） */
 .px .y { fill: var(--neon); }         /* 黃色閃光星貼紙 */
 .px .w2 { fill: var(--on-duo); opacity: .85; }  /* rec-frame 取景框的電池 */
+.px .s { fill: var(--h4); }        /* 貼紙小圖的天藍（D-C111） */
+.px .v { fill: var(--h5); }        /* 淡紫 */
+.px .m { fill: var(--h3); }        /* 薄荷 */
+.px .c { fill: currentColor; }     /* 跟著父元素換色（見習週記的星星，D-C112） */
 /* 共用漸層的色票（<SvgDefs />；用 class 而不是 style 屬性，CSP） */
 .svg-defs { position: absolute; width: 0; height: 0; }
 .svg-defs .h1 { stop-color: var(--h1); }
@@ -59,29 +63,23 @@
 .svg-defs .h3 { stop-color: var(--h3); }
 .svg-defs .h4 { stop-color: var(--h4); }
 .svg-defs .h5 { stop-color: var(--h5); }
-.svg-defs .spb0 { stop-color: var(--duo-3); } .svg-defs .spb1 { stop-color: var(--duo-3); stop-opacity: .5; } .svg-defs .spb2 { stop-color: var(--duo-3); stop-opacity: 0; }
-.svg-defs .sph0 { stop-color: var(--h5); } .svg-defs .sph1 { stop-color: var(--h1); stop-opacity: .5; } .svg-defs .sph2 { stop-color: var(--h1); stop-opacity: 0; }
 
-/* ---------- 背景點綴：柔邊四芒星（Sparkle.astro，D-C76） ----------
-   放在版心兩側留白的正中間（父元素 .grid 的左右各 --margin／2），大小跟著留白：m 是留白的 0.8、s 是 0.55，不壓到內容；固定不動。
+/* ---------- 背景點綴：像素星星（Sparkle.astro，D-C113） ----------
+   放在版心兩側留白的正中間（父元素 .grid 的左右各 --margin／2），大小依 7px 倍數縮放，不壓到內容；固定不動。
    手機的留白只有 20px，放不下，不畫；列印與高對比模式也不畫（純裝飾） */
 .grid:has(> .sparkle) { position: relative; }
 .sparkle { position: absolute; z-index: 0; width: var(--sp); height: var(--sp); translate: -50% -50%; overflow: visible; pointer-events: none; }
-.sparkle.m { --sp: clamp(18px, calc(var(--margin) * .8), 52px); }
-.sparkle.s { --sp: clamp(14px, calc(var(--margin) * .55), 34px); }
+.sparkle.m { --sp: clamp(21px, calc(var(--margin) * .5), 35px); }
+.sparkle.s { --sp: clamp(14px, calc(var(--margin) * .35), 21px); }
 .sparkle.left { left: calc(var(--margin) / -2); }
 .sparkle.right { left: calc(100% + var(--margin) / 2); }
 .sparkle.at-top { top: 8%; }
 .sparkle.at-mid { top: 50%; }
 .sparkle.at-end { top: 92%; }
-.sparkle.blue .sp-halo, .sparkle.blue .sp-ray { fill: url(#sp-blue); }
-.sparkle.holo .sp-halo, .sparkle.holo .sp-ray { fill: url(#sp-holo); }
-.sparkle .sp-ray { opacity: .7; }
-.sparkle .sp-core { fill: var(--paper); }
 /* 案例頁：星放在視窗外（.cwin 比內容欄寬出 --win-pad，而且會裁掉超出邊框的東西），落在剩下的留白（--margin − --win-pad）正中間；
    1200 以下剩下的留白不到 30px，不畫 */
 .cwin-wrap:has(> .sparkle) { position: relative; }
-.cwin-wrap > .sparkle { --sp: clamp(14px, calc((var(--margin) - var(--win-pad)) * .8), 34px); }
+.cwin-wrap > .sparkle { --sp: clamp(14px, calc((var(--margin) - var(--win-pad)) * .5), 28px); }
 .cwin-wrap > .sparkle.left { left: calc((var(--margin) + var(--win-pad)) / -2); }
 .cwin-wrap > .sparkle.right { left: calc(100% + (var(--margin) + var(--win-pad)) / 2); }
 @media (max-width: 1199px) { .cwin-wrap > .sparkle { display: none; } }
@@ -132,6 +130,17 @@ button.dlg-x { position: relative; padding: 0; cursor: pointer; }
 button.dlg-x::after { content: ''; position: absolute; inset: calc((16px - var(--target)) / 2) calc((18px - var(--target)) / 2); }
 /* 索取履歷的表單區（ResumeRequest）的按鈕寫成 class="btn"（tests/answers.test.ts 釘住這個結構）：在對話框裡一律是主要按鈕的樣子 */
 @media (forced-colors: active) { .dlg, .b95, .dlg .btn { border-color: CanvasText; } }
+
+/* ---------- 貼紙、紙膠帶、方格紙（D-C111、D-C112，委託人 2026-11-05 選「試作 Y 貼紙拼貼」；取她 Pinterest 首頁的白邊貼紙、數位手帳） ---------- */
+/* 全站底圖（委託人 2026-11-05：淺淺的方格紙套到整個網站）；視窗、卡片仍是白底 */
+html { background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), linear-gradient(90deg, var(--ui-tint) 1px, transparent 1px); background-size: 18px 18px; }
+@media print { html { background-image: none; } }
+.grid-paper { background-color: var(--paper); background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), linear-gradient(90deg, var(--ui-tint) 1px, transparent 1px); background-size: 18px 18px; }
+.sticker { background: var(--paper); border: 3px solid var(--paper); border-radius: var(--radius-l); outline: 1px solid var(--line); box-shadow: 2px 3px 0 var(--shadow-2); }
+.tape { display: inline-block; padding: 2px 12px; font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-label); line-height: 1.4; color: var(--ui-deep); white-space: nowrap; background: var(--h4); }
+.tape.v { background: var(--h5); }
+.tape.m { background: var(--h3); }
+@media (forced-colors: active) { .sticker, .tape { outline: 1px solid CanvasText; } }
 
 /* ---------- 待補 ---------- */
 .tbd { color: var(--ink-2); }

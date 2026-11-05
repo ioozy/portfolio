@@ -56,6 +56,15 @@ const Plate = z.discriminatedUnion('type', [
     // scope：這一檔是她獨立策展（mine）還是團隊的（team）。用顏色標出獨立策展的那一檔時，標籤文字一定要同時寫明（Q-11，A11）。
     // 不寫 scope＝這一檔的歸屬不在圖上標：委託人只確定「兩檔中有一檔」是她獨立策展，不確定是哪一個城市（2026-10-19），所以兩檔都不標，由情境與圖說說明
     events: z.array(z.object({ label: bi(L.shortLabel), start: z.iso.date(), end: z.iso.date(), scope: Scope.optional() })).default([]),
+    // 見習週記（D-C111，委託人 2026-11-04 選 B：精簡收斂、搭配她的 Threads 週記）：有寫就在案例頁畫成 Y2K 視窗（一週一格，W 編號照順序），取代 77 天時間條；
+    //   和 events 重疊的週是展出週（綠框，自動判斷）。post＝那一週的 Threads 貼文（中文頁連 zh、英文頁連 en，沒有的週不連）；href＝狀態列連到她的 Threads。
+    //   分享圖仍讀 events（og-figure），不受影響
+    diary: z.strictObject({
+      href: z.url(),
+      intro: bi(L.situationRest), //  視窗上方的小說明（D-C112）
+      // mark＝卡片重點的螢光筆（text 的一段，integrity 檢查）；peek＝滑過卡片時的迷你貼文卡（那一週貼文的開頭，精簡；不放照片，委託人 2026-11-05 選 A）
+      weeks: z.array(z.strictObject({ start: z.iso.date(), end: z.iso.date(), text: bi(L.weekNote), mark: bi(L.weekNote).optional(), peek: bi(L.peek).optional(), post: z.strictObject({ zh: z.url().optional(), en: z.url().optional() }).optional() })).min(1).max(16),
+    }).optional(),
     ...caption,
   }),
   z.object({ type: z.literal('type-only'), ...caption }), //         純排版
@@ -138,6 +147,11 @@ const work = defineCollection({
           const p = w.plate;
           if (p.end < p.start) ctx.addIssue({ code: 'custom', path: ['plate', 'end'], message: '時間條的 end 早於 start' });
           p.events.forEach((e, i) => { if (e.start < p.start || e.end > p.end || e.end < e.start) ctx.addIssue({ code: 'custom', path: ['plate', 'events', i], message: '事件不在時間條範圍內' }); });
+          // 見習週記：每週在時間條範圍內、照順序、不重疊
+          p.diary?.weeks.forEach((k, i, ks) => {
+            if (k.start < p.start || k.end > p.end || k.end < k.start) ctx.addIssue({ code: 'custom', path: ['plate', 'diary', 'weeks', i], message: '這一週不在時間條範圍內，或 end 早於 start' });
+            if (i > 0 && k.start <= ks[i - 1].end) ctx.addIssue({ code: 'custom', path: ['plate', 'diary', 'weeks', i], message: '週次沒有照順序，或和上一週重疊' });
+          });
         }
       }),
 });

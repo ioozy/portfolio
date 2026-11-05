@@ -4,6 +4,8 @@
 # D-C108（委託人 2026-11-04：文字太多）：每節縮成一兩句或列點；四個展區畫成展場動線、小冊畫成四面摺頁、結語的提問用大字。
 parent: curating-taiwan-canada
 order: 1
+icon: brick # 作品頁「我做的部分」貼紙上的像素小圖（D-C111）
+brief: { zh: 以北臺灣的紅磚建築，講馬偕與臺灣的連結。, en: "Northern Taiwan's red brick buildings and Mackay's ties to the island." } # 作品頁貼紙上的一句簡介（D-C111；團隊依導言精簡，待委託人確認）
 title: { zh: 北台灣的紅磚年代, en: The Red Brick Era of Northern Taiwan }
 role: { zh: 獨立策展, en: Solo curator }
 scope: mine

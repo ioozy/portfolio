@@ -184,16 +184,26 @@ test('77 天＝2026.07.01–2026.09.15；時間條幾何：橫軸 1 天＝圖寬
   assert.ok(g.events.every((e) => e.x0 >= 0 && e.x1 <= 1));
 });
 
-test('加拿大作品檔（D-C41：兩檔展覽兩地都有展出）：時間條標兩地臺灣節的展期、獨立策展的是《北台灣的紅磚年代》、另一檔共同策展、團隊欄、職稱', () => {
+test('加拿大作品檔（D-C41：兩檔展覽兩地都有展出）：時間條標兩地臺灣節的展期、見習週記 11 週（D-C111）、獨立策展的是《北台灣的紅磚年代》、另一檔共同策展、團隊欄、職稱', () => {
   const f = frontmatter('curating-taiwan-canada');
   assert.match(f, /^plate:\n  type: timeline/m);
   assert.match(f, /start: "2026-07-01"\n  end: "2026-09-15"/);
   assert.match(f, /label: \{ zh: 多倫多臺灣節, en: Toronto TAIWANfest \}, start: "2026-08-29", end: "2026-08-30" \}/, '照官方展覽頁（D-C45）');
   assert.match(f, /label: \{ zh: 溫哥華臺灣節, en: Vancouver TAIWANfest \}, start: "2026-09-05", end: "2026-09-07" \}/);
-  assert.match(f, /Harbourfront Centre/);
-  assert.match(f, /兩檔展覽都在多倫多/);
+  assert.match(f, /Harbourfront Centre/); // 場地寫在檔頭註解與專案頁（D-C111 圖說縮短）
+  // 見習週記（D-C111）：11 週、照順序接續、蓋滿 77 天；W1、W2 連到中英 Threads 貼文；圖說說明綠框是展出週
+  const weeks = [...f.matchAll(/- \{ start: "(\d{4}-\d{2}-\d{2})", end: "(\d{4}-\d{2}-\d{2})", text: /g)].map((m) => [m[1], m[2]]);
+  assert.equal(weeks.length, 11);
+  assert.equal(weeks[0][0], '2026-07-01');
+  assert.equal(weeks.at(-1)![1], '2026-09-15');
+  weeks.slice(1).forEach(([start], i) => assert.equal(daysBetween(weeks[i][1], start), 1, `第 ${i + 2} 週接在上一週後面`));
+  assert.match(f, /href: "https:\/\/www\.threads\.com\/@cy\.5ding"/);
+  assert.match(f, /post: \{ zh: "https:\/\/www\.threads\.com\/@cy\.5ding\/post\/DeTbxkXE5WI", en: "https:\/\/www\.threads\.com\/@cy\.5ding\/post\/DeTbxTSk9j-" \}/);
+  assert.match(f, /薄荷綠的星星是兩地臺灣節的展出週/); // D-C112：週次航線
+  // 我做的部分（D-C111）：三條各連到對應的專案頁
+  assert.deepEqual([...f.matchAll(/^      project: ([a-z0-9-]+)$/gm)].map((m) => m[1]), ['red-brick-era-of-northern-taiwan', 'from-tartan-to-floral-fabric', 'pancouver-hakka-house']);
   // 時間條標的是兩地臺灣節的展期（兩檔都在兩地展出）：events 沒有 scope
-  const events = f.match(/events:\n([\s\S]*?)\n  caption:/)![1];
+  const events = f.match(/events:\n([\s\S]*?)\n  (?:#|diary:|caption:)/)![1];
   assert.doesNotMatch(events, /scope/);
   const text = noComments(f);
   assert.match(text, /獨立策展《北台灣的紅磚年代》/);

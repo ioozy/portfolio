@@ -4,6 +4,8 @@
 # D-C108（委託人 2026-11-04：文字太多）：展覽的提問用大字；三條線、飲食線改小卡；思考板畫成復古對話框。文案表的試算表視窗 D-C110 拿掉。
 parent: curating-taiwan-canada
 order: 2
+icon: tartan # 作品頁「我做的部分」貼紙上的像素小圖（D-C111）
+brief: { zh: 從蘇格蘭格紋出發，看文化符號怎麼被建構與重新詮釋。, en: "From Scottish tartan to how cultural symbols are built and reinterpreted." } # 作品頁貼紙上的一句簡介（D-C111；團隊依導言精簡，待委託人確認）
 title: { zh: 從蘇格蘭格紋，探索加拿大與台灣的文化符號, en: "From Tartan to Floral Fabric: Cultural Symbols or Stereotypes?" }
 role: { zh: 共同策展, en: Co-curator }
 scope: team

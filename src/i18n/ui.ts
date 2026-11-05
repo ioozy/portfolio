@@ -122,6 +122,7 @@ const zh = {
     links: '連結',
     nextProject: '下一個專案',
     status: '點一下資料夾，打開專案。',
+    open: '開啟', // 作品頁「我做的部分」貼紙連到專案頁（D-C111）
   },
   case: {
     no: (n: number, total: number) => `No. ${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`, // ab2：技術註記的寫法
@@ -238,7 +239,18 @@ const zh = {
     month: (m: number) => `${m} 月`, // 月界刻度：7 月、8 月、9 月
     day: (m: number, d: number) => `${m}/${d}`, // 起訖日與展覽日期：7/1、9/15
     range: (m: number, a: number, b: number) => `${m}/${a}–${b}`, // 8/28–30
+    span: (m: number, a: number, n: number, b: number) => (m === n ? `${m}/${a}–${b}` : `${m}/${a}–${n}/${b}`), // 見習週記的週次：7/1–7、7/29–8/4（跨月）
     alt: (days: number, from: string, to: string, events: string) => `${days} 天的時間條，${from} 到 ${to}；${events}`,
+  },
+  /** 見習週記（D-C111）：Y2K 視窗的標題列、週次、狀態列（連到她的 Threads） */
+  diary: {
+    title: '見習週記',
+    week: (n: number) => `W${n}`,
+    weeks: (n: number) => `${n} 週`,
+    status: '每週的完整週記在 Threads',
+    read: '在 Threads 讀全文 ↗',
+    showWeek: '臺灣節展出週', // 展出週的薄荷綠只是輔助，報讀軟體讀這幾個字（A11）
+    festTape: '臺灣節展出', // 航線上展出週上方的紙膠帶
   },
   notFound: {
     title: '查無此地號', // spec 6.9
@@ -344,6 +356,7 @@ const en: typeof zh = {
     links: 'Links',
     nextProject: 'Next project',
     status: 'Open a folder to read the project.',
+    open: 'Open',
   },
   case: {
     no: (n, total) => `No. ${String(n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`,
@@ -448,7 +461,17 @@ const en: typeof zh = {
     month: (m) => MON[m],
     day: (m, d) => `${MON[m]} ${d}`,
     range: (m, a, b) => `${MON[m]} ${a}–${b}`,
+    span: (m, a, n, b) => (m === n ? `${MON[m]} ${a}–${b}` : `${MON[m]} ${a}–${MON[n]} ${b}`),
     alt: (days, from, to, events) => `${days}-day timeline, ${from} to ${to}; ${events}`,
+  },
+  diary: {
+    title: 'Weekly notes', // 手機標題列放得下「11 weeks」
+    week: (n) => `W${n}`,
+    weeks: (n) => `${n} weeks`,
+    status: 'Full weekly notes on Threads',
+    read: 'Read on Threads ↗',
+    showWeek: 'TAIWANfest week',
+    festTape: 'TAIWANfest',
   },
   notFound: { title: 'No such parcel', note: 'There is no page at this address; the work may have moved.', home: 'Home' }, // AD 5.11
   external: '(external site)',
