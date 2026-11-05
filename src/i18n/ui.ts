@@ -245,12 +245,13 @@ const zh = {
   /** 見習週記（D-C111）：Y2K 視窗的標題列、週次、狀態列（連到她的 Threads） */
   diary: {
     title: '見習週記',
+    section: '見習歷程', // 作品頁的區名（D-C114，委託人 2026-11-05 選）
     week: (n: number) => `W${n}`,
     weeks: (n: number) => `${n} 週`,
     status: '每週的完整週記在 Threads',
     read: '在 Threads 讀全文 ↗',
     showWeek: '臺灣節展出週', // 展出週的薄荷綠只是輔助，報讀軟體讀這幾個字（A11）
-    festTape: '臺灣節展出', // 航線上展出週上方的紙膠帶
+    festTape: '9 月．臺灣節展出', // 航線上展出週上方的紙膠帶（委託人 2026-11-05 指定文字；和「7 月」「8 月」一樣數字後空一格）
   },
   notFound: {
     title: '查無此地號', // spec 6.9
@@ -466,12 +467,13 @@ const en: typeof zh = {
   },
   diary: {
     title: 'Weekly notes', // 手機標題列放得下「11 weeks」
+    section: 'Internship log',
     week: (n) => `W${n}`,
     weeks: (n) => `${n} weeks`,
     status: 'Full weekly notes on Threads',
     read: 'Read on Threads ↗',
     showWeek: 'TAIWANfest week',
-    festTape: 'TAIWANfest',
+    festTape: 'Sep · TAIWANfest', // 比照中文頁「9 月．臺灣節展出」（委託人 2026-11-05）
   },
   notFound: { title: 'No such parcel', note: 'There is no page at this address; the work may have moved.', home: 'Home' }, // AD 5.11
   external: '(external site)',
