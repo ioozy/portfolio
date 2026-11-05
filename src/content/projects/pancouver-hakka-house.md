@@ -4,6 +4,8 @@
 # D-C108（委託人 2026-11-04：文字太多）：準備與採訪列點；報導寫到的三個面向改小卡，「高樓開發推高地價」畫螢光筆（和她的地政背景呼應）。
 parent: curating-taiwan-canada
 order: 3
+icon: paper # 作品頁「我做的部分」貼紙上的像素小圖（D-C111）
+brief: { zh: 專訪溫哥華唐人街的客家屋，也寫到高樓開發推高地價。, en: "A profile of Hakka House in Chinatown, and how towers push up land prices." } # 作品頁貼紙上的一句簡介（D-C111；團隊依導言精簡，待委託人確認）
 title: { zh: 以「客」為名的族群，在溫哥華唐人街的客家屋迎接來客, en: "A people whose name means “guest” welcome visitors to Hakka House in Vancouver's Chinatown" }
 folder: { zh: Pancouver 專訪, en: Pancouver feature }
 role: { zh: 獨立撰寫, en: Sole writer }

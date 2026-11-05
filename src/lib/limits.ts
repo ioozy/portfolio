@@ -31,6 +31,7 @@ export const L = {
   basis: { zh: 20, en: 48 }, //          成果旁邊的期間、n 或出處（N17）
   question: { zh: 120, en: 260 }, //     以下沿用 TS 2.2
   approach: { zh: 160, en: 340 },
+  partNote: { zh: 24, en: 70 }, //       我做的部分連到專案頁時，下面一行的產出小字（D-C111）。比動作小一級（--fs-label），手機折行
   myPart: { zh: 18, en: 70 }, //         每個動作一條。中文 18：375px 內容寬 335px 扣掉編號欄（--list-indent）後一行放得下 19 字，留 1 字的餘裕（Q-24；tests/limits.test.ts 驗算）
   finding: { zh: 80, en: 180 },
   implication: { zh: 100, en: 220 },
@@ -40,6 +41,8 @@ export const L = {
   typeLabel: { zh: 12, en: 30 }, //      類型欄改寫的字（D-C31：104 寫「104人力銀行」，不歸入 4 個類型）
   assetType: { zh: 8, en: 24 },
   shortLabel: { zh: 8, en: 24 },
+  peek: { zh: 40, en: 100 }, //          見習週記的迷你貼文卡：那一週 Threads 貼文的開頭一句（D-C112）
+  weekNote: { zh: 16, en: 36 }, //       見習週記一格的重點（D-C111）：一週一短句；手機兩欄、一格寬約 150px，中文兩行內
   folderLabel: { zh: 12, en: 24 }, //    首頁作品區資料夾下的短名（ab2：「大巨蛋」「KPMG 兼職實習」「104 高中生帳號」）
   mark: { zh: 12, en: 30 }, //           標題裡的重點詞（中文頁螢光筆、英文頁草寫；必須是標題的一段連續文字）
   textMark: { zh: 16, en: 40 }, //       內文的重點詞（D-C77：導言、提問句後的段落、成果；中英文頁都用螢光筆、不換行，所以有上限）

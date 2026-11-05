@@ -5,19 +5,17 @@ import { readFileSync } from 'node:fs';
 
 const read = (f: string) => readFileSync(f, 'utf8');
 
-test('Sparkle 是純裝飾：aria-hidden、不可聚焦；柔邊用 SvgDefs 的放射狀漸層，不用模糊濾鏡', () => {
+test('Sparkle 是純裝飾：aria-hidden、不可聚焦；使用 pixels.ts 的像素星星', () => {
   const c = read('src/components/Sparkle.astro');
-  assert.match(c, /<svg class:list=\{\['sparkle', side, `at-\$\{at\}`, tone, size\]\} viewBox="0 0 100 100" aria-hidden="true" focusable="false">/);
+  assert.match(c, /<svg class:list=\{\['sparkle', 'px', side, `at-\$\{at\}`, tone, size\]\} viewBox=\{`0 0 \$\{w\} \$\{h\}`\} aria-hidden="true" focusable="false">/);
+  assert.match(c, /runs\('star', tone === 'holo' \? 'holo' : 'ui'\)/);
+  assert.match(c, /pxSize\('star'\)/);
   assert.doesNotMatch(c.replace(/\/\*[\s\S]*?\*\//g, ''), /<filter|feGaussianBlur|blur|<animate|<style/, '註解以外沒有模糊、動畫或內嵌樣式');
-  const defs = read('src/components/SvgDefs.astro');
-  assert.match(defs, /<radialGradient id="sp-blue">/);
-  assert.match(defs, /<radialGradient id="sp-holo">/);
-  assert.doesNotMatch(defs, /<filter|feGaussianBlur/);
 });
 
 test('點綴的樣式：只放在留白（--margin 的正中間）、固定不動；手機、列印、高對比模式不畫', () => {
   const y2k = read('src/styles/y2k.css');
-  const block = y2k.slice(y2k.indexOf('背景點綴：柔邊四芒星'), y2k.indexOf('@media (forced-colors: active) { .sparkle'));
+  const block = y2k.slice(y2k.indexOf('背景點綴：像素星星'), y2k.indexOf('@media (forced-colors: active) { .sparkle'));
   assert.match(block, /\.sparkle\.left \{ left: calc\(var\(--margin\) \/ -2\); \}/);
   assert.match(block, /\.sparkle\.right \{ left: calc\(100% \+ var\(--margin\) \/ 2\); \}/);
   assert.match(block, /pointer-events: none/);
