@@ -34,7 +34,7 @@ plate:
   #   post：那一週的 Threads 貼文（W1–W11 中英各一篇，2026-11-05 從她的 Threads 個人頁取得）；mark＝卡片重點、peek＝滑過時的迷你貼文卡（D-C112，取自貼文開頭並精簡；不用她自己的簡稱）
   diary:
     href: "https://www.threads.com/@cy.5ding"
-    intro: { zh: 77 天裡，我每週在 Threads 寫一篇中英週記。左右滑動看每週重點，點卡片可以讀那一篇。, en: "I wrote a bilingual Threads note every week of the 77 days. Scroll sideways for each week; select a card to read that note." } # 手機沒有滑鼠懸停，說明只寫「點卡片」
+    intro: { zh: 77 天裡，我每週在 Threads 寫一篇中英週記。左右滑動看每週重點，點卡片上的連結可以讀那一篇。, en: "I wrote a bilingual Threads note every week of the 77 days. Scroll sideways for each week; follow the link on a card to read that note." } # D-C115：只有卡片上的文字連到 Threads，點卡片本身只移動航線
     weeks:
       - { start: "2026-07-01", end: "2026-07-07", text: { zh: 報到、年度主題「對話蘇格蘭」, en: Onboarding; this year's theme }, mark: { zh: 對話蘇格蘭, en: "this year's theme" }, peek: { zh: 剛抵達溫哥華沒幾天，就遇上加拿大國慶日。, en: "At the Canada Day celebration at Canada Place, a week after I arrived." }, post: { zh: "https://www.threads.com/@cy.5ding/post/DeTbxkXE5WI", en: "https://www.threads.com/@cy.5ding/post/DeTbxTSk9j-" } }
       - { start: "2026-07-08", end: "2026-07-14", text: { zh: 兩檔展覽提案, en: Proposals for both exhibitions }, mark: { zh: 提案, en: "Proposals" }, peek: { zh: 七月初的兩週，我大部分時間坐在 Beyond Chinese 的錄影現場當觀眾。, en: "In early July, I sat in the audience for eight recordings of Beyond Chinese." }, post: { zh: "https://www.threads.com/@cy.5ding/post/DeTcjfbE3UZ", en: "https://www.threads.com/@cy.5ding/post/DeTcjM8k62v" } }
@@ -86,7 +86,7 @@ case:
   evidence:
     - { label: { zh: 多倫多臺灣節展覽頁（英文，署名策展人）, en: Toronto TAIWANfest exhibition page (curator credit) }, href: "https://programs.torontotaiwanfest.ca/?p=4333", kind: press } # 主辦單位的公開頁面寫「Curator: Rita Chen」（D-C42）
     - { label: { zh: Pancouver 專訪（英文）, en: Pancouver feature }, href: "https://pancouver.ca/a-people-whose-name-means-guest-welcome-visitors-to-hakka-house-in-vancouvers-chinatown/", kind: press }
-    - { label: { zh: 見習週記（Threads，中英）, en: Weekly internship notes (Threads) }, href: "https://www.threads.com/@cy.5ding", kind: post } # D-C106：委託人 2026-11-04 說是公開的、可以放
+    # 見習週記的 Threads 首頁：週記視窗的狀態列與每張卡片已連到 Threads，證據不再重複列（D-C114）
   # 情境（D-C106）：提問句取自她成果報告的核心提問（精簡到 30 字內），接著是她出發前的假設（報告原句精簡）
   situation: { zh: 校園的企劃經驗，能把臺灣的故事說給北美的陌生觀眾聽嗎？我的假設是：先找到不同群體共通的生活經驗，再說自己的文化。《北台灣的紅磚年代》由我獨立策展，與李乾朗教授、謝樹榮建築師合作；另一檔與另一位實習生共同策展。, en: "Could campus event-planning experience tell Taiwan's story to strangers in North America? My hypothesis: start from experiences different groups share, then tell your own culture. I was the sole curator of The Red Brick Era of Northern Taiwan and co-curated the other with a fellow intern." }
   # 專案（D-C107，委託人 2026-11-04）：兩檔展覽與 Pancouver 專訪各有一個專案頁（src/content/projects/，parent: curating-taiwan-canada），
