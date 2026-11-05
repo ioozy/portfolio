@@ -1,0 +1,143 @@
+---
+/**
+ * 見習週記（D-C112，委託人 2026-11-05 選「試作 Y 貼紙拼貼」＋週次列「A 小飛機航線」；取她 Pinterest 首頁的白邊貼紙、星星貼紙、數位手帳、視窗拼貼）。
+ *   - 方格紙底上一個視窗（後面疊的小視窗委託人 2026-11-05 覺得多餘，拿掉）；視窗裡一句說明、週次航線、一排可左右捲動的貼紙卡、狀態列連到她的 Threads。
+ *   - 週次航線：11 週是 11 顆像素星，照日期鋪滿整條軸、用虛線串起來；走過的路段是實線，一架像素小飛機停在目前這週往下一週飛。
+ *     星星的顏色：走過的週鈷藍、目前這週黃、還沒到的天藍；兩地臺灣節的展出週（和 plate.events 重疊的週）薄荷綠，意思也寫在紙膠帶「臺灣節展出」與報讀文字（A11）。
+ *     點星星跳到那一週。位置要靠腳本（CSP 不准 style 屬性），沒有 JS 時整列不出現，卡片照樣能捲、能點。
+ *   - 卡片：白邊貼紙，微微歪斜；重點畫螢光筆；有 Threads 貼文的週整張連到那一篇。滑過時浮出迷你貼文卡（文字，不放照片）。
+ *   - 貼紙、紙膠帶、方格紙的圓角、陰影、漸層在 y2k.css（.sticker、.tape、.grid-paper）。腳本在 src/scripts/week-notes.ts。
+ */
+import type { Work } from '~/lib/graph';
+import type { Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+import { pick } from '~/lib/pending';
+import { daysBetween, dayCount } from '~/lib/plate';
+import Marked from '~/components/Marked.astro';
+import Pixel from '~/components/Pixel.astro';
+
+interface Props { work: Work; locale: Locale }
+const { work, locale } = Astro.props;
+const plate = work.data.plate;
+const u = ui[locale];
+const diary = plate.type === 'timeline' ? plate.diary : undefined;
+const days = plate.type === 'timeline' ? dayCount(plate.start, plate.end) : 1;
+// 航線上的高低（%）：星星一高一低像手畫的路線；固定的樣式，不代表資料
+const WAVE = [62, 48, 58, 42, 56, 64, 48, 58, 44, 52, 62];
+const weeks = diary && plate.type === 'timeline' ? diary.weeks.flatMap((w, i) => {
+  const text = pick(w.text, locale);
+  if (!text) return [];
+  const [m, d] = [+w.start.slice(5, 7), +w.start.slice(8)];
+  const [n, e] = [+w.end.slice(5, 7), +w.end.slice(8)];
+  return [{ no: u.diary.week(i + 1), dates: u.timeline.span(m, d, n, e), text, mark: pick(w.mark, locale), peek: pick(w.peek, locale), show: plate.events.some((event) => event.start <= w.end && event.end >= w.start), href: w.post?.[locale], x: +(3 + (daysBetween(plate.start, w.start) / days) * 94).toFixed(2), y: WAVE[i % WAVE.length] }];
+}) : [];
+// 紙膠帶：月份（各月 1 日的位置）與「臺灣節展出」（展出週的正中間）
+const monthTapes = plate.type === 'timeline' ? [plate.start, '2026-08-01'].filter((iso) => iso >= plate.start && iso <= plate.end).map((iso, k) => ({ text: u.timeline.month(+iso.slice(5, 7)), x: +(3 + (daysBetween(plate.start, iso) / days) * 94).toFixed(2), tone: k % 2 ? 'v' : '' })) : [];
+const shows = weeks.filter((w) => w.show);
+const festTape = shows.length ? { text: u.diary.festTape, x: +((shows[0].x + shows[shows.length - 1].x) / 2).toFixed(2) } : undefined;
+---
+{diary && weeks.length > 0 && (
+  <div class="dy-paper grid-paper" data-week-notes data-handle={`@${new URL(diary.href).pathname.replace(/^\/@?/, '')}`}>
+    <div class="win diary">
+      <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">{u.diary.title}　{u.diary.weeks(weeks.length)}</span></div>
+      <p class="dy-intro">{pick(diary.intro, locale)}</p>
+      <div class="dy-route" data-js-only hidden role="group" aria-label={u.diary.title}>
+        <svg class="dy-lines" aria-hidden="true" focusable="false">
+          {weeks.slice(1).map((w, i) => <line class="dy-seg" data-seg={i} x1={`${weeks[i].x}%`} y1={`${weeks[i].y}%`} x2={`${w.x}%`} y2={`${w.y}%`} />)}
+        </svg>
+        {monthTapes.map((t) => <span class:list={['tape', t.tone, 'dy-tape']} data-x={t.x} aria-hidden="true">{t.text}</span>)}
+        {festTape && <span class="tape m dy-tape dy-fest" data-x={festTape.x} data-center aria-hidden="true">{festTape.text}</span>}
+        {weeks.map((w, i) => (
+          <button class:list={['dy-star', { show: w.show }]} type="button" data-tick={i} data-x={w.x} data-y={w.y} aria-label={w.show ? `${w.no} ${u.diary.showWeek}` : w.no} aria-current={i === 0 ? 'true' : undefined}>
+            <Pixel kind="star" tone="current" /><span class="dy-lbl">{w.no}</span>
+          </button>
+        ))}
+        <span class="dy-plane" aria-hidden="true" data-plane><Pixel kind="plane" tone="ui" /></span>
+      </div>
+      <ol class="dy-track" role="list" aria-label={u.diary.title}>
+        {weeks.map((w, i) => (
+          <li class:list={['dy-week', { show: w.show }]} data-card={i}>
+            {w.href ? (
+              <a class="sticker dy-cell" href={w.href} data-post-card data-no={w.no} data-preview={w.peek ?? ''}>
+                <span class="dy-top ff-tech"><span class="dy-no">{w.no}</span>{w.dates}{w.show && <span class="vh">{u.diary.showWeek}</span>}</span>
+                <span class="dy-text ext"><Marked text={w.text} mark={w.mark} /></span><span class="vh">{u.external}{w.peek ? ` ${w.peek}` : ''}</span>
+              </a>
+            ) : (
+              <span class="sticker dy-cell"><span class="dy-top ff-tech"><span class="dy-no">{w.no}</span>{w.dates}{w.show && <span class="vh">{u.diary.showWeek}</span>}</span><span class="dy-text"><Marked text={w.text} mark={w.mark} /></span></span>
+            )}
+          </li>
+        ))}
+      </ol>
+      <div class="sticker dy-peek" aria-hidden="true" hidden data-peek data-read={u.diary.read}></div>
+      <p class="status"><a class="ext" href={diary.href}>{u.diary.status}<span class="vh">{u.external}</span></a></p>
+    </div>
+  </div>
+)}
+
+<script>
+  import '~/scripts/week-notes';
+</script>
+
+<style>
+  .dy-paper { position: relative; padding: 14px; }
+  .diary { position: relative; max-width: 100%; }
+  .dy-intro { margin: 0; padding: 12px 16px 4px; font-size: var(--fs-small); line-height: var(--lh-small); }
+  /* 週次航線 */
+  .dy-route { position: relative; height: 96px; margin: 0 16px; }
+  .dy-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .dy-seg { stroke: var(--bev-lo); stroke-width: 1.5; stroke-dasharray: 3 5; }
+  .dy-seg.done { stroke: var(--ui); stroke-width: 2; stroke-dasharray: none; }
+  .dy-tape { position: absolute; top: 4px; left: 0; rotate: -2deg; }
+  .dy-tape.v { rotate: 2deg; }
+  .dy-fest { translate: -50% 0; }
+  .dy-star { position: absolute; left: 0; top: 0; display: grid; justify-items: center; padding: 0; transform: translate(-50%, -50%); background: none; border: 0; color: var(--h4); cursor: pointer; }
+  .dy-star::before { content: ''; position: absolute; inset: -8px -6px; } /* 點擊範圍約 34px */
+  .dy-star :global(.px) { width: 20px; height: 20px; }
+  .dy-star.past { color: var(--ui); }
+  .dy-star.show { color: var(--h3); }
+  .dy-star[aria-current="true"] { color: var(--neon); }
+  .dy-star[aria-current="true"] :global(.px) { width: 30px; height: 30px; }
+  .dy-star:focus-visible { outline: var(--focus-w) solid var(--ui); outline-offset: var(--focus-offset); }
+  .dy-lbl { position: absolute; top: calc(100% + 3px); font: var(--fs-tnote-s)/1 var(--font-tech); color: var(--ink-2); white-space: nowrap; }
+  .dy-star.show .dy-lbl { color: var(--story); }
+  .dy-star[aria-current="true"] .dy-lbl { color: var(--ui-deep); font-size: var(--fs-tnote); }
+  .dy-plane { position: absolute; left: 0; top: 0; width: 26px; transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; } /* 不加移動動畫：直接跳到下一段（動畫清單只准固定幾種，spec §11） */
+  .dy-plane :global(.px) { width: 100%; height: auto; }
+  /* 貼紙卡 */
+  .dy-track { box-sizing: border-box; display: grid; grid-auto-flow: column; grid-auto-columns: 12.5rem; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; list-style: none; margin: 0; padding: 16px 18px 18px; }
+  .dy-week { display: grid; min-width: 0; scroll-snap-align: start; rotate: -1deg; }
+  .dy-week:nth-child(even) { rotate: .8deg; }
+  .dy-cell { display: grid; align-content: start; gap: 6px; min-height: 96px; padding: 9px 11px 11px; color: var(--ink); text-decoration: none; }
+  .dy-week[data-current] .dy-cell { border-color: var(--ui); } /* 貼紙的白邊換成鈷藍（目前這週） */
+  .dy-week.show .dy-cell { border-color: var(--story); }
+  .dy-top { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
+  .dy-no { margin-right: 8px; font-size: var(--fs-small); color: var(--ui-deep); }
+  .show .dy-no { color: var(--story); }
+  .dy-text { font-size: var(--fs-small); line-height: var(--lh-small); text-wrap: pretty; hyphens: manual; }
+  .dy-text.ext::after { color: var(--ui-deep); }
+  a.dy-cell:hover .dy-text, a.dy-cell:focus-visible .dy-text { text-decoration: underline var(--underline-hover); text-underline-offset: 3px; }
+  /* 迷你貼文卡（滑過有貼文的卡片時） */
+  .dy-peek { position: absolute; z-index: 2; top: 52px; left: 14px; width: min(22rem, calc(100% - 28px)); padding: 6px 10px; color: var(--ink); pointer-events: none; }
+  .dy-peek[hidden] { display: none; }
+  /* 預覽卡的內容由腳本產生，沒有 Astro 的範圍屬性，所以用 :global */
+  .dy-peek :global(.dy-peek-meta) { margin: 0 0 2px; color: var(--ink-2); font: var(--fs-label)/var(--lh-label) var(--font-tech); }
+  .dy-peek :global(.dy-peek-copy), .dy-peek :global(.dy-peek-read) { margin: 0; font-size: var(--fs-label); line-height: var(--lh-label); }
+  .dy-peek :global(.dy-peek-read) { margin-top: 2px; color: var(--ui-deep); }
+  .status a { color: var(--ui-deep); }
+  @media (max-width: 767px) {
+    .dy-paper { padding: 10px 8px; }
+    .dy-route { height: 86px; margin: 0 12px; }
+    .dy-star :global(.px) { width: 15px; height: 15px; }
+    .dy-star[aria-current="true"] :global(.px) { width: 24px; height: 24px; }
+    .dy-star:not([aria-current="true"]):not(.show) .dy-lbl { display: none; } /* 手機只標目前這一週與展出週 */
+    .dy-star.show + .dy-star.show .dy-lbl { translate: 4px 0; }
+    .dy-plane { width: 20px; }
+    .dy-tape:not(.dy-fest) { display: none; } /* 手機軸短：月份膠帶會和小飛機、「臺灣節展出」擠在一起，只留展出那一張（日期寫在每張卡片上） */
+    .dy-track { grid-auto-columns: 70%; padding-inline: 14px; scroll-padding-inline: 14px; }
+  }
+  @media (forced-colors: active) {
+    .dy-seg, .dy-seg.done { stroke: CanvasText; }
+    .dy-star, .dy-star.past, .dy-star.show, .dy-star[aria-current="true"] { color: CanvasText; }
+    .dy-lbl, .dy-no, .dy-peek :global(.dy-peek-meta), .dy-peek :global(.dy-peek-read) { color: CanvasText; }
+  }
+</style>

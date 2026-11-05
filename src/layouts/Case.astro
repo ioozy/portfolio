@@ -134,6 +134,25 @@ const hasEffects = research?.figures.includes('period-effects') ?? false;
 const list = (xs: { zh: string; en?: string }[]) => xs.flatMap((x) => pick(x, locale) ?? []);
 const approach = research && pick(research.approach, locale);
 const myPart = list(c.myPart);
+// 實務頁的我做的部分（D-C111）：寫了 project 的那一條連到同一件作品底下的專案頁，下面一行灰色小字寫產出；連到團隊作品的專案時，小字後面加「（團隊作品）」
+const practiceParts = c.myPart.flatMap((a) => {
+  const text = pick(a, locale);
+  if (!text) return [];
+  const p = a.project ? siblings.find((x) => x.id === a.project) : undefined;
+  const note = p && pick(a.note, locale);
+  const team = p?.data.scope === 'team' ? (locale === 'zh' ? `（${u.work.teamTagShort}）` : ` (${u.work.teamTagShort.toLowerCase()})`) : '';
+  return [{ text, href: p && projectHref(p), note: note && note + team }];
+});
+// 我做的部分的貼紙（D-C111，委託人 2026-11-05：要有專屬設計、點進子頁；選「試作 Y 貼紙拼貼」）：三條都連到專案頁時才畫，其他作品照舊是清單
+const mpCards = c.myPart.flatMap((a) => {
+  const p = a.project ? siblings.find((x) => x.id === a.project) : undefined;
+  if (!p) return [];
+  // 名稱兩行（D-C111，委託人 2026-11-05）：中文頁＝中文正式名稱一行、英文名縮小一行；報導用資料夾名（原題名太長）。
+  // 英文頁只放英文名：加上中文名會讓英文頁的中文字型子集超過 40 KB 預算（E-FONT-01）
+  const names = p.data.folder ?? p.data.title;
+  const name = pick(names, locale), alt = locale === 'zh' ? names.en : undefined, role = pick(p.data.role, locale), brief = pick(p.data.brief, locale);
+  return name && role && brief ? [{ name, alt, role, brief, icon: p.data.icon, team: p.data.scope === 'team', href: projectHref(p) }] : [];
+});
 const decisions = research ? list(research.decisions) : [];
 const findings = research ? list(research.findings) : [];
 const limitation = research && pick(research.limitation, locale);
@@ -330,7 +349,27 @@ const ldWork =
         {/* 5 我做的部分：實務模板是平行項目，不編號（G2 判定第 4 節）；手機上要在兩屏內（N-8）。動作都待補時整節不輸出 */}
         {myPart.length > 0 && (
           <section class="part"><h2 class="label">{s.myPart}</h2>
-            <ul class="body z-t plain">{myPart.map((a) => <li>{a}</li>)}</ul>
+            {mpCards.length === 3 ? (
+              /* D-C111（委託人 2026-11-05 選「試作 Y 貼紙拼貼」）：三件事各一張白邊貼紙，角色寫在紙膠帶上；上排像素小圖＋兩行名稱（中、英），細線下一句簡介，「開啟」在最下面；三張等高；方格紙底 */
+              <ul class="mp-block grid-paper mp-stickers" role="list">
+                {mpCards.map((m, i) => (
+                  <li>
+                    <a class="sticker mp-st" href={m.href}>
+                      <span class:list={['tape', ['', 'v', 'm'][i % 3], 'mp-tape']}>{m.role}{m.team && `｜${u.work.teamTagShort}`}</span>
+                      <span class="mp-head">
+                        <span class="mp-ico" aria-hidden="true">{m.icon && <Pixel kind={m.icon} tone="white" />}</span>
+                        <span class="mp-names"><span class="mp-name">{m.name}</span>{m.alt && <span class="mp-alt" lang="en">{m.alt}</span>}</span>
+                      </span>
+                      <span class="mp-brief">{m.brief}</span>
+                      <span class="mp-open">{u.project.open} →</span>
+                      <Pixel kind="star" tone={i % 2 ? 'neon' : 'holo'} class="mp-star" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+            <ul class="body z-t plain">{practiceParts.map((a) => <li>{a.href ? <a href={a.href}>{a.text}&nbsp;→</a> : a.text}{a.note && <span class="part-note">{a.note}</span>}</li>)}</ul>
+            )}
           </section>
         )}
         {/* 5a 代表貼文（D-C92）：一篇一條＝類型小字、篇名（有原始網址就是站外連結）、做法、結果 */}
@@ -576,6 +615,7 @@ const ldWork =
   .spec-outcomes { list-style: none; margin: 0; padding: 0; }
   .spec-outcomes li + li { margin-top: 2px; }
   .outcomes-note { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--fs-label); }
+  .part-note { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--fs-label); line-height: var(--lh-label); } /* 我做的部分連到專案頁時的產出小字（D-C111） */
   /* 段落分隔（D-C93，委託人 2026-11-03：段落間的分隔不明顯）：所有作品頁，第二個有標籤的段落起，上緣一條 --line 細線、線下空半行 */
   section.part:has(> .label) ~ section.part:has(> .label) { border-top: var(--rule) solid var(--line); padding-top: var(--gap-tight); }
   /* 代表貼文（D-C92、D-C93）：上排類型標籤（同「團隊作品」）與發文月份靠右，篇名黑體 600，做法內文，結果 ink-2（重點螢光筆、結果數字粗體）；篇與篇之間虛線 */
@@ -689,6 +729,39 @@ const ldWork =
     .p-dlgs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .p-cards { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
   }
+
+
+  /* 我做的部分的貼紙（D-C111）：貼紙與紙膠帶的圓角、陰影在 y2k.css（.sticker、.tape、.grid-paper）；這裡只排版 */
+  .mp-stickers { display: grid; gap: 30px; align-items: stretch; list-style: none; margin: 0; padding: 26px 14px 18px; } /* 三張等高（委託人選 A） */
+  .mp-stickers > li { display: grid; rotate: -1.2deg; } /* 細線不跨卡對齊（委託人 2026-11-05：硬對齊很醜，高度不同沒關係） */
+  .mp-stickers > li:nth-child(2) { rotate: .8deg; }
+  .mp-stickers > li:nth-child(3) { rotate: -.6deg; }
+  .mp-st { position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 16px 14px; color: var(--ink); text-decoration: none; }
+  .mp-tape { position: absolute; top: -12px; left: 50%; translate: -50% 0; rotate: -3deg; }
+  .mp-stickers > li:nth-child(2) .mp-tape { rotate: 2deg; }
+  /* 上排：圖示的高度＝兩行名稱（中文一行 --fs-ui×1.45、英文一行 --fs-label×1.4，約 40px）；名稱較長時往下折，圖示仍對齊第一行 */
+  .mp-head { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; padding-bottom: 12px; border-bottom: var(--rule) solid var(--line); }
+  .mp-ico { display: grid; place-items: center; width: 40px; height: 40px; background: var(--ui); border-radius: var(--radius-s); }
+  .mp-ico :global(.px) { width: 28px; height: auto; }
+  .mp-names { display: grid; min-width: 0; }
+  .mp-name { font-size: var(--fs-ui); font-weight: 700; line-height: 1.45; color: var(--ink); text-wrap: pretty; } /* 委託人 2026-11-05：降一級（內文 → 15px），照一般斷行，不只在標點處換行，名稱才不會佔三行 */
+  .mp-alt { font-size: var(--fs-label); line-height: 1.4; color: var(--ink-2); }
+  .mp-brief { align-self: start; padding-top: 12px; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink); }
+  .mp-open { justify-self: start; margin-top: 14px; font-size: var(--fs-label); font-weight: 600; color: var(--ui-deep); text-decoration: underline; text-underline-offset: 3px; }
+  .mp-st:hover .mp-name, .mp-st:focus-visible .mp-name { text-decoration: underline var(--underline-hover); text-underline-offset: 3px; }
+  .mp-st :global(.mp-star) { position: absolute; top: -8px; right: -7px; width: 18px; height: 18px; }
+  .mp-stickers > li:nth-child(2) .mp-st :global(.mp-star) { top: auto; right: auto; bottom: -8px; left: -8px; }
+  /* 手機：三張排成一排、左右滑動（委託人 2026-11-05：全部攤開太醜）。留白：卡片左緣對齊內文、右邊露出下一張約 36px，卡片內距 18px，不擠也不浪費 */
+  @media (max-width: 767px) {
+    .mp-stickers { grid-auto-flow: column; grid-auto-columns: calc(100% - 2 * var(--win-pad) - 36px); gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--win-pad); padding: 28px var(--win-pad) 20px; margin-inline: calc(var(--win-pad) * -1); }
+    .mp-stickers > li { scroll-snap-align: start; }
+    .mp-st { padding: 22px 18px 16px; }
+  }
+  @media (min-width: 768px) {
+    .part > .mp-block { grid-column: 1 / -1; }
+    .mp-stickers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+  }
+  @media (min-width: 1200px) { .part > .mp-block { grid-column: 3 / -1; } }
 
   /* 左右對齊只用在案例頁 T 欄的中文段落（spec §4）；手機靠左（AD 2.7 第 7 點）。提問句不對齊（大字 2–3 行，左右對齊會拉開字距） */
   @media (min-width: 768px) {

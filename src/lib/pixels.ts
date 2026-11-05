@@ -3,9 +3,9 @@
  * 一個字元一個像素：`.` 空、其餘字母是顏色類別（對應 base.css 的 .px 規則）。Pixel.astro 把每一列相連的同色像素合成一個 <rect>，輸出的 SVG 比樣稿小很多。
  * 純函式；tests/pixels.test.ts 核對尺寸與 rect 合併。
  */
-export type PixelKind = 'star' | 'folder' | 'cursor' | 'tri' | 'heart' | 'batt';
+export type PixelKind = 'star' | 'folder' | 'cursor' | 'tri' | 'heart' | 'batt' | 'plane' | 'brick' | 'tartan' | 'paper';
 /** star、tri 的 'x' 依 tone 換成顏色類別；folder、cursor 的字母直接是顏色類別（o 墨、w 紙、t 資料夾後片、b 資料夾前片） */
-export type Tone = 'ui' | 'holo' | 'white' | 'ink' | 'neon';
+export type Tone = 'ui' | 'holo' | 'white' | 'ink' | 'neon' | 'current';
 
 export const BITMAPS: Record<PixelKind, string[]> = {
   star: ['...x...', '...x...', '..xxx..', 'xxxxxxx', '..xxx..', '...x...', '...x...'],
@@ -45,10 +45,33 @@ export const BITMAPS: Record<PixelKind, string[]> = {
   // 照片故事 scrap 版型的貼紙（case-open）：粉紅愛心（o 墨、p 粉、w 紙）；rec-frame 取景框的電池（w 白框、W 半透明白）
   heart: ['.oo..oo.', 'opwoppwo', 'oppppppo', 'oppppppo', '.oppppo.', '..oppo..', '...oo...'],
   batt: ['wwwwwwwwww.', 'wWWWWWWWWww', 'wWWWWWWWWww', 'wwwwwwwwww.'],
+  // 見習週記的小飛機（D-C112，委託人選的「小飛機航線」）：機頭朝右，x 依 tone 上色
+  plane: ['.....xx......', '......xx.....', 'x......xx....', 'xxxxxxxxxxxxx', 'x......xx....', '......xx.....', '.....xx......'],
+  // 「我做的部分」三張貼紙的像素小圖（D-C111）：紅磚牆、格紋、報紙；放在鈷藍底上（w 紙、s 天藍、v 淡紫、m 薄荷、o 墨）
+  brick: ['wwwwww.wwwwww.ww', 'wwwwww.wwwwww.ww', '................', 'ww.wwwwww.wwwwww', 'ww.wwwwww.wwwwww', '................', 'wwwwww.wwwwww.ww', 'wwwwww.wwwwww.ww', '................', 'ww.wwwwww.wwwwww', 'ww.wwwwww.wwwwww'],
+  tartan: [
+    '.sss..m..sss..m.',
+    'vwwwvvvvvwwwvvvv',
+    'vwwwvvvvvwwwvvvv',
+    'vwwwvvvvvwwwvvvv',
+    '.sss..m..sss..m.',
+    '.sss..m..sss..m.',
+    'msssmmmmmsssmmmm',
+    '.sss..m..sss..m.',
+    '.sss..m..sss..m.',
+    'vwwwvvvvvwwwvvvv',
+    'vwwwvvvvvwwwvvvv',
+    'vwwwvvvvvwwwvvvv',
+    '.sss..m..sss..m.',
+    '.sss..m..sss..m.',
+    'msssmmmmmsssmmmm',
+    '.sss..m..sss..m.',
+  ],
+  paper: ['wwwwwwwwwwwwww..', 'woooooooooooow..', 'wwwwwwwwwwwwwwww', 'wsssssw.oooooo.w', 'wsssssw.wwwwww.w', 'wsssssw.oooooo.w', 'wsssssw.wwwwww.w', 'wwwwwww.oooooo.w', 'woooooo.wwwwww.w', 'wwwwwww.oooooo.w', 'woooooo.wwwwww.w', 'wwwwwwwwwwwwwwww'],
 };
 
 /** x、u 的顏色類別（tone → 類別字母）；其他字母原樣 */
-const TONE_CLASS: Record<Tone, string> = { ui: 'u', holo: 'g', white: 'w', ink: 'o', neon: 'y' };
+const TONE_CLASS: Record<Tone, string> = { ui: 'u', holo: 'g', white: 'w', ink: 'o', neon: 'y', current: 'c' }; // current：跟著父元素的 color（見習週記的星星依狀態換色）
 
 export interface Run {
   cls: string;
