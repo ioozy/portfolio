@@ -96,6 +96,8 @@ const festTape = shows.length ? { text: u.diary.festTape, x: +((shows[0].x + sho
   .dy-star.past { color: var(--ui); }
   .dy-star.show { color: var(--h3); }
   .dy-star[aria-current="true"] { color: var(--neon); }
+  .dy-star.hover { color: var(--neon); } /* 游標指到的那張卡（桌面），小飛機也飛到這裡 */
+  .dy-star.hover :global(.px) { width: 26px; height: 26px; }
   .dy-star[aria-current="true"] :global(.px) { width: 30px; height: 30px; }
   .dy-star:focus-visible { outline: var(--focus-w) solid var(--ui); outline-offset: var(--focus-offset); }
   .dy-lbl { position: absolute; top: calc(100% + 3px); font: var(--fs-tnote-s)/1 var(--font-tech); color: var(--ink-2); white-space: nowrap; }
@@ -116,8 +118,13 @@ const festTape = shows.length ? { text: u.diary.festTape, x: +((shows[0].x + sho
   .dy-text { font-size: var(--fs-small); line-height: var(--lh-small); text-wrap: pretty; hyphens: manual; }
   .dy-text.ext::after { color: var(--ui-deep); }
   a.dy-cell:hover .dy-text, a.dy-cell:focus-visible .dy-text { text-decoration: underline var(--underline-hover); text-underline-offset: 3px; }
+  /* 游標碰到卡片：貼紙擺正、微微浮起、白邊換成鈷藍（委託人 2026-11-05 要互動回饋；不加動畫，動畫清單只准固定幾種） */
+  @media (hover: hover) {
+    .dy-week:hover { rotate: 0deg; translate: 0 -3px; }
+    .dy-week:hover .dy-cell { border-color: var(--ui); }
+  }
   /* 迷你貼文卡（滑過有貼文的卡片時） */
-  .dy-peek { position: absolute; z-index: 2; top: 52px; left: 14px; width: min(22rem, calc(100% - 28px)); padding: 6px 10px; color: var(--ink); pointer-events: none; }
+  .dy-peek { position: absolute; z-index: 2; top: 52px; left: 14px; width: min(16rem, calc(100% - 28px)); padding: 8px 10px; color: var(--ink); pointer-events: none; }
   .dy-peek[hidden] { display: none; }
   /* 預覽卡的內容由腳本產生，沒有 Astro 的範圍屬性，所以用 :global */
   .dy-peek :global(.dy-peek-meta) { margin: 0 0 2px; color: var(--ink-2); font: var(--fs-label)/var(--lh-label) var(--font-tech); }

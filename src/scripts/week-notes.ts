@@ -21,6 +21,21 @@ function wnInit() {
     const wnPad = () => parseFloat(getComputedStyle(wnTrack).paddingLeft) || 0;
     // 只捲卡片列：scrollIntoView 會連外層（.win 是 overflow: hidden）一起橫移
     const wnScrollTo = (wnIndex: number) => { const wnCard = wnCards[wnIndex]; if (wnCard) wnTrack.scrollTo({ left: wnCard.getBoundingClientRect().left - wnTrack.getBoundingClientRect().left + wnTrack.scrollLeft - wnPad(), behavior: wnMotion() }); };
+    // 小飛機停在某一週和下一週的中間，最後一週就停在那顆星的右上方
+    let wnCurrent = 0, wnHover = -1;
+    const wnFly = (wnIndex: number) => {
+      const wnA = wnStars[wnIndex], wnB = wnStars[wnIndex + 1];
+      if (!wnPlane || !wnA) return;
+      const wnAx = Number(wnA.dataset.x), wnAy = Number(wnA.dataset.y);
+      if (wnB) wnAt(wnPlane, (wnAx + Number(wnB.dataset.x)) / 2, (wnAy + Number(wnB.dataset.y)) / 2 - 22);
+      else wnAt(wnPlane, Math.min(wnAx + 3, 99), wnAy - 26);
+    };
+    // 桌面（有滑鼠）：小飛機跟著游標指到的那張卡飛到那一週，那顆星放大；離開卡片就回到目前這週（委託人 2026-11-05）。手機照舊跟著捲動
+    const wnPoint = (wnIndex: number) => {
+      wnHover = wnIndex;
+      wnStars.forEach((wnStar, wnI) => wnStar.classList.toggle('hover', wnI === wnIndex));
+      wnFly(wnIndex < 0 ? wnCurrent : wnIndex);
+    };
     const wnActive = (wnIndex: number) => {
       wnStars.forEach((wnStar, wnI) => {
         if (wnI === wnIndex) wnStar.setAttribute('aria-current', 'true'); else wnStar.removeAttribute('aria-current');
@@ -28,13 +43,8 @@ function wnInit() {
       });
       wnSegs.forEach((wnSeg, wnI) => wnSeg.classList.toggle('done', wnI < wnIndex)); // 走過的路段是實線
       wnCards.forEach((wnCard, wnI) => { if (wnI === wnIndex) wnCard.setAttribute('data-current', ''); else wnCard.removeAttribute('data-current'); });
-      // 小飛機停在目前這週和下一週的中間，最後一週就停在那顆星的右上方
-      const wnA = wnStars[wnIndex], wnB = wnStars[wnIndex + 1];
-      if (wnPlane && wnA) {
-        const wnAx = Number(wnA.dataset.x), wnAy = Number(wnA.dataset.y);
-        if (wnB) wnAt(wnPlane, (wnAx + Number(wnB.dataset.x)) / 2, (wnAy + Number(wnB.dataset.y)) / 2 - 22);
-        else wnAt(wnPlane, Math.min(wnAx + 3, 99), wnAy - 26);
-      }
+      wnCurrent = wnIndex;
+      if (wnHover < 0) wnFly(wnIndex);
     };
     // 點航線上最後幾週時，卡片捲到底也到不了左緣：記住點的是哪一週，捲到底時讓那一顆保持「目前」
     let wnPicked = -1;
@@ -51,8 +61,10 @@ function wnInit() {
       wnPeek.append(wnMeta, wnCopy, wnRead); // 第一列只寫帳號與週次（日期卡片上已經有），預覽卡才放得進卡片上方的空間
       wnPeek.hidden = false;
       const wnBox = wnPeek.offsetParent?.getBoundingClientRect() ?? wnRoot.getBoundingClientRect(), wnSize = wnPeek.getBoundingClientRect(), wnItem = wnCard.getBoundingClientRect();
-      wnPeek.style.left = `${Math.max(14, Math.min(wnBox.width - wnSize.width - 14, wnItem.left + wnItem.width / 2 - wnBox.left - wnSize.width / 2))}px`;
-      wnPeek.style.top = `${Math.max(4, wnItem.top - wnBox.top - wnSize.height - 6)}px`; // 浮在卡片上方，不蓋住卡片
+      // 浮在卡片右邊（右邊放不下就放左邊），和卡片上緣切齊：不擋到上方的航線與小飛機（委託人 2026-11-05）
+      const wnRight = wnItem.right - wnBox.left + 10;
+      wnPeek.style.left = `${wnRight + wnSize.width <= wnBox.width - 8 ? wnRight : Math.max(8, wnItem.left - wnBox.left - wnSize.width - 10)}px`;
+      wnPeek.style.top = `${wnItem.top - wnBox.top}px`;
     };
     wnTrack.addEventListener('scroll', () => {
       const wnLeft = wnTrack.getBoundingClientRect().left + wnPad();
@@ -65,8 +77,8 @@ function wnInit() {
       if (wnFocused) wnShow(wnFocused); else wnHide();
     }, { passive: true });
     wnCards.forEach((wnCard) => {
-      wnCard.addEventListener('pointerenter', (wnE) => { if (wnE.pointerType === 'mouse' && matchMedia('(hover: hover)').matches) wnShow(wnCard); });
-      wnCard.addEventListener('pointerleave', wnHide);
+      wnCard.addEventListener('pointerenter', (wnE) => { if (wnE.pointerType === 'mouse' && matchMedia('(hover: hover)').matches) { wnShow(wnCard); wnPoint(Number(wnCard.dataset.card)); } });
+      wnCard.addEventListener('pointerleave', () => { wnHide(); wnPoint(-1); });
       wnCard.addEventListener('focusin', () => wnShow(wnCard));
       wnCard.addEventListener('focusout', wnHide);
     });
