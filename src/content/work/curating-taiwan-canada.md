@@ -34,7 +34,7 @@ plate:
   #   post：那一週的 Threads 貼文（W1–W11 中英各一篇，2026-11-05 從她的 Threads 個人頁取得）；mark＝卡片重點、peek＝滑過時的迷你貼文卡（D-C112，取自貼文開頭並精簡；不用她自己的簡稱）
   diary:
     href: "https://www.threads.com/@cy.5ding"
-    intro: { zh: 77 天裡，我每週在 Threads 寫一篇中英週記。左右滑動看每週重點，點卡片可以讀那一篇。, en: "I wrote a bilingual Threads note every week of the 77 days. Scroll sideways for each week; select a card to read that note." } # 手機沒有滑鼠懸停，說明只寫「點卡片」
+    intro: { zh: 77 天裡，我每週在 Threads 寫一篇中英週記。左右滑動看每週重點，點卡片上的連結可以讀那一篇。, en: "I wrote a bilingual Threads note every week of the 77 days. Scroll sideways for each week; follow the link on a card to read that note." } # D-C115：只有卡片上的文字連到 Threads，點卡片本身只移動航線
     weeks:
       - { start: "2026-07-01", end: "2026-07-07", text: { zh: 報到、年度主題「對話蘇格蘭」, en: Onboarding; this year's theme }, mark: { zh: 對話蘇格蘭, en: "this year's theme" }, peek: { zh: 剛抵達溫哥華沒幾天，就遇上加拿大國慶日。, en: "At the Canada Day celebration at Canada Place, a week after I arrived." }, post: { zh: "https://www.threads.com/@cy.5ding/post/DeTbxkXE5WI", en: "https://www.threads.com/@cy.5ding/post/DeTbxTSk9j-" } }
       - { start: "2026-07-08", end: "2026-07-14", text: { zh: 兩檔展覽提案, en: Proposals for both exhibitions }, mark: { zh: 提案, en: "Proposals" }, peek: { zh: 七月初的兩週，我大部分時間坐在 Beyond Chinese 的錄影現場當觀眾。, en: "In early July, I sat in the audience for eight recordings of Beyond Chinese." }, post: { zh: "https://www.threads.com/@cy.5ding/post/DeTcjfbE3UZ", en: "https://www.threads.com/@cy.5ding/post/DeTcjM8k62v" } }

@@ -5,7 +5,7 @@
  *   - 週次航線：11 週是 11 顆像素星，照日期鋪滿整條軸、用虛線串起來；走過的路段是實線，一架像素小飛機停在目前這週往下一週飛。
  *     星星的顏色：走過的週鈷藍、目前這週黃、還沒到的天藍；兩地臺灣節的展出週（和 plate.events 重疊的週）薄荷綠，意思也寫在紙膠帶「臺灣節展出」與報讀文字（A11）。
  *     點星星跳到那一週。位置要靠腳本（CSP 不准 style 屬性），沒有 JS 時整列不出現，卡片照樣能捲、能點。
- *   - 卡片：白邊貼紙，微微歪斜；重點畫螢光筆；有 Threads 貼文的週整張連到那一篇。滑過時浮出迷你貼文卡（文字，不放照片）。
+ *   - 卡片：白邊貼紙，微微歪斜；重點畫螢光筆；有 Threads 貼文的週，卡片上那句重點連到那一篇（D-C115：只有連結會跳到 Threads，點卡片本身只移動航線）。滑過時浮出迷你貼文卡（文字，不放照片）。
  *   - 貼紙、紙膠帶、方格紙的圓角、陰影、漸層在 y2k.css（.sticker、.tape、.grid-paper）。腳本在 src/scripts/week-notes.ts。
  */
 import type { Work } from '~/lib/graph';
@@ -57,14 +57,14 @@ const festTape = shows.length ? { text: u.diary.festTape, x: +((shows[0].x + sho
       <ol class="dy-track" role="list" aria-label={u.diary.title}>
         {weeks.map((w, i) => (
           <li class:list={['dy-week', { show: w.show }]} data-card={i}>
-            {w.href ? (
-              <a class="sticker dy-cell" href={w.href} data-post-card data-no={w.no} data-preview={w.peek ?? ''}>
-                <span class="dy-top ff-tech"><span class="dy-no">{w.no}</span>{w.dates}{w.show && <span class="vh">{u.diary.showWeek}</span>}</span>
-                <span class="dy-text ext"><Marked text={w.text} mark={w.mark} /></span><span class="vh">{u.external}{w.peek ? ` ${w.peek}` : ''}</span>
-              </a>
-            ) : (
-              <span class="sticker dy-cell"><span class="dy-top ff-tech"><span class="dy-no">{w.no}</span>{w.dates}{w.show && <span class="vh">{u.diary.showWeek}</span>}</span><span class="dy-text"><Marked text={w.text} mark={w.mark} /></span></span>
-            )}
+            <div class="sticker dy-cell">
+              <span class="dy-top ff-tech"><span class="dy-no">{w.no}</span>{w.dates}{w.show && <span class="vh">{u.diary.showWeek}</span>}</span>
+              {w.href ? (
+                <a class="dy-text ext" href={w.href} data-post-card data-no={w.no} data-preview={w.peek ?? ''}><Marked text={w.text} mark={w.mark} /><span class="vh">{u.external}{w.peek ? ` ${w.peek}` : ''}</span></a>
+              ) : (
+                <span class="dy-text"><Marked text={w.text} mark={w.mark} /></span>
+              )}
+            </div>
           </li>
         ))}
       </ol>
@@ -96,8 +96,6 @@ const festTape = shows.length ? { text: u.diary.festTape, x: +((shows[0].x + sho
   .dy-star.past { color: var(--ui); }
   .dy-star.show { color: var(--h3); }
   .dy-star[aria-current="true"] { color: var(--neon); }
-  .dy-star.hover { color: var(--neon); } /* 游標指到的那張卡（桌面），小飛機也飛到這裡 */
-  .dy-star.hover :global(.px) { width: 26px; height: 26px; }
   .dy-star[aria-current="true"] :global(.px) { width: 30px; height: 30px; }
   .dy-star:focus-visible { outline: var(--focus-w) solid var(--ui); outline-offset: var(--focus-offset); }
   .dy-lbl { position: absolute; top: calc(100% + 3px); font: var(--fs-tnote-s)/1 var(--font-tech); color: var(--ink-2); white-space: nowrap; }
@@ -110,18 +108,30 @@ const festTape = shows.length ? { text: u.diary.festTape, x: +((shows[0].x + sho
   .dy-week { display: grid; min-width: 0; scroll-snap-align: start; rotate: -1deg; }
   .dy-week:nth-child(even) { rotate: .8deg; }
   .dy-cell { display: grid; align-content: start; gap: 6px; min-height: 96px; padding: 9px 11px 11px; color: var(--ink); text-decoration: none; }
-  .dy-week[data-current] .dy-cell { border-color: var(--ui); } /* 貼紙的白邊換成鈷藍（目前這週） */
   .dy-week.show .dy-cell { border-color: var(--story); }
   .dy-top { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
   .dy-no { margin-right: 8px; font-size: var(--fs-small); color: var(--ui-deep); }
   .show .dy-no { color: var(--story); }
   .dy-text { font-size: var(--fs-small); line-height: var(--lh-small); text-wrap: pretty; hyphens: manual; }
   .dy-text.ext::after { color: var(--ui-deep); }
-  a.dy-cell:hover .dy-text, a.dy-cell:focus-visible .dy-text { text-decoration: underline var(--underline-hover); text-underline-offset: 3px; }
-  /* 游標碰到卡片：貼紙擺正、微微浮起、白邊換成鈷藍（委託人 2026-11-05 要互動回饋；不加動畫，動畫清單只准固定幾種） */
-  @media (hover: hover) {
+  a.dy-text { color: inherit; text-decoration: none; }
+  a.dy-text:hover, a.dy-text:focus-visible { text-decoration: underline var(--underline-hover); text-underline-offset: 3px; }
+  /* 桌面（有滑鼠）：只有游標碰到的那張卡擺正、微微浮起、白邊換成鈷藍；點卡片本身只移動航線（D-C115）。不加動畫，動畫清單只准固定幾種 */
+  @media (hover: hover) and (pointer: fine) {
+    /* 橫軸（D-C115 甲）：卡片下方一直看得到的細捲軸，淺藍軌道＋鈷藍拉桿、方角，讓滑鼠拖著捲動。Firefox 不支援 ::-webkit-scrollbar，改用 scrollbar-color */
+    .dy-track { padding-bottom: 14px; margin-bottom: 12px; }
+    .dy-track::-webkit-scrollbar { height: 8px; }
+    .dy-track::-webkit-scrollbar-track { margin: 0 18px; background: var(--ui-tint); }
+    .dy-track::-webkit-scrollbar-thumb { background: var(--ui); }
+    .dy-track::-webkit-scrollbar-thumb:hover { background: var(--ui-deep); }
+    @supports not selector(::-webkit-scrollbar) { .dy-track { scrollbar-width: thin; scrollbar-color: var(--ui) var(--ui-tint); } }
+    .dy-week { cursor: pointer; }
     .dy-week:hover { rotate: 0deg; translate: 0 -3px; }
     .dy-week:hover .dy-cell { border-color: var(--ui); }
+  }
+  /* 手機（沒有滑鼠）：航線跟著捲動，目前這週的白邊換成鈷藍 */
+  @media (hover: none), (pointer: coarse) {
+    .dy-week[data-current]:not(.show) .dy-cell { border-color: var(--ui); } /* 展出週照舊是綠邊 */
   }
   /* 迷你貼文卡（滑過有貼文的卡片時） */
   .dy-peek { position: absolute; z-index: 2; top: 52px; left: 14px; width: min(16rem, calc(100% - 28px)); padding: 8px 10px; color: var(--ink); pointer-events: none; }
