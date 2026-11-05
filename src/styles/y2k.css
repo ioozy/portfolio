@@ -137,6 +137,7 @@ html { background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), l
 @media print { html { background-image: none; } }
 .grid-paper { background-color: var(--paper); background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), linear-gradient(90deg, var(--ui-tint) 1px, transparent 1px); background-size: 18px 18px; }
 .sticker { background: var(--paper); border: 3px solid var(--paper); border-radius: var(--radius-l); outline: 1px solid var(--line); box-shadow: 2px 3px 0 var(--shadow-2); }
+.sticker.lift { box-shadow: 0 2px 4px var(--shadow-lift-1), 0 14px 32px var(--shadow-lift-2); } /* 浮在貼紙卡上面的小卡（見習週記的迷你貼文卡）：較深的柔和陰影，和底下的卡片分出層次（D-C116） */
 .tape { display: inline-block; padding: 2px 12px; font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-label); line-height: 1.4; color: var(--ui-deep); white-space: nowrap; background: var(--h4); }
 .tape.v { background: var(--h5); }
 .tape.m { background: var(--h3); }
