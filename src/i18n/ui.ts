@@ -245,6 +245,7 @@ const zh = {
   /** 見習週記（D-C111）：Y2K 視窗的標題列、週次、狀態列（連到她的 Threads） */
   diary: {
     title: '見習週記',
+    section: '見習歷程', // 作品頁的區名（D-C114，委託人 2026-11-05 選）
     week: (n: number) => `W${n}`,
     weeks: (n: number) => `${n} 週`,
     status: '每週的完整週記在 Threads',
@@ -466,6 +467,7 @@ const en: typeof zh = {
   },
   diary: {
     title: 'Weekly notes', // 手機標題列放得下「11 weeks」
+    section: 'Internship log',
     week: (n) => `W${n}`,
     weeks: (n) => `${n} weeks`,
     status: 'Full weekly notes on Threads',

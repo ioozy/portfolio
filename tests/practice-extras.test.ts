@@ -65,7 +65,7 @@ test('D-C93：所有作品頁第二個有標籤的段落起有上緣細線（--l
   assert.match(caseSrc, /\.posts li \+ li \{[^}]*border-top: var\(--rule\) dashed var\(--line\)/);
 });
 
-test('D-C106、D-C107：加拿大頁的專案改成三個專案頁（兩檔展覽、Pancouver 專訪；展覽寫正式名稱），作品頁畫資料夾；其他參與兩條、學到的與還沒解決的排在其他參與之後；證據有 Threads 見習週記', () => {
+test('D-C106、D-C107：加拿大頁的專案改成三個專案頁（兩檔展覽、Pancouver 專訪；展覽寫正式名稱），作品頁畫資料夾；其他參與兩條、學到的與還沒解決的排在其他參與之後；Threads 見習週記連在週記視窗（D-C114：證據不重複列）', () => {
   const f = read('src/content/work/curating-taiwan-canada.md');
   assert.doesNotMatch(f, /^  projects:/m, '長條小視窗拿掉（D-C107）');
   const projects = readdirSync('src/content/projects').filter((x) => x.endsWith('.md')).map((x) => read(`src/content/projects/${x}`));
@@ -79,10 +79,12 @@ test('D-C106、D-C107：加拿大頁的專案改成三個專案頁（兩檔展�
   const mark = f.match(/^  learnedMark: \{ zh: (.*?), en: (.*?) \}$/m)!;
   assert.ok(learned[1].includes(mark[1]) && learned[2].includes(mark[2]), '螢光筆的詞是學到的裡的一段（中英各自）');
   assert.match(f, /^  unresolved: \{ zh: /m);
-  assert.match(f, /href: "https:\/\/www\.threads\.com\/@cy\.5ding", kind: post/);
+  assert.match(f, /^  diary:\n    href: "https:\/\/www\.threads\.com\/@cy\.5ding"$/m, '週記視窗的狀態列連到 Threads 首頁');
+  assert.doesNotMatch(f, /href: "https:\/\/www\.threads\.com\/@cy\.5ding", kind: post/, '證據不再重複列 Threads 首頁（D-C114）');
   const caseSrc = read('src/layouts/Case.astro');
   assert.ok(caseSrc.indexOf('{/* 6b 其他參與') < caseSrc.indexOf('{/* 6d 學到的'), '學到的、還沒解決的排在其他參與之後');
-  assert.ok(caseSrc.indexOf("{/* 6c' 專案資料夾") < caseSrc.indexOf('{/* 6b 其他參與'), '專案資料夾在其他參與之前（原本小視窗的位置）');
+  assert.ok(caseSrc.indexOf("{/* 6c' 專案") > 0 && caseSrc.indexOf("{/* 6c' 專案") < caseSrc.indexOf('{/* 6b 其他參與'), '專案（貼紙或資料夾）在其他參與之前（原本小視窗的位置）');
+  assert.ok(caseSrc.indexOf('{/* 6 主圖') < caseSrc.indexOf("{/* 6c' 專案"), 'D-C114：週記（我做的部分）在專案之前');
   assert.match(caseSrc, /<ProjectFolders \{locale\} \{work\} projects=\{siblings\} \/>/);
   assert.ok(existsSync('src/pages/[...locale]/work/[slug]/[project].astro'), '專案頁的路由');
 });

@@ -86,7 +86,7 @@ case:
   evidence:
     - { label: { zh: 多倫多臺灣節展覽頁（英文，署名策展人）, en: Toronto TAIWANfest exhibition page (curator credit) }, href: "https://programs.torontotaiwanfest.ca/?p=4333", kind: press } # 主辦單位的公開頁面寫「Curator: Rita Chen」（D-C42）
     - { label: { zh: Pancouver 專訪（英文）, en: Pancouver feature }, href: "https://pancouver.ca/a-people-whose-name-means-guest-welcome-visitors-to-hakka-house-in-vancouvers-chinatown/", kind: press }
-    - { label: { zh: 見習週記（Threads，中英）, en: Weekly internship notes (Threads) }, href: "https://www.threads.com/@cy.5ding", kind: post } # D-C106：委託人 2026-11-04 說是公開的、可以放
+    # 見習週記的 Threads 首頁：週記視窗的狀態列與每張卡片已連到 Threads，證據不再重複列（D-C114）
   # 情境（D-C106）：提問句取自她成果報告的核心提問（精簡到 30 字內），接著是她出發前的假設（報告原句精簡）
   situation: { zh: 校園的企劃經驗，能把臺灣的故事說給北美的陌生觀眾聽嗎？我的假設是：先找到不同群體共通的生活經驗，再說自己的文化。《北台灣的紅磚年代》由我獨立策展，與李乾朗教授、謝樹榮建築師合作；另一檔與另一位實習生共同策展。, en: "Could campus event-planning experience tell Taiwan's story to strangers in North America? My hypothesis: start from experiences different groups share, then tell your own culture. I was the sole curator of The Red Brick Era of Northern Taiwan and co-curated the other with a fellow intern." }
   # 專案（D-C107，委託人 2026-11-04）：兩檔展覽與 Pancouver 專訪各有一個專案頁（src/content/projects/，parent: curating-taiwan-canada），
