@@ -130,8 +130,10 @@ const EvidenceLink = z.object({
  * 「我做的部分」的一個動作（spec 9.2：3 個；故事線 N-1、N-9）。
  *   - zh／en：動作，動詞開頭（B13：「我」只用在她親手做的事）。研究頁規格列的「角色」寫完整 role（身分＋這三個動作），所以動作要和 role 同詞（integrity E-INT-20）。
  *   - tools：她做這個動作用到的工具 id（tools.yaml）。首頁工具區的反查只列「她在我做的部分用過的」工具，每條只寫一個對應動作（N-9）。
+ *   - project：同一件作品底下的專案頁 id（src/content/projects；integrity E-INT-41）。有寫的話這一條連到專案頁，後面加 →（D-C111）。
+ *   - note：連到專案頁時，下面一行灰色小字寫產出（D-C111）。連到團隊作品的專案時，介面自動在後面加「（團隊作品）」，這裡不用寫。
  */
-export const Part = bi(L.myPart).extend({ tools: z.array(z.string()).default([]) });
+export const Part = bi(L.myPart).extend({ tools: z.array(z.string()).default([]), project: z.string().optional(), note: bi(L.partNote).optional() });
 
 /** 兩種模板共有的欄位 */
 const caseCommon = {
@@ -305,6 +307,8 @@ export const ProjectPage = (photo: z.ZodType) =>
       order: z.number().int().positive(),
       title: bi(L.oneLine),
       folder: bi(L.title).optional(),
+      icon: z.enum(['brick', 'tartan', 'paper']).optional(), // 作品頁「我做的部分」貼紙上的像素小圖（D-C111；點陣在 pixels.ts）
+      brief: bi({ zh: 30, en: 90 }).optional(), // 作品頁「我做的部分」貼紙細線下的一句簡介（D-C111，委託人 2026-11-05：最精簡的展覽簡介）
       role: bi(L.shortLabel),
       scope: Scope,
       lede: bi(L.caption),

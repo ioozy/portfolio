@@ -367,6 +367,16 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     if (!p.data.verified) out.push({ code: 'E-INT-03', severity: 'strict', where, message: '專案頁還沒查證（verified: false）' });
   }
 
+  // 見習週記的卡片重點（D-C112）：mark 要是那一格 text 的一段（E-INT-34）
+  for (const w of works) if (w.data.plate.type === 'timeline') w.data.plate.diary?.weeks.forEach((k, i) => out.push(...markIssues(`src/content/work/${w.id}.md`, `plate.diary.weeks[${i}].text`, k.text, k.mark)));
+
+  // E-INT-41 我做的部分連到專案頁（D-C111）：project 要是同一件作品底下的專案頁；note（產出小字）只跟著連結出現，沒有 project 卻寫了 note 也擋
+  for (const w of works) (w.data.case?.myPart ?? []).forEach((a, i) => {
+    const where = `src/content/work/${w.id}.md: case.myPart[${i}]`;
+    if (a.project && !(input.projects ?? []).some((p) => p.id === a.project && p.data.parent === w.id)) out.push({ code: 'E-INT-41', severity: 'always', where: `${where}.project`, message: `「${a.project}」不是這件作品底下的專案頁（src/content/projects，parent: ${w.id}）` });
+    if (a.note && !a.project) out.push({ code: 'E-INT-41', severity: 'always', where: `${where}.note`, message: '產出小字（note）只在連到專案頁時顯示；要寫 note 就要寫 project' });
+  });
+
   // E-INT-39 首頁作品分組（D-C29）：精選作品都要寫 group，否則首頁的資料夾與作品卡放不進任何一組（不會輸出）
   for (const w of works) if (w.data.featured && !w.data.group) out.push({ code: 'E-INT-39', severity: 'always', where: `src/content/work/${w.id}.md: group`, message: '精選作品要寫 group（realestate＝不動產分析、communication＝溝通與企劃；D-C29）' });
 

@@ -125,7 +125,7 @@ test('官方英文不自己翻：有官方出處的才寫（D-C42：計畫＝青
   assert.match(canada, /origin: \{ zh: 錄取青年百億海外圓夢基金計畫（共 3 名）, en: Taiwan Global Pathfinders Initiative \(3 places\) \}/); // D-C106：補見習名額
   assert.match(canada, /Asian-Canadian Special Events Association \(ACSEA\)/);
   assert.match(read('src/content/projects/red-brick-era-of-northern-taiwan.md'), /v: \{ zh: 李乾朗教授（手繪建築圖）、謝樹榮建築師（加拿大建築的研究與圖像）, en: "Professor Li Chien-lang \(architectural drawings\) and architect Ron Shieh/); // D-C107：合作寫在專案頁的規格表；謝樹榮的英文照成果報告與官方展覽頁的 Ron Shieh
-  assert.match(canada, /- \{ zh: 獨立策展《北台灣的紅磚年代》, en: Sole curator of The Red Brick Era of Northern Taiwan \}/);
+  assert.match(canada, /- zh: 獨立策展《北台灣的紅磚年代》\n\s+en: Sole curator of The Red Brick Era of Northern Taiwan\n/); // D-C111：我做的部分改成多行寫法（多了 project、note）
   // 期刊沒有官方英文刊名（期刊頁面、華藝都查不到）：委託人 2026-10-21 請團隊翻譯（D-C51），譯名只用這一種、只在封面導讀的說明
   assert.match(frontmatter('taipei-dome'), /note: \{ zh: 土地問題研究季刊 96 期, en: "Land Issues Research Quarterly, No\. 96" \} # [^\n]*D-C51/);
   const all = [...walk('src/content'), ...walk('src/data')].filter((x) => /\.(md|yaml)$/.test(x)).map(read).join('\n');

@@ -333,3 +333,15 @@ test('E-INT-40：專案頁的 parent 要是有案例頁的作品、同一件作�
   // 正式名稱照原名大寫（展覽名、報導題名）：不發 sentence case 的警告
   assert.deepEqual(codes(run([page], { projects: [proj('a', 'canada', 1, { title: bi('展名', 'The Red Brick Era of Northern Taiwan') })] }), 'E-INT-24'), []);
 });
+
+/* ───────── E-INT-41：我做的部分連到專案頁（D-C111） ───────── */
+test('E-INT-41：我做的部分的 project 要是同一件作品底下的專案頁；note 只跟著 project 出現', () => {
+  const proj = (id: string, parent: string) => ({ id, data: { parent, order: 1, title: bi('展名', 'Title'), role: bi('角色', 'Role'), scope: 'mine', lede: bi('導言', 'Lede'), facts: [], sections: [], links: [], photos: [], verified: true, source: 's' } });
+  const part = (extra: Record<string, unknown> = {}) => ({ ...bi('動作', 'Action'), tools: [], ...extra });
+  const page = (parts: unknown[]) => work('canada', { page: true, case: { template: 'practice', myPart: parts, situation: bi('情境', 'Situation'), outcomes: [], evidence: [] } });
+  const projects = [proj('a', 'canada'), proj('b', 'other')];
+  assert.deepEqual(codes(run([page([part({ project: 'a', note: bi('產出', 'Output') }), part(), part()])], { projects }), 'E-INT-41'), []);
+  assert.equal(codes(run([page([part({ project: 'nope' }), part(), part()])], { projects }), 'E-INT-41').length, 1, '找不到專案');
+  assert.equal(codes(run([page([part({ project: 'b' }), part(), part()])], { projects }), 'E-INT-41').length, 1, '別的作品底下的專案');
+  assert.equal(codes(run([page([part({ note: bi('產出', 'Output') }), part(), part()])], { projects }), 'E-INT-41').length, 1, '有 note 沒有 project');
+});

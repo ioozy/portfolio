@@ -24,7 +24,10 @@ test('E-INT-34 也檢查內文的重點詞：不在原文裡就擋下', () => {
 test('每件作品的內文重點最多 2 處（104 例外 4 處，D-C93；大標的重點詞另計；委託人 2026-11-02 拿掉大巨蛋與雨山祭件數的重點，D-C78）；封面只固定畫「可到職」', () => {
   for (const w of ['taipei-dome', 'kpmg-advisory', 'yushan-2025', 'teen-audience-104', 'curating-taiwan-canada']) {
     const f = read(`src/content/work/${w}.md`).split('\n---')[0];
-    const n = (f.match(/^dekMark:|^  leadMark:|, mark: \{|mark: true|^    noteMark:/gm) ?? []).length + (f.includes('template: practice') && /^headlineMark:/m.test(f) ? 1 : 0);
+    // 見習週記的卡片重點另計（D-C112，委託人 2026-11-05 選「週記卡片」都畫）：每週一處，不算進內文的上限
+    const body = f.split('\n').filter((l) => !/^      - \{ start: "\d{4}-/.test(l)).join('\n');
+    for (const l of f.split('\n').filter((x) => /^      - \{ start: "\d{4}-/.test(x))) assert.ok((l.match(/, mark: \{/g) ?? []).length <= 1, `${w}：週記一格最多一處重點`);
+    const n = (body.match(/^dekMark:|^  leadMark:|, mark: \{|mark: true|^    noteMark:/gm) ?? []).length + (f.includes('template: practice') && /^headlineMark:/m.test(f) ? 1 : 0);
     const max = w === 'teen-audience-104' ? 4 : 2; // D-C93：委託人 2026-11-03 選「四處都畫」（104 頁資訊多，成果兩處＋年度最熱門貼文＋大禮包成效翻倍）
     assert.ok(n <= max, `${w}：內文重點 ${n} 處`);
   }
