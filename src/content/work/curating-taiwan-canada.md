@@ -20,7 +20,11 @@ role: { zh: 策展見習：獨立策展兩檔中的一檔, en: "Curatorial inter
 team: { size: 5, note: { zh: 青年百億同梯 5 人（兩梯次）, en: 5 Taiwan Global Pathfinders peers (2 cohorts) } } # 委託人 2026-10-19：同梯錄取的青年百億共 5 人，兩梯次，她那梯 3 人；團隊欄照她給的字。英文的計畫名取自青年發展署官網 twpathfinder.yda.gov.tw 的「Taiwan Global Pathfinders Initiative」（D-C42）
 belongsTo: acsea
 tools: [canva, illustrator, photoshop, google-docs, google-sheets, google-slides, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Illustrator、Photoshop、Google 系列
-featured: 5
+featured: 3 # D-C122（委託人 2026-11-06）：首頁導讀第 3 列換成加拿大（導讀＝精選 No. 1–3，E-INT-05），由 No. 05 移到 No. 03
+cover: # 首頁導讀（D-C122，委託人 2026-11-06 確認文字）：和大巨蛋、KPMG 同一種寫法
+  figure: { zh: 2026.07–2026.09, en: Jul–Sep 2026 }
+  role: { zh: 加拿大臺灣節策展見習, en: Canada TAIWANfest curatorial intern }
+  note: { zh: 獨立策展兩檔中的一檔, en: Sole curator of one of two exhibitions }
 group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true
 plate:
