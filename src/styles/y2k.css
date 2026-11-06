@@ -143,6 +143,15 @@ html { background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), l
 .tape.m { background: var(--h3); }
 @media (forced-colors: active) { .sticker, .tape { outline: 1px solid CanvasText; } }
 
+/* 專案頁票根與行李牌（D-C119，委託人 2026-11-06 選概念 A「策展手帳」） */
+.project-ticket { display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: hidden; }
+.project-sheet { box-shadow: 0 4px 12px var(--shadow-2); }
+.project-city { display: grid; place-items: center; padding: 10px 12px; background: var(--h3); font-weight: 700; }
+.project-ticket-info { display: grid; gap: 3px; padding: 9px 12px; border-left: 1px dashed var(--ui-deep); }
+.p-tag { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px 8px 28px; color: var(--ink); text-decoration: none; }
+.p-tag::before { content: ''; position: absolute; left: 10px; top: calc(50% - 3px); width: 6px; height: 6px; border: 1px solid var(--line); border-radius: 0; background: var(--paper); }
+.p-tag:hover { color: var(--ui-deep); }
+
 /* ---------- 待補 ---------- */
 .tbd { color: var(--ink-2); }
 

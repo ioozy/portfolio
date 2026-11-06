@@ -70,6 +70,6 @@ test('換頁 script：唯一的共享元素是「資料夾 ↔ 案例視窗」�
   assert.ok(gzipSync(script).length <= 720, `inline script ${gzipSync(script).length} B gzip，上限約 0.7 KB（tech-spec 4.5）`);
   // 只有首頁的資料夾（WorkFolders）與案例頁的視窗（Case）帶標記
   assert.match(read('src/components/WorkFolders.astro'), /class="fold-link folder-host" href=\{href\(w\)\} data-folder=\{w\.id\}/);
-  assert.match(read('src/layouts/Case.astro'), /<section class="win cwin" aria-label=\{title\} data-case-win>/);
+  assert.match(read('src/layouts/Case.astro'), /<section class:list=\{\[project \? 'project-content' : 'win cwin'\]\} aria-label=\{title\} data-case-win=\{!project \|\| undefined\}>/);
   assert.match(read('src/components/FolderIcon.astro'), /<svg class:list=\{\['fi'/);
 });
