@@ -57,6 +57,9 @@ const photoMeta = [
   availableFrom ? `available ${month(availableFrom, locale)}` : '',
   exchange ? `exchange ${locale === 'zh' ? `${month(exchange.start, 'zh')}–${month(exchange.end, 'zh').slice(5)}` : monthSpan(exchange.start, exchange.end, 'en')}` : '',
 ].filter(Boolean);
+// Now 列的列點（D-C123，委託人 2026-11-06：學歷、交換、語言用列點）：值與第二行各一條，值裡用「；」接起來的句子也拆開；英文每條首字大寫
+const nowSep = locale === 'zh' ? '；' : '; ';
+const nowParts = (i: NowItem) => [i.value, i.note ?? ''].flatMap((t) => t.split(nowSep)).map((t) => t.trim()).filter(Boolean).map((t) => (locale === 'en' ? t[0].toUpperCase() + t.slice(1) : t));
 // 導讀：角色（該列最大的字）是必要的；說明、數字待補就不輸出。連到案例頁
 const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), note: pick(w.data.cover!.note, locale), figure: pick(w.data.cover!.figure, locale) })).filter((g) => g.role);
 ---
@@ -86,7 +89,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
       {now.map((i, k) => (
         <div class:list={{ key: k === 0 }}>
           <dt>{i.label}</dt>
-          <dd>{k === 0 ? <span class="hl" data-anim>{i.value}</span> : i.value}{i.note && <Fragment><br />{i.note}</Fragment>}</dd>{/* 第一列（可到職）的值畫螢光筆：HR 最先要確認的一件事（D-C77） */}
+          <dd>{k === 0 ? <Fragment><span class="hl" data-anim>{i.value}</span>{i.note && <Fragment><br />{i.note}</Fragment>}</Fragment> : nowParts(i).length > 1 ? <ul class="now-list" role="list">{nowParts(i).map((t) => <li>{t}</li>)}</ul> : i.value}</dd>{/* 第一列（可到職）的值畫螢光筆：HR 最先要確認的一件事（D-C77） */}
         </div>
       ))}
     </dl>
@@ -159,6 +162,9 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   .now > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; padding: 9px 0; border-bottom: var(--rule) solid var(--line); }
   .now dt { font-size: var(--fs-label); color: var(--ink-2); line-height: var(--lh-label); letter-spacing: var(--ls-label); padding-top: .15em; }
   .now dd { margin: 0; font-size: var(--fs-ui); color: var(--ink); line-height: var(--lh-ui); }
+  .now-list { list-style: none; margin: 0; padding: 0; } /* list-style: none 會讓 Safari 拿掉清單語意，所以 <ul> 明寫 role="list" */
+  .now-list li { position: relative; padding-left: 14px; }
+  .now-list li::before { content: ''; position: absolute; left: 0; top: calc(.5lh - 4px); width: 6px; height: 6px; background: var(--ui); } /* 和作品頁清單同款的像素方點（D-C118） */
   .now .key dd { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-now-key); line-height: 1.4; }
 
   /* 三條導讀（資訊層）：最上方 2px 墨線，列與列之間 1px --line；小資料夾｜（數字）｜角色與說明｜箭頭 */
