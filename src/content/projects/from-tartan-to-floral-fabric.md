@@ -11,13 +11,19 @@ role: { zh: 共同策展, en: Co-curator }
 scope: team
 lede: { zh: 以蘇格蘭格紋為起點，回望加拿大與台灣，看文化符號如何在權力、市場與認同之間被建構、壓制與重新詮釋。, en: "Starting from Scottish tartan and looking back at Canada and Taiwan: how cultural symbols are built, suppressed and reinterpreted between power, markets and identity." }
 facts:
-  - { k: { zh: 展出, en: Shown }, v: { zh: 多倫多臺灣節 2026.08.29–30（Harbourfront Centre）；溫哥華臺灣節 2026.09.05–07（Granville Street 600 Block）, en: "Toronto TAIWANfest, Aug 29–30, 2026 (Harbourfront Centre); Vancouver TAIWANfest, Sep 5–7, 2026 (Granville Street 600 Block)" } }
   - { k: { zh: 我的角色, en: My role }, v: { zh: 與另一位實習生共同策展；我負責飲食線、中英翻譯、道具與四面引導思考板, en: "Co-curated with a fellow intern; I did the food strand, translation, props and four prompt boards" } }
   - { k: { zh: 規模, en: Scale }, v: { zh: 十面中英雙語展板, en: 10 bilingual panels } }
   - { k: { zh: 期間, en: When }, v: { zh: 2026.07–08，約六週, en: "Jul–Aug 2026, about six weeks" } }
+shows:
+  - city: { zh: 多倫多, en: Toronto }
+    dates: { zh: 2026.08.29–30, en: "Aug 29–30, 2026" }
+    venue: { zh: Harbourfront Centre, en: Harbourfront Centre }
+  - city: { zh: 溫哥華, en: Vancouver }
+    dates: { zh: 2026.09.05–07, en: "Sep 5–7, 2026" }
+    venue: { zh: Granville Street 600 Block, en: Granville Street 600 Block }
 sections:
   - heading: { zh: 展覽的提問, en: The question }
-    quote: { zh: 你認為什麼東西最能代表自己的文化？, en: What do you think best represents your own culture? }
+    quote: { zh: 你認為什麼東西｜最能代表自己的文化？, en: What do you think best represents your own culture? }
     paras:
       - { zh: 格紋在 1746 年後被禁，1822 年又被重塑為國家驕傲；展覽循著這段歷史，回望加拿大與台灣。, en: "Tartan was banned after 1746 and recast as national pride in 1822; the exhibition follows that history back to Canada and Taiwan." }
   - heading: { zh: 三條線, en: Three strands }

@@ -52,7 +52,7 @@ test('雨山祭作品檔：期間 2024.06–2025.06 已查證；角色是活動�
   assert.ok(role.includes('與另一位組長共同擔任活動組 PM 與企劃'), `角色要寫出共同擔任 PM 與企劃：${role}`);
   assert.doesNotMatch(role, /待補|〔未查證〕/);
   assert.ok(displayWidth(role) <= L.role.zh, `角色 ${displayWidth(role)} 字寬，上限 ${L.role.zh}`);
-  assert.match(y, /^  role: \{ zh: 雨山祭活動組長(?:, en: [^}]*)? \}/m, '封面導讀的角色欄也是活動組長');
+  assert.doesNotMatch(y, /^cover:/m, 'D-C122：首頁導讀第 3 列換成加拿大，雨山祭不再有導讀');
   assert.match(y, /^belongsTo: yushan-lead$/m, '所屬經歷是第二屆活動組長（E-INT-19 會比對類型）');
 });
 
@@ -112,7 +112,6 @@ test('組員 9：她與另一位組長帶領的人數，團隊的數字、已查
   assert.deepEqual([crew.count, crew.scope, crew.verified], [9, 'team', true]);
   assert.ok(crew.source && crew.source.length > 0);
   const y = frontmatter('yushan-2025');
-  assert.match(y, /^  figure: \{ zh: 9 人（團隊）, en: 9 members \(team\) \}/m, '封面導讀第 3 列的數字欄：團隊的數字標（團隊）（審查 IA#8）');
   assert.deepEqual(PLATE_TYPES, ['stall', 'shop']);
   assert.ok(!stakeholders.filter((s) => (PLATE_TYPES as readonly string[]).includes(s.type)).some((s) => s.type === 'crew'));
   assert.equal(ui.zh.stakeholder.stall, '前導市集攤位'); // 74 攤是前導市集（雨山軼市），不是音樂節當天的市集（委託人 2026-10-21，D-C57）
