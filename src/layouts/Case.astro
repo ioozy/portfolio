@@ -96,6 +96,8 @@ const pTitle = pd && pick(pd.title, locale);
 const pLede = pd && pick(pd.lede, locale);
 const pRole = pd && pick(pd.role, locale);
 const pFacts = pd ? pd.facts.flatMap((f) => { const k = pick(f.k, locale), v = pick(f.v, locale); return k && v ? [{ k, v }] : []; }) : [];
+const pShows = pd?.shows?.flatMap((show) => { const city = pick(show.city, locale), dates = pick(show.dates, locale), venue = pick(show.venue, locale); return city && dates && venue ? [{ city, dates, venue }] : []; }) ?? [];
+const iconTone = 'white';
 const pSections = pd ? pd.sections.flatMap((x) => {
   const heading = pick(x.heading, locale);
   const quote = pick(x.quote, locale);
@@ -104,6 +106,8 @@ const pSections = pd ? pd.sections.flatMap((x) => {
   const items = x.items.flatMap((v) => pick(v, locale) ?? []);
   return heading && (quote || paras.length || rows.length || items.length) ? [{ heading, display: x.display, quote, mark: pick(x.mark, locale), paras, rows, items }] : [];
 }) : [];
+// 提問句的換行（D-C119，委託人 2026-11-06：注意換行）：中文在「，」之後、或內容檔標的「｜」處分段，每段是 inline-block 不從中間拆開；英文整句用 text-wrap: balance
+const quoteParts = (q: string) => (locale === 'zh' ? q.split('｜').flatMap((seg) => seg.split(/(?<=，)/)).filter(Boolean) : [q]);
 const pLinks = pd ? pd.links.flatMap((l) => { const label = pick(l.label, locale); return label ? [{ label, href: l.href }] : []; }) : [];
 const pNext = project && pi >= 0 && pi < siblings.length - 1 ? siblings[pi + 1] : undefined;
 const pPrev = project && siblings.length > 1 ? siblings[(pi - 1 + siblings.length) % siblings.length] : undefined;
@@ -213,10 +217,10 @@ const ldWork =
 <Base {locale} {path} {meta} isCase sources={!project && d.plate.type === 'dome-dots'} work={ldProject ?? ldWork}>
   {/* 案例視窗（case-open.html）：標題列＋視窗內容。視窗比內容的欄位寬出一個內距，所以裡面的 12 欄網格和原本一樣寬（點圖的圖寬算式不變）。
       開啟轉場：首頁的資料夾放大成這個視窗（跨頁 View Transitions，Head.astro；D-C26）。標題列右邊的「← 作品」回到首頁的作品區（審查 IA#12） */}
-  <div class="cwin-wrap">
-  <Sparkle side="right" at="top" tone="holo" /><Sparkle side="left" at="mid" size="s" />{/* 背景點綴（D-C76）：放在視窗外，視窗會裁掉超出邊框的東西 */}
-  <section class="win cwin" aria-label={title} data-case-win>
-    <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span>{project ? <a class="back" href={workHref(work)}>← {pick(d.short, locale) ?? title}</a> : <a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a>}<span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}</Fragment>}<span class="t-name">{d.featured && '｜'}{title}</span></span></div>
+  <div class:list={['cwin-wrap', { 'project-sheet grid-paper': project }]}>
+  {!project && <Fragment><Sparkle side="right" at="top" tone="holo" /><Sparkle side="left" at="mid" size="s" />{/* 背景點綴（D-C76）：放在視窗外，視窗會裁掉超出邊框的東西 */}</Fragment>}
+  <section class:list={[project ? 'project-content' : 'win cwin']} aria-label={title} data-case-win={!project || undefined}>
+    {!project && <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a><span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}</Fragment>}<span class="t-name">{d.featured && '｜'}{title}</span></span></div>}
     <div class="wbody">
   <article class:list={['case grid', { 'is-project': project }]}>
     {!project && (
@@ -256,15 +260,23 @@ const ldWork =
     )}
     {project && pd && (
       <header class="case-head z-all">
+        <nav class="project-nav" aria-label={u.project.projectNav}>
+          <a class="tape" href={workHref(work)}>← {pick(d.short, locale) ?? title}</a>
+          <span class="sticker">{u.project.no(pi + 1, siblings.length)}</span>
+          <span class="project-nav-cycle">{pPrev && <a class="sticker" href={projectHref(pPrev)} rel="prev">← {u.project.prev}</a>}{pCycleNext && <a class="sticker" href={projectHref(pCycleNext)} rel="next">{u.project.next} →</a>}</span>
+        </nav>
         <div class="case-main">
-          <p class="case-no ff-ui">
-            <span class="n">{u.project.no(pi + 1, siblings.length)}</span>
-            {pPrev && pCycleNext && <Fragment><a href={projectHref(pPrev)} rel="prev">← {u.project.prev}</a><a href={projectHref(pCycleNext)} rel="next">{u.project.next} →</a></Fragment>}
-          </p>
-          <Display as="h1" class="headline project-title">{pTitle}</Display>
-          <p class="case-type"><span>{pRole}</span>{pd.scope === 'team' && <span class="tag">{u.work.teamTagShort}</span>}<span class="ff-ui">{u.project.partOf}{locale === 'zh' ? '：' : ': '}<a class="part-of" href={workHref(work)}>{title}</a></span></p>
-          {pLede && <p class="finding-line">{pLede}</p>}
-          {pFacts.length > 0 && <dl class="spec ff-ui">{pFacts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>}
+          <div class="project-hero">
+            <div class="sticker project-title-sticker">
+              <span class="tape project-role">{pRole}{pd.scope === 'team' && `｜${u.work.teamTagShort}`}</span>
+              <Display as="h1" class="headline project-title">{pTitle}</Display>
+              {pLede && <p class="finding-line">{pLede}</p>}
+              <p class="project-part-of ff-ui">{u.project.partOf}{locale === 'zh' ? '：' : ': '}<a class="part-of" href={workHref(work)}>{title}</a></p>
+            </div>
+            <div class="sticker project-badge" aria-hidden="true"><span>{pd.icon && <Pixel kind={pd.icon} tone={iconTone} />}</span></div>
+          </div>
+          {pShows.length > 0 && <ul class="project-shows" aria-label={u.project.shown} role="list">{pShows.map((show) => <li class="sticker project-ticket"><span class="project-city">{show.city}</span><span class="project-ticket-info"><b>{show.dates}</b><span>{show.venue}</span></span></li>)}</ul>}
+          {pFacts.length > 0 && <dl class="project-facts ff-ui">{pFacts.map((f) => <div><dt class="tape v">{f.k}</dt><dd>{f.v}</dd></div>)}</dl>}
         </div>
       </header>
     )}
@@ -498,21 +510,22 @@ const ldWork =
     {/* 下一件：兩行，整塊一個連結。第 1 行「下一件　No. n」（最後一件寫「回到　No. 01」），第 2 行作品名稱（明體；D-C61 前是發現大標） */}
     {/* 專案頁的正文（D-C107）：一節一個小標；段落、兩欄列（小標粗體在上、說明在下）、條列 */}
     {/* display（D-C108，委託人 2026-11-04：文字太多，改列點、畫重點、用 Y2K 元素）：flow＝展場動線、panels＝摺頁、dialogs＝復古對話框、cards＝小卡 */}
-    {project && pSections.map((x) => (
-      <section class="part">
-        <h2 class="label">{x.heading}</h2>
-        <div class:list={['body z-t p-body', { wide: ['flow', 'panels', 'dialogs', 'cards'].includes(x.display) }]}>
-          {x.quote && <Display as="p" class="ask p-quote">{x.quote}</Display>}
+    {project && pSections.map((x, ix) => (
+      <section class:list={['part p-note-wrap', { 'p-note-wide': ['flow', 'panels', 'dialogs', 'cards'].includes(x.display) || Boolean(x.quote) }]}>
+        <div class:list={['sticker p-note', ix % 2 ? 'tilt-b' : 'tilt-a']}>
+        <h2 class="tape p-note-tape">{x.heading}</h2>
+        <div class:list={['body z-t p-body', { wide: ['flow', 'panels', 'dialogs', 'cards'].includes(x.display) || Boolean(x.quote) }]}>
+          {x.quote && <Display as="p" class="ask p-quote sticker">{quoteParts(x.quote).map((t) => <span>{t}</span>)}</Display>}
           {/* 段落：摺頁的說明排在圖下（圖說）；其他排在前面（引言） */}
           {x.display !== 'panels' && x.paras.map((t) => <p><Marked text={t} mark={x.mark} /></p>)}
           {x.display === 'list' && x.rows.length > 0 && <dl class="p-rows">{x.rows.map((r) => <div><dt>{r.k}</dt><dd><Marked text={r.v} mark={r.mark} /></dd></div>)}</dl>}
           {x.display === 'flow' && (
             <ol class="p-flow" role="list">{x.rows.map((r, i) => (
-              <li><span class="p-n ff-tech" aria-hidden="true">{i + 1}</span><span class="p-k">{r.k}</span><span class="p-v">{r.v}</span>{i < x.rows.length - 1 && <Pixel kind="tri" tone="ui" class="p-arrow" />}</li>
+              <li><Pixel kind="star" tone="ui" class="p-stop-star" /><div class="sticker p-stop-label"><span class="p-n ff-tech" aria-hidden="true">{pad2(i + 1)}</span><span><b class="p-k">{r.k}</b><small class="p-v">{r.v}</small></span></div></li>
             ))}</ol>
           )}
           {x.display === 'panels' && (
-            <ol class="p-fold" role="list">{x.rows.map((r) => <li><span class="p-face ff-tech">{r.k}</span><span class="p-v">{r.v}</span></li>)}</ol>
+            <ol class="p-fold" role="list">{x.rows.map((r, i) => <li class:list={[i % 2 ? 'paper-tint' : 'paper-white', i % 2 ? 'fold-b' : 'fold-a']}><span class="tape p-face">{r.k}</span><span class="p-v">{r.v}</span></li>)}</ol>
           )}
           {x.display === 'dialogs' && (
             <ul class="p-dlgs plain" role="list">{x.rows.map((r) => (
@@ -523,21 +536,23 @@ const ldWork =
             <ul class="p-cards plain" role="list">{x.rows.map((r) => <li class:list={['p-card', { mine: r.mine }]}><span class="p-k">{r.k}</span><span class="p-v"><Marked text={r.v} mark={r.mark} /></span></li>)}</ul>
           )}
           {x.display === 'panels' && x.paras.map((t) => <p><Marked text={t} mark={x.mark} /></p>)}
-          {x.items.length > 0 && <ul class="plain p-items">{x.items.map((t) => <li>{t}</li>)}</ul>}
+          {x.items.length > 0 && <ul class="plain p-items">{x.items.map((t) => <li><Pixel kind="star" tone="ui" />{t}</li>)}</ul>}
+        </div>
         </div>
       </section>
     ))}
     {project && pLinks.length > 0 && (
       <section class="part">
         <h2 class="label">{u.project.links}</h2>
-        <ul class="body z-t">{pLinks.map((l) => <li><a class="ext" href={l.href}>{l.label}<span class="vh">{u.external}</span></a></li>)}</ul>
+        <ul class="body z-t p-link-list">{pLinks.map((l) => <li><a class="sticker p-tag ext" href={l.href}>{l.label}<span class="vh">{u.external}</span></a></li>)}</ul>
       </section>
     )}
     {project && (
       <nav class="part next-work p-next" aria-labelledby="next-h">
         <h2 id="next-h" class="vh">{pNext ? u.project.nextProject : u.case.backTo}</h2>
-        <a class="body z-main" href={pNext ? projectHref(pNext) : workHref(work)}>
+        <a class="body z-main sticker p-next-sticker" href={pNext ? projectHref(pNext) : workHref(work)}>
           <span class="next-line ff-ui"><span class="next-label">{pNext ? u.project.nextProject : u.case.backTo}</span>{pNext && u.project.no(pi + 2, siblings.length)}</span>
+          {pNext?.data.icon && <span class="p-next-icon" aria-hidden="true"><Pixel kind={pNext.data.icon} tone="white" /></span>}
           <Display class="next-headline">{pNext ? pick(pNext.data.title, locale) : title} →</Display>
         </a>
       </nav>
@@ -798,4 +813,84 @@ const ldWork =
     .part > .p-body.wide { grid-column: 3 / -1; } /* D-C108：動線、摺頁、對話框、小卡佔到右緣 */
     .p-body.wide > p { max-width: 40em; }
   }
+  /* 專案頁紙張（D-C119，委託人 2026-11-06 選概念 A「策展手帳」） */
+  .project-sheet { width: min(calc(100% - 2 * var(--margin) + 2 * var(--win-pad)), calc(var(--measure) + 2 * var(--win-pad))); margin: var(--gap-group) auto 0; padding: var(--win-pad); }
+  .project-content { min-width: 0; background: transparent; border: 0; }
+  .project-content > .wbody { padding: 0; }
+  .is-project { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-group) var(--gap-icon); }
+  .is-project > .case-head { display: block; }
+  .project-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 22px; }
+  .project-nav .sticker { padding: 4px 10px; font-size: var(--fs-label); text-decoration: none; color: var(--ink); }
+  .project-nav-cycle { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .project-hero { display: grid; grid-template-columns: minmax(0, 1fr) 94px; gap: 22px; align-items: center; }
+  .project-title-sticker { position: relative; padding: 26px 24px 20px; rotate: -1.5deg; }
+  .project-role { position: absolute; top: -12px; left: 16px; rotate: -4deg; }
+  .project-title { font-size: var(--fs-finding); }
+  .project-title-sticker .finding-line { margin-top: 8px; }
+  .project-part-of { margin: 10px 0 0; font-size: var(--fs-label); color: var(--ink-2); }
+  .project-badge { display: grid; place-items: center; width: 84px; height: 84px; background: var(--ui); rotate: 3deg; }
+  .project-badge span { display: grid; place-items: center; width: 100%; height: 100%; }
+  .project-badge :global(.px) { width: 56px; height: 56px; }
+  .project-shows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; list-style: none; margin: 26px 0 0; padding: 0; }
+  .project-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; margin: 20px 0 0; }
+  .project-facts > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .project-facts dt { flex: none; }
+  .project-facts dd { margin: 0; min-width: 0; }
+  .p-note-wrap { grid-column: span 6; min-width: 0; }
+  .p-note-wide { grid-column: 1 / -1; }
+  .p-note { position: relative; height: 100%; padding: 32px 20px 20px; rotate: -.6deg; }
+  .p-note-wrap:nth-of-type(even) .p-note { rotate: .5deg; }
+  .p-note-tape { position: absolute; top: -15px; left: 50%; translate: -50% 0; margin: 0; padding: 5px 22px; rotate: -2deg; } /* 段落名寫在紙膠帶上，膠帶跨在便條上緣正中間、一半在紙外，斜貼：一眼看得出是把便條貼住的膠帶（D-C120，委託人 2026-11-06 選甲） */
+  .p-note-wrap:nth-of-type(even) .p-note-tape { rotate: 2deg; }
+  .p-body > * { text-align: start; }
+  .p-items li { grid-template-columns: 18px minmax(0, 1fr); gap: 3px; }
+  .p-items li::before { display: none; }
+  .p-items li :global(.px) { width: 14px; height: 14px; }
+  .p-note .p-quote { display: block; max-width: 30em; margin: 6px auto 20px; padding: 22px 28px; font-size: calc(var(--fs-finding) * .65); line-height: 1.4; color: var(--ui-deep); text-align: center; } /* 大對話框貼紙（D-C119 概念 A）：提問句放大置中 */
+  .p-note .p-quote { container-type: inline-size; line-height: 0; } /* 行高交給每一段自己（段的字會縮放，外框的行高不跟著縮會撐出大空隙） */
+  .p-quote span { display: inline-block; font-size: min(calc(var(--fs-finding) * .65), 7.8cqi); line-height: 1.4; } /* 每一段（中文約 12 字以內）依對話框寬度縮放，窄螢幕也放得進一行，不從段中間拆開（委託人 2026-11-06：注意換行） */
+  :global(:root:lang(en)) .p-note .p-quote { text-wrap: balance; }
+  :global(:root:lang(en)) .p-quote span { font-size: calc(var(--fs-finding) * .65); } /* 英文整句一段，照常折行 */
+  @media (max-width: 767px) { .p-note .p-quote { padding: 16px 12px; } }
+  .p-flow { position: relative; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-top: 22px; }
+  .p-flow::before { content: ''; position: absolute; left: 8%; right: 8%; top: 31px; border-top: 2px dashed var(--ui); }
+  .p-flow li { display: grid; justify-items: center; gap: 8px; padding: 0; border: 0; background: transparent; }
+  .p-stop-star { z-index: 1; width: 21px; height: 21px; }
+  .p-stop-label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; width: 100%; padding: 10px; }
+  .p-stop-label > span:last-child { display: grid; gap: 4px; }
+  .p-stop-label small { font-size: var(--fs-small); line-height: var(--lh-small); }
+  .p-fold { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 0; background: transparent; }
+  .p-fold li { position: relative; gap: 12px; padding: 22px 12px 12px; border: 0; min-height: 8em; }
+  .p-fold li:nth-child(even) { background: var(--ui-tint); }
+  .p-fold .p-face { position: absolute; top: 4px; left: 10px; font-family: var(--font-ui); }
+  .p-fold .fold-a { rotate: -1.5deg; }
+  .p-fold .fold-b { rotate: 1.5deg; }
+  .p-link-list { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; }
+  .p-link-list li { padding: 0 !important; }
+  .p-link-list li::before { display: none; }
+  .p-next-sticker { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 0 12px; max-width: 680px; padding: 16px; color: var(--ink); text-decoration: none; }
+  .p-next-sticker .next-line, .p-next-sticker .next-headline { grid-column: 2; }
+  .p-next-icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 42px; height: 42px; background: var(--ui); }
+  .p-next-icon :global(.px) { width: 28px; height: 28px; }
+  @media (max-width: 767px) {
+    .project-sheet { width: calc(100% - 2 * var(--gutter)); padding: 14px; }
+    .project-hero { grid-template-columns: minmax(0, 1fr) 60px; gap: 10px; }
+    .project-title-sticker { padding: 24px 12px 14px; }
+    .project-badge { width: 56px; height: 56px; }
+    .project-badge :global(.px) { width: 42px; height: 42px; }
+    .project-shows { grid-template-columns: 1fr; }
+    .project-facts { grid-template-columns: 1fr; }
+    .p-note-wrap, .p-note-wide { grid-column: 1 / -1; }
+    .p-flow { grid-template-columns: 1fr; gap: 12px; padding: 0 0 0 12px; }
+    .p-flow::before { left: 21px; right: auto; top: 8px; bottom: 8px; border-top: 0; border-left: 2px dashed var(--ui); }
+    .p-flow li { grid-template-columns: 21px minmax(0, 1fr); justify-items: stretch; }
+    .p-stop-star { align-self: center; }
+    .p-fold { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .p-fold .fold-a, .p-fold .fold-b { rotate: 0deg; }
+  }
+  /* 專案頁便條（D-C119）：不沿用作品頁 .part 的 12 欄子網格（便條會被放進一欄、只剩一個字寬）。手機、平板一張一列；桌面一般便條佔半頁，有圖或提問句的佔滿 */
+  .is-project > .p-note-wrap { display: block; grid-column: 1 / -1; }
+  @media (min-width: 1200px) { .is-project > .p-note-wrap:not(.p-note-wide) { grid-column: span 6; } }
+  .p-flow :global(.p-stop-star) { width: 21px; height: 21px; } /* Pixel 是子元件，尺寸要用 :global 才套得到 */
+  .p-next-sticker :global(.next-headline) { font-size: var(--fs-lede); line-height: var(--lh-lede); } /* 下一個專案的貼紙：標題一行放得下，不用作品頁的大標 */
 </style>

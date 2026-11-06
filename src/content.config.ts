@@ -159,7 +159,9 @@ const work = defineCollection({
 /* ───────── projects（作品底下的專案頁，D-C107） ───────── */
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '*.md' }),
-  schema: ({ image }) => ProjectPage(Photo(image())),
+  schema: ({ image }) => ProjectPage(Photo(image())).extend({
+    shows: z.array(z.strictObject({ city: bi(L.shortLabel), dates: bi(L.caption), venue: bi(L.caption) })).optional(),
+  }),
 });
 
 /* ───────── roles（經歷） ───────── */
