@@ -115,6 +115,8 @@ const zh = {
   },
   /** 作品底下的專案頁（D-C107）：作品頁的專案資料夾、專案頁的頁首與下一個 */
   project: {
+    projectNav: '專案導覽',
+    shown: '展出',
     no: (i: number, n: number) => `專案 ${i} / ${n}`,
     prev: '上一個',
     next: '下一個',
@@ -350,6 +352,8 @@ const en: typeof zh = {
     domeSource: "Taipei Dome sales: Taiwan's actual-price registration (Ministry of the Interior); coordinates geocoded with the Google Maps API",
   },
   project: {
+    projectNav: 'Project navigation',
+    shown: 'Shown',
     no: (i, n) => `Project ${i} / ${n}`,
     prev: 'Previous',
     next: 'Next',

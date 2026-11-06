@@ -91,10 +91,10 @@ test('D-C106、D-C107：加拿大頁的專案改成三個專案頁（兩檔展�
 
 test('D-C108：專案頁的畫法（委託人 2026-11-04：文字太多，改列點、畫重點、用 Y2K 元素）：紅磚年代＝展場動線＋四面摺頁＋結語大字；文化符號＝小卡＋復古對話框（試算表 D-C110 拿掉）；Pancouver＝小卡＋地價螢光筆', () => {
   const display = (f: string) => [...read(`src/content/projects/${f}.md`).matchAll(/^    display: (\w+)$/gm)].map((m) => m[1]);
-  assert.deepEqual(display('red-brick-era-of-northern-taiwan'), ['flow', 'panels']);
+  assert.deepEqual(display('red-brick-era-of-northern-taiwan'), ['flow']); // D-C121：展覽小冊不另立一節（四面摺頁與結語大字一起拿掉）
   assert.deepEqual(display('from-tartan-to-floral-fabric'), ['cards', 'cards', 'dialogs']);
   assert.deepEqual(display('pancouver-hakka-house'), ['cards']);
-  assert.match(read('src/content/projects/red-brick-era-of-northern-taiwan.md'), /quote: \{ zh: 我們這一代留給未來的磚，會說什麼故事？/);
+  assert.match(read('src/content/projects/red-brick-era-of-northern-taiwan.md'), /- \{ zh: 完成四面十二欄、中英對照的展覽小冊/, 'D-C121：小冊只在「我做的」提到');
   assert.match(read('src/content/projects/pancouver-hakka-house.md'), /mark: \{ zh: 高樓開發推高地價/);
   const caseSrc = read('src/layouts/Case.astro');
   // 試算表視窗拿掉（D-C110：只有欄位名稱，一句話就說得完）；文案表的做法改成一句話、圖片來源與授權狀態畫螢光筆
