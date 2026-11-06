@@ -18,7 +18,7 @@ role: { zh: 活動組長：與另一位組長共同擔任活動組 PM 與企劃,
 team: { size: 11, note: { zh: 雨山祭活動組, en: Yushan Fest events team }, detail: { zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" } }
 belongsTo: yushan-lead
 tools: [google-sheets, google-docs, google-slides, canva, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Google 系列；最常用 Sheets 拉計畫進度甘特圖、Docs 會議記錄，所以排前面
-featured: 3
+featured: 5 # D-C122（委託人 2026-11-06）：首頁導讀第 3 列換成加拿大，雨山祭由 No. 03 移到 No. 05
 group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true
 plate:
@@ -34,10 +34,6 @@ stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數
   # 攤位 74＝市集、店家 29＝一番賞，各自獨立的活動，不加總（也沒有重疊的問題）。出處是雨山祭的 Instagram 公開貼文（網址已去掉追蹤參數），同時放在證據
   - { type: stall, count: 74, scope: team, verified: true, source: "https://www.instagram.com/p/DF1n6ixIM_k/" }
   - { type: shop, count: 29, scope: team, verified: true, source: "https://www.instagram.com/p/DGHpeqXpGEp/" }
-cover:
-  figure: { zh: 9 人（團隊）, en: 9 members (team) } # 組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19，D-A46 的條件：確定是她帶領的人數才放這一列）；團隊的數字標（團隊）（審查 IA#8，D-A55 N-2）；志工不寫
-  role: { zh: 雨山祭活動組長, en: Yushan Fest Events Lead }
-  note: { zh: 與另一位組長帶領組員, en: Co-led the team with another lead } # 團隊代寫稿，她上線前簽核（D-C09）
 locations:
   - { name: { zh: 臺北市文山區, en: "Wenshan District, Taipei" }, city: Taipei, country: TW, precision: district } # AD 4.4「文山區店家」；待確認
 case:
