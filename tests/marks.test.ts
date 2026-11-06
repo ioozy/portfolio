@@ -31,7 +31,7 @@ test('每件作品的內文重點最多 2 處（104 例外 4 處，D-C93；大�
     const max = w === 'teen-audience-104' ? 4 : 2; // D-C93：委託人 2026-11-03 選「四處都畫」（104 頁資訊多，成果兩處＋年度最熱門貼文＋大禮包成效翻倍）
     assert.ok(n <= max, `${w}：內文重點 ${n} 處`);
   }
-  assert.match(read('src/components/Cover.astro'), /\{k === 0 \? <span class="hl" data-anim>\{i\.value\}<\/span> : i\.value\}/);
+  assert.match(read('src/components/Cover.astro'), /\{k === 0 \? <Fragment><span class="hl" data-anim>\{i\.value\}<\/span>/); // 只有可到職畫螢光筆；其他列是純文字或列點（D-C123）
 });
 
 test('D-C78：工具與方法畫細線（.tl），不是連結：作品頁規格列的工具名稱、大巨蛋方法段裡的資料與方法', () => {
