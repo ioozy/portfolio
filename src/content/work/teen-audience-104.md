@@ -50,8 +50,8 @@ case:
       - { label: { zh: 領取人數, en: Downloads }, before: 1292, after: 1359, beforeText: { zh: "1,292", en: "1,292" }, afterText: { zh: "1,359", en: "1,359" } }
       - { label: { zh: 新增粉絲, en: New followers }, before: 1500, after: 2222, beforeText: { zh: "約 1,500", en: "about 1,500" }, afterText: { zh: "2,222", en: "2,222" } }
       - { label: { zh: 宣傳觸及, en: Promo reach }, before: 100680, after: 260761, beforeText: { zh: 約 10.1 萬, en: about 101K }, afterText: { zh: 約 26.1 萬, en: about 261K } }
-    note: { zh: 期末改了三件事：和 KOL 合作 Reels、截止後再開第二階段發放、依高中生的行事曆選主題。整體成效比期中多一倍以上。, en: "For the end-of-program pack the team changed three things: Reels made with creators, a second round after the deadline, and a topic picked from the students' calendar. Overall results more than doubled." }
-    noteMark: { zh: 整體成效比期中多一倍以上, en: Overall results more than doubled } # D-C93：螢光筆
+    note: { zh: 期末改了三件事：和 KOL 合作 Reels、截止後再開第二階段發放、依高中生的行事曆選主題。宣傳觸及約為期中的 2.6 倍。, en: "For the end-of-program pack the team changed three things: Reels made with creators, a second round after the deadline, and a topic picked from the students' calendar. Promo reach rose to about 2.6 times the midterm figure." }
+    noteMark: { zh: 宣傳觸及約為期中的 2.6 倍, en: Promo reach rose to about 2.6 times } # D-C93：螢光筆。D-C125（委託人 2026-11-09）：原本「整體成效比期中多一倍以上」和上面三列對不起來（只有觸及約 2.6 倍：100,680→260,761；領取約 +5%、新增粉絲約 +48%），改成只講觸及
     scope: team
     verified: true
     source: 個人作品集 PDF p.7–9（委託人 2026-11-03）
