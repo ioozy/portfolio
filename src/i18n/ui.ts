@@ -12,7 +12,7 @@ const zh = {
   langSwitch: 'English', // spec 5.3：中文頁顯示「English」
   menu: '選單', // spec 5.5
   menuClose: '關閉選單', // 規格沒寫；介面控制鈕的字，不是事實
-  resume: '索取履歷', // 履歷 PDF 不公開放在網頁上（D-C10）：按鈕連到首頁的「索取履歷」區塊（D-C16）
+  resume: '下載履歷', // 公開履歷下載區入口
   resumeTail: '', // 手機英文頁窄螢幕時視覺上收起的尾段（中文整個按鈕都留著）
   now: {
     available: '可到職', // AD 5.2
@@ -90,6 +90,19 @@ const zh = {
     sending: '送出中',
     sent: '已收到，我會在 1–3 個工作天內寄送履歷。',
     errors: { text: '請填寫「{label}」', choose: '請選擇「{label}」', email: '請填寫有效的 email，例如 name@example.com' },
+  },
+  resumes: {
+    heading: '履歷',
+    realEstate: '不動產顧問版',
+    business: '商業分析版',
+    realEstateFit: '適合：估價、顧問、研究 Analyst',
+    businessFit: '適合：商業分析、營運 Analyst',
+    chinesePdf: '中文 PDF',
+    englishPdf: 'English PDF',
+    updated: '去個資公開版 · 更新於 2026.11',
+    requestForm: '需要針對貴公司職缺的客製化版本？填寫表單 →',
+    thumbAlt: (version: string) => `${version}履歷第一頁的縮圖`,
+    thumbAltEn: (version: string) => `First page of the ${version} résumé`,
   },
   tools: {
     heading: '方法與工具', // 審查 IA#10
@@ -270,8 +283,8 @@ const en: typeof zh = {
   langSwitch: '中文', // spec 5.3
   menu: 'Menu',
   menuClose: 'Close menu',
-  resume: 'Résumé request', // D-C10：履歷 PDF 不公開；按鈕連到首頁的「索取履歷」區塊。窄螢幕（≤359px）視覺上只留 “Résumé”，“ request” 留給報讀器（做法同原本的 “ PDF”）
-  resumeTail: ' request',
+  resume: 'Download résumé',
+  resumeTail: ' résumé',
   now: {
     available: 'Available',
     role: 'Seeking',
@@ -334,6 +347,19 @@ const en: typeof zh = {
     sending: 'Sending',
     sent: 'Received. I will send my résumé within 1–3 working days.',
     errors: { text: 'Please fill in “{label}”', choose: 'Please choose “{label}”', email: 'Please enter a valid email, for example name@example.com' },
+  },
+  resumes: {
+    heading: 'Résumé',
+    realEstate: 'Real estate version',
+    business: 'Business version',
+    realEstateFit: 'For valuation, advisory and research analyst roles',
+    businessFit: 'For business and operations analyst roles',
+    chinesePdf: 'Chinese PDF',
+    englishPdf: 'English PDF',
+    updated: 'Public version without personal details · Updated Nov 2026',
+    requestForm: 'Need a version tailored to your role? Fill in the request form →',
+    thumbAlt: (version: string) => `First page of the ${version} résumé`,
+    thumbAltEn: (version: string) => `First page of the ${version} résumé`,
   },
   index: { heading: 'Other work', cols: { year: 'Year', work: 'Work', type: 'Type', role: 'My role', outcome: 'Outcome' }, note: 'Public figures only; those marked (team) are team results.' }, // note：AD 40-G2 R-05（UX 的建議句）
   tools: {

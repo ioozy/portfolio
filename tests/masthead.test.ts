@@ -61,13 +61,17 @@ test('這個檢查擋得住：拿掉 nowrap、把語言切換放回頂列、拿�
   assert.ok(mastheadProblems(moved, f).some((p) => p.includes('最上面')));
 });
 
-test('索取履歷鈕（D-C10）：中文「索取履歷」整個留著；英文「Résumé request」，窄螢幕收起的「 request」才有東西可收；沒有 PDF 字樣', () => {
-  assert.equal(ui.zh.resume, '索取履歷');
+test('下載履歷鈕：中英標籤與窄螢幕尾段拆分；頂列開啟原生 popover chooser', () => {
+  assert.equal(ui.zh.resume, '下載履歷');
   assert.equal(ui.zh.resumeTail, '');
-  assert.equal(ui.en.resume, 'Résumé request');
-  assert.equal(ui.en.resumeTail, ' request');
-  assert.equal(ui.en.resume.slice(0, ui.en.resume.length - ui.en.resumeTail.length), 'Résumé');
+  assert.equal(ui.en.resume, 'Download résumé');
+  assert.equal(ui.en.resumeTail, ' résumé');
+  assert.equal(ui.en.resume.slice(0, ui.en.resume.length - ui.en.resumeTail.length), 'Download');
   for (const l of ['zh', 'en'] as const) assert.doesNotMatch(ui[l].resume, /PDF/);
+  const m = read('components/Masthead.astro');
+  assert.match(m, /<button class="button"[^>]*popovertarget="resume-chooser"/);
+  assert.match(m, /id="resume-chooser" class="resume-chooser resume-card-shadow" popover/);
+  assert.match(m, /href=\{`\$\{home\}#resume-request`\}/);
 });
 
 test('頂列驗收寬度：320、339、359、360、375、767（AD 60 第 1 點），壓力檢查用同一份清單', () => {
