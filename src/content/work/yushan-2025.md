@@ -41,7 +41,7 @@ case:
   template: practice
   # 動作 1 是委託人 2026-10-16 給的事實（18／18 字寬）。動作 2、3 要她自己寫；寫了之後 role 也要含這兩個動作（同詞），
   # 但 role 上限 24 字寬、目前已用 23：到時要把動作 1 縮短，或請 AD 重新分配 role 與動作的字數。
-  myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 規劃現場動線, en: Planned on-site visitor flow }, { zh: 負責周邊商圈合作與跨組協調, en: Coordinated nearby-business partnerships and cross-team work }] # 動作 2、3 取自她的成果報告（「負責現場動線、周邊商圈合作與跨組協調」），委託人 2026-10-20 同意（D-C44）；英文團隊翻譯，上線前簽核
+  myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 負責現場動線, en: Managed on-site visitor flow }, { zh: 負責周邊商圈合作與跨組協調, en: Coordinated nearby-business partnerships and cross-team work }] # 動作 2、3 取自她的成果報告（「負責現場動線、周邊商圈合作與跨組協調」），委託人 2026-10-20 同意（D-C44）；動作 2 照原文用「負責」（委託人 2026-11-10，D-C127）；英文團隊翻譯，上線前簽核
   # 成果（D-C57）：音樂節當天的市集由活動組談成大兵市集（委託人 2026-10-21；計畫申請書 1.6.2）。公開的只有 IG 貼文的「市集統籌：大兵市集」：報價與合作條件是私下談判，不寫（CLAUDE.md）。大兵市集沒有官方英文名：英文寫拼音並附中文 Dabing Market (大兵市集)（委託人 2026-11-03，D-C104；原本寫 A market brand from Taichung，中文沒有「台中」這個事實）
   outcomes:
     - { text: { zh: 談成音樂節當天的合作市集, en: Secured a festival-day market partner }, mark: { zh: 談成音樂節當天的合作市集, en: Secured a festival-day market partner }, basis: { zh: 大兵市集（市集統籌）, en: "Market organizer: Dabing Market (大兵市集)" }, scope: team, verified: true, source: "委託人 2026-10-21；https://www.instagram.com/p/DGHpeqXpGEp/（市集統籌：大兵市集）" }
