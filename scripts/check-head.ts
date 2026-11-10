@@ -135,8 +135,12 @@ for (const file of pages) {
     if (gz > 8 * 1024) add('E-JS-01', 'always', where, `瀏覽器端 JS 合計 ${(gz / 1024).toFixed(1)} KB gzip，超過 8 KB（spec 12）`);
   }
 
-  // 履歷 PDF 不公開（D-C10）：頁面上沒有任何 .pdf 連結
-  for (const m of html.matchAll(/\bhref="([^"]*\.pdf(?:[?#][^"]*)?)"/gi)) add('E-RESUME-01', 'always', where, `有 PDF 連結 ${m[1]}：履歷 PDF 不公開放在網頁上，改用「索取履歷」（D-C10）`);
+  // 只允許四份公開履歷下載；其他 PDF 連結仍由 E-RESUME-01 擋下
+  const allowedResumes = new Set(['/resume/Rita-Chen-Resume-RealEstate-ZH.pdf', '/resume/Rita-Chen-Resume-RealEstate-EN.pdf', '/resume/Rita-Chen-Resume-Business-ZH.pdf', '/resume/Rita-Chen-Resume-Business-EN.pdf']);
+  for (const m of html.matchAll(/\bhref="([^"]*\.pdf(?:[?#][^"]*)?)"/gi)) {
+    const href = m[1].split(/[?#]/, 1)[0];
+    if (!allowedResumes.has(href)) add('E-RESUME-01', 'always', where, `有未核准的 PDF 連結 ${m[1]}：只允許四份公開履歷 PDF`);
+  }
 
   // 索取履歷表單（D-C16）：只送到 docs.google.com 的 formResponse；欄位名稱 entry.數字；有隱藏的接收 iframe；每個輸入欄都有 label
   for (const f of html.matchAll(/<form\b[^>]*\bdata-resume-form\b[^>]*>([\s\S]*?)<\/form>/g)) {
