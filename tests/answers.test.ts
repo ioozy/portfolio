@@ -265,32 +265,43 @@ test('語言列（D-C12）：保守寫法，不放 TOEIC 分數；中英照委�
 });
 
 /* ───────── 10：履歷不公開，改用索取表單 ───────── */
-test('D-C10：沒有履歷 PDF（profile 沒有 resume、全站沒有 .pdf 連結）；site.config 有 resumeRequestUrl（目前空字串）；按鈕是「索取履歷」', () => {
-  assert.doesNotMatch(read('src/data/profile.yaml').replace(/^\s*#.*$/gm, ''), /resume|\.pdf/i);
+test('公開履歷：四份 PDF 只在履歷下載元件與頂列 chooser 提供，舊客製化表單仍保留', () => {
   assert.match(read('site.config.ts'), /resumeRequestUrl: '',/);
-  for (const f of [...walk('src'), 'astro.config.ts', 'vercel.json'].filter((x) => /\.(astro|ts|yaml|md)$/.test(x) && !x.endsWith('.d.ts'))) assert.doesNotMatch(read(f).replace(/^\s*(\/\/|\*|#).*$/gm, ''), /resume-(zh|en)\.pdf|\/files\//, f);
-  assert.equal(ui.zh.resume, '索取履歷');
-  assert.equal(ui.en.resume, 'Résumé request');
+  assert.equal(ui.zh.resume, '下載履歷');
+  assert.equal(ui.en.resume, 'Download résumé');
+  assert.equal(ui.zh.resumes.heading, '履歷');
+  assert.equal(ui.en.resumes.heading, 'Résumé');
   assert.equal(ui.zh.resumeRequest.sent, '已收到，我會在 1–3 個工作天內寄送履歷。');
   assert.ok(!('resumeLang' in ui.zh.footer));
+  for (const f of ['RealEstate-ZH', 'RealEstate-EN', 'Business-ZH', 'Business-EN']) assert.ok(existsSync(`public/resume/Rita-Chen-Resume-${f}.pdf`), f);
+  const c = read('src/components/ResumeRequest.astro');
+  assert.match(c, /<section id="resume"/);
+  assert.match(c, /<dialog id="resume-request"/);
+  assert.match(c, /<Image src=\{thumb\}/);
+  assert.match(c, /href=\{`\/resume\/Rita-Chen-Resume-\$\{doc\.files\[0\]\}\.pdf`\} download/);
+  assert.ok(c.includes('doc.files[1]'), '每個版本提供第二種語言的 PDF');
+  assert.ok(c.includes("files: ['RealEstate-ZH', 'RealEstate-EN']"));
+  assert.ok(c.includes("files: ['Business-ZH', 'Business-EN']"));
+  assert.ok(c.includes("locale === 'zh' ? doc.zh : doc.en"));
+  assert.match(read('src/pages/[...locale]/index.astro'), /<ResumeRequest \{locale\} \/>/, '中英文首頁都包含這個四份下載區塊');
+  assert.match(read('src/components/Masthead.astro'), /popovertarget="resume-chooser"/);
+  assert.match(read('src/components/Masthead.astro'), /id="resume-chooser"[^>]*popover/);
 });
 
-test('索取履歷的連結：resumeRequestUrl 留空 → 首頁的 #resume-request（中英各自的首頁）；填了網址 → 外部表單', () => {
-  assert.deepEqual(resumeLink('zh', ''), { href: `/#${RESUME_ANCHOR}`, external: false });
-  assert.deepEqual(resumeLink('en', ''), { href: `/en/#${RESUME_ANCHOR}`, external: false });
-  assert.deepEqual(resumeLink('zh', ' https://example.org/form '), { href: 'https://example.org/form', external: true });
-  assert.equal(RESUME_ANCHOR, 'resume-request');
+test('主要履歷連結：指向中英首頁的 #resume；表單設定只由表單連結使用', () => {
+  assert.deepEqual(resumeLink('zh'), { href: `/#${RESUME_ANCHOR}`, external: false });
+  assert.deepEqual(resumeLink('en'), { href: `/en/#${RESUME_ANCHOR}`, external: false });
+  assert.equal(RESUME_ANCHOR, 'resume');
   const c = read('src/components/ResumeRequest.astro');
-  // D-C67：錨點在懸浮視窗上（原生 <dialog>），首頁最下方的邀請段只放說明與按鈕；沒有 JS 時用 :target 攤開
-  assert.match(c, /<dialog id=\{RESUME_ANCHOR\} class="dlg resume-dialog" aria-labelledby="request-dlg-h" data-resume-dialog>/);
-  assert.match(c, /<a class="b95 main" href=\{`#\$\{RESUME_ANCHOR\}`\}>\{u\.open\}<\/a>/);
+  assert.match(c, /<dialog id="resume-request" class="dlg resume-dialog" aria-labelledby="request-dlg-h" data-resume-dialog>/);
+  assert.match(c, /<a href=\{`#resume-request`\}>\{r\.requestForm\}<\/a>/);
   assert.match(c, /<button class="dlg-x" type="button" aria-label=\{u\.close\} data-resume-close>×<\/button>/);
-  assert.match(read('src/styles/y2k.css'), /dialog\.dlg::backdrop \{ background: var\(--scrim\); \}/, '灰色背景（索取履歷與歡迎視窗共用）');
+  assert.match(read('src/styles/y2k.css'), /dialog\.dlg::backdrop \{ background: var\(--scrim\); \}/);
   assert.match(read('src/styles/y2k.css'), /dialog\.dlg:modal \{ position: fixed; \}/);
   assert.match(c, /\.resume-dialog:target:not\(\[open\]\) \{ display: block; position: static;/);
   const js = read('src/scripts/resume-dialog.ts');
   assert.match(js, /dialog\.showModal\(\)/);
-  assert.match(js, /if \(location\.hash === hash\) open\(\);/, '從別頁連過來（帶錨點）時載入就開');
+  assert.match(js, /if \(location\.hash === hash\) open\(\);/);
   assert.match(read('src/pages/[...locale]/index.astro'), /<ResumeRequest \{locale\} \/>/);
 });
 
@@ -457,10 +468,11 @@ const GOOD_FORM = `<form class="form" method="POST" action="https://docs.google.
 <fieldset class="field" data-field><legend>身分</legend><label class="opt"><input type="radio" name="entry.222" value="其他" required><span>其他</span></label></fieldset>
 <button type="submit">送出</button></form><iframe name="resume-sink" title="" hidden tabindex="-1"></iframe>`;
 
-test('check-head：頁面上有 .pdf 連結 → E-RESUME-01（任何模式）；乾淨的頁面放行', () => {
-  const clean = checkDist('<a href="/#resume-request">索取履歷</a>');
-  assert.doesNotMatch(clean.out, /E-RESUME-01/);
-  const bad = checkDist('<a href="/files/chu-yun-chen-resume-zh.pdf">履歷 PDF</a>');
+test('check-head：只放行四份指定履歷 PDF，其他 PDF 仍由 E-RESUME-01 擋下', () => {
+  const allowed = checkDist('<a href="/resume/Rita-Chen-Resume-RealEstate-ZH.pdf" download>中文 PDF</a>');
+  assert.doesNotMatch(allowed.out, /E-RESUME-01/);
+  assert.equal(allowed.code, 0);
+  const bad = checkDist('<a href="/files/other.pdf">PDF</a>');
   assert.match(bad.out, /E-RESUME-01/);
   assert.equal(bad.code, 1);
 });

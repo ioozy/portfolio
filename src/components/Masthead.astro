@@ -1,10 +1,9 @@
 ---
 /**
  * 頁首選單列（spec 6.1；AD 5.1；視覺方向定案 ab2 的 .menubar）。桌面、平板不固定；手機固定 48px。不做書眉（P-04）。
- * 左：像素星星＋名字（Chiron 700）；中：導覽；右：語言切換、「索取履歷」鈕（鈷藍底、白字、3px 圓角；觸控目標維持 44px，ab2 的 36px 不合 spec 2.5 的 U6）。
- * 「索取履歷」是全站唯一的主要按鈕外觀，連到首頁的索取履歷區塊（D-C10、D-C16；履歷 PDF 不公開放在網頁上）。
+ * 左：像素星星＋名字（Chiron 700）；中：導覽；右：語言切換、「下載履歷」鈕與原生 popover chooser（D-C126；委託人 2026-11-09／11-10）。
  * 導覽只有一個 <nav>：桌面是文字連結；手機是「選單」鈕加 popover 全螢幕選單（spec 5.5），所以手機也有導覽地標（Q-16）。
- * 手機（<768）頂列只放三樣，永遠一行、高 48px（AD 60 第 1 點）：名字、選單、索取履歷。名字只寫該頁語言的那一個（中文頁陳竹筠，英文頁 Rita Chen）。
+ * 手機（<768）頂列只放三樣，永遠一行、高 48px（AD 60 第 1 點）：名字、選單、下載履歷。名字只寫該頁語言的那一個（中文頁陳竹筠，英文頁 Rita Chen）。
  * 英文署名是 Rita Chen（D-C72；原本 D-C13 的 Chu-Yun (Rita) Chen）：≥768 頂列寫全名；<768 放不下（320 寬要一行），英文頁改用短名 Rita Chen（profile 的 nameShort），全名在封面署名、頁尾、<title>。
  * 語言切換移進選單最上面（320×568 不捲動就看得到）；頁尾也有一個（UX 複審條件）。≥768 語言切換仍在頂列右側。
  * 英文頁 ≤359px 履歷鈕只顯示「Résumé」，「 request」留給報讀器（仍是「Résumé request」）。
@@ -24,12 +23,11 @@ interface Props {
   name: { zh: string; en?: string };
   /** 手機英文頂列用的短名（profile.nameShort） */
   nameShort?: { zh: string; en?: string };
-  resume: { href: string; external: boolean };
   featured: Work[];
 }
-const { locale, path, name, nameShort, resume, featured } = Astro.props;
+const { locale, path, name, nameShort, featured } = Astro.props;
 const u = ui[locale];
-// 履歷鈕文字拆成「索取履歷／Résumé」與「 request」兩段：英文窄螢幕只收起後一段（視覺上；報讀器仍讀得到）
+// 英文按鈕尾段窄螢幕可視需要收起，報讀器仍讀完整字串。
 const resumeTail = u.resumeTail;
 const resumeBase = u.resume.slice(0, u.resume.length - resumeTail.length);
 const home = localePath(locale, '/');
@@ -67,7 +65,15 @@ const sections = [
     </nav>
     <div class="masthead-tools ff-ui">
       <span class="tools-lang"><LangSwitch {locale} {path} /></span>
-      <a class="button" href={resume.href}><span>{resumeBase}<span class="pdf">{resumeTail}</span></span>{resume.external && <span class="vh">{u.external}</span>}</a>
+      <button class="button" type="button" popovertarget="resume-chooser"><span>{resumeBase}<span class="pdf">{resumeTail}</span></span></button>
+      <div id="resume-chooser" class="resume-chooser resume-card-shadow" popover>
+        {(['realEstate', 'business'] as const).map((key) => {
+          const info = u.resumes;
+          const file = key === 'realEstate' ? 'RealEstate' : 'Business';
+          return <section class="chooser-row"><div><h2>{info[key]}</h2><p>{key === 'realEstate' ? info.realEstateFit : info.businessFit}</p></div><div class="chooser-links"><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-ZH.pdf`} download>{info.chinesePdf}</a><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-EN.pdf`} download>{info.englishPdf}</a></div></section>;
+        })}
+        <p class="chooser-form"><a href={`${home}#resume-request`}>{u.resumes.requestForm}</a></p>
+      </div>
     </div>
   </div>
 </header>
@@ -112,12 +118,20 @@ const sections = [
   .masthead-tools :global(a:not(.button)) { text-decoration: none; }
   .masthead-tools :global(a:not(.button):hover) { color: var(--ui); }
 
-  /* 索取履歷：全站唯一的主要按鈕（ab2 .mb-res）：鈷藍底、白字、粗體、3px 圓角，高 44px；hover 加深 */
+  /* 公開履歷下載按鈕 */
   .button {
     position: relative; display: inline-flex; align-items: center; min-height: var(--target); padding-inline: var(--gap-text); /* 內距一個字（D-A24） */
     background: var(--ui); color: var(--paper); border-radius: var(--radius-s); font-weight: 700; font-size: var(--fs-ui); text-decoration: none;
   }
   .button:hover { background: var(--ui-deep); }
+  .resume-chooser { position: fixed; inset: auto var(--gutter) auto auto; top: calc(var(--header-h) + var(--gap-icon)); width: min(38rem, calc(100vw - 2 * var(--gutter))); margin: 0; padding: var(--gap-group); border: 1px solid var(--line); background: var(--paper); color: var(--ink); white-space: normal; }
+  .chooser-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-group); padding-block: var(--gap-text); border-bottom: 1px solid var(--line); }
+  .chooser-row h2, .chooser-row p, .chooser-form { margin: 0; }
+  .chooser-row h2 { font-size: var(--fs-ui); }
+  .chooser-row p { margin-top: var(--gap-icon); font-size: var(--fs-label); color: var(--ink-2); }
+  .chooser-links { display: flex; align-items: center; gap: var(--gap-text); white-space: nowrap; }
+  .chooser-form { padding-top: var(--gap-group); font-size: var(--fs-label); }
+  .chooser-form a { color: var(--ui-deep); }
 
   /* AD 60 第 1 點：選單鈕沒有左右內距，至少 44px 寬（觸控目標） */
   .menu-toggle { min-height: var(--target); min-width: var(--target); padding-inline: 0; font: inherit; background: none; border: 0; color: inherit; }
@@ -139,9 +153,12 @@ const sections = [
     /* D-C13：英文頁手機頂列用短名 Rita Chen（有 nameShort 才換；320 寬名字＋選單＋履歷鈕要一行）。全名還在封面署名、頁尾、<title> */
     :global(:root:lang(en)) .masthead-name .name-short { display: inline; }
     :global(:root:lang(en)) .masthead-name .name-short ~ .name-full { display: none; }
+    .resume-chooser { inset-inline: var(--gutter); width: auto; }
+    .chooser-row { grid-template-columns: 1fr; gap: var(--gap-text); }
+    .chooser-links { display: flex; flex-wrap: wrap; gap: var(--gap-text); }
   }
   .name-short { display: none; }
-  /* 英文頁窄螢幕：履歷鈕只顯示「Résumé」，「 request」視覺上收起、報讀器照讀（做法同 .vh） */
+  /* 英文頁窄螢幕：收起履歷鈕尾段，報讀器仍讀完整字串 */
   @media (max-width: 359px) {
     :global(:root:lang(en)) .pdf { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
