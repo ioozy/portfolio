@@ -120,6 +120,13 @@
 .b95.main:hover, .dlg .btn:hover { background: var(--ui-deep); }
 .b95:not(.main):hover { background: var(--ui-tint); }
 .b95:disabled { color: var(--ink-2); cursor: default; }
+/* 公開履歷下載：紙張、客製版標記與 popover 卡片沿用現有貼紙色票 */
+.resume-paper-shadow { box-shadow: 0 2px 4px var(--shadow-1), 0 10px 20px var(--shadow-2); }
+.resume-highlight.mint { background: linear-gradient(transparent 62%, var(--h3) 62%); }
+.resume-highlight.lavender { background: linear-gradient(transparent 62%, var(--h5) 62%); }
+.resume-download-button { display: inline-flex; align-items: center; gap: var(--gap-icon); min-height: var(--target); padding: 0 var(--gap-text); border: 1.5px solid var(--ui); border-radius: var(--radius-s); background: var(--paper); color: var(--ui-deep); font-weight: 700; white-space: nowrap; text-decoration: none; box-shadow: 3px 3px 0 var(--ui-soft); } /* 方角下載貼紙：鈷藍框、淡藍硬陰影（委託人 2026-11-10 選的示意稿） */
+.resume-download-button:hover { background: var(--ui-tint); }
+.resume-card-shadow { border-radius: var(--radius-m); box-shadow: 0 2px 5px var(--shadow-1), 0 12px 28px var(--shadow-2); }
 /* 懸浮視窗：原生 <dialog> 的 showModal()，瀏覽器負責置中、焦點鎖在視窗裡、Esc 關閉；寬度各視窗自己定 */
 dialog.dlg { max-width: none; max-height: calc(100dvh - 2 * var(--gutter)); margin: auto; padding: 0; color: var(--ink); }
 dialog.dlg:modal { position: fixed; } /* .dlg 是 position: relative，會蓋掉瀏覽器給 :modal 的 fixed，視窗就跑到文件最上面、頁面跟著捲上去 */
