@@ -1047,64 +1047,28 @@ addEventListener('pageshow', () => apply(false));                    // 從返�
 
 ### 4.5 頁面切換（原生跨文件 View Transitions）
 
-**為什麼不用 Astro 的 `<ClientRouter />`**：它會把網站變成 SPA，所有 script 都要在 `astro:page-load` 重新初始化；額外增加 JS；返回快取（bfcache）與原生捲動還原的行為也會改變。原生的跨文件轉場不需要任何 JS，不支援的瀏覽器就是一般換頁（撰寫時查不到 Firefox 已正式支援跨文件轉場的可靠來源，G4 實測時再確認）。Chrome／Edge 126 以上、Safari 18.2 以上都支援。
+**頁面過渡（D-C128，2026-11-12）**：所有站內換頁使用 `::view-transition-group(root)` 的 `--dur-state`（200ms）與 `--ease-out` 淡入淡出。唯一共享元素是首頁資料夾與案例頁視窗 `casewin`，使用 `--dur-open`（280ms）；資料夾不在畫面內時只做 root 淡入淡出。作品頁互換不共享視窗，中英切換、作品與專案頁之間、回首頁均使用 root 淡入淡出。`.masthead` 每頁固定使用 `view-transition-name: masthead`，其 group 同樣使用 root 的時長與曲線。減少動態時 `navigation: none`。
 
 ```css
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: var(--dur-page) var(--ease-in) both vt-out; }
-::view-transition-new(root) { animation: var(--dur-page) var(--ease-out) both vt-in; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in  { from { opacity: 0; } }
-.masthead { view-transition-name: masthead; }            /* 刊頭在兩頁位置相同 → 不動 */
-::view-transition-group(masthead) { animation: none; }
-::view-transition-group(plate) { animation-duration: var(--dur-morph); animation-timing-function: var(--ease-out); }
+::view-transition-group(root) { animation-duration: var(--dur-state); animation-timing-function: var(--ease-out); }
+.masthead { view-transition-name: masthead; }
+::view-transition-group(masthead) { animation-duration: var(--dur-state); animation-timing-function: var(--ease-out); }
+::view-transition-group(casewin) { animation-duration: var(--dur-open); animation-timing-function: var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 ```
 
-**唯一的共享元素**：首頁卡片的版畫 → 案例頁的主圖（`plate`）。理由：兩者是**同一張由資料產生的圖**，形變表示「你打開的是這一張」，有資訊意義。名稱只在換頁當下、只給「被點的那一張」（不是每張卡都常駐一個名稱，避免畫面外的元素飛進來）：
+Head 的 inline script 只在資料夾 ↔ 案例視窗轉換時指定 `casewin`，不取消其他站內換頁。作品到作品不指定共享元素，避免視窗從頁尾外大幅移動。使用原生跨文件轉場，不用 Astro `<ClientRouter />`；不支援的瀏覽器照常換頁。
 
-```html
-<script is:inline>
-// 放在 <head> 裡、不打包：pagereveal 在第一次繪製前觸發，打包成 module 的 script 會來不及執行
-(() => {
-  const slug = (u) => (new URL(u, location.href).pathname.match(/\/work\/([^/]+)\//) || [])[1];
-  const twin = (a, b) => a.replace(/^\/en\//, '/') === b.replace(/^\/en\//, '/');
-  addEventListener('pageswap', (e) => {
-    const vt = e.viewTransition, to = e.activation?.entry?.url;
-    if (!vt || !to) return;
-    if (twin(location.pathname, new URL(to).pathname)) return vt.skipTransition(); // 語言切換：不做動畫
-    const el = document.querySelector(`[data-plate="${slug(to)}"]`);
-    if (el) el.style.viewTransitionName = 'plate';
-  });
-  addEventListener('pagereveal', (e) => {
-    const vt = e.viewTransition, from = window.navigation?.activation?.from?.url;
-    if (!vt || !from) return;
-    if (twin(new URL(from).pathname, location.pathname)) return vt.skipTransition();
-    const el = slug(location.href) ? document.querySelector('[data-plate-hero]')
-                                   : document.querySelector(`[data-plate="${slug(from)}"]`);
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;   // 返回首頁時卡片不在畫面內 → 只做淡入淡出
-    el.style.viewTransitionName = 'plate';
-    vt.ready.finally(() => (el.style.viewTransitionName = ''));
-  });
-})();
-</script>
-<script type="speculationrules" is:inline>
-{ "prerender": [{ "where": { "href_matches": ["/work/*", "/en/work/*"] }, "eagerness": "moderate" }] }
-</script>
-```
+**預先載入**：Head 輸出一段 Speculation Rules JSON，僅用 `prefetch`、`eagerness: "moderate"`，比對同網域文件連結並排除 `/resume/*`、`/og/*` 與 `download` 連結；不使用 `prerender`。Safari、Firefox 等不支援的瀏覽器忽略規則並照常換頁。CSP 僅新增 `'inline-speculation-rules'`，Astro 設定與 Vercel header 同步；其他來源不放寬。
 
 | 面向 | 規格 |
 |---|---|
-| 首頁 → 案例 | 整頁淡出 160ms／淡入 240ms；版畫形變 320ms；刊頭不動 |
-| 案例 → 首頁（返回） | 反向；卡片不在畫面內就只做淡入淡出 |
-| 中文 ↔ 英文 | **跳過轉場**：同一頁換語言時，動畫只會把注意力引到「翻譯」這件事上 |
-| 不支援的瀏覽器、LinkedIn 內建瀏覽器 | 一般換頁（P6：G4 要在 iOS 與 Android 的 LinkedIn App 實測） |
-| 預載 | Speculation Rules 在 hover 或觸碰約 200ms 後預先渲染案例頁（只有 Chromium 支援，其他瀏覽器忽略），換頁幾乎是瞬間完成；不需要額外 JS |
+| 頁面轉場 | 全部站內換頁 root 淡入淡出 200ms；資料夾 ↔ 案例視窗另有 280ms 共享元素 |
+| 頂列 | 固定 `masthead` 名稱；與 root 同時長、同曲線 |
 | 減少動態 | `navigation: none`，完全不做轉場 |
-| 效能 | inline script ≤ 0.7 KB；不在轉場期間觸發 layout；CSP hash 由 Astro 自動產生 |
-| 退場條件 | 如果 G3 認為版畫形變有範本感（第 8 節 #1），刪掉 `plate` 那段就只剩淡入淡出，其他都不用改 |
+| 預載 | 同網域文件連結 moderate prefetch；排除履歷 PDF、OG 與下載；不 prerender |
+| 效能 | 換頁 inline script 維持原大小量級；瀏覽器端 JS gzip 總量 ≤ 8 KB（E-JS-01） |
 
 ---
 

@@ -75,12 +75,13 @@ const resume = resumeLink(locale);
   }
   .email { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-family: var(--font-latin); font-weight: 700; font-size: var(--fs-email); user-select: text; } /* spec 6.8 */
   .email a { text-decoration: none; border-bottom: var(--sel-rule) solid var(--ui); overflow-wrap: anywhere; }
-  .email a:hover, .email a:focus-visible { color: var(--ui); }
+  .email a, .links a { transition: color var(--dur-micro) var(--ease-out); }
+  .email a:hover, .email a:focus-visible, .email a:active { color: var(--ui); }
   .email :global(.foot-star) { width: 18px; height: 18px; flex: none; align-self: flex-start; margin-top: .5em; }
   .copy { min-height: var(--target); font: inherit; font-size: var(--fs-ui); font-weight: 400; color: var(--ui-deep); background: none; border: 0; padding: 0; text-decoration: underline var(--underline); text-underline-position: from-font; cursor: pointer; }
   .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--gap-text); }
   .links a { display: inline-flex; align-items: center; min-height: var(--target); text-decoration: none; color: var(--ink); } /* AD 4.4 手機：觸控目標 ≥44px */
-  .links a:hover, .links a:focus-visible { color: var(--ui); }
+  .links a:hover, .links a:focus-visible, .links a:active { color: var(--ui); }
   /* 版本、更新日期、資料出處：技術註記（Departure Mono），欄名鈷藍深色 */
   .colophon { font-family: var(--font-tech); font-size: var(--fs-tnote); color: var(--ink-2); line-height: var(--lh-tnote); }
   .colophon div { display: flex; gap: var(--gap-text); } /* D-A24 */

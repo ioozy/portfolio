@@ -65,6 +65,7 @@ const hasOutcome = rows.some((r) => r.outcome);
   thead th { font-weight: 400; font-size: var(--fs-label); color: var(--ink-2); } /* AD 4.4：欄名 13px ink-2 */
   tbody th { font-weight: 600; } /* AD 5.7：作品 黑體 600 */
   td, th { padding-block: 7px; } /* AD 5.7：列與列之間不畫線，只用 14px 的列距分開 */
+  tr.has-page { transition: background-color var(--dur-micro) var(--ease-out); }
   tr.has-page:hover { background: var(--ui-tint); } /* spec 6.6 */
   .note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); color: var(--ink-2); }
   .out-label { display: none; }
