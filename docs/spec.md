@@ -44,7 +44,7 @@
 | 6.3 作品 | 五張錯落的卡 | 5 個資料夾（露出內容）＋平整的作品卡；有變化的設計集中在展示區，資訊區平整（D-C18、D-C21） |
 | 7 案例頁 | 頁首是發現大標與規格列 | 打開的視窗（標題列、`FolderIcon`、視窗內的規格列與正文）；大巨蛋大標＝論文題名（D-C23）；頁首與正文之間新增「照片故事」：五種版型，`photos` 空陣列時整區不輸出（D-C24、D-C25） |
 | 8.2 圖 1 | 期別篩選 | 另有距離環篩選（全部、≤0.5、≤1、≤1.25 km；CSS 的 radio＋`:has()`，不用 JS，不露出每筆的距離）；點圖放在視窗裡（D-C22） |
-| 換頁 | 大巨蛋版畫形變 | 資料夾打開成視窗（跨頁 View Transitions，0.28 秒；減少動態時直接切換）（D-C26） |
+| 換頁（D-C128，2026-11-12） | 硬切 | 原生跨文件 View Transitions；所有站內換頁使用 `--dur-state`（200ms）淡入淡出，資料夾 ↔ 案例視窗保留 `casewin` 共享元素與 `--dur-open`（280ms）；`.masthead` 固定命名；減少動態時 `navigation: none` |
 
 ## 1. 不變的前提
 
@@ -152,6 +152,8 @@
   :root { --dur-micro: 0ms; --dur-state: 0ms; --dur-morph: 0ms; }
 }
 ```
+
+**互動回饋（D-C128，2026-11-12）**：只在讀者 hover、focus-visible、按下、開啟或關閉時過渡；靜止畫面不變。連結、按鈕、標籤與表格的換色及底線用 `--dur-micro`／`--ease-out`；週記卡片、封面導讀箭頭、專案貼紙和按下位移用 `--dur-fold`／`--ease-out`；資料夾小卡以淡入、上移 4px 開啟，用 `--dur-fold`／`--ease-out`；履歷與歡迎 dialog、履歷選單 popover 以淡入及下移 8px 開啟、反向關閉，用 `--dur-state`／`--ease-out`；手機全螢幕選單只淡入淡出，用 `--dur-state`／`--ease-out`。原生開關以 `@starting-style`、`transition-behavior: allow-discrete` 增強；不支援的瀏覽器瞬間切換。可點元素取消觸控反白並保留按下回饋。
 
 ---
 
@@ -590,14 +592,17 @@ TS 第 2 節全部：
 | 地層尺規 | 首頁 | 6.5 | 無（瞬間） |
 | 工具反查 | 首頁 | 6.7 | 無（瞬間，不做高度動畫） |
 | 點圖切換時期 | 案例頁 | 8.2 | 填色 `--dur-state` |
-| 大巨蛋版畫形變 | 首頁 → 案例 | 8.2 | `--dur-morph`；唯一的共享元素；沒有整頁淡入淡出；語言切換不做轉場；減少動態時 `navigation: none` |
+| 換頁（D-C128，2026-11-12） | 全站 | 頁面導覽 | root 淡入淡出 `--dur-state`／`--ease-out`；資料夾 ↔ 案例視窗 `casewin` 使用 `--dur-open`／`--ease-out`；頂列固定 `masthead` 名稱；其他換頁（含中英、作品互換）只淡入淡出，不共享作品視窗；減少動態時 `navigation: none` |
 | 連結 hover／focus | 全站 | 底線 1px → 2px | `--dur-micro` |
+| 互動回饋（D-C128，2026-11-12） | 全站 | 換色與底線、按下位移 1px | `--dur-micro`／`--ease-out` |
+| 週記卡、封面箭頭、專案貼紙 | 首頁／案例頁 | hover／focus 小位移 | `--dur-fold`／`--ease-out` |
+| 資料夾小卡 | 首頁作品區 | hover／focus 開啟時淡入並上移 4px | `--dur-fold`／`--ease-out` |
+| dialog、履歷 popover | 全站 | 開關淡入淡出；dialog 與履歷 popover 位移 8px，手機選單只淡入淡出 | `--dur-state`／`--ease-out` |
 
 - **動態清單**：除上表之外，不得有任何 `@keyframes`、`animation`、`transition`（N18）。
 - **明確不做**：TS 5.4 全表；AD 第 8 節的禁用清單。
-- **Speculation Rules** 沿用 TS 4.5。
-- **View Transitions 的 inline script** 沿用 TS 4.5，但只對大巨蛋的版畫指定 `view-transition-name`；刪掉 root 的淡入淡出。
-- **實作**（2026-10-19）：`src/styles/motion.css`（`@view-transition`、root 時長 0、`plate` 用 `--dur-morph`／`--ease-out`、減少動態 `navigation: none`）、`Head.astro` 的 inline script（只給 `data-morph` 的卡片點圖與 `data-morph-hero` 的圖 1 指定名稱；中英切換、別的作品、減少動態、找不到對應的圖或卡片不在畫面內一律 `skipTransition`）。其餘動態（點圖換期 `--dur-state`、連結底線 `--dur-micro`；文氏圖與卡片淡化隨 D-C29 拿掉）本來就在元件裡，用 tokens。地層尺規維持「無（瞬間）」。
+- **Speculation Rules** 沿用 TS 4.5：僅 `prefetch`、`moderate`，只比對同網域文件連結，排除 `/resume/*`、`/og/*` 與帶 `download` 的連結；不得使用 `prerender`。
+- **View Transitions**（D-C128，2026-11-12）：root 使用 `--dur-state`／`--ease-out`；資料夾 ↔ 案例視窗保留唯一的 `casewin` 共享元素與 `--dur-open`／`--ease-out`；`.masthead` 固定使用 `masthead` 名稱；其他站內導覽只淡入淡出。作品互換不共享視窗；資料夾不在可視範圍時走 root 淡入淡出。Head script 不取消一般站內換頁；減少動態時 `navigation: none`。
 
 ---
 

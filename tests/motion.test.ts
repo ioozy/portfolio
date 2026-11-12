@@ -29,42 +29,47 @@ test('動態 tokens：六個時長與兩條曲線（spec 2.7＋Y2K 定案的動�
   for (const k of ['micro', 'state', 'open', 'swipe', 'fold', 'ring']) assert.match(reduced, new RegExp(`--dur-${k}: 0ms`), `--dur-${k}`);
 });
 
-test('清單裡的 transition 只出現在固定的檔案，時長與曲線都是 tokens：連結底線 micro、點圖 state 與距離環 ring、資料夾掀開 fold（卡片淡化與文氏圖隨視角篩選拿掉，D-C29）', () => {
+test('D-C128：互動回饋與視窗開關的過渡只出現在清單檔案，時長與曲線都是 tokens', () => {
   const found: Record<string, string[]> = {};
   for (const f of files('src').filter((x) => /\.(css|astro)$/.test(x))) {
     const css = f.endsWith('.css') ? read(f) : [...read(f).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
     const hits = [...strip(css).matchAll(/transition\s*:([^;}]*)/g)].map((m) => m[1].trim());
     if (hits.length) found[f.split('\\').join('/')] = hits;
   }
-  assert.deepEqual(Object.keys(found).sort(), ['src/components/FolderIcon.astro', 'src/components/figures/DomeSvg.astro', 'src/styles/base.css']);
-  const one = '[\\w-]+ var\\(--dur-(micro|state|fuse|fold|ring)\\) var\\(--ease-out\\)';
-  for (const [f, hits] of Object.entries(found)) for (const h of hits) assert.match(h, new RegExp(`^${one}(, ${one})*$`), `${f}：${h}`);
+  assert.deepEqual(Object.keys(found).sort(), ['src/components/Cover.astro', 'src/components/FolderIcon.astro', 'src/components/Footer.astro', 'src/components/IndexTable.astro', 'src/components/Masthead.astro', 'src/components/WeekNotes.astro', 'src/components/WorkFolders.astro', 'src/components/figures/DomeSvg.astro', 'src/layouts/Case.astro', 'src/styles/base.css', 'src/styles/y2k.css']);
+  for (const [f, hits] of Object.entries(found)) for (const h of hits) {
+    assert.match(h, /var\(--dur-(micro|state|fuse|fold|ring)\)/, `${f}：${h}`);
+    assert.match(h, /var\(--ease-out\)/, `${f}：${h}`);
+    assert.doesNotMatch(h, /\b\d+(?:\.\d+)?ms\b/, `${f}：不得寫死毫秒數`);
+  }
   assert.ok(found['src/components/FolderIcon.astro'].every((h) => /var\(--dur-fold\)/.test(h)), '資料夾掀開 180ms');
   assert.ok(found['src/components/figures/DomeSvg.astro'].some((h) => /opacity var\(--dur-state\)/.test(h)), '點圖換期 200ms');
   assert.ok(found['src/components/figures/DomeSvg.astro'].some((h) => /stroke-width var\(--dur-ring\)/.test(h)), '距離環 150ms');
   assert.ok(found['src/styles/base.css'].every((h) => /var\(--dur-micro\)/.test(h)), '連結底線 120ms');
 });
 
-test('換頁：原生跨文件 View Transitions；root 沒有淡入淡出（時長 0）；資料夾→視窗用 --dur-open 與 --ease-out；減少動態 navigation: none；沒有 @keyframes 與 animation 簡寫', () => {
+test('D-C128 換頁：所有站內頁面淡入淡出 200ms；資料夾→視窗用 --dur-open；頂列固定命名；減少動態 navigation: none；沒有 @keyframes 與 animation 簡寫', () => {
   assert.match(motion, /@view-transition \{ navigation: auto; \}/);
-  assert.match(motion, /::view-transition-group\(root\) \{ animation-duration: 0s; \}/);
+  assert.match(motion, /::view-transition-group\(root\) \{ animation-duration: var\(--dur-state\); animation-timing-function: var\(--ease-out\); \}/);
   assert.match(motion, /::view-transition-group\(casewin\) \{ animation-duration: var\(--dur-open\); animation-timing-function: var\(--ease-out\); \}/);
+  assert.match(motion, /\.masthead \{ view-transition-name: masthead; \}/);
+  assert.match(motion, /::view-transition-group\(masthead\) \{ animation-duration: var\(--dur-state\); animation-timing-function: var\(--ease-out\); \}/);
   assert.match(motion, /@media \(prefers-reduced-motion: reduce\) \{ @view-transition \{ navigation: none; \} \}/);
   assert.doesNotMatch(motion, /@keyframes|animation\s*:|animation-name\s*:/);
   assert.doesNotMatch(motion, /plate/, '大巨蛋版畫形變（plate）被資料夾→視窗取代（D-C26）');
   assert.match(read('src/layouts/Base.astro'), /import '~\/styles\/motion\.css';/);
-  assert.doesNotMatch(files('src').filter((f) => /\.(css|astro)$/.test(f)).map((f) => strip(read(f).replace(/<script[\s\S]*?<\/script>/g, ''))).join('\n'), /view-transition-name/, 'view-transition-name 只由 script 在換頁當下指定，不常駐');
+  assert.equal((files('src').filter((f) => /\.(css|astro)$/.test(f)).map((f) => strip(read(f).replace(/<script[\s\S]*?<\/script>/g, ''))).join('\n').match(/view-transition-name\s*:/g) ?? []).length, 1, 'masthead 固定命名且全站只有一處');
   assert.doesNotMatch(read('src/layouts/Base.astro') + read('astro.config.ts'), /ClientRouter/);
 });
 
-test('換頁 script：唯一的共享元素是「資料夾 ↔ 案例視窗」（首頁 [data-folder] .fi ↔ 案例頁 [data-case-win]）；中英切換、別的作品、減少動態、找不到對應的元素或資料夾不在畫面內＝skipTransition（一般換頁）', () => {
+test('D-C128 換頁 script：只有「資料夾 ↔ 案例視窗」共享元素；其他站內換頁使用 root 淡入淡出', () => {
   assert.match(script, /addEventListener\('pageswap'/);
   assert.match(script, /addEventListener\('pagereveal'/);
   assert.match(script, /\[data-folder="' \+ s \+ '"\] \.fi/);
   assert.match(script, /\[data-case-win\]/);
   assert.match(script, /prefers-reduced-motion: reduce/);
   assert.match(script, /replace\(\/\^\\\/en\\\/\/, '\/'\)/, '中英是同一頁：比對時拿掉 /en/');
-  assert.equal((script.match(/skipTransition\(\)/g) ?? []).length, 2, '兩個事件各一處 skip');
+  assert.equal((script.match(/skipTransition\(\)/g) ?? []).length, 0, '站內換頁不取消原生 root 淡入淡出');
   assert.match(script, /r\.bottom < 0 \|\| r\.top > innerHeight/, '資料夾不在畫面內就不形變');
   assert.match(script, /viewTransitionName = 'casewin'/);
   assert.ok(gzipSync(script).length <= 720, `inline script ${gzipSync(script).length} B gzip，上限約 0.7 KB（tech-spec 4.5）`);
@@ -72,4 +77,16 @@ test('換頁 script：唯一的共享元素是「資料夾 ↔ 案例視窗」�
   assert.match(read('src/components/WorkFolders.astro'), /class="fold-link folder-host" href=\{href\(w\)\} data-folder=\{w\.id\}/);
   assert.match(read('src/layouts/Case.astro'), /<section class:list=\{\[project \? 'project-content' : 'win cwin'\]\} aria-label=\{title\} data-case-win=\{!project \|\| undefined\}>/);
   assert.match(read('src/components/FolderIcon.astro'), /<svg class:list=\{\['fi'/);
+});
+
+test('Speculation Rules：站內文件使用 moderate 預取，排除 PDF、OG 與下載連結', () => {
+  assert.match(head, /<script type="speculationrules" is:inline>/);
+  assert.match(head, /"prefetch"/);
+  assert.match(head, /"eagerness":"moderate"/);
+  assert.match(head, /\/resume\/\*/);
+  assert.match(head, /\/og\/\*/);
+  assert.match(head, /a\[download\]/);
+  assert.doesNotMatch(head, /"prerender"/);
+  assert.match(read('astro.config.ts'), /'inline-speculation-rules'/);
+  assert.doesNotMatch(read('vercel.json'), /script-src/, 'HTTP 標頭不列 script-src：script 的放行只在 Astro 產生的 meta CSP（雜湊自動更新）');
 });

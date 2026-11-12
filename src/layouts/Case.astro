@@ -761,7 +761,8 @@ const ldWork =
   .mp-stickers > li { display: grid; rotate: -1.2deg; } /* 細線不跨卡對齊（委託人 2026-11-05：硬對齊很醜，高度不同沒關係） */
   .mp-stickers > li:nth-child(2) { rotate: .8deg; }
   .mp-stickers > li:nth-child(3) { rotate: -.6deg; }
-  .mp-st { position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 16px 14px; color: var(--ink); text-decoration: none; }
+  .mp-st { position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 16px 14px; color: var(--ink); text-decoration: none; transition: translate var(--dur-fold) var(--ease-out); }
+  .mp-st:hover, .mp-st:focus-visible { translate: 0 -2px; }
   .mp-tape { position: absolute; top: -12px; left: 50%; translate: -50% 0; rotate: -3deg; }
   .mp-stickers > li:nth-child(2) .mp-tape { rotate: 2deg; }
   /* 上排：圖示的高度＝兩行名稱（中文一行 --fs-ui×1.45、英文一行 --fs-label×1.4，約 40px）；名稱較長時往下折，圖示仍對齊第一行 */
@@ -803,6 +804,8 @@ const ldWork =
     .part > .body { grid-column: 1 / 7; }
     .part > .p-body.wide { grid-column: 1 / -1; } /* D-C108：平板上寬的元素佔滿 */
   }
+  /* 平板（委託人 2026-11-12）：標籤在內文上方時，標籤要貼著自己的內文。.part 是 grid，標籤的下外距和段落的上外距不會合併，原本疊成約 29px，比標籤到上方分隔線還遠 */
+  @media (min-width: 768px) and (max-width: 1199px) { .part > .label + .body { margin-top: 0; } }
   /* 桌面：小節標籤放旁注欄（c1–2），內文 T 欄（c3–9；D-C118 委託人 2026-11-05 選「多一欄」，原本 AD 4.6 是 c3–8），圖從 c3 起（AD 4.6） */
   @media (min-width: 1200px) {
     .part > .label { grid-column: 1 / 3; }

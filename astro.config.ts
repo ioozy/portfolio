@@ -9,14 +9,14 @@ export default defineConfig({
   integrations: [cjkSubset({ enabled: site.fonts.cjkSubset })],
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
-  prefetch: false, // 改用 Speculation Rules（spec 11、TS 4.5）
+  prefetch: false, // 使用 Head.astro 的 Speculation Rules（spec §11、TS 4.5）
   markdown: { syntaxHighlight: false }, // 作品檔只有 frontmatter；Shiki 的 inline style 和 CSP 不相容
   security: {
     // Astro 會替 inline script 與 style 算 hash；實作時避免在 HTML 寫 style="" 屬性（TS 1.6）。
     // 'self'：Vercel Web Analytics 的 script 是同網域（spec 14、P-14）。
     // 「索取履歷」表單（D-C16）：只允許表單送到 docs.google.com，隱藏 iframe 只能載入 docs.google.com；其他來源不放寬。vercel.json 的 header 是同一組。
     csp: {
-      scriptDirective: { resources: ["'self'"] },
+      scriptDirective: { resources: ["'self'", "'inline-speculation-rules'"] },
       directives: ["form-action 'self' https://docs.google.com", 'frame-src https://docs.google.com'],
     },
   },
