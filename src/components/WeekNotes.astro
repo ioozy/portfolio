@@ -107,7 +107,7 @@ const festTape = shows.length ? { text: u.diary.festTape, x: +((shows[0].x + sho
   .dy-track { box-sizing: border-box; display: grid; grid-auto-flow: column; grid-auto-columns: 12.5rem; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; list-style: none; margin: 0; padding: 16px 18px 18px; }
   .dy-week { display: grid; min-width: 0; scroll-snap-align: start; rotate: -1deg; }
   .dy-week:nth-child(even) { rotate: .8deg; }
-  .dy-cell { display: grid; align-content: start; gap: 6px; min-height: 96px; padding: 9px 11px 11px; color: var(--ink); text-decoration: none; }
+  .dy-cell { display: grid; align-content: start; gap: 6px; min-height: 96px; padding: 9px 11px 11px; color: var(--ink); text-decoration: none; transition: border-color var(--dur-micro) var(--ease-out); }
   .dy-week.show .dy-cell { border-color: var(--story); }
   .dy-top { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
   .dy-no { margin-right: 8px; font-size: var(--fs-small); color: var(--ui-deep); }
@@ -122,10 +122,10 @@ const festTape = shows.length ? { text: u.diary.festTape, x: +((shows[0].x + sho
     .dy-track { padding-bottom: 14px; margin-bottom: 12px; }
     .dy-track::-webkit-scrollbar { height: 8px; }
     .dy-track::-webkit-scrollbar-track { margin: 0 18px; background: var(--ui-tint); }
-    .dy-track::-webkit-scrollbar-thumb { background: var(--ui); }
+    .dy-track::-webkit-scrollbar-thumb { background: var(--ui); transition: background-color var(--dur-micro) var(--ease-out); }
     .dy-track::-webkit-scrollbar-thumb:hover { background: var(--ui-deep); }
     @supports not selector(::-webkit-scrollbar) { .dy-track { scrollbar-width: thin; scrollbar-color: var(--ui) var(--ui-tint); } }
-    .dy-week { cursor: pointer; }
+    .dy-week { cursor: pointer; transition: rotate var(--dur-fold) var(--ease-out), translate var(--dur-fold) var(--ease-out); }
     .dy-week:hover { rotate: 0deg; translate: 0 -3px; }
     .dy-week:hover .dy-cell { border-color: var(--ui); }
   }

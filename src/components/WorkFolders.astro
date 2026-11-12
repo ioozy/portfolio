@@ -101,8 +101,8 @@ const askOf = (w: Work) => {
   }
   /* 欄寬固定在格子裡（minmax(0, 1fr)）：短名比格子寬時只往兩側溢出（置中），不把資料夾圖示撐大（375 寬「加拿大臺灣節」曾把 No. 05 撐到 108px）；短名照舊只在空白處折行（keep-all），不留單字孤行 */
   .fold-link { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; text-decoration: none; padding: 8px 4px; border-radius: var(--radius-m); }
-  .fold-lbl { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-ui); line-height: 1.35; text-align: center; padding: 2px 8px; border-radius: var(--radius-s); word-break: keep-all; }
-  .fold-link:hover .fold-lbl, .fold-link:focus-visible .fold-lbl { background: var(--ui); color: var(--paper); }
+  .fold-lbl { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-ui); line-height: 1.35; text-align: center; padding: 2px 8px; border-radius: var(--radius-s); word-break: keep-all; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+  .fold-link:hover .fold-lbl, .fold-link:focus-visible .fold-lbl, .fold-link:active .fold-lbl { background: var(--ui); color: var(--paper); }
   @media (max-width: 767px) { .folders-win { transform: none; } }
 
   /* 懸浮小卡（D-C59）。視窗原本 overflow: hidden（y2k.css .win）會把浮出視窗的小卡裁掉（impeccable：clipped-overflow-container），
@@ -111,13 +111,16 @@ const askOf = (w: Work) => {
   .folders-win > .tbar { border-top-left-radius: var(--radius-m); border-top-right-radius: var(--radius-m); }
   .folders-win > .status { border-bottom-left-radius: var(--radius-m); border-bottom-right-radius: var(--radius-m); }
   .folders li { position: relative; }
-  .peek { display: none; position: absolute; z-index: 2; top: calc(100% - 4px); left: 50%; translate: -50% 0; width: min(18rem, calc(100vw - 32px)); padding: 12px 14px; text-align: left; }
+  .peek { display: none; opacity: 0; position: absolute; z-index: 2; top: calc(100% - 4px); left: 50%; translate: -50% 4px; width: min(18rem, calc(100vw - 32px)); padding: 12px 14px; text-align: left; transition: opacity var(--dur-fold) var(--ease-out), translate var(--dur-fold) var(--ease-out), display var(--dur-fold) var(--ease-out); transition-behavior: allow-discrete; }
+  .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *) { opacity: 1; translate: -50% 0; }
   /* 第一個與最後一個資料夾靠視窗的邊對齊，不置中（不超出視窗） */
-  .group:first-child li:first-child .peek { left: 0; translate: none; }
-  .group:last-child li:last-child .peek { left: auto; right: 0; translate: none; }
+  .group:first-child li:first-child .peek { left: 0; translate: 0 4px; }
+  .group:last-child li:last-child .peek { left: auto; right: 0; translate: 0 4px; }
+  .group:first-child li:first-child .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *), .group:last-child li:last-child .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *) { translate: 0 0; }
   /* 只有能懸停的指標裝置在懸停時打開；鍵盤移到資料夾時任何裝置都打開。Esc 收起（.peek-off，下面的 script） */
   @media (hover: hover) and (pointer: fine) { .folders li:hover > .peek { display: grid; } }
   .folders li:has(> .fold-link:focus-visible) > .peek { display: grid; }
+  @starting-style { .folders li:hover > .peek, .folders li:has(> .fold-link:focus-visible) > .peek { opacity: 0; translate: -50% 4px; } .group:first-child li:first-child:hover > .peek, .group:first-child li:first-child:has(> .fold-link:focus-visible) > .peek, .group:last-child li:last-child:hover > .peek, .group:last-child li:last-child:has(> .fold-link:focus-visible) > .peek { translate: 0 4px; } }
   .folders-win .folders li.peek-off > .peek { display: none; } /* 權重要蓋過上面的 :focus-visible 規則 */
   .peek { gap: 8px; }
   .peek-q { margin: 0; font-weight: 700; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); }

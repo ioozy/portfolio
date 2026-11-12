@@ -10,6 +10,7 @@ import { randomBytes } from 'node:crypto';
 import { jpeg, png, webp } from './helpers/fake-images.ts';
 
 const good = {
+  speculation: '<script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/resume/*","/og/*"]}},{"not":{"selector_matches":"a[download]"}}]},"eagerness":"moderate"}]}</script>',
   venn: '<svg class="venn venn-wide" width="160" height="126" aria-hidden="true" focusable="false"><g><circle class="set place"></circle></g><text>3</text></svg>',
   fig2: '<figure class="effects" data-fig="period-effects"><svg><g class="segs"><line class="seg effect" x1="4%" x2="19%" y1="130" y2="130"></line><line class="seg ref" x1="61%" x2="95%" y1="28" y2="28"></line></g></svg></figure>',
 };
@@ -18,9 +19,13 @@ function run(parts: Partial<typeof good>, css = '', extra = '', files: Record<st
   const dir = mkdtempSync(join(tmpdir(), 'check-head-'));
   try {
     const p = { ...good, ...parts };
-    writeFileSync(join(dir, 'index.html'), `<!doctype html><html><head></head><body>${p.venn}${p.fig2}${extra}</body></html>`);
+    writeFileSync(join(dir, 'index.html'), `<!doctype html><html><head>${p.speculation}</head><body>${p.venn}${p.fig2}${extra}</body></html>`);
     if (css) { mkdirSync(join(dir, '_astro')); writeFileSync(join(dir, '_astro', 'a.css'), css); }
-    for (const [name, content] of Object.entries(files)) { mkdirSync(join(dir, name, '..'), { recursive: true }); writeFileSync(join(dir, name), content); }
+    for (const [name, content] of Object.entries(files)) {
+      mkdirSync(join(dir, name, '..'), { recursive: true });
+      const html = typeof content === 'string' && name.endsWith('.html') && !name.startsWith('dev/');
+      writeFileSync(join(dir, name), html && !content.includes('speculationrules') ? content.replace('</head>', `${p.speculation}</head>`) : content);
+    }
     const r = spawnSync(process.execPath, ['scripts/check-head.ts'], { env: { ...process.env, CHECK_DIST: dir, STRICT: '', VERCEL_ENV: '', SHOW_DEV_PAGES: '', ...env }, encoding: 'utf8' });
     return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
   } finally {
@@ -30,7 +35,7 @@ function run(parts: Partial<typeof good>, css = '', extra = '', files: Record<st
 const codesIn = (out: string) => new Set([...out.matchAll(/\b(E-(?:VENN|FIG2|CSS|JS|IMG|DEV|INT|CASE)-\d+)\b/g)].map((m) => m[1]));
 
 test('正確的文氏圖、地層、圖 2 與乾淨的 CSS：新增項目一個都不報', () => {
-  const r = run({}, '.a{transition:fill-opacity .6s}');
+  const r = run({}, '.a{transition:fill-opacity var(--dur-state) var(--ease-out)}');
   assert.deepEqual([...codesIn(r.out)], []);
   assert.equal(r.code, 0, r.out);
 });

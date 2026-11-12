@@ -198,7 +198,7 @@ const SINK = 'resume-sink';
   .resume-highlight { display: inline; }
   .resume-fit { margin: var(--gap-icon) 0 var(--gap-group); word-break: keep-all; overflow-wrap: anywhere; } /* 「研究」這類詞不拆開 */
   .resume-downloads { display: flex; flex-wrap: wrap; gap: var(--gap-text); margin: 0; }
-  .resume-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--gap-text); margin: var(--gap-work) 0 0; font-size: var(--fs-label); color: var(--ink-2); }
+  .resume-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--gap-text); margin: var(--gap-group) 0 0; /* 委託人 2026-11-12：小字和上面的縮圖隔 1 行，不被縮圖角落的星星蓋到（原本寫 --gap-work，是沒有單位的倍數，外距等於 0） */ font-size: var(--fs-label); color: var(--ink-2); }
   @media (max-width: 767px) {
     .resume-doc { grid-template-columns: 112px minmax(0, 1fr); gap: 18px; }
     .resume-star { width: 21px; height: 21px; right: -9px; bottom: -9px; }

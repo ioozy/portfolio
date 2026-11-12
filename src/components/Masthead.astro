@@ -113,18 +113,23 @@ const sections = [
   .name-en { font-family: var(--font-latin); font-weight: 600; font-size: var(--fs-ui); color: var(--ink-2); }
   .nav-links, .menu-sections, .menu-works { list-style: none; margin: 0; padding: 0; }
   .nav-links a { color: var(--ink); font-size: var(--fs-ui); text-decoration: none; }
-  .nav-links a:hover, .nav-links a:focus-visible { color: var(--ui); }
+  .nav-links a { transition: color var(--dur-micro) var(--ease-out); }
+  .nav-links a:hover, .nav-links a:focus-visible, .nav-links a:active { color: var(--ui); }
   .masthead-tools { display: flex; align-items: center; gap: var(--gap-text); } /* D-A24 */
   .masthead-tools :global(a:not(.button)) { text-decoration: none; }
-  .masthead-tools :global(a:not(.button):hover) { color: var(--ui); }
+  .masthead-tools :global(a:not(.button)) { transition: color var(--dur-micro) var(--ease-out); }
+  .masthead-tools :global(a:not(.button):hover), .masthead-tools :global(a:not(.button):focus-visible), .masthead-tools :global(a:not(.button):active) { color: var(--ui); }
 
   /* 公開履歷下載按鈕 */
   .button {
     position: relative; display: inline-flex; align-items: center; min-height: var(--target); padding-inline: var(--gap-text); /* 內距一個字（D-A24） */
-    background: var(--ui); color: var(--paper); border-radius: var(--radius-s); font-weight: 700; font-size: var(--fs-ui); text-decoration: none;
+    background: var(--ui); color: var(--paper); border-radius: var(--radius-s); font-weight: 700; font-size: var(--fs-ui); text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out);
   }
-  .button:hover { background: var(--ui-deep); }
-  .resume-chooser { position: fixed; inset: auto var(--gutter) auto auto; top: calc(var(--header-h) + var(--gap-icon)); width: min(38rem, calc(100vw - 2 * var(--gutter))); margin: 0; padding: var(--gap-group); border: 1px solid var(--line); background: var(--paper); color: var(--ink); white-space: normal; }
+  .button:hover, .button:focus-visible, .button:active { background: var(--ui-deep); }
+  .button:active { translate: 0 1px; }
+  .resume-chooser { position: fixed; inset: auto var(--gutter) auto auto; top: calc(var(--header-h) + var(--gap-icon)); width: min(38rem, calc(100vw - 2 * var(--gutter))); margin: 0; padding: var(--gap-group); border: 1px solid var(--line); background: var(--paper); color: var(--ink); white-space: normal; opacity: 0; translate: 0 8px; transition: opacity var(--dur-state) var(--ease-out), translate var(--dur-state) var(--ease-out), overlay var(--dur-state) var(--ease-out), display var(--dur-state) var(--ease-out); transition-behavior: allow-discrete; }
+  .resume-chooser:popover-open { opacity: 1; translate: 0 0; }
+  @starting-style { .resume-chooser:popover-open { opacity: 0; translate: 0 8px; } }
   .chooser-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-group); padding-block: var(--gap-text); border-bottom: 1px solid var(--line); }
   .chooser-row h2, .chooser-row p, .chooser-form { margin: 0; }
   .chooser-row h2 { font-size: var(--fs-ui); }
@@ -136,7 +141,9 @@ const sections = [
   /* AD 60 第 1 點：選單鈕沒有左右內距，至少 44px 寬（觸控目標） */
   .menu-toggle { min-height: var(--target); min-width: var(--target); padding-inline: 0; font: inherit; background: none; border: 0; color: inherit; }
   /* F-7：選單內容左右留 --gutter（popover 預設只有 4px 內距，內容貼邊）；選單裡的按鈕與連結文字靠同一條左緣 */
-  .site-menu { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0 var(--gutter); background: var(--paper); color: var(--ink); overflow-y: auto; }
+  .site-menu { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0 var(--gutter); background: var(--paper); color: var(--ink); overflow-y: auto; opacity: 0; transition: opacity var(--dur-state) var(--ease-out), overlay var(--dur-state) var(--ease-out), display var(--dur-state) var(--ease-out); transition-behavior: allow-discrete; }
+  .site-menu:popover-open { opacity: 1; }
+  @starting-style { .site-menu:popover-open { opacity: 0; } }
   .site-menu > button { min-height: var(--target); padding-inline: 0; font: inherit; color: inherit; background: none; border: 0; }
   /* 語言切換在選單最上面（關閉鈕之下），320×568 不捲動就看得到（UX 複審條件 2）；連結本身 44px 高（LangSwitch） */
   .menu-lang { margin: 0; font-size: var(--fs-ui); }

@@ -172,12 +172,14 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   .guides li { border-bottom: var(--rule) solid var(--line); }
   .guides a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: 'ic main arrow' 'ic fig arrow'; gap: 2px 14px; align-items: center; padding: 14px 0; text-decoration: none; }
   .guides :global(.mini) { grid-area: ic; align-self: start; margin-top: .7em; }
-  .guides a:hover .g-role, .guides a:focus-visible .g-role { color: var(--ui); }
+  .g-role { transition: color var(--dur-micro) var(--ease-out); }
+  .guides a:hover .g-role, .guides a:focus-visible .g-role, .guides a:active .g-role { color: var(--ui); }
   .g-main { grid-area: main; display: grid; gap: 1px; min-width: 0; }
   .g-role { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-lead-role); line-height: 1.4; text-wrap: balance; }
   .g-note { font-size: var(--fs-small); color: var(--ink-2); line-height: 1.5; }
   .g-fig { grid-area: fig; font-family: var(--font-latin); font-size: var(--fs-ui); font-variant-numeric: tabular-nums; white-space: nowrap; align-self: start; padding-top: 0; }
-  .g-arrow { grid-area: arrow; font-size: var(--fs-arrow); color: var(--ink-2); }
+  .g-arrow { grid-area: arrow; font-size: var(--fs-arrow); color: var(--ink-2); transition: translate var(--dur-fold) var(--ease-out); }
+  .guides a:hover .g-arrow, .guides a:focus-visible .g-arrow { translate: 4px 0; }
   @media (min-width: 768px) {
     .guides a { grid-template-columns: 34px 9.4em minmax(0, 1fr) 1.4em; grid-template-areas: 'ic fig main arrow'; }
     .g-fig { padding-top: 1.35em; }

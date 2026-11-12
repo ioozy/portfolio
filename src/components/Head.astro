@@ -105,10 +105,10 @@ const jsonLd = pageGraph(Astro.site!, website, personLd, { url: abs(locale), nam
 <meta property="og:locale:alternate" content={ogLocale[other(locale)]} />
 {(!STRICT || noindex) && <meta name="robots" content="noindex" />}
 {/*
-  換頁動態（spec §11；tech-spec 4.5；D-C26）：資料夾打開成案例視窗（case-open.html ②）。跨頁 View Transitions 的共享元素：
+  換頁動態（spec §11；tech-spec 4.5；D-C128）：資料夾打開成案例視窗（case-open.html ②）。跨頁 View Transitions 的共享元素：
     首頁 → 案例頁：首頁的資料夾圖示（[data-folder] .fi）與案例頁的視窗（[data-case-win]）同一個名稱 casewin，視窗從資料夾的位置放大（0.28 秒）；
-    案例頁 → 首頁：反過來，視窗縮回資料夾（資料夾要在畫面內，否則一般換頁）。名稱只在換頁當下、只給這一個元素。
-  其他換頁（別的作品、中英切換）、減少動態、找不到對應的元素一律 skipTransition＝一般換頁。
+    案例頁 → 首頁：反過來，視窗縮回資料夾（資料夾要在畫面內，否則使用 root 淡入淡出）。名稱只在換頁當下、只給這一個元素。
+  其他站內換頁（別的作品、中英切換）使用 root 的 200ms 淡入淡出；作品彼此之間不共享視窗。減少動態由 CSS 停用轉場。
   放在 <head>、不打包：pagereveal 在第一次繪製前觸發，打包成 module 的 script 會來不及。不支援 View Transitions 的瀏覽器沒有這兩個事件，照常換頁。
 */}
 <script is:inline>
@@ -123,18 +123,21 @@ const jsonLd = pageGraph(Astro.site!, website, personLd, { url: abs(locale), nam
       if (!vt || !to) return;
       const el = still.matches || bare(to) === bare(location.href) ? null : slug(to) ? (slug(location.href) ? null : folder(slug(to))) : win();
       if (el) el.style.viewTransitionName = 'casewin';
-      else vt.skipTransition();
     });
     addEventListener('pagereveal', (e) => {
       const vt = e.viewTransition, from = navigation.activation && navigation.activation.from && navigation.activation.from.url;
       if (!vt || !from) return;
       const el = still.matches || bare(from) === bare(location.href) ? null : slug(location.href) ? (slug(from) ? null : win()) : folder(slug(from));
       const r = el && el.getBoundingClientRect();
-      if (!r || r.bottom < 0 || r.top > innerHeight) return vt.skipTransition();
+      if (!r || r.bottom < 0 || r.top > innerHeight) return;
       el.style.viewTransitionName = 'casewin';
-      vt.finished.finally(() => (el.style.viewTransitionName = ''));
+      const clear = () => (el.style.viewTransitionName = '');
+      vt.finished.then(clear, clear); // 轉場被瀏覽器中止時 finished 會 reject：一樣清掉名稱，不留未處理的錯誤
     });
   })();
+</script>
+<script type="speculationrules" is:inline>
+  {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/resume/*","/og/*"]}},{"not":{"selector_matches":"a[download]"}}]},"eagerness":"moderate"}]}
 </script>
 <script type="application/ld+json" set:html={jsonLd} />
 {PRODUCTION && site.analytics && <script is:inline defer src="/_vercel/insights/script.js"></script>}
