@@ -296,7 +296,7 @@ test('主要履歷連結：指向中英首頁的 #resume；表單設定只由表
   assert.match(c, /<dialog id="resume-request" class="dlg resume-dialog" aria-labelledby="request-dlg-h" data-resume-dialog>/);
   assert.match(c, /<a href=\{`#resume-request`\}>\{r\.requestForm\}<\/a>/);
   assert.match(c, /<button class="dlg-x" type="button" aria-label=\{u\.close\} data-resume-close>×<\/button>/);
-  assert.match(read('src/styles/y2k.css'), /dialog\.dlg::backdrop \{ background: var\(--scrim\); \}/);
+  assert.match(read('src/styles/y2k.css'), /dialog\.dlg::backdrop \{ background: var\(--scrim\); opacity: 0; transition:/);
   assert.match(read('src/styles/y2k.css'), /dialog\.dlg:modal \{ position: fixed; \}/);
   assert.match(c, /\.resume-dialog:target:not\(\[open\]\) \{ display: block; position: static;/);
   const js = read('src/scripts/resume-dialog.ts');
@@ -389,13 +389,13 @@ test('表單元件：原生 <form method="POST" action=…/formResponse>、name=
   }
 });
 
-test('D-C16 的 CSP：astro.config.ts 與 vercel.json 只放行 form-action（self＋docs.google.com）與 frame-src（docs.google.com）；其他來源不放寬；HTTP 標頭另有 frame-ancestors none（D-R40）', () => {
+test('CSP：form/frame 限制維持原樣，Speculation Rules 僅新增 inline-speculation-rules；其他來源不放寬', () => {
   const a = read('astro.config.ts');
   assert.match(a, /directives: \["form-action 'self' https:\/\/docs\.google\.com", 'frame-src https:\/\/docs\.google\.com'\]/);
-  assert.match(a, /scriptDirective: \{ resources: \["'self'"\] \}/, 'script 仍只有 self');
+  assert.match(a, /scriptDirective: \{ resources: \["'self'", "'inline-speculation-rules'"\] \}/);
   const v = JSON.parse(read('vercel.json'));
   const csp = v.headers.flatMap((h: { headers: { key: string; value: string }[] }) => h.headers).find((h: { key: string }) => h.key === 'Content-Security-Policy').value as string;
-  assert.equal(csp, "form-action 'self' https://docs.google.com; frame-src https://docs.google.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'", 'D-R40：frame-ancestors 只能放在 HTTP 標頭（meta CSP 不支援），防點擊劫持；base-uri、object-src 收緊');
+  assert.equal(csp, "form-action 'self' https://docs.google.com; frame-src https://docs.google.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'", 'D-R40：frame-ancestors 只能放在 HTTP 標頭（meta CSP 不支援），防點擊劫持；base-uri、object-src 收緊；HTTP 標頭不列 script-src');
   assert.doesNotMatch(csp + a, /unsafe-inline|unsafe-eval|\*\s|default-src \*/);
 });
 
@@ -456,7 +456,7 @@ import { spawnSync } from 'node:child_process';
 function checkDist(body: string) {
   const dir = mkdtempSync(join(tmpdir(), 'answers-'));
   try {
-    writeFileSync(join(dir, 'index.html'), `<!doctype html><html><head></head><body>${body}</body></html>`);
+    writeFileSync(join(dir, 'index.html'), `<!doctype html><html><head><script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/resume/*","/og/*"]}},{"not":{"selector_matches":"a[download]"}}]},"eagerness":"moderate"}]}</script></head><body>${body}</body></html>`);
     const r = spawnSync(process.execPath, ['scripts/check-head.ts'], { env: { ...process.env, CHECK_DIST: dir, STRICT: '', VERCEL_ENV: '' }, encoding: 'utf8' });
     return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
   } finally {

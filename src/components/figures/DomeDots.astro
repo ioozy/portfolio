@@ -87,6 +87,7 @@ const s = dome.stats;
   .periods .name { font-weight: 700; font-size: var(--fs-ui); } /* AD 5.9：黑體 15px，粗體 */
   .periods .sub { grid-column: 2; font-size: var(--fs-label); color: var(--ink-2); } /* AD 5.9：13px ink-2 */
   .caption, .summary { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); } /* AD 7-4 */
+  .caption { margin: var(--gap-tight) 0 0; } /* 委託人 2026-11-12：圖說和圖框隔半行，圖框角落的十字不壓到「圖 1」（同圖 2 的圖說） */
   .band-note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); } /* 表 1 的註：距離帶含下限、不含上限（審查 HM#6） */
   .no { font-weight: 700; color: var(--ink); } /* AD 7-4：編號粗體 ink */
 
@@ -96,6 +97,7 @@ const s = dome.stats;
   .bands thead tr { border-top: var(--rule-heavy) solid var(--ink); border-bottom: var(--stroke-aux) solid var(--ink); }
   .bands tfoot tr { border-bottom: var(--rule-heavy) solid var(--ink); }
   .bands td { text-align: end; }
+  .bands :is(th, td) + :is(th, td) { padding-inline-start: 1.25em; } /* 委託人 2026-11-12：欄與欄之間留 1.25 字，窄版的欄名不黏在一起 */
 
   /* 圖寬在 src/styles/plot.css（首頁卡片同一條規則）。桌面：點圖視窗 c3–7（--plot-cols 欄），控制項與讀數 c9–12（中間空 c8），
      圖說、摘要、表 1 用 T 欄 c3–8（AD 40-G2 R-04、10-AD Q-08）；手機：控制項在圖的上方（spec 8.2） */

@@ -90,7 +90,7 @@ test('動畫：@keyframes 只有螢光筆的 swipe；animation 只用 --dur-swip
   assert.equal((y2k.match(/animation\s*:/g) ?? []).length, 1);
 });
 
-test('transition 只用 spec §11 的時長 token（連結底線 micro、卡片與點圖 state、文氏圖 fuse、資料夾 fold、距離環 ring）', () => {
+test('D-C128：transition 只用既有時長 token（互動 micro、開關 state、資料夾 fold、距離環 ring）', () => {
   const hits: string[] = [];
   for (const f of src) {
     for (const m of strip(styleOf(f)).matchAll(/transition\s*:([^;}]*)/g)) {
@@ -98,6 +98,15 @@ test('transition 只用 spec §11 的時長 token（連結底線 micro、卡片�
     }
   }
   assert.deepEqual(hits, []);
+});
+
+test('D-C128：不使用 transition: all 或寫死毫秒數', () => {
+  for (const f of src) {
+    for (const m of strip(styleOf(f)).matchAll(/transition\s*:([^;}]*)/g)) {
+      assert.doesNotMatch(m[1], /^\s*all\b/i, `${f}：transition: all`);
+      assert.doesNotMatch(m[1], /\b\d+(?:\.\d+)?ms\b/, `${f}：寫死毫秒數`);
+    }
+  }
 });
 
 test('套用斜體的規則仍會被抓到；@font-face 裡宣告斜體字面不算', () => {

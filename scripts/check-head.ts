@@ -104,6 +104,21 @@ for (const file of pages) {
 
   if (/待補|〔EN pending〕/.test(decode(head))) add('E-SEO-05', 'strict', where, '<head> 裡還有佔位文字');
 
+  // Speculation Rules（D-C128）：所有頁面只有一段 moderate prefetch。
+  const speculation = [...head.matchAll(/<script\b([^>]*)type="speculationrules"([^>]*)>([\s\S]*?)<\/script>/g)];
+  if (speculation.length !== 1) add('E-PREFETCH-01', 'always', where, `<head> 的 speculation rules 應該剛好一段，目前 ${speculation.length} 段`);
+  for (const [, , , body] of speculation) {
+    let rules: any;
+    try { rules = JSON.parse(body); } catch { add('E-PREFETCH-01', 'always', where, 'speculation rules 不是有效 JSON'); continue; }
+    if (!Array.isArray(rules.prefetch) || rules.prerender) add('E-PREFETCH-01', 'always', where, 'speculation rules 必須使用 prefetch，且不得有 prerender');
+    if (!rules.prefetch?.some((rule: any) => rule.eagerness === 'moderate')) add('E-PREFETCH-01', 'always', where, 'speculation rules eagerness 必須是 moderate');
+    const json = JSON.stringify(rules);
+    if (!json.includes('/resume/*') || !json.includes('/og/*') || !json.includes('a[download]')) add('E-PREFETCH-01', 'always', where, 'speculation rules 必須排除 /resume/*、/og/* 與 a[download]');
+  }
+  // CSP：inline scripts 的雜湊由 Astro 寫進每頁的 <meta http-equiv="Content-Security-Policy">（astro.config.ts 的 security.csp）；speculation rules 靠 'inline-speculation-rules' 放行。
+  // vercel.json 的 HTTP 標頭不列 script-src（PM 2026-11-12：列雜湊的話，之後改任何 inline script 而沒同步，正式站的 script 會被擋）。
+  if (!readFileSync('astro.config.ts', 'utf8').includes("'inline-speculation-rules'")) add('E-PREFETCH-02', 'always', where, "astro.config.ts 的 CSP 必須允許 'inline-speculation-rules'");
+
   // 英文標題與分享文字（Q-20）：分隔是「 | 」，不用破折號；斷行標記要換成逗號；標點後面一定有空格
   if (lang === 'en') {
     const shared = [['<title>', t[0] ?? ''], ['og:title', og('og:title') ?? ''], ['description', desc[0] ?? ''], ['og:description', og('og:description') ?? '']];
@@ -225,6 +240,12 @@ for (const f of assets.filter((x) => x.endsWith('.css'))) {
   const frames = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
   const anims = [...css.matchAll(/animation(?:-name)?\s*:\s*([^;}]*)/g)].map((m) => m[1].trim());
   if (frames.some((n) => n !== 'swipe') || anims.some((a) => !/^swipe\b/.test(a) || /infinite|\b[2-9]\s*(?:;|$)/.test(a))) add('E-CSS-01', 'always', relative(DIST, f), `CSS 裡有清單外的 @keyframes 或 animation（${[...frames, ...anims].join('；')}）：只准螢光筆的 swipe，不循環`);
+  for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) {
+    const value = m[1];
+    if (/^\s*all\b/i.test(value) || /\b\d+(?:\.\d+)?ms\b/.test(value) || !/var\(--dur-[\w-]+\)/.test(value)) {
+      add('E-CSS-01', 'always', relative(DIST, f), `transition 不可使用 all、寫死毫秒數，且必須使用時長 token（${value.trim()}）`);
+    }
+  }
 }
 
 // 圖檔（照片）：不帶 EXIF／GPS、寬度 ≤2000px；_astro 裡（Astro 圖片管線的輸出）一律 webp。public 的 og 圖等不是照片，不要求格式（E-IMG-01）
