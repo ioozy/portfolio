@@ -92,6 +92,8 @@ export async function buildLatin(): Promise<Built> {
     bold: await measure(sansRoman, { wght: 700, wdth: 100 }),
     italic: await measure(sansItalic, { wght: 400, wdth: 100 }),
     italicBold: await measure(sansItalic, { wght: 700, wdth: 100 }),
+    bold75: await measure(sansRoman, { wght: 700, wdth: 75 }),
+    italicBold75: await measure(sansItalic, { wght: 700, wdth: 75 }),
   };
 
   // 各檔實際有字形的碼位（unicode-range 用實際的，不用申請的）
@@ -113,9 +115,9 @@ export async function buildLatin(): Promise<Built> {
   const face = (family: string, o: Record<string, string | undefined>) => `@font-face {\n  font-family: "${family}";\n${rows(o)}\n}`;
   const web = (family: string, file: string, range: string, o: { weight: string; stretch?: string; style?: string }) =>
     face(family, { src: `url("../fonts/${file}") format("woff2")`, 'font-weight': o.weight, 'font-stretch': o.stretch, 'font-style': o.style ?? 'normal', 'font-display': 'swap', 'unicode-range': range });
-  const fb = (family: string, local: string, weight: string, metrics: FaceMetrics, system: FaceMetrics, range: string, style = 'normal') => {
+  const fb = (family: string, local: string, weight: string, metrics: FaceMetrics, system: FaceMetrics, range: string, style = 'normal', stretch = '100%') => {
     const o = fallbackOverrides(metrics, system);
-    return face(family, { src: local, 'font-weight': weight, 'font-style': style, 'size-adjust': o.sizeAdjust, 'ascent-override': o.ascent, 'descent-override': o.descent, 'line-gap-override': o.lineGap, 'unicode-range': range });
+    return face(family, { src: local, 'font-weight': weight, 'font-stretch': stretch, 'font-style': style, 'size-adjust': o.sizeAdjust, 'ascent-override': o.ascent, 'descent-override': o.descent, 'line-gap-override': o.lineGap, 'unicode-range': range });
   };
   const LOCAL = {
     reg: 'local("Arial"), local("Roboto")',
@@ -133,7 +135,7 @@ export async function buildLatin(): Promise<Built> {
     ' * 西文字型的 @font-face 與備用字型的度量。由 scripts/make-latin-fonts.ts 產生，不要手改（改 src/lib/fonts.ts 的字集或換字型檔後重跑 npm run fonts:latin）。',
     ' * 字族名與堆疊的用法見 tokens.css 的 --font-*；字型的取得、授權見 fonts-src/sources.json。',
     ' *   "Instrument Sans"：完整字面（英文頁）。"Instrument Sans ZH"：中文頁字面，unicode-range 排除 U+00B7、U+2014、U+2018–201D、U+2026（AD R-02），這些標點落到中文字（Chiron），維持全形、置中。',
-    ' *   "… fallback"：本機 Arial，用 size-adjust 與 ascent／descent／line-gap-override 對齊網頁字型的度量（capsize 算式；量在 wdth 100 的正體與斜體上），',
+    ' *   "… fallback"：本機 Arial，用 size-adjust 與 ascent／descent／line-gap-override 對齊網頁字型的度量（capsize 算式；100% 面量 wdth 100，75% 粗體面量 wdth 75），',
     ' *   字型載入前後的版面不跳動；unicode-range 與對應的網頁字面相同。Allura、Departure Mono 只用在裝飾與註記，沒有備用面。',
     ' *   中文字（Chiron GoRound TC）的 @font-face 在 build 時由 integrations/cjk-subset.ts 產生，不在這裡。',
     ' */',
@@ -146,8 +148,10 @@ export async function buildLatin(): Promise<Built> {
       web('Instrument Sans ZH', 'InstrumentSans-Italic.woff2', rItalicZh, { ...W, style: 'italic' }),
       fb('Instrument Sans fallback', LOCAL.reg, '400', m.reg, S.Arial, rRoman),
       fb('Instrument Sans fallback', LOCAL.bold, '700', m.bold, S['Arial Bold'], rRoman),
+      fb('Instrument Sans fallback', LOCAL.bold, '700', m.bold75, S['Arial Bold'], rRoman, 'normal', '75%'),
       fb('Instrument Sans fallback', LOCAL.italic, '400', m.italic, S.Arial, rItalic, 'italic'),
       fb('Instrument Sans fallback', LOCAL.italicBold, '700', m.italicBold, S['Arial Bold'], rItalic, 'italic'),
+      fb('Instrument Sans fallback', LOCAL.italicBold, '700', m.italicBold75, S['Arial Bold'], rItalic, 'italic', '75%'),
       fb('Instrument Sans ZH fallback', LOCAL.reg, '400', m.reg, S.Arial, rRomanZh),
       fb('Instrument Sans ZH fallback', LOCAL.bold, '700', m.bold, S['Arial Bold'], rRomanZh),
       fb('Instrument Sans ZH fallback', LOCAL.italic, '400', m.italic, S.Arial, rItalicZh, 'italic'),
