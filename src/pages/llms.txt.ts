@@ -44,6 +44,8 @@ export const GET: APIRoute = async ({ site }) => {
     links: [
       { label: 'English', url: en.home },
       { label: '中文', url: zh.home },
+      { label: 'How I built this site', url: abs('en', '/build-log/') },
+      { label: '這個網站怎麼做的', url: abs('zh', '/build-log/') },
       ...(p.linkedin.includes('example.invalid') ? [] : [{ label: 'LinkedIn', url: p.linkedin }]),
     ],
   });

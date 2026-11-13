@@ -125,7 +125,7 @@ test('預算：目前的檔案都在預算內；各頁合計（不含 build 才�
 const css = text('src/styles/fonts.css');
 const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => {
   const get = (k: string) => m[1].match(new RegExp(`${k}:\\s*([^;]+);`))?.[1].trim();
-  return { family: get('font-family')!.replace(/"/g, ''), src: get('src')!, weight: get('font-weight')!, style: get('font-style')!, range: get('unicode-range'), display: get('font-display'), sizeAdjust: get('size-adjust') };
+  return { family: get('font-family')!.replace(/"/g, ''), src: get('src')!, weight: get('font-weight')!, style: get('font-style')!, stretch: get('font-stretch'), range: get('unicode-range'), display: get('font-display'), sizeAdjust: get('size-adjust') };
 });
 
 const cps = (range: string): number[] => range.split(',').flatMap((p) => {
@@ -148,7 +148,10 @@ test('fonts.css：每個網頁字面都是 swap、指向 src/fonts 裡存在的�
     const owner = web.find((w) => w.family === f.family.replace(/ fallback$/, '') && w.style === f.style);
     assert.ok(owner, `${f.family} 找不到對應的網頁字面`);
     assert.equal(f.range, owner.range, `${f.family} 的 unicode-range 要和 ${owner.family} 相同（不然備用字會搶走網頁字沒有的字）`);
+    assert.ok(f.stretch === '100%' || f.stretch === '75%', `${f.family} 必須明確標示寬度面`);
   }
+  const narrowBold = fallback.filter((f) => f.family === 'Instrument Sans fallback' && f.weight === '700' && f.stretch === '75%');
+  assert.deepEqual(narrowBold.map((f) => f.style).sort(), ['italic', 'normal'], 'D-C130：窄體粗體正體與斜體都要有 fallback');
 });
 
 test('中文頁字面（Instrument Sans ZH）排除 U+00B7、U+2014、U+2018–201D、U+2026；完整字面保留它們；U+2013、U+2212 不在排除範圍', () => {
@@ -186,11 +189,14 @@ test('tokens.css 的字族堆疊：每個字族名都在 fonts.css 或中文字 
   assert.deepEqual(direct, []);
 });
 
-test('preload 只給首屏用得到的檔：中文頁＝中文字（zh 檔）＋Instrument Sans 正體；英文頁＝中文字（en 檔）＋Instrument Sans 正體；斜體、Allura、Departure Mono 不 preload', () => {
+test('D-C130：英文首頁手機版 CLS；英文首頁額外 preload 斜體，其他頁不載入', () => {
   const src = text('src/components/FontLinks.astro');
+  const head = text('src/components/Head.astro');
   const preloads = [...src.matchAll(/rel="preload" href=\{([^}]+)\}/g)].map((m) => m[1]);
-  assert.deepEqual(preloads, ['CJK_PLACEHOLDER.woff2', 'CJK_PLACEHOLDER.woff2En', 'sansUrl']);
-  assert.ok(!/Italic|Allura|Departure/.test(src.replace(/\/\*[\s\S]*?\*\//, '')), '斜體、Allura、Departure Mono 不 preload');
+  assert.deepEqual(preloads, ['CJK_PLACEHOLDER.woff2', 'CJK_PLACEHOLDER.woff2En', 'sansUrl', 'sansItalicUrl']);
+  assert.match(src, /locale === 'en' && home[\s\S]*sansItalicUrl/);
+  assert.match(head, /home=\{path === '\/'\}/);
+  assert.ok(!/Allura|Departure/.test(src.replace(/\/\*[\s\S]*?\*\//, '')), 'Allura、Departure Mono 不 preload');
 });
 
 test('Allura 只保留瀏覽器預設開啟的 OpenType 功能（D-C36：花飾、替代字佔七成檔案）；網站沒有 CSS 叫出替代字，所以畫面和完整字型一樣', async () => {

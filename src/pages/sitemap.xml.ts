@@ -8,7 +8,7 @@ import { LOCALES, localePath, hreflang, type Locale } from '~/i18n/locale';
 
 export const GET: APIRoute = async ({ site }) => {
   const { works, projectsOf } = await graph();
-  const paths = ['/', ...works.filter((w) => w.data.page).flatMap((w) => [`/work/${w.id}/`, ...projectsOf(w).map((p) => `/work/${w.id}/${p.id}/`)])];
+  const paths = ['/', '/build-log/', ...works.filter((w) => w.data.page).flatMap((w) => [`/work/${w.id}/`, ...projectsOf(w).map((p) => `/work/${w.id}/${p.id}/`)])];
   const abs = (l: Locale, p: string) => new URL(localePath(l, p), site).href;
   const alt = (p: string) =>
     [...LOCALES.map((l) => `<xhtml:link rel="alternate" hreflang="${hreflang[l]}" href="${abs(l, p)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${abs('en', p)}"/>`].join('');
