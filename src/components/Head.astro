@@ -33,8 +33,9 @@ interface Props {
   knowsAbout?: string[];
   /** JSON-LD：案例頁的作品節點（Case.astro 用 src/lib/jsonld.ts 產生；D-C82、D-C83） */
   work?: Record<string, unknown>;
+  isPage?: boolean;
 }
-const { locale, path, meta, isCase = false, noindex = false, person, knowsAbout = [], work } = Astro.props;
+const { locale, path, meta, isCase = false, noindex = false, person, knowsAbout = [], work, isPage = false } = Astro.props;
 const { title, description } = meta;
 // og 圖（P-15）：npm run og 產生的圖與雜湊寫在 public/og/manifest.json；og: 'static' 時全站用同一張。還沒產生時不輸出 og:image
 const manifestFile = 'public/og/manifest.json';
@@ -72,7 +73,7 @@ const personLd = personNode(Astro.site!, {
   affiliation: aff && { name: pick2(aff.name)!, department: pick2(aff.department), url: aff.url },
   knowsAbout,
 });
-const jsonLd = pageGraph(Astro.site!, website, personLd, { url: abs(locale), name: title, description, inLanguage: htmlLang[locale], dateModified: work ? undefined : person.reviewedAt, work });
+const jsonLd = pageGraph(Astro.site!, website, personLd, { url: abs(locale), name: title, description, inLanguage: htmlLang[locale], dateModified: work || isPage ? undefined : person.reviewedAt, work, isPage });
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -100,7 +101,7 @@ const jsonLd = pageGraph(Astro.site!, website, personLd, { url: abs(locale), nam
 )}
 <meta name="twitter:card" content="summary_large_image" />
 {OG_EXPORT && hasOg && <meta name="og-svg" data-path={ogPath} data-hash={expected} content={Buffer.from(svg).toString('base64')} />}
-<FontLinks {locale} />
+<FontLinks {locale} home={path === '/'} />
 <meta property="og:locale" content={ogLocale[locale]} />
 <meta property="og:locale:alternate" content={ogLocale[other(locale)]} />
 {(!STRICT || noindex) && <meta name="robots" content="noindex" />}
