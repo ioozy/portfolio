@@ -30,8 +30,9 @@ interface Props {
   sources?: boolean;
   /** JSON-LD：案例頁的作品節點（D-C82、D-C83；Case.astro） */
   work?: Record<string, unknown>;
+  isPage?: boolean;
 }
-const { locale, path, meta, isCase, noindex, sources = false, work } = Astro.props;
+const { locale, path, meta, isCase, noindex, sources = false, work, isPage = false } = Astro.props;
 const g = await graph();
 const p = g.profile;
 // JSON-LD 的 knowsAbout（D-C81）：方法與工具「不動產分析」組（實價登錄資料清理、特徵價格迴歸、地理編碼與距離計算），不另寫
@@ -40,7 +41,7 @@ const knowsAbout = (g.toolGroups.find((x) => x.group === 're-analysis')?.tools ?
 <!doctype html>
 <html lang={htmlLang[locale]}>
   <head>
-    <Head {locale} {path} {meta} {isCase} {noindex} person={p} {knowsAbout} {work} />
+    <Head {locale} {path} {meta} {isCase} {noindex} person={p} {knowsAbout} {work} {isPage} />
   </head>
   <body>
     <SvgDefs />

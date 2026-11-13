@@ -2,7 +2,7 @@
  * 西文字型的 @font-face 與備用字型的度量。由 scripts/make-latin-fonts.ts 產生，不要手改（改 src/lib/fonts.ts 的字集或換字型檔後重跑 npm run fonts:latin）。
  * 字族名與堆疊的用法見 tokens.css 的 --font-*；字型的取得、授權見 fonts-src/sources.json。
  *   "Instrument Sans"：完整字面（英文頁）。"Instrument Sans ZH"：中文頁字面，unicode-range 排除 U+00B7、U+2014、U+2018–201D、U+2026（AD R-02），這些標點落到中文字（Chiron），維持全形、置中。
- *   "… fallback"：本機 Arial，用 size-adjust 與 ascent／descent／line-gap-override 對齊網頁字型的度量（capsize 算式；量在 wdth 100 的正體與斜體上），
+ *   "… fallback"：本機 Arial，用 size-adjust 與 ascent／descent／line-gap-override 對齊網頁字型的度量（capsize 算式；100% 面量 wdth 100，75% 粗體面量 wdth 75），
  *   字型載入前後的版面不跳動；unicode-range 與對應的網頁字面相同。Allura、Departure Mono 只用在裝飾與註記，沒有備用面。
  *   中文字（Chiron GoRound TC）的 @font-face 在 build 時由 integrations/cjk-subset.ts 產生，不在這裡。
  */
@@ -52,6 +52,7 @@
   font-family: "Instrument Sans fallback";
   src: local("Arial"), local("Roboto");
   font-weight: 400;
+  font-stretch: 100%;
   font-style: normal;
   size-adjust: 102.7365%;
   ascent-override: 94.4163%;
@@ -64,6 +65,7 @@
   font-family: "Instrument Sans fallback";
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold");
   font-weight: 700;
+  font-stretch: 100%;
   font-style: normal;
   size-adjust: 99.5874%;
   ascent-override: 97.4019%;
@@ -74,8 +76,22 @@
 
 @font-face {
   font-family: "Instrument Sans fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold");
+  font-weight: 700;
+  font-stretch: 75%;
+  font-style: normal;
+  size-adjust: 75.2114%;
+  ascent-override: 128.9698%;
+  descent-override: 33.2396%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2030, U+2039-203A, U+20AC, U+2122, U+2190-2199, U+2212;
+}
+
+@font-face {
+  font-family: "Instrument Sans fallback";
   src: local("Arial Italic"), local("Arial-ItalicMT"), local("Roboto Italic");
   font-weight: 400;
+  font-stretch: 100%;
   font-style: italic;
   size-adjust: 102.7365%;
   ascent-override: 94.4163%;
@@ -88,6 +104,7 @@
   font-family: "Instrument Sans fallback";
   src: local("Arial Bold Italic"), local("Arial-BoldItalicMT"), local("Roboto Bold Italic");
   font-weight: 700;
+  font-stretch: 100%;
   font-style: italic;
   size-adjust: 99.5874%;
   ascent-override: 97.4019%;
@@ -97,9 +114,23 @@
 }
 
 @font-face {
+  font-family: "Instrument Sans fallback";
+  src: local("Arial Bold Italic"), local("Arial-BoldItalicMT"), local("Roboto Bold Italic");
+  font-weight: 700;
+  font-stretch: 75%;
+  font-style: italic;
+  size-adjust: 75.2114%;
+  ascent-override: 128.9698%;
+  descent-override: 33.2396%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-007E, U+00A0, U+00D7, U+2013-2014, U+2018-201A, U+201C-201D, U+2022, U+2026, U+2190-2199;
+}
+
+@font-face {
   font-family: "Instrument Sans ZH fallback";
   src: local("Arial"), local("Roboto");
   font-weight: 400;
+  font-stretch: 100%;
   font-style: normal;
   size-adjust: 102.7365%;
   ascent-override: 94.4163%;
@@ -112,6 +143,7 @@
   font-family: "Instrument Sans ZH fallback";
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold");
   font-weight: 700;
+  font-stretch: 100%;
   font-style: normal;
   size-adjust: 99.5874%;
   ascent-override: 97.4019%;
@@ -124,6 +156,7 @@
   font-family: "Instrument Sans ZH fallback";
   src: local("Arial Italic"), local("Arial-ItalicMT"), local("Roboto Italic");
   font-weight: 400;
+  font-stretch: 100%;
   font-style: italic;
   size-adjust: 102.7365%;
   ascent-override: 94.4163%;
@@ -136,6 +169,7 @@
   font-family: "Instrument Sans ZH fallback";
   src: local("Arial Bold Italic"), local("Arial-BoldItalicMT"), local("Roboto Bold Italic");
   font-weight: 700;
+  font-stretch: 100%;
   font-style: italic;
   size-adjust: 99.5874%;
   ascent-override: 97.4019%;

@@ -11,12 +11,15 @@ import { existsSync } from 'node:fs';
 import site from '../../site.config';
 import { cjkSource, CJK_PLACEHOLDER, CJK_DEV } from '~/lib/fonts';
 import sansUrl from '~/fonts/InstrumentSans.woff2?url';
+import sansItalicUrl from '~/fonts/InstrumentSans-Italic.woff2?url';
 
 interface Props {
   /** 頁面語言；沒有（404 兩種語言並列）就不 preload */
   locale?: 'zh' | 'en';
+  /** D-C130：只供英文首頁首屏主張句使用斜體字型。 */
+  home?: boolean;
 }
-const { locale } = Astro.props;
+const { locale, home = false } = Astro.props;
 const cjk = site.fonts.cjkSubset && existsSync(cjkSource());
 const dev = import.meta.env.DEV; // 開發模式由 integration 的 middleware 提供完整原始檔，沒有佔位字串要換
 ---
@@ -24,3 +27,4 @@ const dev = import.meta.env.DEV; // 開發模式由 integration 的 middleware �
 {cjk && !dev && locale === 'zh' && <link rel="preload" href={CJK_PLACEHOLDER.woff2} as="font" type="font/woff2" crossorigin />}
 {cjk && !dev && locale === 'en' && <link rel="preload" href={CJK_PLACEHOLDER.woff2En} as="font" type="font/woff2" crossorigin />}
 {locale && <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />}
+{locale === 'en' && home && <link rel="preload" href={sansItalicUrl} as="font" type="font/woff2" crossorigin />}

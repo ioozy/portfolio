@@ -78,12 +78,13 @@ export interface PageIn {
   dateModified?: string;
   /** 案例頁的作品節點（沒有時這一頁是首頁 ProfilePage） */
   work?: Node;
+  isPage?: boolean;
 }
 
 /** 這一頁的 @graph；`<` 換成 <，內容裡就算有「</script>」也關不掉標籤 */
 export function pageGraph(site: URL, website: Node, person: Node, p: PageIn): string {
   const page = compact({
-    '@type': p.work ? 'WebPage' : 'ProfilePage',
+    '@type': p.work || p.isPage ? 'WebPage' : 'ProfilePage',
     '@id': `${p.url}#page`,
     url: p.url,
     name: p.name,
@@ -91,7 +92,7 @@ export function pageGraph(site: URL, website: Node, person: Node, p: PageIn): st
     inLanguage: p.inLanguage,
     isPartOf: { '@id': websiteId(site) },
     dateModified: p.dateModified,
-    ...(p.work ? { about: { '@id': p.work['@id'] }, author: { '@id': personId(site) } } : { mainEntity: { '@id': personId(site) } }),
+    ...(p.work ? { about: { '@id': p.work['@id'] }, author: { '@id': personId(site) } } : p.isPage ? { author: { '@id': personId(site) } } : { mainEntity: { '@id': personId(site) } }),
   });
   const graph = [website, person, page, ...(p.work ? [p.work] : [])];
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');

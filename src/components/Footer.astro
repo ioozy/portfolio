@@ -43,7 +43,7 @@ const resume = resumeLink(locale);
     <li><LangSwitch {locale} {path} /></li>
   </ul>
   <dl class="colophon z-main ff-ui">
-    <div><dt>{u.version}</dt><dd>{u.edition(site.edition)}</dd></div>
+    <div><dt>{u.version}</dt><dd>{u.edition(site.edition)} <a class="build-log-link" href={locale === 'zh' ? '/build-log/' : '/en/build-log/'}>{locale === 'zh' ? '這個網站怎麼做的' : 'How I built this site'}</a></dd></div>
     <div><dt>{u.updated}</dt><dd>{date(p.reviewedAt, locale)}</dd></div>
     {sources && <div><dt>{u.sources}</dt><dd>{u.domeSource}</dd></div>}
     <div><dt class="vh">©</dt><dd>© {year} {t(p.name, locale)}</dd></div>
@@ -87,4 +87,5 @@ const resume = resumeLink(locale);
   .colophon div { display: flex; gap: var(--gap-text); } /* D-A24 */
   .colophon dt { color: var(--ui-deep); }
   .colophon dd { margin: 0; }
+  .build-log-link { margin-inline-start: var(--gap-text); color: var(--ink-2); }
 </style>
