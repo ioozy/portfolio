@@ -766,7 +766,7 @@ og 圖直接讀**完整**原始字型（只在 build 時用，不會部署），
 
 - 每一頁都知道自己的「孿生頁」：slug 相同，只差 `/en` 前綴。notes 則靠 `translationKey` 對應；沒有對應的翻譯時，連到另一種語言的 notes 列表，而且連結文字會明說「此篇只有中文」。
 - 語言切換是一般的 `<a>`，不是按鈕：`<a href={twin} hreflang="en" lang="en">English</a>`，中文頁上顯示 English，英文頁上顯示「中文」並標 `lang="zh-Hant"`。沒有 JS 也能用。
-- `src/scripts/lang.ts`（約 0.2 KB）：點擊時把 `location.search` 和 `location.hash` 接到連結後面，所以篩選狀態（`?lens=place`）和所在區塊（`#tools`）都會保留。區塊的 id 統一用英文（`#work`、`#experience`、`#tools`、`#contact`）。
+- `src/scripts/lang.ts`（約 0.2 KB）：點擊時把 `location.search` 和 `location.hash` 接到連結後面，所以篩選狀態（`?lens=place`）和所在區塊（`#tools`）都會保留（2026-11-14 註：`#tools` 區塊還在首頁，但頂列自 D-C132 起改成「作品／關於／聯絡」，不再連到它）。區塊的 id 統一用英文（`#work`、`#experience`、`#tools`、`#contact`）。
 - 語言切換**不做**頁面轉場動畫（4.5）。
 
 ### 3.6 sitemap、robots、履歷
@@ -1144,7 +1144,7 @@ Head 的 inline script 只在資料夾 ↔ 案例視窗轉換時指定 `casewin`
 | JS（gzip，每頁合計） | ≤ 8 KB；沒有第三方 script | ≤ 60 KB |
 | CSS（gzip） | ≤ 20 KB | — |
 | HTML（gzip，首頁） | ≤ 45 KB（包含地層、文氏圖、點圖版畫的 inline SVG） | — |
-| 字型 | 首屏關鍵字型（preload）≤ 70 KB；全部字型 ≤ 200 KB | R4 警戒線 200 KB |
+| 字型 | 首屏關鍵字型（preload）≤ 70 KB；全部字型 ≤ 200 KB（**2026-11-14 註：這是骨架階段的數字，已不適用。**內文改用 Chiron GoRound TC 後，現行預算在 `src/lib/fonts.ts` 的 `FONT_BUDGET_KB`：中文字檔上限 480 KB、400 KB 起警告；中文頁合計 ≤ 640 KB、英文頁 ≤ 260 KB） | R4 警戒線 200 KB |
 | DOM 節點（首頁） | ≤ 1,500 | — |
 
 量測：上線前跑 Lighthouse（`npx lighthouse`，不加進專案依賴）；G3 附報告。可以加一個 GitHub Action（`treosh/lighthouse-ci-action`）對預覽網址跑，預算寫在 `lighthouserc.json`。
@@ -1172,7 +1172,7 @@ Head 的 inline script 只在資料夾 ↔ 案例視窗轉換時指定 `casewin`
    <Tag class:list={['ff-display', cls]} set:html={html} />
    ```
 2. `recordGlyphs` 只收漢字（`\p{Script=Han}`）和全形標點（`　-〿`、`＀-￯`），分成 `critical`（首屏：名字、主張句）與一般兩組，寫到 `node_modules/.cache/cjk-subset/`。
-3. `astro:build:done` 時，integration 讀取這兩組字：
+3. （**2026-11-14 註：下面拆成 crit／rest 兩檔的做法沒有採用。**現行做法是依語言分檔：`ChironGoRoundTC-en`＝英文頁也會出現的中文字，`ChironGoRoundTC-zh`＝只有中文頁用到的字，說明在 `src/lib/fonts.ts` 開頭。）`astro:build:done` 時，integration 讀取這兩組字：
    - `critical` 組 → `zh-display-crit.[hash].woff2`（預估 30–40 字，≤ 15 KB），**preload**；
    - 其餘（扣掉 critical）→ `zh-display-rest.[hash].woff2`（預估 400–600 字，≤ 120 KB），不 preload；
    - 兩個 `@font-face` 用同一個 family，靠 `unicode-range` 分開（只列實際用到的碼位）。瀏覽器只會下載頁面上真的用到的那一檔；

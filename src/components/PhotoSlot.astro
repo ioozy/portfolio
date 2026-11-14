@@ -35,8 +35,10 @@ interface Props {
   /** 照片（portrait；D-C74 委託人的照片）：有照片時框裡鋪滿照片、套藍色雙色調（D-C24），框不再是 role="img"，說明改由照片的 alt */
   src?: ImageMetadata;
   alt?: string;
+  /** 照片的 sizes（portrait）：預設是首頁封面的顯示寬度；別頁的顯示寬度不同時傳自己的（關於我：260px／手機 70% 寬） */
+  sizes?: string;
 }
-const { variant, label, top, topRight, script, center = [], meta = [], shape = 'sheet', src, alt = '' } = Astro.props;
+const { variant, label, top, topRight, script, center = [], meta = [], shape = 'sheet', src, alt = '', sizes = '(min-width: 768px) 360px, 50vw' } = Astro.props;
 ---
 {variant === 'portrait' && (
   <figure class="portrait">
@@ -49,7 +51,7 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
       <i class="hd a"></i><i class="hd b"></i><i class="hd c"></i><i class="hd d"></i><i class="hd e"></i><i class="hd f"></i><i class="hd g"></i><i class="hd h"></i>
       <div class:list={['duo-ph ph-portrait', { 'has-img': Boolean(src) }]} role={src ? undefined : 'img'} aria-label={src ? undefined : label}>
         {/* 封面在第一屏：不延遲載入。顯示寬度最多 360px（手機 50% 寬），srcset 用 PHOTO.widths（Astro 只輸出不大於原圖的寬度） */}
-        {src && <div class="duo"><Image src={src} {alt} widths={[...PHOTO.widths]} sizes="(min-width: 768px) 360px, 50vw" format={PHOTO.format} quality={PHOTO.quality} loading="eager" decoding="async" /></div>}
+        {src && <div class="duo"><Image src={src} {alt} widths={[...PHOTO.widths]} {sizes} format={PHOTO.format} quality={PHOTO.quality} loading="eager" decoding="async" /></div>}
         {/* 全息斜帶是空框時的裝飾：有照片時會橫過臉，不畫（D-C74） */}
         {!src && <span class="holo" aria-hidden="true"></span>}
         {(top || topRight) && <span class="topnote" aria-hidden="true"><span>{top}</span><span>{topRight}</span></span>}
