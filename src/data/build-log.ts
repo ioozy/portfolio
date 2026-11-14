@@ -7,7 +7,7 @@ export const buildLog = {
     sections: [
       {
         heading: '讀者和內容規則',
-        paragraphs: ['這個網站是給不動產顧問、估價和研究職缺的招募人員與用人主管看的。', '他們大多已經在 LinkedIn 讀過我的經歷，所以網站不重列經歷，每件作品寫我負責的部分、做法和結果。', '內容照這幾條規則寫：'],
+        paragraphs: ['這個網站是給不動產顧問、估價和研究職缺的招募人員與用人主管看的。', '他們大多已經在 LinkedIn 讀過我的經歷，所以網站不照履歷逐條重列，每件作品寫我負責的部分、做法和結果。', '內容照這幾條規則寫：'],
         items: ['團隊作品標明是團隊作品，並寫出我負責的部分。', '期刊論文只放引用、我自己寫的摘要和我重繪的圖。', '實習經歷不寫客戶名稱。', '列了 37 項 AI 生成網站常見的樣式，版面對照這份清單避開。'],
       },
       {
@@ -36,7 +36,7 @@ export const buildLog = {
     sections: [
       {
         heading: 'Readers and content rules',
-        paragraphs: ['This site is for recruiters and hiring managers in real estate advisory, valuation and research.', 'Most of them have already read my experience on LinkedIn, so the site does not list it again. Each piece of work states my part, the method and the result.', 'The content follows these rules:'],
+        paragraphs: ['This site is for recruiters and hiring managers in real estate advisory, valuation and research.', 'Most of them have already read my experience on LinkedIn, so the site does not go through the résumé line by line. Each piece of work states my part, the method and the result.', 'The content follows these rules:'],
         items: ['Team projects are marked as team work, with my own part stated.', 'For the journal paper, the site shows only the citation, a summary in my own words and figures I redrew.', 'Internship work is described without naming clients.', 'I listed 37 styles common on AI-generated sites and checked the layout against the list to avoid them.'],
       },
       {
