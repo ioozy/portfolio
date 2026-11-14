@@ -48,8 +48,8 @@ type Sev = 'always' | 'strict';
 const issues: { code: string; sev: Sev; file: string; msg: string }[] = [];
 const add = (code: string, sev: Sev, file: string, msg: string) => issues.push({ code, sev, file, msg });
 // D-C124：正式 dist 必須同時輸出雙語頁；測試用的合成 dist（CHECK_DIST）不代表網站完整路由。
-if (DIST === 'dist') for (const required of ['build-log/index.html', 'en/build-log/index.html']) {
-  if (!existsSync(join(DIST, required))) add('E-SEO-03', 'always', required, 'D-C124：中英文 build-log 頁都必須輸出');
+if (DIST === 'dist') for (const required of ['about/index.html', 'en/about/index.html', 'build-log/index.html', 'en/build-log/index.html']) {
+  if (!existsSync(join(DIST, required))) add('E-SEO-03', 'always', required, 'D-C124、D-C132：中英文一般頁都必須輸出');
 }
 const attr = (tag: string, name: string) => tag.match(new RegExp(`${name}="([^"]*)"`))?.[1];
 const metas = (head: string, key: string, val: string) => [...head.matchAll(/<(meta|link)\b[^>]*>/g)].map((m) => m[0]).filter((t) => attr(t, key) === val);
