@@ -32,9 +32,9 @@ const resumeTail = u.resumeTail;
 const resumeBase = u.resume.slice(0, u.resume.length - resumeTail.length);
 const home = localePath(locale, '/');
 const sections = [
-  ['work', u.nav.work],
-  ['tools', u.nav.tools],
-  ['contact', u.nav.contact],
+  { label: u.nav.work, href: `${home}#work`, current: false },
+  { label: u.nav.about, href: localePath(locale, '/about/'), current: path === '/about/' },
+  { label: u.nav.contact, href: `${home}#contact`, current: false },
 ] as const;
 ---
 <header class="masthead">
@@ -49,14 +49,14 @@ const sections = [
     </a>
     <nav class="masthead-nav ff-ui">
       <ul class="nav-links">
-        {sections.map(([id, label]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
+        {sections.map(({ label, href, current }) => <li><a href={href} aria-current={current ? 'page' : undefined}>{label}</a></li>)}
       </ul>
       <button class="menu-toggle" type="button" popovertarget="site-menu">{u.menu}</button>
       <div id="site-menu" class="site-menu" popover>
         <button type="button" popovertarget="site-menu" popovertargetaction="hide" autofocus>{u.menuClose}</button>
         <p class="menu-lang ff-ui"><LangSwitch {locale} {path} /></p>
         <ul class="menu-sections">
-          {sections.map(([id, label]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
+          {sections.map(({ label, href, current }) => <li><a href={href} aria-current={current ? 'page' : undefined}>{label}</a></li>)}
         </ul>
         <ol class="menu-works">
           {featured.flatMap((w) => { const name = displayTitle(w.data, locale, u.context); return name ? [<li><a href={localePath(locale, `/work/${w.id}/`)}><WorkNo n={w.data.featured!} {locale} />{name}</a></li>] : []; })}

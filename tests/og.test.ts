@@ -63,7 +63,7 @@ test('npm run og 的產出：中英各一張首頁、每個案例頁、每個專
   const manifest = JSON.parse(read('public/og/manifest.json')) as Record<string, string>;
   const works = readdirSync('src/content/work').filter((f) => /^page: true$/m.test(read(`src/content/work/${f}`))).map((f) => f.replace(/\.md$/, ''));
   const projects = readdirSync('src/content/projects').filter((f) => f.endsWith('.md')).map((f) => `${read(`src/content/projects/${f}`).match(/^parent: (\S+)$/m)![1]}/${f.replace(/\.md$/, '')}`);
-  const expected = ['zh', 'en'].flatMap((l) => [`/og/${l}/home.png`, `/og/${l}/build-log.png`, ...works.map((w) => `/og/${l}/work/${w}.png`), ...projects.map((p) => `/og/${l}/work/${p}.png`)]).sort();
+  const expected = ['zh', 'en'].flatMap((l) => [`/og/${l}/home.png`, `/og/${l}/about.png`, `/og/${l}/build-log.png`, ...works.map((w) => `/og/${l}/work/${w}.png`), ...projects.map((p) => `/og/${l}/work/${p}.png`)]).sort();
   assert.deepEqual(Object.keys(manifest).sort(), expected);
   for (const [path, hash] of Object.entries(manifest)) {
     assert.match(hash, /^[0-9a-f]{12}$/, path);
