@@ -8,7 +8,7 @@ const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 
 const zh = {
   skip: '跳到主要內容', // TS 7
-  nav: { work: '作品', tools: '方法與工具', contact: '聯絡' }, // spec 5.2；「工具」改「方法與工具」（審查 IA#10，PM 決定）：這一區其實是方法索引
+  nav: { work: '作品', about: '關於', contact: '聯絡' }, // D-C132：作品／關於／聯絡
   langSwitch: 'English', // spec 5.3：中文頁顯示「English」
   menu: '選單', // spec 5.5
   menuClose: '關閉選單', // 規格沒寫；介面控制鈕的字，不是事實
@@ -279,7 +279,7 @@ const zh = {
 
 const en: typeof zh = {
   skip: 'Skip to main content',
-  nav: { work: 'Work', tools: 'Methods & tools', contact: 'Contact' }, // spec 5.2；工具區改名（審查 IA#10）
+  nav: { work: 'Work', about: 'About', contact: 'Contact' }, // D-C132：Work／About／Contact
   langSwitch: '中文', // spec 5.3
   menu: 'Menu',
   menuClose: 'Close menu',

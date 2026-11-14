@@ -33,7 +33,8 @@ test('英文標籤：Period→My involvement、Role→My role、Team、Tools、L
   assert.equal(ui.en.index.cols.role, 'My role');
   assert.equal(ui.zh.tools.heading, '方法與工具');
   assert.equal(ui.en.tools.heading, 'Methods & tools');
-  assert.equal(ui.zh.nav.tools, '方法與工具');
+  assert.deepEqual(ui.zh.nav, { work: '作品', about: '關於', contact: '聯絡' });
+  assert.deepEqual(ui.en.nav, { work: 'Work', about: 'About', contact: 'Contact' });
 });
 
 test('日期格式：中文 2026.10.19、英文 Oct 19, 2026 與 Sep 2027；同一年的區間 Feb–Jul 2027', () => {
