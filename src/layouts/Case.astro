@@ -85,7 +85,7 @@ const sit = practice ? askOf(practice.situation) : undefined;
 // meta：發現大標待補時，標題只有作品名；導言待補時，description 用提問句或情境（都是定稿的字），再沒有就用角色（不發明字）
 const lead = q ?? sit;
 const description = dek ?? (lead && [lead.ask, lead.rest].filter(Boolean).join(locale === 'zh' ? '' : ' ')) ?? pick(d.role, locale) ?? title;
-const caseMetaOf = () => caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, headline: h1IsHeadline ? headline : undefined, dek: description, no: d.featured, figure: ogFigureOf(d, locale, g.dome) });
+const caseMetaOf = () => caseMeta(locale, { id: work.id, name: pick(g.profile.name, locale)!, workTitle: title, short: pick(d.short, locale), headline: h1IsHeadline ? headline : undefined, dek: description, no: d.featured, figure: ogFigureOf(d, locale, g.dome) });
 
 // 專案模式（D-C107）：同一件作品的專案依 order 排；上一個／下一個在專案之間循環，最後一個的「下一個」回到作品頁
 const siblings = g.projectsOf(work);
