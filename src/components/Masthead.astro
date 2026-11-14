@@ -115,6 +115,8 @@ const sections = [
   .nav-links a { color: var(--ink); font-size: var(--fs-ui); text-decoration: none; }
   .nav-links a { transition: color var(--dur-micro) var(--ease-out); }
   .nav-links a:hover, .nav-links a:focus-visible, .nav-links a:active { color: var(--ui); }
+  /* 目前這一頁（D-C135；委託人 2026-11-14 在藍字／藍字加底線／粗體三版中選藍字加底線）：桌面頂列與手機選單同一種標示 */
+  .nav-links a[aria-current='page'], .site-menu a[aria-current='page'] { color: var(--ui); text-decoration: underline; text-decoration-thickness: var(--rule-heavy); text-underline-offset: .35em; }
   .masthead-tools { display: flex; align-items: center; gap: var(--gap-text); } /* D-A24 */
   .masthead-tools :global(a:not(.button)) { text-decoration: none; }
   .masthead-tools :global(a:not(.button)) { transition: color var(--dur-micro) var(--ease-out); }

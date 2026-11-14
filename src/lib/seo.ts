@@ -6,6 +6,8 @@
  *   首頁  zh「陳竹筠｜{職位}」                         en「Rita Chen | {職位}」
  *   案例  zh「{發現句}｜{作品標題}｜陳竹筠」           en「{發現句} | {作品標題} | Rita Chen」
  *         發現句還待補時省略這一段（不印佔位字，審查 HR#3）：zh「{作品標題}｜陳竹筠」
+ *         大標已經含作品短名時省略作品標題那一段（D-C135）：大巨蛋的大標是論文題名「臺北大巨蛋對周邊房價的影響」，
+ *         再接作品標題「臺北大巨蛋與周邊房價」等於同一件事說兩次 → zh「{大標}｜陳竹筠」。og 圖上的小字（ogLabel）照舊。
  *   description：首頁＝主張句＋職位＋可到職（寫「全職」，和 Now 列一致）；案例＝導言
  * 規則：
  *   - 英文的分隔一律「 | 」（前後半形空格），不用破折號（research W5）。
@@ -62,11 +64,12 @@ export function projectMeta(l: Locale, x: { work: string; id: string; name: stri
   };
 }
 
-export function caseMeta(l: Locale, x: { id: string; name: string; workTitle: string; headline?: string; dek: string; no?: number; figure?: OgFigure }): Meta {
+export function caseMeta(l: Locale, x: { id: string; name: string; workTitle: string; short?: string; headline?: string; dek: string; no?: number; figure?: OgFigure }): Meta {
   const headline = x.headline ? plain(x.headline, l) : undefined;
   const sep = TITLE_SEP[l];
+  const named = Boolean(headline && x.short && headline.includes(x.short)); // 大標已經講出是哪件作品（D-C135）
   return {
-    title: [headline, x.workTitle, x.name].filter(Boolean).join(sep),
+    title: [headline, named ? undefined : x.workTitle, x.name].filter(Boolean).join(sep),
     description: x.dek,
     ogText: headline ?? x.workTitle,
     ogLabel: headline ? x.workTitle : undefined,
