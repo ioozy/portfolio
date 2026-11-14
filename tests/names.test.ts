@@ -78,7 +78,8 @@ test('作品編號全站「No. 01」：選單／下一件／404（WorkNo）、�
 });
 
 test('選單、下一件、同時進行以外的名字都走 displayTitle（一件作品一個名字）：元件沒有各自寫標題字串', () => {
-  for (const f of ['src/components/Masthead.astro', 'src/layouts/Case.astro', 'src/pages/404.astro', 'src/components/WorkFolders.astro']) assert.match(read(f), /displayTitle/, f);
+  for (const f of ['src/components/Masthead.astro', 'src/layouts/Case.astro', 'src/components/WorkFolders.astro']) assert.match(read(f), /displayTitle/, f);
+  assert.match(read('src/pages/404.astro'), /<WorkFolders \{locale\} \{groups\} \/>/);
   // 舊的各自寫法：short／英文副標／地層另一個名字
   assert.doesNotMatch(read('src/components/WorkFolders.astro'), /kicker|d\.title\.en/);
 });
