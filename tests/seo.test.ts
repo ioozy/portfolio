@@ -37,6 +37,16 @@ test('案例頁：標題帶作品名，名字放最後；斷行標記換成逗�
   assert.ok(en.ogAlt.includes('Taipei Dome') && en.ogAlt.includes('Construction-halt'));
 });
 
+test('大標已經含作品短名時，標題不再重複作品標題（D-C135）；og 圖上的小字照舊', () => {
+  const zh = caseMeta('zh', { id: 'taipei-dome', name: '陳竹筠', workTitle: '臺北大巨蛋與周邊房價', short: '大巨蛋', headline: '臺北大巨蛋對周邊房價的影響', dek: 'd' });
+  const en = caseMeta('en', { id: 'taipei-dome', name: 'Rita Chen', workTitle: 'The Taipei Dome and nearby housing prices', short: 'Taipei Dome', headline: 'The Impact of the Taipei Dome on Surrounding Housing Prices', dek: 'd' });
+  assert.equal(zh.title, '臺北大巨蛋對周邊房價的影響｜陳竹筠');
+  assert.equal(en.title, 'The Impact of the Taipei Dome on Surrounding Housing Prices | Rita Chen');
+  assert.equal(zh.ogLabel, '臺北大巨蛋與周邊房價');
+  const other = caseMeta('zh', { id: 'x', name: 'N', workTitle: 'W', short: '大巨蛋', headline: '停工期成交價低約一成', dek: 'd' });
+  assert.equal(other.title, '停工期成交價低約一成｜W｜N', '大標沒有短名時照舊帶作品標題');
+});
+
 test('舊的發現句（含斷行標記）在英文標題裡不再黏字、不留「｜」', () => {
   const en = caseMeta('en', { id: 'x', name: 'N', workTitle: 'W', headline: 'Halt-era sales｜about 10% below post-restart prices', dek: '' });
   assert.ok(!/salesabout/.test(en.title));

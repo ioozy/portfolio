@@ -1,7 +1,7 @@
 ---
 import Base from '~/layouts/Base.astro';
 import { about, aboutMeta } from '~/data/about';
-import { LOCALES, paramOf, type Locale } from '~/i18n/locale';
+import { LOCALES, localePath, paramOf, type Locale } from '~/i18n/locale';
 import PhotoSlot from '~/components/PhotoSlot.astro';
 import Pixel from '~/components/Pixel.astro';
 import portrait from '~/assets/photos/cover-portrait.jpg';
@@ -16,7 +16,7 @@ const content = about[locale];
 const cover = ui[locale].cover;
 const detail = aboutMeta(locale);
 const meta = { ...detail, ogText: content.title, ogAlt: content.title, ogLines: [content.title] };
-const home = locale === 'zh' ? '/' : '/en/';
+const home = localePath(locale, '/'); // 和頂列、sitemap 用同一個路徑規則（工程審查 2026-11-14）
 ---
 <Base {locale} path="/about/" {meta} isPage>
   <article class="about grid" aria-labelledby="about-title">
@@ -29,7 +29,7 @@ const home = locale === 'zh' ? '/' : '/en/';
         <Pixel kind="star" tone="ui" class="about-star star-note" />
       </div>
       <div class="about-photo-wrap">
-        <PhotoSlot variant="portrait" src={portrait} alt={cover.photoAlt} label={cover.photoLabel} script="Rita" />
+        <PhotoSlot variant="portrait" src={portrait} alt={cover.photoAlt} label={cover.photoLabel} script="Rita" sizes="(min-width: 768px) 260px, 70vw" />
         <span class="tape v about-photo-tape" aria-hidden="true"></span>
         <Pixel kind="star" tone="ui" class="about-star star-photo" />
       </div>
@@ -45,7 +45,7 @@ const home = locale === 'zh' ? '/' : '/en/';
   .intro h1 { margin: 0; font-family: var(--font-zh-display); font-size: var(--fs-finding-xl); line-height: 1.25; }
   .about-sheet { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 36em) minmax(0, 260px); grid-template-rows: auto 1fr; justify-content: start; align-items: start; gap: var(--gap-group) calc(var(--gap-group) * 2); padding: var(--gap-group) calc(var(--gap-group) * 1.5) calc(var(--gap-group) * 1.5); }
   .about-note { position: relative; padding: var(--gap-group); rotate: -.6deg; }
-  .about-note p { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .about-note p { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); hyphens: manual; } /* 便條欄窄，英文自動斷字會切出 trans-action、di-rection（招募官審查 2026-11-14）；只關這一處，全站英文照舊 */
   .about-note p + p { margin-top: var(--gap-text); }
   .about-photo-wrap { position: relative; width: 100%; grid-column: 2; grid-row: 1 / span 2; rotate: 1deg; } /* 照片跨兩列：「看作品」緊接在便條下方，不被照片的高度推遠（委託人 2026-11-13：請調整間距） */
   .about-photo-wrap :global(.portrait) { width: 100%; max-width: none; margin: 0; }
