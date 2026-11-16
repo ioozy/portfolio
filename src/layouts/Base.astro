@@ -18,6 +18,11 @@ import { htmlLang, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { pick } from '~/lib/pending';
 import type { Meta } from '~/lib/seo';
+import { homeMeta } from '~/lib/seo';
+import { seekingOf } from '~/lib/now';
+import { getImage } from 'astro:assets';
+import portrait from '~/assets/photos/cover-portrait.jpg';
+import { PHOTO } from '~/lib/images';
 
 interface Props {
   locale: Locale;
@@ -31,17 +36,21 @@ interface Props {
   /** JSON-LD：案例頁的作品節點（D-C82、D-C83；Case.astro） */
   work?: Record<string, unknown>;
   isPage?: boolean;
+  isAbout?: boolean;
 }
-const { locale, path, meta, isCase, noindex, sources = false, work, isPage = false } = Astro.props;
+const { locale, path, meta, isCase, noindex, sources = false, work, isPage = false, isAbout = false } = Astro.props;
 const g = await graph();
 const p = g.profile;
 // JSON-LD 的 knowsAbout（D-C81）：方法與工具「不動產分析」組（實價登錄資料清理、特徵價格迴歸、地理編碼與距離計算），不另寫
+// JSON-LD 的 Person（D-C137）：一句說明＝首頁的 description（主張句＋職位＋可到職）；照片＝首頁封面那一張（同一組輸出，不多產生檔案）
+const personDescription = homeMeta(locale, { name: pick(p.name, locale)!, claim: pick(p.claim, locale)!, ...seekingOf(p, locale) }).description;
+const personImage = (await getImage({ src: portrait, width: PHOTO.widths[1], format: PHOTO.format, quality: PHOTO.quality })).src;
 const knowsAbout = (g.toolGroups.find((x) => x.group === 're-analysis')?.tools ?? []).flatMap((t) => pick(t.data.name, locale) ?? []);
 ---
 <!doctype html>
 <html lang={htmlLang[locale]}>
   <head>
-    <Head {locale} {path} {meta} {isCase} {noindex} person={p} {knowsAbout} {work} {isPage} />
+    <Head {locale} {path} {meta} {isCase} {noindex} person={p} {knowsAbout} {work} {isPage} {isAbout} {personDescription} {personImage} />
   </head>
   <body>
     <SvgDefs />

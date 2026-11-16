@@ -431,13 +431,14 @@ test('D-C72（取代 D-C13 的英文署名）：英文署名 Rita Chen，網頁�
   assert.match(p, /nameShort: \{ zh: 陳竹筠, en: Rita Chen \}/);
   const head = read('src/components/Head.astro');
   assert.match(head, /name: person\.name\.en \?\? person\.name\.zh/);
-  assert.match(head, /alternateName: \[\.\.\.new Set\(\[person\.nameShort\?\.en, person\.name\.zh\]\.filter\(\(x\): x is string => Boolean\(x\) && x !== \(person\.name\.en \?\? person\.name\.zh\)\)\)\]/);
+  assert.match(head, /alternateName: \[\.\.\.new Set\(\[person\.nameShort\?\.en, person\.name\.zh, person\.nameRomanized\]\.filter\(\(x\): x is string => Boolean\(x\) && x !== \(person\.name\.en \?\? person\.name\.zh\)\)\)\]/);
   const m = read('src/components/Masthead.astro');
   assert.match(m, /<span class="name-short">\{nameShort\.en\}<\/span>/);
   assert.match(m, /:lang\(en\)\) \.masthead-name \.name-short \{ display: inline; \}/);
   // 沒有舊的英文署名殘留在畫面來源（註解與紀錄除外）
   for (const f of walk('src').filter((x) => /\.(astro|ts|yaml|md)$/.test(x) && !x.endsWith('proper-nouns.ts'))) {
-    const body = read(f).replace(/^\s*(\/\/|\*|\/\*\*?|#).*$/gm, '').replace(/\s#.*$/gm, '');
+    // 例外（D-C137，委託人 2026-11-16）：profile.yaml 的 nameRomanized 只進 JSON-LD 的 alternateName，畫面不印
+    const body = read(f).replace(/^\s*(\/\/|\*|\/\*\*?|#).*$/gm, '').replace(/\s#.*$/gm, '').replace(/^\s*nameRomanized:.*$/gm, '');
     assert.doesNotMatch(body, /Chu-Yun Chen|Chu-Yun \(Rita\) Chen/, f);
   }
 });

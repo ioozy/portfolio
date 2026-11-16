@@ -50,6 +50,18 @@ test('D-C81：Person 全站同一個 @id，url 一律英文首頁；不放電話
   assert.match(read('src/data/profile.yaml'), /affiliation: \{ name: \{ zh: 國立政治大學, en: National Chengchi University \}, department: \{ zh: 地政學系, en: Department of Land Economics \}/);
 });
 
+test('D-C137：Person 帶拼音別名、說明、照片、語言；「關於我」是 AboutPage，主體是她', () => {
+  const p = personNode(SITE, { name: 'Rita Chen', alternateName: ['陳竹筠', 'Chu-Yun Chen'], url: 'u', sameAs: [], knowsAbout: [], description: 'd', image: 'https://ritachen.vercel.app/_astro/p.webp', knowsLanguage: ['zh-Hant', 'en'] });
+  assert.deepEqual(p.alternateName, ['陳竹筠', 'Chu-Yun Chen']);
+  assert.equal(p.description, 'd'); assert.deepEqual(p.knowsLanguage, ['zh-Hant', 'en']); assert.match(String(p.image), /^https:/);
+  assert.match(read('src/data/profile.yaml'), /nameRomanized: Chu-Yun Chen/);
+  assert.match(read('src/components/Head.astro'), /person\.nameRomanized/);
+  const site = websiteNode(SITE, { name: 'Rita Chen', alternateName: ['陳竹筠'], languages: ['zh-Hant-TW', 'en'] });
+  const about = JSON.parse(pageGraph(SITE, site, p, { url: 'https://ritachen.vercel.app/about/', name: 't', description: 'd', inLanguage: 'zh-Hant-TW', isPage: true, isAbout: true }));
+  assert.equal(about['@graph'][2]['@type'], 'AboutPage');
+  assert.deepEqual(about['@graph'][2].mainEntity, { '@id': personId(SITE) });
+});
+
 test('pageGraph：首頁 ProfilePage（mainEntity＝Person），案例頁 WebPage（about＝作品）；「<」轉義，關不掉 script 標籤', () => {
   const site = websiteNode(SITE, { name: 'Rita Chen', alternateName: ['陳竹筠'], languages: ['zh-Hant-TW', 'en'] });
   const me = personNode(SITE, { name: 'Rita Chen', alternateName: [], url: 'u', sameAs: [], knowsAbout: [] });
