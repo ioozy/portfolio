@@ -271,6 +271,7 @@ const zh = {
   notFound: {
     title: '查無此地號', // spec 6.9
     note: '這個網址沒有對應的頁面，可能是作品換了網址。', // AD 5.11
+    works: '下面是全部五件作品。',
     home: '首頁',
   },
   external: '（外部網站）', // TS 7
@@ -505,7 +506,7 @@ const en: typeof zh = {
     showWeek: 'TAIWANfest week',
     festTape: 'Sep · TAIWANfest', // 比照中文頁「9 月．臺灣節展出」（委託人 2026-11-05）
   },
-  notFound: { title: 'No such parcel', note: 'There is no page at this address; the work may have moved.', home: 'Home' }, // AD 5.11
+  notFound: { works: 'All five works are below.', title: 'No such parcel', note: 'There is no page at this address; the work may have moved.', home: 'Home' }, // AD 5.11
   external: '(external site)',
   unverified: '〔unverified〕',
 };

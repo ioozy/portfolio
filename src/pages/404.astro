@@ -1,21 +1,27 @@
 ---
-/**
- * 404（spec 6.9；AD 5.11）：「404」＋「查無此地號」，只有一行。下方連到首頁、索取履歷、5 件作品。
- * 中英並列在同一頁（TS 3.1）。
- */
+/** 404：委託人選定的作品視窗版；中英並列，不輸出不存在頁面的 SEO 網址。 */
 import '~/styles/fonts.css';
 import '~/styles/tokens.css';
 import '~/styles/base.css';
+import '~/styles/y2k.css';
+import '~/styles/motion.css';
 import Display from '~/components/Display.astro';
 import FontLinks from '~/components/FontLinks.astro';
-import WorkNo from '~/components/WorkNo.astro';
-import { graph } from '~/lib/graph';
+import Masthead from '~/components/Masthead.astro';
+import Footer from '~/components/Footer.astro';
+import SvgDefs from '~/components/SvgDefs.astro';
+import WorkFolders from '~/components/WorkFolders.astro';
+import { graph, WORK_GROUPS } from '~/lib/graph';
 import { ui } from '~/i18n/ui';
-import { localePath, LOCALES, htmlLang, inlineLang } from '~/i18n/locale';
+import { htmlLang } from '~/i18n/locale';
 import { displayTitle } from '~/lib/pending';
 import { resumeLink } from '~/lib/resume';
 
+const locale = 'zh';
 const g = await graph();
+const p = g.profile;
+const shown = g.featured.filter((w) => displayTitle(w.data, locale, ui[locale].context));
+const groups = WORK_GROUPS.map((id) => ({ id, works: shown.filter((w) => w.data.group === id) })).filter((x) => x.works.length);
 ---
 <!doctype html>
 <html lang={htmlLang.zh}>
@@ -23,30 +29,39 @@ const g = await graph();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>404｜{g.profile.name.zh}</title>
+    <title>404｜{p.name.zh}</title>
     <FontLinks />
   </head>
   <body>
-    <main class="wrap">
-      {LOCALES.map((l, i) => {
-        const Heading = i === 0 ? 'h1' : 'h2'; // 一頁只有一個 h1（U12）；第二種語言的標題是 h2
-        return (
-        <section lang={inlineLang[l]}>
-          <Heading><span class="code">404</span>{' '}<Display class="title">{ui[l].notFound.title}</Display></Heading>
-          <p>{ui[l].notFound.note}</p>
-          <ul>
-            <li><a href={localePath(l, '/')}>{ui[l].notFound.home}</a></li>
-            <li><a href={resumeLink(l).href}>{ui[l].resume}</a></li>
-            {g.featured.flatMap((w) => { const name = displayTitle(w.data, l, ui[l].context); return name ? [<li><a href={localePath(l, `/work/${w.id}/`)}><WorkNo n={w.data.featured!} locale={l} />{name}</a></li>] : []; })}
-          </ul>
-        </section>
-        );
-      })}
+    <SvgDefs />
+    <a class="skip" href="#main">{ui.zh.skip}</a>
+    <Masthead {locale} path="/" name={p.name} nameShort={p.nameShort} featured={g.featured} />
+    <main id="main">
+      <section class="grid m404">
+        <header class="z-main"><h1><span class="code">404</span>{' '}<Display>{ui.zh.notFound.title}</Display></h1></header>
+        <div class="z-main">
+          <p class="m-lede">{ui.zh.notFound.note}{ui.zh.notFound.works}</p>
+          <p class="m-lede" lang="en"><span class="code">404</span>{' '}{ui.en.notFound.title}. {ui.en.notFound.note}</p>
+        </div>
+        <div class="z-all"><WorkFolders {locale} {groups} /></div>
+        <p class="z-main m-links"><a href="/">回首頁</a><a href={resumeLink('zh').href}>{ui.zh.resume}</a><a href="/en/" lang="en">Home (English)</a></p>
+      </section>
     </main>
+    <Footer {locale} path="/" profile={p} year={g.asOf.slice(0, 4)} />
+    <script>
+      import '~/scripts/lang.ts';
+    </script>
   </body>
 </html>
 
 <style>
-  .code { font-family: var(--font-latin); font-weight: 600; font-size: var(--fs-finding); } /* R-09：52px → --fs-finding，和「查無此地號」同一行同一級 */
-  .title { font-size: var(--fs-finding); } /* AD 2.4：404 大標 */
+  .m404 { row-gap: var(--gap-group); margin-top: var(--gap-card); margin-bottom: var(--gap-card); }
+  .m404 h1 { margin: 0; font-family: var(--font-zh-display); font-size: var(--fs-finding-xl); line-height: 1.25; }
+  .code { font-family: var(--font-latin); font-weight: 600; }
+  .m-lede { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .m-lede[lang=en] { color: var(--ink-2); }
+  .m-links { display: flex; flex-wrap: wrap; gap: var(--gap-text) calc(var(--gap-text) * 2); font-size: var(--fs-body); margin: 0; }
+  .z-all { grid-column: 1 / -1; }
+  /* 作品視窗自帶的「作品 Work」大標在這一頁不顯示（委託人 2026-11-14 選的示意稿只有視窗）；留在報讀器裡，當視窗的名稱（aria-labelledby） */
+  .m404 :global(.sec-h) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
