@@ -25,6 +25,7 @@ interface Props {
   person: {
     name: { zh: string; en?: string };
     nameShort?: { zh: string; en?: string };
+    nameRomanized?: string;
     linkedin: string;
     affiliation?: { name: { zh: string; en?: string }; department?: { zh: string; en?: string }; url?: string };
     reviewedAt: string;
@@ -34,8 +35,12 @@ interface Props {
   /** JSON-LD：案例頁的作品節點（Case.astro 用 src/lib/jsonld.ts 產生；D-C82、D-C83） */
   work?: Record<string, unknown>;
   isPage?: boolean;
+  isAbout?: boolean;
+  /** JSON-LD：Person 的一句說明與照片（Base 傳入；D-C137） */
+  personDescription?: string;
+  personImage?: string;
 }
-const { locale, path, meta, isCase = false, noindex = false, person, knowsAbout = [], work, isPage = false } = Astro.props;
+const { locale, path, meta, isCase = false, noindex = false, person, knowsAbout = [], work, isPage = false, isAbout = false, personDescription, personImage } = Astro.props;
 const { title, description } = meta;
 // og 圖（P-15）：npm run og 產生的圖與雜湊寫在 public/og/manifest.json；og: 'static' 時全站用同一張。還沒產生時不輸出 og:image
 const manifestFile = 'public/og/manifest.json';
@@ -65,15 +70,18 @@ const website = websiteNode(Astro.site!, { name: person.name.en ?? person.name.z
 const personLd = personNode(Astro.site!, {
   name: person.name.en ?? person.name.zh,
   // 英文署名 Rita Chen（D-C72）；別名：陳竹筠（短名和全名一樣時不重複列）
-  alternateName: [...new Set([person.nameShort?.en, person.name.zh].filter((x): x is string => Boolean(x) && x !== (person.name.en ?? person.name.zh)))],
+  alternateName: [...new Set([person.nameShort?.en, person.name.zh, person.nameRomanized].filter((x): x is string => Boolean(x) && x !== (person.name.en ?? person.name.zh)))],
   // 全站同一個網址：英文首頁（＝x-default）；原本案例頁填的是該頁網址
   url: new URL(localePath('en', '/'), Astro.site).href,
   // 不放電話、地址（spec 5.4）；LinkedIn 還是佔位時不輸出
   sameAs: person.linkedin.includes('example.invalid') ? [] : [person.linkedin],
   affiliation: aff && { name: pick2(aff.name)!, department: pick2(aff.department), url: aff.url },
   knowsAbout,
+  description: personDescription,
+  image: personImage && new URL(personImage, Astro.site).href,
+  knowsLanguage: ['zh-Hant', 'en'],
 });
-const jsonLd = pageGraph(Astro.site!, website, personLd, { url: abs(locale), name: title, description, inLanguage: htmlLang[locale], dateModified: work || isPage ? undefined : person.reviewedAt, work, isPage });
+const jsonLd = pageGraph(Astro.site!, website, personLd, { url: abs(locale), name: title, description, inLanguage: htmlLang[locale], dateModified: work || isPage ? undefined : person.reviewedAt, work, isPage, isAbout });
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />

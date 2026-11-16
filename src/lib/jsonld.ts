@@ -26,11 +26,17 @@ export interface PersonIn {
   sameAs: string[];
   affiliation?: { name: string; department?: string; url?: string };
   knowsAbout: string[];
+  /** 這一頁語言的一句說明：和首頁 description 同一句（主張句＋職位＋可到職），不另寫文案（D-C137） */
+  description?: string;
+  /** 她的照片（首頁封面那一張）的絕對網址 */
+  image?: string;
+  /** 語言代碼：畫面上的「語言」列寫中文與英文 */
+  knowsLanguage?: string[];
 }
 
 export function personNode(site: URL, x: PersonIn): Node {
   const aff = x.affiliation && compact({ '@type': 'CollegeOrUniversity', name: x.affiliation.name, url: x.affiliation.url, department: x.affiliation.department && { '@type': 'Organization', name: x.affiliation.department } });
-  return compact({ '@type': 'Person', '@id': personId(site), name: x.name, alternateName: x.alternateName, url: x.url, sameAs: x.sameAs, affiliation: aff, knowsAbout: x.knowsAbout });
+  return compact({ '@type': 'Person', '@id': personId(site), name: x.name, alternateName: x.alternateName, description: x.description, image: x.image, url: x.url, sameAs: x.sameAs, affiliation: aff, knowsAbout: x.knowsAbout, knowsLanguage: x.knowsLanguage });
 }
 
 export function websiteNode(site: URL, x: { name: string; alternateName: string[]; languages: string[] }): Node {
@@ -79,12 +85,14 @@ export interface PageIn {
   /** 案例頁的作品節點（沒有時這一頁是首頁 ProfilePage） */
   work?: Node;
   isPage?: boolean;
+  /** 「關於我」頁：AboutPage，主體是她（D-C137） */
+  isAbout?: boolean;
 }
 
 /** 這一頁的 @graph；`<` 換成 <，內容裡就算有「</script>」也關不掉標籤 */
 export function pageGraph(site: URL, website: Node, person: Node, p: PageIn): string {
   const page = compact({
-    '@type': p.work || p.isPage ? 'WebPage' : 'ProfilePage',
+    '@type': p.isAbout ? 'AboutPage' : p.work || p.isPage ? 'WebPage' : 'ProfilePage',
     '@id': `${p.url}#page`,
     url: p.url,
     name: p.name,
@@ -92,7 +100,7 @@ export function pageGraph(site: URL, website: Node, person: Node, p: PageIn): st
     inLanguage: p.inLanguage,
     isPartOf: { '@id': websiteId(site) },
     dateModified: p.dateModified,
-    ...(p.work ? { about: { '@id': p.work['@id'] }, author: { '@id': personId(site) } } : p.isPage ? { author: { '@id': personId(site) } } : { mainEntity: { '@id': personId(site) } }),
+    ...(p.work ? { about: { '@id': p.work['@id'] }, author: { '@id': personId(site) } } : p.isAbout ? { mainEntity: { '@id': personId(site) }, author: { '@id': personId(site) } } : p.isPage ? { author: { '@id': personId(site) } } : { mainEntity: { '@id': personId(site) } }),
   });
   const graph = [website, person, page, ...(p.work ? [p.work] : [])];
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
