@@ -655,7 +655,7 @@ export function nowItems(p: Profile, roles: Role[], asOf: string /* YYYY-MM，bu
 | `/og/{zh,en}/home.png`、`/og/{zh,en}/work/[slug].png` | `og/[...route].png.ts` | build 時產生 |
 | `/files/chu-yun-chen-resume-{zh,en}.pdf` | `public/files/` | 履歷直連（J10） |
 | `/sitemap.xml`、`/robots.txt` | endpoint／`public/` | |
-| `/404.html` | `404.astro` | 中英並列在同一頁 |
+| `/404.html` | `404.astro` | 中文頂列、404 大標與中英說明、首頁同分組的五件作品資料夾視窗、首頁／履歷／英文首頁連結、中文頁尾（無資料出處）；noindex，不輸出 canonical、hreflang、OG 或 JSON-LD |
 
 **根網址不依瀏覽器語言自動轉址**（U11）。LinkedIn 上放哪一個網址由招募與 UX 建議（章程第 7 節 #9）。
 

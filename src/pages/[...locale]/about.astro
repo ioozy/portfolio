@@ -5,6 +5,8 @@ import { LOCALES, localePath, paramOf, type Locale } from '~/i18n/locale';
 import PhotoSlot from '~/components/PhotoSlot.astro';
 import Pixel from '~/components/Pixel.astro';
 import portrait from '~/assets/photos/cover-portrait.jpg';
+import { graph } from '~/lib/graph';
+import { seekingOf } from '~/lib/now';
 import { ui } from '~/i18n/ui';
 
 export function getStaticPaths() {
@@ -15,7 +17,9 @@ const { locale } = Astro.props as { locale: Locale };
 const content = about[locale];
 const cover = ui[locale].cover;
 const detail = aboutMeta(locale);
-const meta = { ...detail, ogText: content.title, ogAlt: content.title, ogLines: [content.title] };
+const { profile: p } = await graph();
+const { seeking, available } = seekingOf(p, locale);
+const meta = { ...detail, ogText: content.title, ogAlt: [content.title, seeking, available].join(' · '), ogLines: [content.title], ogSub: [seeking, available] };
 const home = localePath(locale, '/'); // 和頂列、sitemap 用同一個路徑規則（工程審查 2026-11-14）
 ---
 <Base {locale} path="/about/" {meta} isPage>
