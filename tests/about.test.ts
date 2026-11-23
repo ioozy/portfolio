@@ -41,9 +41,10 @@ test('D-C132：中英文標題與三段文案逐字一致，英文頁沒有中�
 
 test('D-C132：桌面與手機導覽依序為作品／關於／聯絡，網址正確；關於頁標示目前頁', () => {
   const masthead = read('src/components/Masthead.astro');
-  assert.match(masthead, /\{ label: u\.nav\.work, href: `\$\{home\}#work`, current: false \},\s*\{ label: u\.nav\.about, href: localePath\(locale, '\/about\/'\), current: path === '\/about\/' \},\s*\{ label: u\.nav\.contact, href: `\$\{home\}#contact`, current: false \},/);
-  assert.equal((masthead.match(/sections\.map\(\(\{ label, href, current \}\)/g) ?? []).length, 2, '桌面與手機選單使用相同順序');
-  assert.equal((masthead.match(/aria-current=\{current \? 'page' : undefined\}/g) ?? []).length, 2);
+  // D-C140：下拉選單之後，sections 多了 id 與每一項底下的欄（cols）；順序與網址不變
+  assert.match(masthead, /\{ id: 'work', label: u\.nav\.work, href: `\$\{home\}#work`, current: path\.startsWith\('\/work\/'\), cols: workCols \},\s*\{ id: 'about', label: u\.nav\.about, href: localePath\(locale, '\/about\/'\), current: path === '\/about\/' \|\| path === '\/build-log\/'[^\n]*\},\s*\{ id: 'contact', label: u\.nav\.contact, href: `\$\{home\}#contact`, current: false, cols: /);
+  assert.equal((masthead.match(/sections\.map\(\(s\) =>/g) ?? []).length, 2, '桌面與手機選單使用同一份 sections');
+  assert.match(masthead, /aria-current=\{s\.href === here \? 'page' : undefined\}/, '關於頁上，頂列的「關於」標示目前頁');
   assert.deepEqual([about.zh.link, about.en.link], ['看作品', 'See the work']);
   assert.match(read('src/pages/[...locale]/about.astro'), /href=\{`\$\{home\}#work`\}/);
   assert.deepEqual(read('src/i18n/ui.ts').match(/nav: \{[^}]+\}/g)?.slice(0, 2), [

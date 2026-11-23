@@ -57,7 +57,7 @@ test('這個檢查擋得住：拿掉 nowrap、把語言切換放回頂列、拿�
   assert.ok(mastheadProblems(m, f.replace('<LangSwitch', '<span')).some((p) => p.includes('頁尾')));
   assert.ok(mastheadProblems(m.replace('min-width: var(--target);', ''), f).some((p) => p.includes('選單鈕')));
   // 語言切換放到導覽連結之後
-  const moved = m.replace('<p class="menu-lang ff-ui"><LangSwitch {locale} {path} /></p>\n        <ul class="menu-sections">', '<ul class="menu-sections">');
+  const moved = m.replace('          <p class="menu-lang ff-ui"><LangSwitch {locale} {path} /></p>\n', '').replace('<ul class="menu-sections">', '<ul class="menu-sections"><p class="menu-lang ff-ui"></p>'); // D-C140：語言切換在選單頂端那一列
   assert.ok(mastheadProblems(moved, f).some((p) => p.includes('最上面')));
 });
 
