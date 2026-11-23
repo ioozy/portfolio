@@ -14,8 +14,9 @@ import LangSwitch from './LangSwitch.astro';
 import WorkNo from './WorkNo.astro';
 import { localePath, inlineLang, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import { displayTitle } from '~/lib/pending';
-import type { Work } from '~/lib/graph';
+import { displayTitle, pick } from '~/lib/pending';
+import { graph, WORK_GROUPS, type Work } from '~/lib/graph';
+import { resumeLink } from '~/lib/resume';
 
 interface Props {
   locale: Locale;
@@ -31,11 +32,23 @@ const u = ui[locale];
 const resumeTail = u.resumeTail;
 const resumeBase = u.resume.slice(0, u.resume.length - resumeTail.length);
 const home = localePath(locale, '/');
-const sections = [
-  { label: u.nav.work, href: `${home}#work`, current: false },
-  { label: u.nav.about, href: localePath(locale, '/about/'), current: path === '/about/' },
-  { label: u.nav.contact, href: `${home}#contact`, current: false },
-] as const;
+// 下拉選單（D-C140；委託人 2026-11-23 參考 Apple、Nike 的頂列，選版本 1）：每一項底下分欄，欄名是分類（粗體），下面簡單條列。
+//   作品＝不動產分析｜溝通與企劃｜有專案頁的作品（加拿大的三個專案）；關於＝關於我、這個網站怎麼做的；聯絡＝email、LinkedIn、下載履歷。
+//   桌面：游標停一下或鍵盤移到那一項就展開在頁面上（同一層，不是新頁），其餘畫面蓋一層淡墨色讓視線集中；手機：同樣的分欄收在從頂列下方展開的選單裡。
+const g = await graph();
+const shown = featured.filter((w) => displayTitle(w.data, locale, u.context));
+const here = localePath(locale, path);
+type Item = { label: string; href: string; no?: number; ext?: boolean };
+type Col = { head?: string; items: Item[]; deep?: boolean }; // deep＝專案這種細項：只在桌面的下拉選單出現（委託人 2026-11-23：手機版不用放）
+const workCols: Col[] = [
+  ...WORK_GROUPS.map((id) => ({ head: u.work.groups[id], items: shown.filter((w) => w.data.group === id).map((w) => ({ label: displayTitle(w.data, locale, u.context)!, href: localePath(locale, `/work/${w.id}/`), no: w.data.featured })) })).filter((c) => c.items.length > 0),
+  ...shown.flatMap((w) => { const ps = g.projectsOf(w); return ps.length ? [{ deep: true, head: u.navProjects(pick(w.data.short, locale) ?? ''), items: ps.map((pr) => ({ label: pick(pr.data.title, locale)!, href: localePath(locale, `/work/${w.id}/${pr.id}/`) })) }] : []; }),
+];
+const sections: { id: string; label: string; href: string; current: boolean; cols: Col[] }[] = [
+  { id: 'work', label: u.nav.work, href: `${home}#work`, current: path.startsWith('/work/'), cols: workCols },
+  { id: 'about', label: u.nav.about, href: localePath(locale, '/about/'), current: path === '/about/' || path === '/build-log/', cols: [{ items: [{ label: u.navAbout.me, href: localePath(locale, '/about/') }, { label: u.navAbout.build, href: localePath(locale, '/build-log/') }] }] },
+  { id: 'contact', label: u.nav.contact, href: `${home}#contact`, current: false, cols: [{ items: [{ label: g.profile.email, href: `mailto:${g.profile.email}` }, { label: 'LinkedIn', href: g.profile.linkedin, ext: true }, { label: u.resume, href: resumeLink(locale).href }] }] },
+];
 ---
 <header class="masthead">
   <div class="wrap masthead-row">
@@ -49,18 +62,47 @@ const sections = [
     </a>
     <nav class="masthead-nav ff-ui">
       <ul class="nav-links">
-        {sections.map(({ label, href, current }) => <li><a href={href} aria-current={current ? 'page' : undefined}>{label}</a></li>)}
+        {sections.map((s) => (
+          <li class:list={['nav-item', { 'is-current': s.current }]} data-mega>
+            <a href={s.href} aria-current={s.href === here ? 'page' : undefined} aria-controls={`mega-${s.id}`}>{s.label}</a>
+            <div class="mega" id={`mega-${s.id}`}>
+              <div class="wrap mega-in">
+                {s.cols.map((c, i) => (
+                  <div class="mega-col">
+                    {c.head && <p class="mega-h" id={`mega-${s.id}-${i}`}>{c.head}</p>}
+                    <ul aria-labelledby={c.head ? `mega-${s.id}-${i}` : undefined}>
+                      {c.items.map((it) => <li><a href={it.href} aria-current={it.href === here ? 'page' : undefined} class:list={{ ext: it.ext }} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener noreferrer' : undefined}>{it.no && <WorkNo n={it.no} {locale} />}{it.label}{it.ext && <span class="vh">{u.external}</span>}</a></li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))}
       </ul>
       <button class="menu-toggle" type="button" popovertarget="site-menu">{u.menu}</button>
       <div id="site-menu" class="site-menu" popover>
-        <button type="button" popovertarget="site-menu" popovertargetaction="hide" autofocus>{u.menuClose}</button>
-        <p class="menu-lang ff-ui"><LangSwitch {locale} {path} /></p>
+        <div class="menu-top">
+          <button type="button" popovertarget="site-menu" popovertargetaction="hide" autofocus>{u.menuClose}</button>
+          <p class="menu-lang ff-ui"><LangSwitch {locale} {path} /></p>
+        </div>
         <ul class="menu-sections">
-          {sections.map(({ label, href, current }) => <li><a href={href} aria-current={current ? 'page' : undefined}>{label}</a></li>)}
+          {sections.map((s) => (
+            <li>
+              <details class="menu-d" open={s.id === (sections.find((x) => x.current)?.id ?? 'work')}>{/* 預設只展開一組：目前所在的那一組，沒有就展開作品 */}
+                <summary class:list={{ 'is-current': s.current }}>{s.label}</summary>
+                {s.cols.filter((c) => !c.deep).map((c, i) => (
+                  <div class="menu-col">
+                    {c.head && <p class="menu-h" id={`menu-${s.id}-${i}`}>{c.head}</p>}
+                    <ul aria-labelledby={c.head ? `menu-${s.id}-${i}` : undefined}>
+                      {c.items.map((it) => <li><a href={it.href} aria-current={it.href === here ? 'page' : undefined} class:list={{ ext: it.ext }} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener noreferrer' : undefined}>{it.no && <WorkNo n={it.no} {locale} />}{it.label}{it.ext && <span class="vh">{u.external}</span>}</a></li>)}
+                    </ul>
+                  </div>
+                ))}
+              </details>
+            </li>
+          ))}
         </ul>
-        <ol class="menu-works">
-          {featured.flatMap((w) => { const name = displayTitle(w.data, locale, u.context); return name ? [<li><a href={localePath(locale, `/work/${w.id}/`)}><WorkNo n={w.data.featured!} {locale} />{name}</a></li>] : []; })}
-        </ol>
       </div>
     </nav>
     <div class="masthead-tools ff-ui">
@@ -79,6 +121,34 @@ const sections = [
 </header>
 
 <script>
+  // 桌面下拉選單（D-C140）：開關主要由 CSS 做（游標停一下、鍵盤移到那一項就展開），這裡只補三件事：
+  //   （1）aria-expanded 跟著畫面；（2）Esc 收起並把焦點放回那一項（WCAG 1.4.13）；（3）觸控（平板）沒有懸停：第一次點那一項先展開，再點才前往，點外面收起。
+  const megas = [...document.querySelectorAll<HTMLElement>('[data-mega]')];
+  if (megas.length) {
+    let touch = false;
+    const top = (it: HTMLElement) => it.querySelector<HTMLAnchorElement>(':scope > a')!;
+    const isOpen = (it: HTMLElement) => !it.classList.contains('is-shut') && it.matches(':hover, :focus-within, .is-open');
+    const sync = () => { for (const it of megas) top(it).setAttribute('aria-expanded', String(isOpen(it))); };
+    addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; }, true);
+    for (const it of megas) {
+      top(it).addEventListener('click', (e) => {
+        if (touch && !it.classList.contains('is-open')) { e.preventDefault(); for (const o of megas) o.classList.toggle('is-open', o === it); sync(); }
+      });
+      it.addEventListener('pointerenter', sync);
+      it.addEventListener('pointerleave', () => { it.classList.remove('is-shut'); sync(); });
+      it.addEventListener('focusin', sync);
+      it.addEventListener('focusout', (e) => { if (!it.contains(e.relatedTarget as Node)) it.classList.remove('is-open', 'is-shut'); sync(); });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const it = megas.find(isOpen);
+      if (!it) return;
+      it.classList.remove('is-open'); it.classList.add('is-shut'); top(it).focus(); sync();
+    });
+    document.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-mega]')) { for (const o of megas) o.classList.remove('is-open'); sync(); } });
+    sync();
+  }
+
   // 選單開著時：（1）選單以外的畫面一律 inert，Tab 與報讀器的游標都不會跑到被蓋住的頁面（Q-16、WCAG 2.4.3）；
   // （2）點了選單裡的連結就關上選單，不然全螢幕選單會蓋住跳轉後的畫面。
   // 沒有 JS、或瀏覽器不支援 popover 時不做事：選單照樣能開，用「關閉」鈕關（spec 5.5）；此時焦點不會被鎖在選單裡。
@@ -117,6 +187,26 @@ const sections = [
   .nav-links a:hover, .nav-links a:focus-visible, .nav-links a:active { color: var(--ui); }
   /* 目前這一頁（D-C135；委託人 2026-11-14 在藍字／藍字加底線／粗體三版中選藍字加底線）：桌面頂列與手機選單同一種標示 */
   .nav-links a[aria-current='page'], .site-menu a[aria-current='page'] { color: var(--ui); text-decoration: underline; text-decoration-thickness: var(--rule-heavy); text-underline-offset: .35em; }
+  /* 下拉選單（D-C140）：那一項底下的作品頁、專案頁或「關於」裡的頁是目前這一頁時，頂列那一項也畫同樣的標示 */
+  .nav-item.is-current > a, .site-menu summary.is-current { color: var(--ui); text-decoration: underline; text-decoration-thickness: var(--rule-heavy); text-underline-offset: .35em; }
+  .nav-item:hover > a, .nav-item:focus-within > a, .nav-item.is-open > a { color: var(--ui); }
+  /* 展開的那一層：固定在頂列正下方、和網站同一層；下面接一層淡墨色（::after）蓋住其餘畫面，頂列不變暗。不用模糊、不用陰影（forbidden-css） */
+  .mega { position: fixed; inset: var(--header-h) 0 auto 0; z-index: 9; white-space: normal; background: var(--paper); border-top: var(--rule) solid var(--line); border-bottom: var(--rule) solid var(--line); visibility: hidden; opacity: 0; translate: 0 calc(-1 * var(--gap-icon)); transition: opacity var(--dur-state) var(--ease-out), translate var(--dur-state) var(--ease-out), visibility 0s var(--ease-out) var(--dur-state); }
+  /* 游標要停一下（--dur-micro）才展開，路過不會閃；鍵盤與觸控立刻展開 */
+  .nav-item:hover > .mega, .nav-item:focus-within > .mega, .nav-item.is-open > .mega { visibility: visible; opacity: 1; translate: 0 0; transition: opacity var(--dur-state) var(--ease-out) var(--dur-micro), translate var(--dur-state) var(--ease-out) var(--dur-micro), visibility 0s var(--ease-out) var(--dur-micro); }
+  .nav-item:focus-within > .mega, .nav-item.is-open > .mega { transition-delay: 0s; }
+  /* 換到另一項時前一項立刻收起（兩層不疊在一起）；Esc 收起的那一項在游標離開或焦點移走前保持收起 */
+  .nav-links:hover > .nav-item:not(:hover) > .mega, .nav-item.is-shut > .mega { visibility: hidden; opacity: 0; transition: opacity var(--dur-micro) var(--ease-out), visibility 0s var(--ease-out); }
+  /* 淡墨色只是畫面，游標穿過它落在頁面上（pointer-events: none），所以游標移到下面的頁面就收起 */
+  .mega::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 100vh; background: var(--scrim-soft); pointer-events: none; }
+  .mega-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 19rem)); gap: var(--gap-group) calc(var(--gap-group) * 2); padding-block: calc(var(--gap-group) * 1.5) calc(var(--gap-group) * 2); }
+  .mega-h { margin: 0 0 var(--gap-icon); font-weight: 700; font-size: var(--fs-ui); color: var(--ink); }
+  .mega ul { list-style: none; margin: 0; padding: 0; }
+  .mega li a { display: block; padding-block: var(--gap-icon); font-size: var(--fs-ui); line-height: var(--lh-ui); color: var(--ink-2); text-decoration: none; transition: color var(--dur-micro) var(--ease-out); }
+  .mega li a:hover, .mega li a:focus-visible { color: var(--ui); }
+  .mega :global(.work-no), .site-menu :global(.work-no) { margin: 0; font-family: var(--font-tech); font-size: var(--fs-label); color: var(--ink-2); }
+  /* 有編號的項目分兩欄：編號一欄、名稱一欄。名稱長、要換行時（英文常見），第二行對齊名稱的開頭，不跑到編號底下 */
+  .mega li a:has(.work-no), .site-menu li a:has(.work-no) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--gap-text); align-items: baseline; }
   .masthead-tools { display: flex; align-items: center; gap: var(--gap-text); } /* D-A24 */
   .masthead-tools :global(a:not(.button)) { text-decoration: none; }
   .masthead-tools :global(a:not(.button)) { transition: color var(--dur-micro) var(--ease-out); }
@@ -143,14 +233,37 @@ const sections = [
   /* AD 60 第 1 點：選單鈕沒有左右內距，至少 44px 寬（觸控目標） */
   .menu-toggle { min-height: var(--target); min-width: var(--target); padding-inline: 0; font: inherit; background: none; border: 0; color: inherit; }
   /* F-7：選單內容左右留 --gutter（popover 預設只有 4px 內距，內容貼邊）；選單裡的按鈕與連結文字靠同一條左緣 */
-  .site-menu { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0 var(--gutter); background: var(--paper); color: var(--ink); overflow-y: auto; opacity: 0; transition: opacity var(--dur-state) var(--ease-out), overlay var(--dur-state) var(--ease-out), display var(--dur-state) var(--ease-out); transition-behavior: allow-discrete; }
+  /* D-C140：從頂列正下方往下展開（頂列的名字與履歷鈕保持看得到），不再蓋滿整個畫面；後面一層淡墨色，點它就收起（popover 的 light dismiss） */
+  .site-menu { inset: var(--header-h) 0 auto 0; width: 100%; height: auto; max-width: none; max-height: calc(100dvh - var(--header-h) - var(--target)); margin: 0; border: 0; border-end-start-radius: var(--radius-l); border-end-end-radius: var(--radius-l); padding: 0 var(--gutter); padding-block-end: var(--gap-group); background: var(--paper); color: var(--ink); overflow-y: auto; opacity: 0; transition: opacity var(--dur-state) var(--ease-out), overlay var(--dur-state) var(--ease-out), display var(--dur-state) var(--ease-out); transition-behavior: allow-discrete; }
   .site-menu:popover-open { opacity: 1; }
   @starting-style { .site-menu:popover-open { opacity: 0; } }
-  .site-menu > button { min-height: var(--target); padding-inline: 0; font: inherit; color: inherit; background: none; border: 0; }
+  .site-menu::backdrop { inset: var(--header-h) 0 0 0; background: var(--scrim-soft); }
+  .menu-top { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-text); border-bottom: var(--rule) solid var(--line); }
+  .menu-top > button { min-height: var(--target); padding-inline: 0; font: inherit; color: inherit; background: none; border: 0; }
   /* 語言切換在選單最上面（關閉鈕之下），320×568 不捲動就看得到（UX 複審條件 2）；連結本身 44px 高（LangSwitch） */
   .menu-lang { margin: 0; font-size: var(--fs-ui); }
   /* 每列 ≥44px（spec 5.5）。用 block 加上下內距，不用 flex：flex 會吃掉「No. 4」和標題之間的空格（No. 4104） */
+  /* 手機選單的層級（D-C140）：作品／關於／聯絡是可收合的列（一般字重）；分類名是唯一的粗體；項目一般字重。每列 ≥44px（spec 5.5） */
+  .menu-d > summary { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--target) + var(--gap-icon)); font-size: var(--fs-body); border-bottom: var(--rule) solid var(--line); cursor: pointer; list-style: none; }
+  .menu-d > summary::-webkit-details-marker { display: none; }
+  .menu-d > summary::after { content: ''; width: .5em; height: .5em; border-right: var(--rule-heavy) solid var(--ui); border-bottom: var(--rule-heavy) solid var(--ui); rotate: 45deg; translate: 0 -25%; transition: rotate var(--dur-micro) var(--ease-out); }
+  .menu-d[open] > summary::after { rotate: 225deg; translate: 0 25%; }
+  .menu-col { padding-block-start: var(--gap-icon); }
+  .menu-col ul { list-style: none; margin: 0; padding: 0; }
+  .menu-d[open] { padding-block-end: var(--gap-icon); border-bottom: var(--rule) solid var(--line); }
+  .menu-d[open] > summary { border-bottom: 0; }
+  /* 展開中的那一列（委託人 2026-11-23：被點開的分類要特別一點，但不能花俏）：淡藍底（視窗狀態列同色）、小圓角；底色往左右各多半個字，文字仍對齊左緣 */
+  .menu-d[open] > summary { margin-inline: calc(-1 * var(--gap-icon)); padding-inline: var(--gap-icon); border-radius: var(--radius-s); background: var(--ui-tint); color: var(--ui-deep); }
+  /* 分類名不能比底下的項目小（委託人 2026-11-23：項目字比分類大，看起來沒重點）：分類和項目同為 --fs-ui，分類粗體深色、項目一般字重灰色（同桌面） */
+  /* 字級由上到下逐層變小（委託人 2026-11-23）：作品／關於／聯絡 --fs-body → 分類 --fs-ui（粗體）→ 項目 --fs-small → 編號 --fs-tnote-s */
+  .menu-h { margin: var(--gap-icon) 0 0; font-weight: 700; font-size: var(--fs-ui); color: var(--ink); }
+  .menu-col li a { font-size: var(--fs-small); color: var(--ink-2); }
+  .site-menu .menu-col :global(.work-no) { font-size: var(--fs-tnote-s); }
+  .menu-col li a[aria-current='page'] { color: var(--ui); }
   .site-menu li a { display: block; min-height: var(--target); padding-block: calc((var(--target) - var(--lh-body) * 1em) / 2); text-decoration: none; }
+  /* 選單裡的英文不自動斷字（欄窄，會切出 hous-ing、part-time 這種斷法；同 D-C134 的英文便條） */
+  /* base.css 的 :lang(en) 直接套在每個英文元素上，所以要設在連結與欄名本身，不能只設在外框 */
+  .mega-h, .mega li a, .menu-h, .site-menu li a { hyphens: manual; }
 
   /* 手機：頂列 48px（spec 6.1）；導覽收進選單。錨點偏移在 base.css 的 html（R-06） */
   @media (max-width: 767px) {
