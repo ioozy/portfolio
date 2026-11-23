@@ -147,7 +147,8 @@ const sections: { id: string; label: string; href: string; current: boolean; col
       });
       it.addEventListener('pointerenter', sync);
       it.addEventListener('pointerleave', () => { it.classList.remove('is-shut'); sync(); });
-      it.addEventListener('focusin', sync);
+      // 焦點從外面進到這一項時解除 is-shut：點了同頁連結收起後游標還停著，鍵盤 Tab 回來時下拉層要能展開、細目要能進去（WCAG 2.1.1）
+      it.addEventListener('focusin', (e) => { if (!it.contains(e.relatedTarget as Node | null)) it.classList.remove('is-shut'); sync(); });
       // 焦點移到別處才收起；relatedTarget 是 null（點了下拉層裡的空白、切到別的視窗）時不收，定住的那一層留著
       it.addEventListener('focusout', (e) => { const to = e.relatedTarget as Node | null; if (to && !it.contains(to)) it.classList.remove('is-open', 'is-shut'); sync(); });
     }
@@ -155,7 +156,8 @@ const sections: { id: string; label: string; href: string; current: boolean; col
       if (e.key !== 'Escape') return;
       const it = megas.find(isOpen);
       if (!it) return;
-      it.classList.remove('is-open'); it.classList.add('is-shut'); top(it).focus(); sync();
+      top(it).focus(); // 先移焦點再收起：焦點從外面移進來時 focusin 會解除 is-shut
+      it.classList.remove('is-open'); it.classList.add('is-shut'); sync();
     });
     document.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-mega]')) { for (const o of megas) o.classList.remove('is-open'); sync(); } });
     sync();

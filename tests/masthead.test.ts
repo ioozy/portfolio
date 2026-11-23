@@ -84,4 +84,7 @@ test('D-C145：桌面下拉選單點一下定住（滑鼠、觸控都一樣）�
   assert.match(m, /if \(!it\.classList\.contains\('is-open'\)\) \{ e\.preventDefault\(\);/, '第一次點只定住，不前往');
   assert.doesNotMatch(m, /touch &&/, '定住不只限觸控');
   assert.match(stripComments(m), /\.nav-item\.is-open > \.mega::after \{ pointer-events: auto; \}/);
+  // 工程審查：收起（is-shut）後鍵盤 Tab 回來要能展開；Esc 先移焦點再收起，不被 focusin 解除
+  assert.match(m, /addEventListener\('focusin', \(e\) => \{ if \(!it\.contains\(e\.relatedTarget as Node \| null\)\) it\.classList\.remove\('is-shut'\); sync\(\); \}\);/);
+  assert.match(m, /top\(it\)\.focus\(\);[^\n]*\n\s*it\.classList\.remove\('is-open'\); it\.classList\.add\('is-shut'\);/);
 });
