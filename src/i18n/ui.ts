@@ -12,6 +12,8 @@ const zh = {
   langSwitch: 'English', // spec 5.3：中文頁顯示「English」
   menu: '選單', // spec 5.5
   menuClose: '關閉選單', // 規格沒寫；介面控制鈕的字，不是事實
+  navAbout: { me: '關於我', build: '這個網站怎麼做的' }, // D-C140：「關於」底下的兩頁（頁名同各頁標題）
+  navProjects: (work: string) => `${work}的專案`, // D-C140：下拉選單裡專案那一欄的分類名（作品短名＋的專案）
   resume: '下載履歷', // 公開履歷下載區入口
   resumeTail: '', // 手機英文頁窄螢幕時視覺上收起的尾段（中文整個按鈕都留著）
   now: {
@@ -285,6 +287,8 @@ const en: typeof zh = {
   langSwitch: '中文', // spec 5.3
   menu: 'Menu',
   menuClose: 'Close menu',
+  navAbout: { me: 'About', build: 'How I built this site' },
+  navProjects: (work: string) => `${work} projects`,
   resume: 'Download résumé',
   resumeTail: ' résumé',
   now: {
