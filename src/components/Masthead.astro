@@ -252,9 +252,13 @@ const sections: { id: string; label: string; href: string; current: boolean; col
   .menu-col ul { list-style: none; margin: 0; padding: 0; }
   .menu-d[open] { padding-block-end: var(--gap-icon); border-bottom: var(--rule) solid var(--line); }
   .menu-d[open] > summary { border-bottom: 0; }
+  /* 展開中的那一列（委託人 2026-11-23：被點開的分類要特別一點，但不能花俏）：淡藍底（視窗狀態列同色）、小圓角；底色往左右各多半個字，文字仍對齊左緣 */
+  .menu-d[open] > summary { margin-inline: calc(-1 * var(--gap-icon)); padding-inline: var(--gap-icon); border-radius: var(--radius-s); background: var(--ui-tint); color: var(--ui-deep); }
   /* 分類名不能比底下的項目小（委託人 2026-11-23：項目字比分類大，看起來沒重點）：分類和項目同為 --fs-ui，分類粗體深色、項目一般字重灰色（同桌面） */
+  /* 字級由上到下逐層變小（委託人 2026-11-23）：作品／關於／聯絡 --fs-body → 分類 --fs-ui（粗體）→ 項目 --fs-small → 編號 --fs-tnote-s */
   .menu-h { margin: var(--gap-icon) 0 0; font-weight: 700; font-size: var(--fs-ui); color: var(--ink); }
-  .menu-col li a { font-size: var(--fs-ui); color: var(--ink-2); }
+  .menu-col li a { font-size: var(--fs-small); color: var(--ink-2); }
+  .site-menu .menu-col :global(.work-no) { font-size: var(--fs-tnote-s); }
   .menu-col li a[aria-current='page'] { color: var(--ui); }
   .site-menu li a { display: block; min-height: var(--target); padding-block: calc((var(--target) - var(--lh-body) * 1em) / 2); text-decoration: none; }
   /* 選單裡的英文不自動斷字（欄窄，會切出 hous-ing、part-time 這種斷法；同 D-C134 的英文便條） */
