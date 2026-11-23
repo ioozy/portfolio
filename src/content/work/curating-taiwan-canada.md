@@ -12,7 +12,7 @@ kind: project
 short: { zh: 加拿大臺灣節, en: Canada TAIWANfest } # 首頁作品區資料夾下的短名（ab2）。title 補好之後，短名要是 title 的截短（審查 IA#4；tests/names.test.ts）
 title: { zh: 加拿大臺灣節策展見習, en: Canada TAIWANfest curatorial internship } # D-C43（委託人 2026-10-20 交給團隊擬）：短名「加拿大臺灣節／Canada TAIWANfest」是它的截短（D-R05）
 headline: { zh: 校園累積的企劃經驗，確實能轉譯給陌生觀眾。, en: Event planning experience from campus did translate for unfamiliar audiences. } # D-C61（原本是大標，D-C43）：她成果報告的原句「校園累積的企劃經驗確實能轉譯給陌生觀眾」
-dek: { zh: 在加拿大亞裔活動協會（ACSEA）見習 77 天，策劃兩檔臺灣節展覽，並為 Pancouver 撰寫英文專訪。, en: "A 77-day internship at the Asian-Canadian Special Events Association (ACSEA): two TAIWANfest exhibitions and an English Pancouver feature." } # D-C43；ACSEA 全名取自 acsea.ca 的版權列（D-C42）
+dek: { zh: 錄取 2025 年教育部「青年百億海外圓夢基金計畫」，赴加拿大見習 77 天，策劃兩檔臺灣節展覽，進行專訪並刊登英文報導。, en: "Admitted to the 2025 Taiwan Global Pathfinders Initiative. 77 days at ACSEA, two TAIWANfest exhibitions, and a published English interview." } # D-C138（委託人 2026-11-16、2026-11-23）：計畫名稱與年度放進導言（導言＝搜尋結果的說明文字，不顯示在頁面上，所以不能換行；英文用句號分開）。「進行專訪並刊登英文報導」是她的用字；2025 年是她給的。中文加年度後超過 60 字上限，拿掉「青年發展署」留「教育部」。原 D-C43 版：在加拿大亞裔活動協會（ACSEA）見習 77 天，策劃兩檔臺灣節展覽，並為 Pancouver 撰寫英文專訪
 period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07.01–2026.09.15，共 77 天（時間條 plate 用完整日期）
 context: internship # D-C07
 lenses: [story, people] # TS 10.2：先用 v1 的指派
@@ -64,6 +64,7 @@ case:
   template: practice
   leadMark: { zh: 由我獨立策展, en: sole curator } # D-C77：情境那一段的重點（她個人做的事）
   # 起源（委託人 2026-10-20，D-C39、D-C41）：她錄取青年百億海外圓夢基金計畫才有這份見習
+  host: { zh: 加拿大亞裔活動協會（ACSEA）, en: Asian-Canadian Special Events Association (ACSEA) } # D-C139（委託人 2026-11-23 選 B）：機構名稱原本只在導言（不顯示在頁面上），現在放進規格列；全名取自 acsea.ca（D-C42）
   origin: { zh: 錄取青年百億海外圓夢基金計畫（共 3 名）, en: Taiwan Global Pathfinders Initiative (3 places) } # D-C106：I-5-4 見習名額 3 名（計畫簡章 p.2） # 中文取自計畫簡章（教育部青年發展署，海外翱翔組）；英文取自青年發展署官網 twpathfinder.yda.gov.tw（D-C42）。海外翱翔組沒有官方英文，不寫
   # 動作 1、2 是委託人 2026-10-19 給的事實（只寫李乾朗教授，另一位建築師不寫名字）；動作 3 取自她的成果報告（報導由她獨立撰寫），D-C41，上線前請她簽核
   # 展名照成果報告改成《北台灣的紅磚年代》（沒有「展」字）；英文展名取自成果報告，和多倫多臺灣節展覽頁一致

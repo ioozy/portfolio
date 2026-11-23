@@ -38,8 +38,8 @@ const resume = resumeLink(locale);
   <h2 class="vh">{u.heading}</h2>
   <p class="email z-main"><Pixel kind="star" tone="ui" class="foot-star" /><a href={`mailto:${p.email}`}>{p.email}</a>{' '}<button type="button" class="copy ff-ui" hidden data-js-only data-copy={p.email} data-copied={u.copied}>{u.copy}</button></p>
   <ul class="links z-main ff-ui">
-    <li><a class="ext" href={p.linkedin}>LinkedIn<span class="vh">{ui[locale].external}</span></a></li>
-    <li><a class:list={{ ext: resume.external }} href={resume.href}>{ui[locale].resume}{resume.external && <span class="vh">{ui[locale].external}</span>}</a></li>
+    <li><a class="ext" href={p.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<span class="vh">{ui[locale].external}</span></a></li>
+    <li><a class:list={{ ext: resume.external }} href={resume.href} target={resume.external ? '_blank' : undefined} rel={resume.external ? 'noopener noreferrer' : undefined}>{ui[locale].resume}{resume.external && <span class="vh">{ui[locale].external}</span>}</a></li>
     <li><LangSwitch {locale} {path} /></li>
   </ul>
   <dl class="colophon z-main ff-ui">

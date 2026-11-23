@@ -60,7 +60,7 @@ const festTape = shows.length ? { text: u.diary.festTape, x: +((shows[0].x + sho
             <div class="sticker dy-cell">
               <span class="dy-top ff-tech"><span class="dy-no">{w.no}</span>{w.dates}{w.show && <span class="vh">{u.diary.showWeek}</span>}</span>
               {w.href ? (
-                <a class="dy-text ext" href={w.href} data-post-card data-no={w.no} data-preview={w.peek ?? ''}><Marked text={w.text} mark={w.mark} /><span class="vh">{u.external}{w.peek ? ` ${w.peek}` : ''}</span></a>
+                <a class="dy-text ext" href={w.href} target="_blank" rel="noopener noreferrer" data-post-card data-no={w.no} data-preview={w.peek ?? ''}><Marked text={w.text} mark={w.mark} /><span class="vh">{u.external}{w.peek ? ` ${w.peek}` : ''}</span></a>
               ) : (
                 <span class="dy-text"><Marked text={w.text} mark={w.mark} /></span>
               )}
@@ -69,7 +69,7 @@ const festTape = shows.length ? { text: u.diary.festTape, x: +((shows[0].x + sho
         ))}
       </ol>
       <div class="sticker lift dy-peek" aria-hidden="true" hidden data-peek data-read={u.diary.read}></div>
-      <p class="status"><a class="ext" href={diary.href}>{u.diary.status}<span class="vh">{u.external}</span></a></p>
+      <p class="status"><a class="ext" href={diary.href} target="_blank" rel="noopener noreferrer">{u.diary.status}<span class="vh">{u.external}</span></a></p>
     </div>
   </div>
 )}

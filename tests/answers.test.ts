@@ -364,7 +364,7 @@ test('表單元件：原生 <form method="POST" action=…/formResponse>、name=
   assert.match(c, /name=\{`entry\.\$\{[\w.]+\.entry\}`\}/);
   assert.match(c, /<iframe name=\{SINK\} title="" hidden/);
   assert.match(c, /\{ready \? \(/);
-  assert.match(c, /f\.fallbackUrl \? \(\s*<p><a class="btn" href=\{f\.fallbackUrl\} target="_blank" rel="noopener">/, 'formId 空、有 fallbackUrl：連結按鈕，新分頁、rel=noopener');
+  assert.match(c, /f\.fallbackUrl \? \(\s*<p><a class="btn" href=\{f\.fallbackUrl\} target="_blank" rel="noopener noreferrer">/, 'formId 空、有 fallbackUrl：連結按鈕，新分頁、rel=noopener noreferrer（D-C139）');
   assert.match(c, /<p class="preparing">\{u\.preparing\}<\/p>/);
   assert.match(c, /\{f\.fallbackUrl && <p class="fallback">/, 'formId 有值時，fallbackUrl 放在表單下方當備援');
   assert.doesNotMatch(c, /<iframe[^>]*src=/, '不嵌入 Google 表單的 iframe');
