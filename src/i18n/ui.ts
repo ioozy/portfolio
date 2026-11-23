@@ -50,6 +50,7 @@ const zh = {
     tools: '工具',
     place: '地點',
     origin: '起源',
+    host: '見習機構', // D-C139
     teamWithheld: '人數不公開', // D-T17（研究方法審查 G1：不留白，寫明確的字）
     published: (m: string) => `論文刊登 ${m}`, // 大巨蛋：期間欄旁（審查 HR#8）
   }, // AD 5.4、4.6
@@ -274,7 +275,7 @@ const zh = {
     works: '下面是全部五件作品。',
     home: '首頁',
   },
-  external: '（外部網站）', // TS 7
+  external: '（外部網站，在新分頁開啟）', // TS 7；D-C139：外部連結在新分頁開啟，報讀器要先知道
   unverified: '〔未查證〕', // 預覽版標出 period.verified: false
 };
 
@@ -318,6 +319,7 @@ const en: typeof zh = {
     tools: 'Tools',
     place: 'Location',
     origin: 'Origin',
+    host: 'Host organization', // D-C139
     teamWithheld: 'size not public',
     published: (m) => `Paper published ${m}`,
   },
@@ -507,7 +509,7 @@ const en: typeof zh = {
     festTape: 'Sep · TAIWANfest', // 比照中文頁「9 月．臺灣節展出」（委託人 2026-11-05）
   },
   notFound: { works: 'All five works are below.', title: 'No such parcel', note: 'There is no page at this address; the work may have moved.', home: 'Home' }, // AD 5.11
-  external: '(external site)',
+  external: '(external site, opens in a new tab)',
   unverified: '〔unverified〕',
 };
 
