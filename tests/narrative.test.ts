@@ -223,3 +223,17 @@ test('KPMG 的位置是「協助」（委託人 2026-10-16 確認：協助的實
   assert.doesNotMatch(k, /^role: \{ zh: [^}]*負責/m);
   assert.match(read('src/lib/integrity.ts'), /const PLACEHOLDER = \/待補\|TODO\|TBD\|\\\*\|〔未查證〕\//);
 });
+
+test('D-C146（委託人 2026-11-24）：案例頁小標用 --fs-sub（選 A）；KPMG 的「情境」改名「實習任務」、案例頁不印發現句（和情境段重疊），headline 仍留給首頁資料夾', () => {
+  const caseSrc = read('src/layouts/Case.astro');
+  assert.match(caseSrc, /\.label \{ font-family: var\(--font-cjk\); font-weight: 700; font-size: var\(--fs-sub\);/);
+  assert.match(caseSrc, /!practice\?\.hideFinding/);
+  assert.match(caseSrc, /pick\(practice\.situationHeading, locale\) \?\? s\.situation/);
+  const k = read('src/content/work/kpmg-advisory.md');
+  assert.match(k, /situationHeading: \{ zh: 實習任務, en: Internship duties \}/);
+  assert.match(k, /hideFinding: true/);
+  assert.match(k, /^headline: \{ zh: 協助估價報告書複核，並彙整重大交易資料。/m);
+  for (const f of ['taipei-dome.md', 'teen-audience-104.md', 'yushan-2025.md', 'curating-taiwan-canada.md']) {
+    assert.doesNotMatch(read(join('src/content/work', f)), /situationHeading|hideFinding/, `${f}：只有 KPMG 改（局部修改）`);
+  }
+});
