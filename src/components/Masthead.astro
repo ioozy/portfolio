@@ -121,23 +121,35 @@ const sections: { id: string; label: string; href: string; current: boolean; col
 </header>
 
 <script>
-  // 桌面下拉選單（D-C140）：開關主要由 CSS 做（游標停一下、鍵盤移到那一項就展開），這裡只補三件事：
-  //   （1）aria-expanded 跟著畫面；（2）Esc 收起並把焦點放回那一項（WCAG 1.4.13）；（3）觸控（平板）沒有懸停：第一次點那一項先展開，再點才前往，點外面收起。
+  // 桌面下拉選單（D-C140）：開關主要由 CSS 做（游標停一下、鍵盤移到那一項就展開），這裡只補幾件事：
+  //   （1）aria-expanded 跟著畫面；（2）Esc 收起並把焦點放回那一項（WCAG 1.4.13）；
+  //   （3）點一下定住（D-C145，委託人 2026-11-24；原本只有觸控這樣做）：滑鼠、觸控都一樣，第一次點那一項先把下拉層定住
+  //       （游標移開也不收，來得及看、點細目），再點一次才前往那一項（首頁的區塊或關於頁）；點外面、按 Esc、點細目或前往時收起。
+  //       鍵盤（Enter，click 的 detail 是 0）照舊直接前往：焦點移到那一項時下拉層本來就展開著。
   const megas = [...document.querySelectorAll<HTMLElement>('[data-mega]')];
   if (megas.length) {
-    let touch = false;
     const top = (it: HTMLElement) => it.querySelector<HTMLAnchorElement>(':scope > a')!;
     const isOpen = (it: HTMLElement) => !it.classList.contains('is-shut') && it.matches(':hover, :focus-within, .is-open');
     const sync = () => { for (const it of megas) top(it).setAttribute('aria-expanded', String(isOpen(it))); };
-    addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; }, true);
+    /** 收起並讓開焦點：前往同一頁的錨點時，游標還停在那一項上、焦點也還在，不先收起會留在畫面上 */
+    const shut = (it: HTMLElement) => { it.classList.remove('is-open'); it.classList.add('is-shut'); (document.activeElement as HTMLElement | null)?.blur(); sync(); };
     for (const it of megas) {
+      const mega = it.querySelector<HTMLElement>('.mega');
       top(it).addEventListener('click', (e) => {
-        if (touch && !it.classList.contains('is-open')) { e.preventDefault(); for (const o of megas) o.classList.toggle('is-open', o === it); sync(); }
+        if (e.detail === 0) return; // 鍵盤
+        if (!it.classList.contains('is-open')) { e.preventDefault(); for (const o of megas) o.classList.toggle('is-open', o === it); it.classList.remove('is-shut'); sync(); return; }
+        shut(it); // 第二次點：照連結前往
+      });
+      mega?.addEventListener('click', (e) => {
+        if ((e.target as Element).closest('a[href]')) { shut(it); return; } // 點了細目
+        // 定住時下方的淡墨色接住點擊（CSS 打開 pointer-events）：點它只收起，不會點到被蓋住的頁面
+        if (e.target === mega && e.clientY >= mega.getBoundingClientRect().bottom) { e.preventDefault(); shut(it); }
       });
       it.addEventListener('pointerenter', sync);
       it.addEventListener('pointerleave', () => { it.classList.remove('is-shut'); sync(); });
       it.addEventListener('focusin', sync);
-      it.addEventListener('focusout', (e) => { if (!it.contains(e.relatedTarget as Node)) it.classList.remove('is-open', 'is-shut'); sync(); });
+      // 焦點移到別處才收起；relatedTarget 是 null（點了下拉層裡的空白、切到別的視窗）時不收，定住的那一層留著
+      it.addEventListener('focusout', (e) => { const to = e.relatedTarget as Node | null; if (to && !it.contains(to)) it.classList.remove('is-open', 'is-shut'); sync(); });
     }
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -199,6 +211,7 @@ const sections: { id: string; label: string; href: string; current: boolean; col
   .nav-links:hover > .nav-item:not(:hover) > .mega, .nav-item.is-shut > .mega { visibility: hidden; opacity: 0; transition: opacity var(--dur-micro) var(--ease-out), visibility 0s var(--ease-out); }
   /* 淡墨色只是畫面，游標穿過它落在頁面上（pointer-events: none），所以游標移到下面的頁面就收起 */
   .mega::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 100vh; background: var(--scrim-soft); pointer-events: none; }
+  .nav-item.is-open > .mega::after { pointer-events: auto; } /* D-C145：點一下定住時，淡墨色接住點擊（點它只收起），游標移到它上面也不收 */
   .mega-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 19rem)); gap: var(--gap-group) calc(var(--gap-group) * 2); padding-block: calc(var(--gap-group) * 1.5) calc(var(--gap-group) * 2); }
   .mega-h { margin: 0 0 var(--gap-icon); font-weight: 700; font-size: var(--fs-ui); color: var(--ink); }
   .mega ul { list-style: none; margin: 0; padding: 0; }
