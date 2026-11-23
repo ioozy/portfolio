@@ -69,7 +69,7 @@ const headline = pick(d.headline, locale);
 // 大標（D-C61，委託人 2026-11-01：大標一直喊口號有 AI 味）：研究頁的大標是論文題名（headline＝題名，D-C23）；實務頁的大標是作品名稱，
 // 發現句（headline）改成大標下面一句內文大小的完整句子，不拆行
 const h1IsHeadline = Boolean(research && headline);
-const findingLine = !research && headline ? plain(headline, locale) : undefined;
+const findingLine = !research && headline && !practice?.hideFinding ? plain(headline, locale) : undefined; // D-C146：KPMG 不印（和情境段重疊）
 // 內文的重點詞（D-C77）：實務頁的發現句用 headlineMark（研究頁的 headlineMark 給 H1）；導言、提問句後那一段、成果各有自己的欄位
 const findingMark = !research ? pick(d.headlineMark, locale) : undefined;
 const dekMark = pick(d.dekMark, locale);
@@ -81,6 +81,9 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 const askOf = (v: { zh: string; en?: string } | undefined) => splitAsk(pick(v, locale) ?? '');
 const q = research ? askOf(research.question) : undefined;
 const sit = practice ? askOf(practice.situation) : undefined;
+// 大標下面的類型列：KPMG 不印類型（D-C148，大標已寫實習）；類型、團隊印章、出處都沒有時整列不出
+const caseType = practice?.hideType ? undefined : typeName(d, locale, u.context);
+const originText = c.origin ? pick(c.origin, locale) : undefined;
 
 // meta：發現大標待補時，標題只有作品名；導言待補時，description 用提問句或情境（都是定稿的字），再沒有就用角色（不發明字）
 const lead = q ?? sit;
@@ -235,7 +238,7 @@ const ldWork =
         <Display as="h1" class="headline"><Lines text={h1IsHeadline ? headline! : title} {locale} {mark} /></Display>
         {sub && <p class="case-en" lang="en">{subParts ? <Fragment>{subParts[0]}<span class="acc">{subMark}</span>{subParts[1]}</Fragment> : sub}</p>}
         {/* 類型、「團隊作品」標籤、起源：放在大標下面，不在大標上方當小標籤（委託人 2026-11-01，D-C60；impeccable：標題上方的 kicker 禁用） */}
-        <p class="case-type"><span>{typeName(d, locale, u.context)}</span>{isTeamWork(d) && <span class="tag">{u.work.teamTagShort}</span>}{c.origin && pick(c.origin, locale) && <span class="ff-ui">{u.meta.origin}{locale === 'zh' ? '：' : ': '}{pick(c.origin, locale)}</span>}</p>
+        {(caseType || isTeamWork(d) || originText) && <p class="case-type">{caseType && <span>{caseType}</span>}{isTeamWork(d) && <span class="tag">{u.work.teamTagShort}</span>}{originText && <span class="ff-ui">{u.meta.origin}{locale === 'zh' ? '：' : ': '}{originText}</span>}</p>}
         {findingLine && <p class="finding-line"><Marked text={findingLine} mark={findingMark} /></p>}
         {/* 規格列：角色寫完整 role（身分＋三個動作，N-1；上限 24／60，用 §10 的角色上限）。資訊層，平整。待補的列整列不輸出 */}
         <dl class="spec ff-ui">
@@ -352,7 +355,7 @@ const ldWork =
         {/* 4 情境（B）：情境與導言併成一段：h2「情境」＋提問句＋情境句（≤2 句，--fs-lede）。不寫客戶類型、產業、規模（G2 判定第 4 節） */}
         {(sit!.ask || sit!.rest) && (
           <section class="part situation">
-            <h2 class="label">{s.situation}</h2>
+            <h2 class="label">{pick(practice.situationHeading, locale) ?? s.situation}</h2>
             <div class="body z-t">
               {sit!.ask && <Display as="p" class="ask">{sit!.ask}</Display>}
               {sit!.rest && <p class="situation-text"><Marked text={sit!.rest} mark={leadMark} /></p>}
@@ -616,11 +619,12 @@ const ldWork =
   /* 角色是完整 role（身分＋三個動作，上限 24 字）：只在頓號、冒號處斷行，不把動作拆開；放不下時才在字中間斷（N-1、AD 96） */
   .spec .role dd { word-break: keep-all; overflow-wrap: anywhere; }
   .lede { font-size: var(--fs-lede); line-height: var(--lh-lede); letter-spacing: var(--ls-lede); } /* spec 2.2：系統黑體 */
-  .label { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-ui); color: var(--ink-2); } /* AD 4.6：小節標籤 粗體 15px ink-2 */
+  .label { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-sub); color: var(--ink-2); } /* AD 4.6：小節標籤 粗體 ink-2。D-C146（委託人 2026-11-24 選 A）：15px → --fs-sub（內文＋1 級，同首頁區塊名），比內文大，大標＞小標＞內文逐級變小 */
   /* 提問句（N-7；AD 96）：她的問句，明體 B（Display）、--fs-question、--lh-question，一律靠左（不左右對齊），位置＝「問題」（實務頁「情境」）T 欄第一塊，接內文前空 --gap-tight */
   .ask { margin: 0 0 var(--gap-tight); font-size: var(--fs-question); line-height: var(--lh-question); letter-spacing: var(--ls-finding); color: var(--ink); text-wrap: balance; }
   .ask:last-child { margin-bottom: 0; }
   .situation-text { font-size: var(--fs-lede); line-height: var(--lh-lede); letter-spacing: var(--ls-lede); } /* 情境句：--fs-lede、--lh-lede（AD 96） */
+  .situation-text:first-child { font-size: var(--fs-body); line-height: var(--lh-body); letter-spacing: var(--ls-body); } /* D-C144（委託人 2026-11-24 選版本 2）：沒有提問句時（只有 KPMG），情境用內文字級：上方沒有大一級的提問句，導言字級會變成整頁本文最大的字，和大標搶層次 */
   /* 「我做的部分」編號（AD 60 第 3 點）：編號靠欄左緣，文字從 --list-indent 起（欄寬是 tokens.css 唯一來源，limits 測試讀同一個值）；
      編號 Instrument Sans 600、ink-2、無句點；用 counter 畫而不用 ::marker（::marker 沒有備用字，數字會畫成 Times 粗體）。
      list-style: none 會讓 Safari 拿掉清單語意，所以 <ol> 明寫 role="list" */

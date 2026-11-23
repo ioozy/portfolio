@@ -77,3 +77,14 @@ test('下載履歷鈕：中英標籤與窄螢幕尾段拆分；頂列開啟原�
 test('頂列驗收寬度：320、339、359、360、375、767（AD 60 第 1 點），壓力檢查用同一份清單', () => {
   assert.deepEqual([...MASTHEAD_WIDTHS], [320, 339, 359, 360, 375, 767]);
 });
+
+test('D-C145：桌面下拉選單點一下定住（滑鼠、觸控都一樣）、再點一次才前往；鍵盤 Enter 照舊直接前往；定住時淡墨色接住點擊，點它只收起', () => {
+  const m = read('components/Masthead.astro');
+  assert.match(m, /if \(e\.detail === 0\) return;/, '鍵盤觸發的 click（detail 0）不攔');
+  assert.match(m, /if \(!it\.classList\.contains\('is-open'\)\) \{ e\.preventDefault\(\);/, '第一次點只定住，不前往');
+  assert.doesNotMatch(m, /touch &&/, '定住不只限觸控');
+  assert.match(stripComments(m), /\.nav-item\.is-open > \.mega::after \{ pointer-events: auto; \}/);
+  // 工程審查：收起（is-shut）後鍵盤 Tab 回來要能展開；Esc 先移焦點再收起，不被 focusin 解除
+  assert.match(m, /addEventListener\('focusin', \(e\) => \{ if \(!it\.contains\(e\.relatedTarget as Node \| null\)\) it\.classList\.remove\('is-shut'\); sync\(\); \}\);/);
+  assert.match(m, /top\(it\)\.focus\(\);[^\n]*\n\s*it\.classList\.remove\('is-open'\); it\.classList\.add\('is-shut'\);/);
+});

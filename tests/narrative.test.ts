@@ -83,8 +83,8 @@ test('N-7：提問句的 token 與位置：--fs-question 17–20px、--lh-questi
 test('N-7：提問句是 PM 定稿（AD 105，委託人 2026-10-16 授權團隊代寫）：五頁照定稿放進內容檔；KPMG 是陳述句；不是 AD 的舊示範句；中英都放', () => {
   const FINAL: Record<string, { zh: RegExp; en: RegExp }> = {
     'taipei-dome.md': { zh: /^大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。$/, en: /^How did construction-halt prices near the Taipei Dome compare with post-restart levels\? After controlling for property characteristics, construction-halt prices ran about a tenth lower, and planning-period prices did too\.$/ },
-    // KPMG：工作類型併入「市場趨勢研究資料蒐集」後是四類（委託人 2026-10-19）
-    'kpmg-advisory.md': { zh: /^兼職實習期間，跟著正職同事協助四類工作。$/, en: /^As a part-time intern, I assisted full-time colleagues with four types of work\.$/ },
+    // KPMG：D-C144（委託人 2026-11-24）照職缺說明的寫法敘述，只比開頭（期間與團隊）
+    'kpmg-advisory.md': { zh: /^於 KPMG 不動產顧問實習一年，協助正職同仁複核估價報告書，/, en: /^As a one-year KPMG real estate advisory intern, I helped full-time colleagues review valuation reports/ },
     // 雨山祭：提問句之後接情境句（D-C54，2026-10-21），所以只比提問句那一句
     'yushan-2025.md': { zh: /^雨山祭活動組招商時，攤商與店家要看到什麼？/, en: /^When the events team recruited vendors, what did stallholders and shops need to see\?/ },
     // 104：提問句之後接情境句（D-C92，2026-11-03），所以只比提問句那一句
@@ -222,4 +222,28 @@ test('KPMG 的位置是「協助」（委託人 2026-10-16 確認：協助的實
   assert.doesNotMatch(k.replace(/#.*$/gm, ''), /〔未查證〕/, '角色與 H1 都不再標〔未查證〕（註解裡的說明不算）');
   assert.doesNotMatch(k, /^role: \{ zh: [^}]*負責/m);
   assert.match(read('src/lib/integrity.ts'), /const PLACEHOLDER = \/待補\|TODO\|TBD\|\\\*\|〔未查證〕\//);
+});
+
+test('D-C146（委託人 2026-11-24）：案例頁小標用 --fs-sub（選 A）；KPMG 的「情境」改名「實習任務」、案例頁不印發現句（和情境段重疊），headline 仍留給首頁資料夾', () => {
+  const caseSrc = read('src/layouts/Case.astro');
+  assert.match(caseSrc, /\.label \{ font-family: var\(--font-cjk\); font-weight: 700; font-size: var\(--fs-sub\);/);
+  assert.match(caseSrc, /!practice\?\.hideFinding/);
+  assert.match(caseSrc, /pick\(practice\.situationHeading, locale\) \?\? s\.situation/);
+  const k = read('src/content/work/kpmg-advisory.md');
+  assert.match(k, /situationHeading: \{ zh: 實習任務, en: Internship duties \}/);
+  assert.match(k, /hideFinding: true/);
+  assert.match(k, /^headline: \{ zh: 協助估價報告書複核，並彙整重大交易資料。/m);
+  for (const f of ['taipei-dome.md', 'teen-audience-104.md', 'yushan-2025.md', 'curating-taiwan-canada.md']) {
+    assert.doesNotMatch(read(join('src/content/work', f)), /situationHeading|hideFinding/, `${f}：只有 KPMG 改（局部修改）`);
+  }
+});
+
+test('D-C148（委託人 2026-11-24）：KPMG 大標拿掉「兼職」（英文拿掉 part-time）、短名跟著改；大標下面的類型「實習」不印（hideType），整列沒有別的東西時不出', () => {
+  const k = read('src/content/work/kpmg-advisory.md');
+  assert.match(k, /^title: \{ zh: KPMG 不動產顧問實習, en: KPMG real estate advisory internship \}/m);
+  assert.match(k, /^short: \{ zh: KPMG 實習, en: KPMG internship \}/m);
+  assert.match(k, /hideType: true/);
+  const caseSrc = read('src/layouts/Case.astro');
+  assert.match(caseSrc, /const caseType = practice\?\.hideType \? undefined : typeName\(d, locale, u\.context\);/);
+  assert.match(caseSrc, /\{\(caseType \|\| isTeamWork\(d\) \|\| originText\) && <p class="case-type">/);
 });
