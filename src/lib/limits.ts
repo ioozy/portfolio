@@ -13,7 +13,8 @@ export const L = {
   coverFigure: { zh: 8, en: 9, enUnit: 'width' }, // 封面導讀：數字（英文也用顯示寬度）。英文 8 → 9：「Jul 2025–Jun 2026」是 8.5（R-07）
   coverRole: { zh: 20, en: 40 },
   coverNote: { zh: 16, en: 44 },
-  specValue: { zh: 20, en: 48 }, //      規格表每一項的值
+  specValue: { zh: 20, en: 48 },
+  host: { zh: 20, en: 52 }, //           規格列「見習機構」（D-C139）：英文要寫官方全名 Asian-Canadian Special Events Association (ACSEA)，49 字元 //      規格表每一項的值
   seeking: { zh: 20, en: 56 }, //       Now 列「職位」。英文 48 → 56：「Real estate valuation / advisory / research analyst」51（審查 HR#2，PM 給的句子），待 AD 確認
   languages: { zh: 40, en: 120 }, //     Now 列「語言」：兩句話的保守寫法（D-C12：在溫哥華以中英雙語工作 77 天；英文：專業工作程度），比 specValue 寬，欄內折行；上限是待 AD 確認的實作值
   metricLabel: { zh: 8, en: 34 }, //     卡片數據說明。英文 22 → 34：「Sample: actual-price registration」（33）——術語統一為 actual-price registration（審查 IA#15），待 AD 確認

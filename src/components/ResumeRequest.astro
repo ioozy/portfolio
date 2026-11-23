@@ -134,10 +134,10 @@ const SINK = 'resume-sink';
         </form>
         <iframe name={SINK} title="" hidden tabindex="-1" aria-hidden="true"></iframe>
         <p class="sent" role="status" data-resume-sent hidden></p>
-        {f.fallbackUrl && <p class="fallback">{u.fallbackLead}<a class="ext" href={f.fallbackUrl} target="_blank" rel="noopener">{u.fallback}<span class="vh">{ui[locale].external}</span></a></p>}
+        {f.fallbackUrl && <p class="fallback">{u.fallbackLead}<a class="ext" href={f.fallbackUrl} target="_blank" rel="noopener noreferrer">{u.fallback}<span class="vh">{ui[locale].external}</span></a></p>}
       </Fragment>
     ) : f.fallbackUrl ? (
-      <p><a class="btn" href={f.fallbackUrl} target="_blank" rel="noopener">{u.fallback}<span class="vh">{ui[locale].external}</span></a></p>
+      <p><a class="btn" href={f.fallbackUrl} target="_blank" rel="noopener noreferrer">{u.fallback}<span class="vh">{ui[locale].external}</span></a></p>
     ) : (
       <p class="preparing">{u.preparing}</p>
     )}

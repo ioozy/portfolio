@@ -89,7 +89,7 @@ export interface PendingItem {
 export const FIELD_LABELS: Record<string, string> = {
   title: '作品標題', short: '資料夾短名', headline: '發現大標', headlineMark: '大標重點詞', dek: '導言', role: '角色', team: '團隊', cover: '封面導讀', metrics: '卡片數據',
   outcome: '成果（其他作品）', plate: '主圖與圖說', locations: '地點', org: '單位', workTypes: '工作類型', assetTypes: '資產類型', period: '期間',
-  'case.origin': '起源', 'case.question': '問題', 'case.approach': '方法', 'case.myPart': '我做的部分', 'case.decisions': '決策', 'case.findings': '發現', 'case.implication': '對投資與開發的意涵',
+  'case.origin': '起源', 'case.host': '見習機構', 'case.question': '問題', 'case.approach': '方法', 'case.myPart': '我做的部分', 'case.decisions': '決策', 'case.findings': '發現', 'case.implication': '對投資與開發的意涵',
   'case.limitation': '限制', 'case.next': '下一步', 'case.situation': '情境', 'case.outcomes': '成果', 'case.evidence': '證據', 'case.footnotes': '註腳',
 };
 const labelOf = (path: string): string => {
