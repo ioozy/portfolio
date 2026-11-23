@@ -4,6 +4,10 @@
 - { id: re-cleaning, group: re-analysis, kind: method, order: 1, name: { zh: 實價登錄資料清理, en: Data cleaning } } # 英文不放「實價登錄」：名稱上限 32 字元放不下 “Taiwan's actual-price registration (實價登錄) data cleaning”；術語在首頁主張句註記與大巨蛋圖 1 圖說首次出現時附中文（審查 IA#15）
 - { id: hedonic-regression, group: re-analysis, kind: method, order: 2, name: { zh: 特徵價格迴歸, en: Hedonic regression } }
 - { id: geocoding, group: re-analysis, kind: method, order: 3, name: { zh: 地理編碼與距離計算, en: Geocoding & distance } }
+# D-C142（委託人 2026-11-23）：三種估價方法都會操作，點到即可：接在不動產分析後面，一個方法一筆（和履歷的「估價方法」同詞），不加說明
+- { id: sales-comparison, group: re-analysis, kind: method, order: 4, name: { zh: 比較法, en: Sales comparison approach } }
+- { id: income-approach, group: re-analysis, kind: method, order: 5, name: { zh: 收益法, en: Income approach } }
+- { id: cost-approach, group: re-analysis, kind: method, order: 6, name: { zh: 成本法, en: Cost approach } }
 - { id: excel, group: data, kind: software, order: 1, name: { zh: Excel, en: Excel } }
 - { id: power-bi, group: data, kind: software, order: 2, name: { zh: Power BI, en: Power BI } }
 - { id: google-sheets, group: data, kind: software, order: 3, name: { zh: Google 試算表, en: Google Sheets } }
