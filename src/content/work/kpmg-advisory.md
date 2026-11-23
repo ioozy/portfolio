@@ -51,8 +51,8 @@ case:
     - { zh: 檢查報告書內容與估價過程適宜性, en: Checked report content and whether the valuation process was sound }
     - { zh: 驗算數據與公式，查核標的資料, en: "Recalculated figures and formulas, and verified property data" }
     - { zh: 每月更新並清理重大交易資料庫, en: Updated and cleaned the major transaction database every month }
-  # 情境句定稿（PM 修改，2026-10-19）：陳述句，不是問句（KPMG 能公開的只有期間與工作類型，用問句的答案就是那張三線表）。不寫客戶、案名
-  # 工作類型併入「市場趨勢研究資料蒐集」之後是四類，句中的數字跟著改（2026-10-19）
-  # D-C141：第二句寫重大交易資料的來源與用途（委託人 2026-11-23：「以了解台灣房地產交易市場狀況」）；MOPS 英文名照證交所官方
-  situation: { zh: 兼職實習期間，跟著正職同事協助四類工作。重大交易資料取自公開資訊觀測站每月的公告，用來了解臺灣不動產交易市場。, en: "As a part-time intern, I assisted full-time colleagues with four types of work. The major transaction data came from monthly announcements on the Market Observation Post System (MOPS) and was used to understand Taiwan's property market." }
+  # 情境：陳述句，不是問句（PM 2026-10-19：KPMG 能公開的只有期間與工作類型）。不寫客戶、案名
+  # D-C144（委託人 2026-11-24）：照職缺說明（JD）的寫法敘述這份經歷，取代 D-C141 的兩句。「兼職實習」在這一段改寫「實習」（標題、封面仍寫兼職實習）；
+  # 標的多數是商用不動產。沒有提問句，所以這一段用內文字級（Case.astro .situation-text:first-child，委託人選版本 2）。英文受 290 字元上限限制，資產類型照 assetTypes
+  situation: { zh: 於 KPMG 不動產顧問實習一年，協助正職同仁複核估價報告書，標的多為商用不動產，涵蓋商辦、廠房、住宅與土地；另彙整公開資訊觀測站每月公告的不動產重大交易並維護資料庫，支援顧問案簡報與市場研究的資料整理。, en: "As a one-year KPMG real estate advisory intern, I helped full-time colleagues review valuation reports for offices, factories, housing and land, mostly commercial. I also kept a monthly database of major property deals from Taiwan's MOPS and prepared data for advisory slides and research." }
 ---
