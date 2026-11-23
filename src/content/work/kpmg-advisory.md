@@ -14,9 +14,9 @@ assetTypes: # 委託人 2026-10-19（spec §17 #2）
   - { zh: 廠房, en: Factories }
   - { zh: 住宅, en: Housing } # D-C103：和另外三項一樣用名詞
   - { zh: 土地, en: Land }
-short: { zh: KPMG 兼職實習, en: KPMG part-time intern } # title 的截短（審查 IA#4；tests/names.test.ts）
+short: { zh: KPMG 實習, en: KPMG internship } # title 的截短（審查 IA#4；tests/names.test.ts）。D-C148：跟著 title 拿掉兼職
 folder: { zh: KPMG, en: KPMG } # 首頁資料夾的名字（委託人 2026-11-01，D-C59）
-title: { zh: KPMG 不動產顧問兼職實習, en: KPMG real estate advisory part-time internship } # 暫用 spec 6.5 的地層名稱，待確認。一件作品一個名字：選單、同時進行、下一件、工具反查、地層層名都用它
+title: { zh: KPMG 不動產顧問實習, en: KPMG real estate advisory internship } # D-C148（委託人 2026-11-24）：大標拿掉「兼職」（英文同步拿掉 part-time）。 暫用 spec 6.5 的地層名稱，待確認。一件作品一個名字：選單、同時進行、下一件、工具反查、地層層名都用它
 headline: { zh: 協助估價報告書複核，並彙整重大交易資料。, en: Assisted with valuation report reviews and compiled data on major transactions. } # D-C61：大標下面的一句發現句（原本是大標「協助估價報告書複核｜彙整重大交易」）。「協助」已確認（委託人 2026-10-16）；動詞取自 spec §1 的工作類型
 headlineMark: { zh: 估價報告書複核, en: valuation report reviews } # D-C77：發現句的重點（實務頁的發現句畫螢光筆，中英文頁都是）
 dek: { zh: 在 KPMG 不動產顧問兼職實習一年，協助估價報告書複核、市場研究與重大交易資料彙整，物件涵蓋商辦、廠房、住宅與土地。, en: "A one-year part-time internship in KPMG real estate advisory: valuation report reviews, market research and major transaction data." } # D-R39：只用已確認的事實（期間、四類工作、資產類型），不寫客戶；實務頁的導言只進 meta description。代寫，上線前簽核（D-C09）
@@ -55,6 +55,7 @@ case:
   # D-C144（委託人 2026-11-24）：照職缺說明（JD）的寫法敘述這份經歷，取代 D-C141 的兩句。「兼職實習」在這一段改寫「實習」（標題、封面仍寫兼職實習）；
   # 標的多數是商用不動產。沒有提問句，所以這一段用內文字級（Case.astro .situation-text:first-child，委託人選版本 2）。英文受 290 字元上限限制，資產類型照 assetTypes
   situationHeading: { zh: 實習任務, en: Internship duties } # D-C146（委託人 2026-11-24）：KPMG 頁的「情境」改名
+  hideType: true # D-C148（委託人 2026-11-24）：大標下面的類型「實習」不印（大標已寫實習）
   hideFinding: true # D-C146：大標下面的發現句（headline）和情境段重疊，案例頁不印；首頁資料夾的說明仍用 headline
   situation: { zh: 於 KPMG 不動產顧問實習一年，協助正職同仁複核估價報告書，標的多為商用不動產，涵蓋商辦、廠房、住宅與土地；另彙整公開資訊觀測站每月公告的不動產重大交易並維護資料庫，支援顧問案簡報與市場研究的資料整理。, en: "As a one-year KPMG real estate advisory intern, I helped full-time colleagues review valuation reports for offices, factories, housing and land, mostly commercial. I also kept a monthly database of major property deals from Taiwan's MOPS and prepared data for advisory slides and research." }
 ---

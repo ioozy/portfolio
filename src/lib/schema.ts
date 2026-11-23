@@ -184,6 +184,7 @@ export const PracticeCase = z.strictObject(
     // （KPMG 的情境段已寫同樣的事，委託人說兩處重疊）。發現句（headline）仍是必填：首頁資料夾的說明在沒有提問句時用它
     situationHeading: bi(L.shortLabel).optional(),
     hideFinding: z.literal(true).optional(),
+    hideType: z.literal(true).optional(), // D-C148（委託人 2026-11-24，KPMG）：大標下面的作品類型（實習）不印；那一列沒有別的東西時整列不出
     outcomesNote: bi(L.dek).optional(), // D-C96：成果共用的期間與範圍（例：校園大使期間 2023.01–2024.01，團隊經營的帳號），寫一次在成果上方，不在每條重複
     outcomes: z
       .array(z.object({ text: bi(L.oneLine), mark: bi(L.textMark).optional(), basis: bi(L.basis).optional(), scope: Scope, ...checkedShape }).superRefine(needsSource)) // mark：成果裡的重點詞（D-C77）
