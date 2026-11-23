@@ -4,7 +4,7 @@
 # 同一個單位有兩個以上的角色（升遷）時，一個角色寫一筆。經歷區（地層）2026-11-03 拿掉（D-C91），層與段首角色的欄位一併刪除（D-R41）。
 - id: kpmg
   org: { zh: KPMG, en: KPMG }
-  title: { zh: 不動產顧問兼職實習, en: Real estate advisory part-time intern } # 職缺原名「KPMG 不動產顧問-實習生」（委託人 2026-10-19）；她是兼職實習，這裡沿用規格的寫法，待對 LinkedIn（A13）
+  title: { zh: 不動產顧問實習, en: Real estate advisory intern } # D-C149（委託人 2026-11-24）：網站與履歷都不寫兼職（事實仍是兼職，見 decisions）。 職缺原名「KPMG 不動產顧問-實習生」（委託人 2026-10-19）；她是兼職實習，這裡沿用規格的寫法，待對 LinkedIn（A13）
   type: internship
   period: { start: 2025-07, end: 2026-06, verified: true } # CLAUDE.md、spec §1
 # 雨山祭（委託人 2026-10-16）：第一屆活動組員 2023.02–2023.09；第二屆活動組長 2024.06–2025.06。
