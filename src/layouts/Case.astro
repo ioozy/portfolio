@@ -621,6 +621,7 @@ const ldWork =
   .ask { margin: 0 0 var(--gap-tight); font-size: var(--fs-question); line-height: var(--lh-question); letter-spacing: var(--ls-finding); color: var(--ink); text-wrap: balance; }
   .ask:last-child { margin-bottom: 0; }
   .situation-text { font-size: var(--fs-lede); line-height: var(--lh-lede); letter-spacing: var(--ls-lede); } /* 情境句：--fs-lede、--lh-lede（AD 96） */
+  .situation-text:first-child { font-size: var(--fs-body); line-height: var(--lh-body); letter-spacing: var(--ls-body); } /* D-C144（委託人 2026-11-24 選版本 2）：沒有提問句時（只有 KPMG），情境用內文字級：上方沒有大一級的提問句，導言字級會變成整頁本文最大的字，和大標搶層次 */
   /* 「我做的部分」編號（AD 60 第 3 點）：編號靠欄左緣，文字從 --list-indent 起（欄寬是 tokens.css 唯一來源，limits 測試讀同一個值）；
      編號 Instrument Sans 600、ink-2、無句點；用 counter 畫而不用 ::marker（::marker 沒有備用字，數字會畫成 Times 粗體）。
      list-style: none 會讓 Safari 拿掉清單語意，所以 <ol> 明寫 role="list" */
