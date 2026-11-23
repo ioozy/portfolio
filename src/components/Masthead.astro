@@ -252,7 +252,10 @@ const sections: { id: string; label: string; href: string; current: boolean; col
   .menu-col ul { list-style: none; margin: 0; padding: 0; }
   .menu-d[open] { padding-block-end: var(--gap-icon); border-bottom: var(--rule) solid var(--line); }
   .menu-d[open] > summary { border-bottom: 0; }
-  .menu-h { margin: var(--gap-icon) 0 0; font-weight: 700; font-size: var(--fs-label); color: var(--ink); }
+  /* 分類名不能比底下的項目小（委託人 2026-11-23：項目字比分類大，看起來沒重點）：分類和項目同為 --fs-ui，分類粗體深色、項目一般字重灰色（同桌面） */
+  .menu-h { margin: var(--gap-icon) 0 0; font-weight: 700; font-size: var(--fs-ui); color: var(--ink); }
+  .menu-col li a { font-size: var(--fs-ui); color: var(--ink-2); }
+  .menu-col li a[aria-current='page'] { color: var(--ui); }
   .site-menu li a { display: block; min-height: var(--target); padding-block: calc((var(--target) - var(--lh-body) * 1em) / 2); text-decoration: none; }
   /* 選單裡的英文不自動斷字（欄窄，會切出 hous-ing、part-time 這種斷法；同 D-C134 的英文便條） */
   /* base.css 的 :lang(en) 直接套在每個英文元素上，所以要設在連結與欄名本身，不能只設在外框 */
