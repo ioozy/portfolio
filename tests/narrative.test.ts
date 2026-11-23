@@ -237,3 +237,13 @@ test('D-C146（委託人 2026-11-24）：案例頁小標用 --fs-sub（選 A）�
     assert.doesNotMatch(read(join('src/content/work', f)), /situationHeading|hideFinding/, `${f}：只有 KPMG 改（局部修改）`);
   }
 });
+
+test('D-C148（委託人 2026-11-24）：KPMG 大標拿掉「兼職」（英文拿掉 part-time）、短名跟著改；大標下面的類型「實習」不印（hideType），整列沒有別的東西時不出', () => {
+  const k = read('src/content/work/kpmg-advisory.md');
+  assert.match(k, /^title: \{ zh: KPMG 不動產顧問實習, en: KPMG real estate advisory internship \}/m);
+  assert.match(k, /^short: \{ zh: KPMG 實習, en: KPMG internship \}/m);
+  assert.match(k, /hideType: true/);
+  const caseSrc = read('src/layouts/Case.astro');
+  assert.match(caseSrc, /const caseType = practice\?\.hideType \? undefined : typeName\(d, locale, u\.context\);/);
+  assert.match(caseSrc, /\{\(caseType \|\| isTeamWork\(d\) \|\| originText\) && <p class="case-type">/);
+});
