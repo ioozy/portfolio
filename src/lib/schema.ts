@@ -138,6 +138,7 @@ export const Part = bi(L.myPart).extend({ tools: z.array(z.string()).default([])
 /** 兩種模板共有的欄位 */
 const caseCommon = {
   origin: bi(L.specValue).optional(), //        例：大巨蛋「起源：課程期末報告」（spec 7）
+  host: bi(L.host).optional(), //               見習機構（D-C139）：規格列，地點的上一列；目前只有加拿大
   leadMark: bi(L.textMark).optional(), //       提問句後那一段（研究：question；實務：situation 的提問句之後）裡的重點詞（D-C77；integrity E-INT-34）
   myPart: z.array(Part).length(3), //           我做的部分：3 個動作（spec 9.2）。兩種模板都必填：主管 2 分鐘測試要讀的就是這一節
   evidence: z.array(EvidenceLink).default([]),

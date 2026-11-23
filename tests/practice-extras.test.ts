@@ -35,8 +35,8 @@ test('D-C92、D-C97：版面順序是 情境 → 我做的部分 → 代表貼�
   const order = ['{/* 5 我做的部分', '{/* 5a 代表貼文', '{/* 5b 前後對照圖', '{/* 6 主圖', '{/* 6c 專案', '{/* 6b 其他參與'].map((k) => caseSrc.indexOf(k));
   assert.ok(order.every((x) => x > 0), String(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
-  assert.match(caseSrc, /<a class="ext" href=\{p\.href\}>/);
-  assert.match(caseSrc, /<a class="ext" href=\{a\.href\}>\{a\.parts\[1\]\}/);
+  assert.match(caseSrc, /<a class="ext" href=\{p\.href\} target="_blank" rel="noopener noreferrer">/); // D-C139：外部連結開新分頁
+  assert.match(caseSrc, /<a class="ext" href=\{a\.href\} target="_blank" rel="noopener noreferrer">\{a\.parts\[1\]\}/);
 });
 
 test('D-C93：代表貼文的 mark、bold 都是 result 裡的一段；date 是 YYYY-MM；其他參與的 bold 在 text 裡；對照圖的 noteMark 在 note 裡', () => {

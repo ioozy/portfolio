@@ -252,6 +252,7 @@ const ldWork =
           {tools.length > 0 && (
             <div><dt>{u.meta.tools}</dt><dd>{tools.map(({ name }, i) => <Fragment>{i > 0 && sep}<span class="tl">{name}</span></Fragment>)}</dd>{/* D-C78：工具名稱畫細線、不再連到首頁（委託人：不需要超連結） */}</div>
           )}
+          {c.host && pick(c.host, locale) && <div><dt>{u.meta.host}</dt><dd>{pick(c.host, locale)}</dd></div>}{/* D-C139：見習機構（委託人 2026-11-23）；放在地點上面 */}
           {places.length > 0 && <div><dt>{u.meta.place}</dt><dd>{places.join(sep)}</dd></div>}
         </dl>
       </div>
@@ -338,7 +339,7 @@ const ldWork =
           <section class="part">
             <h2 class="label">{s.citation}</h2>
             <div class="body z-t">
-              {research.citation && <p class="citation">{citationText}{research.citation.url && <Fragment>{'　'}<a class="ext" href={research.citation.url}>{u.effects.journalPage}<span class="vh">{u.external}</span></a></Fragment>}</p>}
+              {research.citation && <p class="citation">{citationText}{research.citation.url && <Fragment>{'　'}<a class="ext" href={research.citation.url} target="_blank" rel="noopener noreferrer">{u.effects.journalPage}<span class="vh">{u.external}</span></a></Fragment>}</p>}
               {research.footnotes.length > 0 && <ol class="footnotes">{research.footnotes.flatMap((f) => pick(f, locale) ?? []).map((f) => <li>{f}</li>)}</ol>}
             </div>
           </section>
@@ -372,7 +373,7 @@ const ldWork =
               {posts.map((p) => (
                 <li>
                   <span class="post-top">{p.tag && <span class="tag post-tag">{p.tag}</span>}{p.date && <time class="post-date ff-ui" datetime={p.date}>{month(p.date, locale)}</time>}</span>
-                  <span class="post-name">{p.href ? <a class="ext" href={p.href}>{p.name}<span class="vh">{u.external}</span></a> : p.name}</span>
+                  <span class="post-name">{p.href ? <a class="ext" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}<span class="vh">{u.external}</span></a> : p.name}</span>
                   <span class="post-result"><Marked text={p.result} mark={p.mark} bold={p.bold} /></span>
                   <span class="post-did">{s.how}{locale === 'zh' ? '：' : ': '}{p.did}</span>{/* D-C97：結果大、做法小 */}
                 </li>
@@ -403,7 +404,7 @@ const ldWork =
               </dl>
               <figcaption class="caption">
                 {[cmpBefore, cmpAfter].map((x, k) => (
-                  <span class="cmp-key">{x.label}{locale === 'zh' ? '：' : ': '}{x.href ? <a class="ext" href={x.href}>{x.name}<span class="vh">{u.external}</span></a> : x.name}{locale === 'zh' ? '' : ' '}<span class="nb">{locale === 'zh' ? `（${x.period}）` : `(${x.period})`}</span></span>
+                  <span class="cmp-key">{x.label}{locale === 'zh' ? '：' : ': '}{x.href ? <a class="ext" href={x.href} target="_blank" rel="noopener noreferrer">{x.name}<span class="vh">{u.external}</span></a> : x.name}{locale === 'zh' ? '' : ' '}<span class="nb">{locale === 'zh' ? `（${x.period}）` : `(${x.period})`}</span></span>
                 ))}
                 {cmpNote && <span class="cmp-note"><Marked text={cmpNote} mark={cmpNoteMark} /></span>}
               </figcaption>
@@ -461,7 +462,7 @@ const ldWork =
                       {p.rows.map((r) => (
                         <div class:list={['proj-row', { divider: r.divider }]}>
                           <dt class="ff-ui">{r.k}</dt>
-                          <dd>{r.parts.length === 3 ? <Fragment><Marked text={r.parts[0]} bold={r.bold} /><a class="ext" href={r.href}>{r.parts[1]}<span class="vh">{u.external}</span></a><Marked text={r.parts[2]} bold={r.bold} /></Fragment> : <Marked text={r.parts[0]} bold={r.bold} />}</dd>
+                          <dd>{r.parts.length === 3 ? <Fragment><Marked text={r.parts[0]} bold={r.bold} /><a class="ext" href={r.href} target="_blank" rel="noopener noreferrer">{r.parts[1]}<span class="vh">{u.external}</span></a><Marked text={r.parts[2]} bold={r.bold} /></Fragment> : <Marked text={r.parts[0]} bold={r.bold} />}</dd>
                         </div>
                       ))}
                     </dl>
@@ -477,7 +478,7 @@ const ldWork =
                         <p class="vh">{[...p.meter.fills.map((f) => f.text), p.meter.tick?.text].filter(Boolean).join(sep)}</p>
                       </figure>
                     )}
-                    {p.link && <p class="proj-link"><a class="ext" href={p.link.href}>{p.link.text}<span class="vh">{u.external}</span></a></p>}
+                    {p.link && <p class="proj-link"><a class="ext" href={p.link.href} target="_blank" rel="noopener noreferrer">{p.link.text}<span class="vh">{u.external}</span></a></p>}
                   </div>
                   <p class="status">{p.status}</p>
                 </section>
@@ -488,7 +489,7 @@ const ldWork =
         {/* 6b 其他參與（D-C92）：一件事一條；連結放在文字上 */}
         {also.length > 0 && (
           <section class="part"><h2 class="label">{s.also}</h2>
-            <ul class="body z-t plain">{also.map((a) => <li>{a.parts.length === 3 ? <Fragment><Marked text={a.parts[0]} bold={a.bold} /><a class="ext" href={a.href}>{a.parts[1]}<span class="vh">{u.external}</span></a><Marked text={a.parts[2]} bold={a.bold} /></Fragment> : <Marked text={a.parts[0]} bold={a.bold} />}{a.scope === 'team' && teamMark(locale, u.meta.team)}</li>)}</ul>
+            <ul class="body z-t plain">{also.map((a) => <li>{a.parts.length === 3 ? <Fragment><Marked text={a.parts[0]} bold={a.bold} /><a class="ext" href={a.href} target="_blank" rel="noopener noreferrer">{a.parts[1]}<span class="vh">{u.external}</span></a><Marked text={a.parts[2]} bold={a.bold} /></Fragment> : <Marked text={a.parts[0]} bold={a.bold} />}{a.scope === 'team' && teamMark(locale, u.meta.team)}</li>)}</ul>
           </section>
         )}
         {/* 6d 學到的、還沒解決的（D-C106）：她自己的反思，寫在專案與其他參與之後（同研究頁的發現、限制排在後段） */}
@@ -504,7 +505,7 @@ const ldWork =
     {!project && evidence.length > 0 && (
       <section class="part">
         <h2 class="label">{s.evidence}</h2>
-        <ul class="body z-t">{evidence.map((e) => <li><a class="ext" href={e.href}>{e.label}<span class="vh">{u.external}</span></a></li>)}</ul>
+        <ul class="body z-t">{evidence.map((e) => <li><a class="ext" href={e.href} target="_blank" rel="noopener noreferrer">{e.label}<span class="vh">{u.external}</span></a></li>)}</ul>
       </section>
     )}
     {/* 下一件：兩行，整塊一個連結。第 1 行「下一件　No. n」（最後一件寫「回到　No. 01」），第 2 行作品名稱（明體；D-C61 前是發現大標） */}
@@ -544,7 +545,7 @@ const ldWork =
     {project && pLinks.length > 0 && (
       <section class="part">
         <h2 class="label">{u.project.links}</h2>
-        <ul class="body z-t p-link-list">{pLinks.map((l) => <li><a class="sticker p-tag ext" href={l.href}>{l.label}<span class="vh">{u.external}</span></a></li>)}</ul>
+        <ul class="body z-t p-link-list">{pLinks.map((l) => <li><a class="sticker p-tag ext" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<span class="vh">{u.external}</span></a></li>)}</ul>
       </section>
     )}
     {project && (
