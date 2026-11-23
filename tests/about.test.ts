@@ -9,7 +9,7 @@ const read = (file: string) => readFileSync(file, 'utf8');
 test('D-C132：中英文靜態路由、Base 頁尾、hreflang 與一般頁 JSON-LD', () => {
   const route = read('src/pages/[...locale]/about.astro');
   assert.match(route, /LOCALES\.map\(\(locale\) => \(\{ params: \{ locale: paramOf\(locale\) \}/);
-  assert.match(route, /<Base \{locale\} path="\/about\/" \{meta\} isPage>/);
+  assert.match(route, /<Base \{locale\} path="\/about\/" \{meta\} isPage isAbout>/);
   assert.match(route, /<h1 id="about-title">\{content\.title\}<\/h1>/);
   assert.match(read('scripts/check-head.ts'), /about\/index\.html/);
   assert.match(read('scripts/check-head.ts'), /en\/about\/index\.html/);
