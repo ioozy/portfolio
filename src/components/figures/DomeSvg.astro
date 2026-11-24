@@ -10,7 +10,7 @@
  * 引線的起點用固定的 px 從錨點（%）往內量（Seg 的 x1Px、y1Px）：抽樣範圍的起點跟著字塊、極值的起點離點 2px，圖寬怎麼變距離都不變（F-3）。
  */
 import { GEOMETRY as G, dotRadii, haloRuns, type Layout, type Label, type Seg } from '~/lib/dome';
-import { km, meters } from '~/i18n/format';
+import { km } from '~/i18n/format';
 import { lines } from '~/lib/text';
 import { ui } from '~/i18n/ui';
 import type { Locale } from '~/i18n/locale';
@@ -38,11 +38,11 @@ const labelItems: { l: Label; text: string }[] = [
   { l: L.centerLabel, text: u.center },
   ...L.rings.filter((ring) => ring.label).map((ring) => ({ l: ring.label!, text: km(ring.m) })),
   ...L.sampling.lines.map((l, i) => ({ l, text: samplingText[i] ?? '' })),
-  ...L.extremes.map((e) => ({ l: e.label, text: e.kind === 'nearest' ? u.nearest(meters(e.dist_m)) : u.farthest(meters(e.dist_m)) })),
 ];
+// D-C152（委託人 2026-11-25 選 B）：最近／最遠點的距離標籤與引線不畫（版面仍照算，dome.ts 的避讓不變）
 const labels = haloRuns(labelItems, explicit);
 /** 引線：巢狀 svg 的原點在錨點（%），起點用 px 從錨點往內量，終點是相對原點的 %（隨圖縮放） */
-const leaders: Seg[] = [...L.extremes.map((e) => e.leader), L.sampling.leader];
+const leaders: Seg[] = [L.sampling.leader];
 ---
 <svg class:list={['dome-svg', { explicit }]} {...a11y}>
   <g class="rings">
