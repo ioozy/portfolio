@@ -112,7 +112,7 @@ const sections: { id: string; label: string; href: string; current: boolean; col
         {(['realEstate', 'business'] as const).map((key) => {
           const info = u.resumes;
           const file = key === 'realEstate' ? 'RealEstate' : 'Business';
-          return <section class="chooser-row"><div><h2>{info[key]}</h2><p>{key === 'realEstate' ? info.realEstateFit : info.businessFit}</p></div><div class="chooser-links"><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-ZH.pdf`} download>{info.chinesePdf}</a><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-EN.pdf`} download>{info.englishPdf}</a></div></section>;
+          return <section class="chooser-row"><div><h2>{info[key]}</h2><p>{key === 'realEstate' ? info.realEstateFit : info.businessFit}</p></div><div class="chooser-links"><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-ZH.pdf`} download><span class="vh">{info[key]}{locale === 'zh' ? ' ' : ', '}</span>{info.chinesePdf}</a><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-EN.pdf`} download><span class="vh">{info[key]}{locale === 'zh' ? ' ' : ', '}</span>{info.englishPdf}</a></div></section>;
         })}
         <p class="chooser-form"><a href={`${home}#resume-request`}>{u.resumes.requestForm}</a></p>
       </div>
