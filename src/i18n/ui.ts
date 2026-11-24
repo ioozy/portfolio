@@ -185,7 +185,7 @@ const zh = {
     legend: '時期', // TS 4.1
     byDate: '依樣本日期', // spec 8.2
     count: (n: number) => `${n} 筆`,
-    readout: (label: string, n: number, median: string) => `${label}　${n} 筆，距離中位數 ${median}`, // spec 8.2
+    readout: (label: string, n: number) => `${label}　${n} 筆`, // spec 8.2；D-C152：拿掉距離中位數
     center: '大巨蛋',
     north: '北',
     sampling: '2.5 km｜抽樣範圍｜（無樣本）', // spec 8.2（P-01）；「｜」是圖內換行處；由上到下最短的在最上面，左下角的三角形下面比較寬（R-04）
@@ -203,11 +203,10 @@ const zh = {
         `樣本集中在距大巨蛋 ${lo}–${hi} km`, // 範圍由 transactions.json 算出（DomeDots.astro；tests/dome.test.ts 守住）
         `同址與相鄰的點沿距離環錯開；距離為原值，方位最多偏移 ${maxDeg}°`, // 第 4 點：同址與相鄰的點；N 由 build 從實際畫出的點算出，含 D-T27 的鬆開（研究方法審查、PM）
         '資料：內政部實價登錄。座標以 Google Maps API 地理編碼，直線距離以 Haversine 公式計算；位置依門牌區間近似', // D-C46：照論文（原本寫 Excel 不對）
-        '期別日期依樣本日期',
       ].join('。') + '。',
     /** 文字替代：各期 n、日期範圍、252 m–1.9 km（spec 8.2） */
-    summary: (parts: string[], range: string) => `${parts.join('、')}；距離 ${range}。`,
-    summaryPart: (label: string, n: number, dates: string) => `${label} ${n} 筆（${dates}）`,
+    summary: (parts: string[]) => `${parts.join('、')}。`, // D-C152：不放日期範圍與最近／最遠距離
+    summaryPart: (label: string, n: number) => `${label} ${n} 筆`,
     tableTitle: '各距離帶、各期的成交筆數', // 表 1 表題（審查 HM#6）
     tableNote: '距離帶含下限、不含上限；最後一帶含 2.5 km。', // 圖 1 的距離環計數用同一條規則（dome.ts 的 inRing）
     /** 點圖視窗的距離環篩選（視覺方向定案）：按鈕、狀態列、圖例 */
@@ -437,7 +436,7 @@ const en: typeof zh = {
     legend: 'Period',
     byDate: 'by sample date', // 措辭：AD 40-G2 R-10（UX 定稿）
     count: (n) => `n = ${n}`,
-    readout: (label, n, median) => `${label}: n = ${n}, median distance ${median}`,
+    readout: (label, n) => `${label}: n = ${n}`, // D-C152
     center: 'Dome', // F-4（UX 定稿）：圓心標籤最多 5 字元
     north: 'N', // TS 4.1：「北／N」
     sampling: '2.5 km｜radius｜(no samples)', // F-4（UX 定稿）：「｜」是圖內換行處，三行由上到下 6／6／12 字元
@@ -454,11 +453,10 @@ const en: typeof zh = {
         `Most sales lie ${lo}–${hi} km from the Dome`, // 審查 HM#6：範圍由 transactions.json 算出
         `Dots at the same or neighbouring locations are spread along their distance rings; distances are unchanged, bearings shift by at most ${maxDeg}°`, // F-4：距離保持原值寫 unchanged，不寫 exact
         "Source: Taiwan's actual-price registration (實價登錄), Ministry of the Interior. Coordinates geocoded with the Google Maps API, straight-line distances computed with the Haversine formula; positions approximate to the address range", // 術語統一，首次出現附中文（審查 IA#15）
-        'Period dates are sample dates',
       ].join('. ') +
       '.',
-    summary: (parts, range) => `${parts.join('; ')}; distances ${range}.`,
-    summaryPart: (label, n, dates) => `${label}: ${n} sales (${dates})`,
+    summary: (parts) => `${parts.join('; ')}.`, // D-C152
+    summaryPart: (label, n) => `${label}: ${n} sales`,
     tableTitle: 'Number of sales by distance band and period',
     tableNote: 'Each distance band includes its lower bound and excludes its upper bound; the last band includes 2.5 km.',
     rings: {

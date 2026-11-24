@@ -11,7 +11,7 @@ import { graph } from '~/lib/graph';
 import { PERIODS } from '~/lib/dome';
 import { t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
-import { monthRange, meters, km } from '~/i18n/format';
+import { km } from '~/i18n/format';
 
 interface Props {
   locale: Locale;
@@ -22,7 +22,7 @@ const { locale, figNo, tableNo } = Astro.props;
 const { dome } = await graph();
 const u = ui[locale];
 const label = (id: string) => t(dome.study.periods.find((p) => p.id === id)!.label, locale);
-const periods = dome.stats.periods.map((p) => ({ ...p, label: label(p.id), dates: monthRange(p.firstMonth, p.lastMonth, locale) }));
+const periods = dome.stats.periods.map((p) => ({ ...p, label: label(p.id) }));
 const summaryId = 'dome-summary';
 const s = dome.stats;
 ---
@@ -34,12 +34,12 @@ const s = dome.stats;
         <input class="vh" type="radio" name="dome-period" value={p.id} checked={p.id === 'halt'} />
         <svg class="key" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3.5" /></svg>
         <span class="name">{p.label}</span>
-        <span class="sub"><span class="nb">{p.dates}</span>　<span class="nb">n = {p.n}</span>　{u.dome.byDate}</span>
+        <span class="sub"><span class="nb">n = {p.n}</span></span>{/* D-C152（委託人 2026-11-25 選 B）：不放各期的交易月份範圍（論文仍在版權期間，不要放太完整的資料） */}
       </label>
     ))}
   </fieldset>
   <p class="readout ff-ui">
-    {periods.map((p) => <span class={p.id}>{u.dome.readout(p.label, p.n, meters(s.periods.find((x) => x.id === p.id)!.medianDist_m))}</span>)}
+    {periods.map((p) => <span class={p.id}>{u.dome.readout(p.label, p.n)}</span>)}{/* D-C152：不放距離中位數 */}
   </p>
   <div class="plot">
     <PlotWindow {locale}><DomeSvg layout={dome.layout} {locale} labelledby={summaryId} /></PlotWindow>
@@ -48,7 +48,7 @@ const s = dome.stats;
     <span class="no">{u.fig(figNo)}</span>{'　'}{u.dome.caption(s.total, s.within1250, String(dome.layout.maxOffsetDeg), String(s.concentrated.from_m / 1000), String(s.concentrated.to_m / 1000))}
   </figcaption>
   <p id={summaryId} class="summary">
-    {u.dome.summary(periods.map((p) => u.dome.summaryPart(p.label, p.n, p.dates)), `${meters(s.minDist_m)}–${km(s.maxDist_m)}`)}
+    {u.dome.summary(periods.map((p) => u.dome.summaryPart(p.label, p.n)))}{/* D-C152：不放日期範圍與最近／最遠距離 */}
   </p>
   <table class="bands ff-ui">
     <caption><span class="no">{u.table(tableNo)}</span>{'　'}{u.dome.tableTitle}</caption>
