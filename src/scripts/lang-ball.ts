@@ -7,6 +7,8 @@
 const ball = document.querySelector<HTMLAnchorElement>('a[data-lang-ball]');
 const dlg = document.querySelector<HTMLDialogElement>('dialog[data-lang-dialog]');
 if (ball && dlg && typeof dlg.showModal === 'function') {
+  ball.setAttribute('aria-haspopup', 'dialog'); // 只有真的會開視窗時才宣告（沒有 JS 時球是一般連結）
+  ball.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); ball.click(); } }); // 開視窗的控制項，Space 也能按（工程審查建議）
   ball.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // 開新分頁照連結
     e.preventDefault();

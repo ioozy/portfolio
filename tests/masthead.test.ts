@@ -95,7 +95,7 @@ test('D-C154：語言懸浮球每一頁都有（Base），右下角固定；平�
   const b = read('components/LangBall.astro');
   assert.match(b, /\.lang-ball \{ position: fixed; right: var\(--gutter\); bottom: var\(--gutter\);[^}]*opacity: \.75; transition: opacity var\(--dur-micro\)/);
   assert.match(b, /\.lang-ball:hover, \.lang-ball:focus-visible \{ opacity: 1; \}/);
-  assert.match(b, /<a class="lang-ball" href=\{localePath\(to, path\)\} hreflang=\{hreflang\[to\]\} aria-haspopup="dialog" data-lang-switch data-lang-ball>/);
+  assert.match(b, /<a class="lang-ball" href=\{localePath\(to, path\)\} hreflang=\{hreflang\[to\]\} data-lang-switch data-lang-ball>/);
   assert.match(b, /<h2 id="lang-h"><span lang=\{inlineLang\.zh\}>語言<\/span> <span lang=\{inlineLang\.en\}>Language<\/span><\/h2>/);
   assert.doesNotMatch(stripComments(b.match(/<style>([\s\S]*?)<\/style>/)![1]), /border-radius|box-shadow/, '球是 SVG 像素畫，不用圓角與陰影');
   assert.match(read('scripts/lang-ball.ts'), /e\.preventDefault\(\);\s*if \(!dlg\.open/);

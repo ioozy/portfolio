@@ -33,7 +33,7 @@ const sx = N - 1, sy = 1;
 const starD = `M${sx} ${sy - 2}h1v5h-1z M${sx - 2} ${sy}h5v1h-5z M${sx - 1} ${sy - 1}h3v3h-3z`;
 const choices = (['zh', 'en'] as const).map((l) => ({ l, href: localePath(l, path), label: ui[l === 'zh' ? 'en' : 'zh'].langSwitch }));
 ---
-<a class="lang-ball" href={localePath(to, path)} hreflang={hreflang[to]} aria-haspopup="dialog" data-lang-switch data-lang-ball>
+<a class="lang-ball" href={localePath(to, path)} hreflang={hreflang[to]} data-lang-switch data-lang-ball>
   <span class="vh"><span lang={inlineLang.zh}>語言</span> <span lang={inlineLang.en}>Language</span></span>
   <svg viewBox="-1 -3 21 22" aria-hidden="true" focusable="false">
     <path class="b-shadow" d={shadowD} />
