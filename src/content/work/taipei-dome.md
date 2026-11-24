@@ -10,7 +10,7 @@ headline: { zh: 臺北大巨蛋對周邊房價的影響, en: The Impact of the T
 headlineMark: { zh: 周邊房價, en: Surrounding Housing Prices } # 中文頁螢光筆畫在「周邊房價」（ab2）；英文頁用草寫（Ballet）標出對應的詞
 short: { zh: 大巨蛋, en: Taipei Dome } # title 的截短（審查 IA#4）
 folder: { zh: 期刊論文, en: Journal paper } # 首頁資料夾的名字（委託人 2026-11-01，D-C59：「大巨蛋」太抽象）
-dek: { zh: "研究從大巨蛋的停工爭議出發，用 180 筆實價登錄住宅交易，比較計畫期、停工期與復工至營運期的成交價。", en: "Starting from the Dome's construction-halt dispute, the study compares 180 nearby home sales across planning, halt and post-restart periods." } # D-C52：切入點取自她們的課堂簡報（「聚焦大巨蛋曾發生過的爭議事件」「2015 年停工爭議」；委託人 2026-10-21 指定參考），簡報的數字與係數是舊的、不用；期別照論文（D-C46）
+dek: { zh: "用 180 筆實價登錄住宅交易，比較大巨蛋計畫期、停工期與復工至營運期的成交價；這是期別差異，未分離整體房市走勢。", en: "Compares 180 home sales near the Dome across planning, halt and post-restart periods; the gaps are not separated from market-wide trends." } # D-C52：切入點取自她們的課堂簡報（「聚焦大巨蛋曾發生過的爭議事件」「2015 年停工爭議」；委託人 2026-10-21 指定參考），簡報的數字與係數是舊的、不用；期別照論文（D-C46）
 period: { start: 2025-04, end: 2025-10, verified: true } # 委託人 2026-10-19：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10（論文刊登是 2025.12，不是她的參與期間）
 context: research
 lenses: [place]
@@ -34,7 +34,7 @@ plate:
     zh: 臺北大巨蛋周邊 180 筆住宅交易的位置，依直線距離與方位繪製；無底圖，位置近似。點＝樣本位置，不代表價格。
     en: Locations of 180 home sales around the Taipei Dome, plotted by straight-line distance and bearing; no base map, positions approximate. Dots mark sample locations, not prices.
 locations:
-  - { name: { zh: 臺北市信義區, en: "Xinyi, Taipei" }, city: Taipei, country: TW, precision: district }
+  - { name: { zh: 場館：信義區；交易樣本：信義、松山、大安, en: "Venue: Xinyi; sales: Xinyi, Songshan, Da'an" }, city: Taipei, country: TW, precision: district } # D-C151（委託人 2026-11-25）：場館位置和交易樣本的範圍分開寫（外部健檢）
 case:
   template: research # R-11：研究模板
   approachTerms: { zh: [實價登錄, 特徵價格模型, 直線距離], en: [hedonic model, distance to the Dome] } # D-C78：方法段裡用到的資料與方法畫細線，對應首頁「方法與工具」的不動產分析（英文方法段沒有提到實價登錄）
@@ -44,7 +44,7 @@ case:
   question: { zh: 大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。, en: "How did construction-halt prices near the Taipei Dome compare with post-restart levels? After controlling for property characteristics, construction-halt prices ran about a tenth lower, and planning-period prices did too." }
   # 方法段主詞是團隊，不用「我」（N-6）；圖 1（樣本位置，不代表價格）與表 1 放在這一節，要在內文被引用
   # D-C46：依刊登版論文的研究方法用自己的話寫（不抄原文、不放係數表與敘述統計表）；資料來源寫在圖 1 圖說，英文這裡不重複
-  approach: { zh: "研究團隊從實價登錄取出大巨蛋 2.5 km 內、2012.08–2025.03 的 180 筆住宅交易，分布在信義、松山、大安三區（圖 1、表 1）。以總價取對數為依變數建立特徵價格模型，控制面積、屋齡、房廳衛數、車位、行政區、到大巨蛋與最近捷運站的直線距離，以及鄰近路口的道路服務水準；三個時期以虛擬變數比較，參照期是復工至營運期。", en: "The team used 180 sales within 2.5 km of the Dome (Aug 2012–⁠Mar 2025) in Xinyi, Songshan and Da'an (Fig. 1, Table 1). A hedonic model on log total price controls for area, building age, room count, parking, district, distance to the Dome and nearest MRT station, and intersection level of service; the post-restart period is the reference." }
+  approach: { zh: "研究團隊從實價登錄取出大巨蛋周邊 2012.08–2025.03 的 180 筆住宅交易，分布在信義、松山、大安三區（圖 1、表 1）；以特徵價格模型控制物件條件、區位與到大巨蛋的直線距離，比較三個時期的成交價。論文仍在期刊版權期間，樣本篩選與模型設定的細節請見期刊原文。", en: "The team took 180 home sales near the Dome (Aug 2012–⁠Mar 2025) in Xinyi, Songshan and Da'an (Fig. 1, Table 1). A hedonic model controlled for property traits, location and distance to the Dome to compare prices across three periods. The paper is under journal copyright; sampling and model details are in the article." } # D-C151（委託人 2026-11-25）：論文還在期刊版權期間，方法只寫概述，不列完整的控制變數與道路服務水準（spec 版權界線）；細節請讀者看期刊原文
   myPart: # spec 7、D-C01。規格列的角色寫完整 role（身分＋這三個動作，N-1），動作要和 role 同詞（E-INT-20；英文不分大小寫）。tools：她做這個動作用到的工具（N-9，首頁工具區的反查讀這裡）
     - { zh: 實價登錄清理, en: Data cleaning, tools: [re-cleaning] }
     - { zh: 地理編碼與距離計算, en: Geocoding & distance, tools: [geocoding] } # 論文：Google Maps Geocoding API 轉座標、Places API 確認位置、Haversine 公式算直線距離（JavaScript）；不是 Excel（D-C46）
@@ -52,8 +52,6 @@ case:
   # D-C46：決策＝研究團隊在論文裡公開的分析設定；發現、限制、意涵、下一步依論文改寫。不寫係數、顯著水準（D-C11），只寫「約一成」；沒有因果詞（A1）
   decisions:
     - { zh: "以實價登錄上路、停工令、重發建照切分三期", en: "Split periods at registration launch, halt order and new permit" } # D-C102：和另外兩條一樣用動詞開頭
-    - { zh: "依變數用總價取對數", en: "Used log total price as the dependent variable" }
-    - { zh: "服務水準 A 級只有 1 筆，與 B 級合併", en: "Merged level-of-service grade A (one sale) into grade B" }
   findings:
     - { zh: "相對於復工至營運期，停工期與計畫期的成交價都低約一成（圖 2）。", en: "Against the post-restart period, prices were about a tenth lower in both the construction-halt period and the planning period (Fig. 2)." }
     - { zh: "三期中停工期最低，比時間更早的計畫期還低。", en: "The construction halt was the lowest of the three periods, below the earlier planning period." }

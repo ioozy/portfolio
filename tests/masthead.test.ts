@@ -88,3 +88,16 @@ test('D-C145：桌面下拉選單點一下定住（滑鼠、觸控都一樣）�
   assert.match(m, /addEventListener\('focusin', \(e\) => \{ if \(!it\.contains\(e\.relatedTarget as Node \| null\)\) it\.classList\.remove\('is-shut'\); sync\(\); \}\);/);
   assert.match(m, /top\(it\)\.focus\(\);[^\n]*\n\s*it\.classList\.remove\('is-open'\); it\.classList\.add\('is-shut'\);/);
 });
+
+test('D-C154：語言懸浮球每一頁都有（Base），右下角固定；平常 75% 不透明、碰到或鍵盤移到才完全不透明；沒有 JS 時是連到另一種語言的一般連結；按下去打開中英並列的語言視窗；頂列的語言切換保留', () => {
+  const base = read('layouts/Base.astro');
+  assert.match(base, /<LangBall \{locale\} \{path\} \/>/);
+  const b = read('components/LangBall.astro');
+  assert.match(b, /\.lang-ball \{ position: fixed; right: var\(--gutter\); bottom: var\(--gutter\);[^}]*opacity: \.75; transition: opacity var\(--dur-micro\)/);
+  assert.match(b, /\.lang-ball:hover, \.lang-ball:focus-visible \{ opacity: 1; \}/);
+  assert.match(b, /<a class="lang-ball" href=\{localePath\(to, path\)\} hreflang=\{hreflang\[to\]\} data-lang-switch data-lang-ball>/);
+  assert.match(b, /<h2 id="lang-h"><span lang=\{inlineLang\.zh\}>語言<\/span> <span lang=\{inlineLang\.en\}>Language<\/span><\/h2>/);
+  assert.doesNotMatch(stripComments(b.match(/<style>([\s\S]*?)<\/style>/)![1]), /border-radius|box-shadow/, '球是 SVG 像素畫，不用圓角與陰影');
+  assert.match(read('scripts/lang-ball.ts'), /e\.preventDefault\(\);\s*if \(!dlg\.open/);
+  assert.match(read('components/Masthead.astro'), /<span class="tools-lang"><LangSwitch \{locale\} \{path\} \/><\/span>/, '頂列的語言切換保留（委託人 2026-11-25）');
+});

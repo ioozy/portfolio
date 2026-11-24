@@ -82,7 +82,7 @@ const zh = {
     heading: '索取履歷',
     open: '填寫索取表單', // D-C67：首頁最下方的按鈕，按下去彈出表單視窗
     close: '關閉', // 視窗標題列 × 的報讀名稱
-    intro: '履歷不公開放在網頁上。請填寫表單，我會在 1–3 個工作天內寄送履歷。也歡迎透過 LinkedIn 私訊索取。', // D-C33、D-C34（委託人 2026-10-20）
+    intro: '公開版履歷可以直接下載。若您有興趣，也歡迎填寫下方表單，寫下想了解的職缺或方向，我會依職缺調整履歷，於 1–3 個工作天內寄給您。也歡迎透過 LinkedIn 私訊與我聯繫。', // D-C151（委託人 2026-11-25）：公開版已可下載（D-C126），原本「履歷不公開放在網頁上」和下載區矛盾；語氣放柔和（委託人：初出社會的新人，不要太高傲）。D-C33、D-C34 的 1–3 個工作天保留
     privacy: '填寫的資料只用來寄送履歷。',
     preparing: '表單準備中。',
     fallback: '填寫索取表單（Google 表單）', // formId 還沒有時的主按鈕；有了之後放在表單下方當備援（fallbackUrl）
@@ -102,8 +102,8 @@ const zh = {
     businessFit: '適合：商業分析、營運 Analyst',
     chinesePdf: '中文 PDF',
     englishPdf: 'English PDF',
-    updated: '去個資公開版 · 更新於 2026.11',
-    requestForm: '需要針對貴公司職缺的客製化版本？填寫表單 →',
+    updated: '公開版 · 更新於 2026.11', // D-C151：拿掉「去個資」（外部健檢：讀者會猜刪了哪些欄位）
+    requestForm: '若想看依貴公司職缺調整的版本，歡迎填寫表單 →', // D-C151：語氣放柔和
     thumbAlt: (version: string) => `${version}履歷第一頁的縮圖`,
     thumbAltEn: (version: string) => `First page of the ${version} résumé`,
   },
@@ -185,7 +185,7 @@ const zh = {
     legend: '時期', // TS 4.1
     byDate: '依樣本日期', // spec 8.2
     count: (n: number) => `${n} 筆`,
-    readout: (label: string, n: number, median: string) => `${label}　${n} 筆，距離中位數 ${median}`, // spec 8.2
+    readout: (label: string, n: number) => `${label}　${n} 筆`, // spec 8.2；D-C152：拿掉距離中位數
     center: '大巨蛋',
     north: '北',
     sampling: '2.5 km｜抽樣範圍｜（無樣本）', // spec 8.2（P-01）；「｜」是圖內換行處；由上到下最短的在最上面，左下角的三角形下面比較寬（R-04）
@@ -203,11 +203,10 @@ const zh = {
         `樣本集中在距大巨蛋 ${lo}–${hi} km`, // 範圍由 transactions.json 算出（DomeDots.astro；tests/dome.test.ts 守住）
         `同址與相鄰的點沿距離環錯開；距離為原值，方位最多偏移 ${maxDeg}°`, // 第 4 點：同址與相鄰的點；N 由 build 從實際畫出的點算出，含 D-T27 的鬆開（研究方法審查、PM）
         '資料：內政部實價登錄。座標以 Google Maps API 地理編碼，直線距離以 Haversine 公式計算；位置依門牌區間近似', // D-C46：照論文（原本寫 Excel 不對）
-        '期別日期依樣本日期',
       ].join('。') + '。',
     /** 文字替代：各期 n、日期範圍、252 m–1.9 km（spec 8.2） */
-    summary: (parts: string[], range: string) => `${parts.join('、')}；距離 ${range}。`,
-    summaryPart: (label: string, n: number, dates: string) => `${label} ${n} 筆（${dates}）`,
+    summary: (parts: string[]) => `${parts.join('、')}。`, // D-C152：不放日期範圍與最近／最遠距離
+    summaryPart: (label: string, n: number) => `${label} ${n} 筆`,
     tableTitle: '各距離帶、各期的成交筆數', // 表 1 表題（審查 HM#6）
     tableNote: '距離帶含下限、不含上限；最後一帶含 2.5 km。', // 圖 1 的距離環計數用同一條規則（dome.ts 的 inRing）
     /** 點圖視窗的距離環篩選（視覺方向定案）：按鈕、狀態列、圖例 */
@@ -343,7 +342,7 @@ const en: typeof zh = {
     heading: 'Request my résumé',
     open: 'Fill in the request form',
     close: 'Close',
-    intro: 'My résumé is not posted on this site. Fill in the form and I will send it within 1–3 working days. You can also request it by LinkedIn message.', // D-C33、D-C34
+    intro: 'You can download the public résumés directly. If you are interested, you are welcome to fill in the form below with the role or area you have in mind; I will tailor my résumé to the role and send it within 1–3 working days. You are also welcome to message me on LinkedIn.', // D-C151
     privacy: 'What you enter is used only to send the résumé.',
     preparing: 'The form is being set up.',
     fallback: 'Fill in the request form (Google Form)',
@@ -363,8 +362,8 @@ const en: typeof zh = {
     businessFit: 'For business and operations analyst roles',
     chinesePdf: 'Chinese PDF',
     englishPdf: 'English PDF',
-    updated: 'Public version without personal details · Updated Nov 2026',
-    requestForm: 'Need a version tailored to your role? Fill in the request form →',
+    updated: 'Public version · Updated Nov 2026', // D-C151
+    requestForm: 'If you would like a version tailored to your role, you are welcome to fill in the request form →', // D-C151
     thumbAlt: (version: string) => `First page of the ${version} résumé`,
     thumbAltEn: (version: string) => `First page of the ${version} résumé`,
   },
@@ -437,7 +436,7 @@ const en: typeof zh = {
     legend: 'Period',
     byDate: 'by sample date', // 措辭：AD 40-G2 R-10（UX 定稿）
     count: (n) => `n = ${n}`,
-    readout: (label, n, median) => `${label}: n = ${n}, median distance ${median}`,
+    readout: (label, n) => `${label}: n = ${n}`, // D-C152
     center: 'Dome', // F-4（UX 定稿）：圓心標籤最多 5 字元
     north: 'N', // TS 4.1：「北／N」
     sampling: '2.5 km｜radius｜(no samples)', // F-4（UX 定稿）：「｜」是圖內換行處，三行由上到下 6／6／12 字元
@@ -454,11 +453,10 @@ const en: typeof zh = {
         `Most sales lie ${lo}–${hi} km from the Dome`, // 審查 HM#6：範圍由 transactions.json 算出
         `Dots at the same or neighbouring locations are spread along their distance rings; distances are unchanged, bearings shift by at most ${maxDeg}°`, // F-4：距離保持原值寫 unchanged，不寫 exact
         "Source: Taiwan's actual-price registration (實價登錄), Ministry of the Interior. Coordinates geocoded with the Google Maps API, straight-line distances computed with the Haversine formula; positions approximate to the address range", // 術語統一，首次出現附中文（審查 IA#15）
-        'Period dates are sample dates',
       ].join('. ') +
       '.',
-    summary: (parts, range) => `${parts.join('; ')}; distances ${range}.`,
-    summaryPart: (label, n, dates) => `${label}: ${n} sales (${dates})`,
+    summary: (parts) => `${parts.join('; ')}.`, // D-C152
+    summaryPart: (label, n) => `${label}: ${n} sales`,
     tableTitle: 'Number of sales by distance band and period',
     tableNote: 'Each distance band includes its lower bound and excludes its upper bound; the last band includes 2.5 km.',
     rings: {

@@ -72,6 +72,7 @@ const resume = resumeLink(locale);
     margin-top: calc(var(--gap-footer) * var(--row)); /* AD 4.3 */
     border-top: var(--rule-block) solid var(--ink);  /* 上緣墨線：同作品卡，資訊區塊的起點 */
     padding-top: var(--gap-group);
+    padding-bottom: calc(67px + var(--gutter)); /* D-C154：頁尾最後一行不被右下角的語言懸浮球（高 67px）蓋住 */
   }
   .email { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-family: var(--font-latin); font-weight: 700; font-size: var(--fs-email); user-select: text; } /* spec 6.8 */
   .email a { text-decoration: none; border-bottom: var(--sel-rule) solid var(--ui); overflow-wrap: anywhere; }
