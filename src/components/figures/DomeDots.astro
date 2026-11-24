@@ -102,9 +102,11 @@ const s = dome.stats;
   /* 圖寬在 src/styles/plot.css（首頁卡片同一條規則）。桌面：點圖視窗 c3–7（--plot-cols 欄），控制項與讀數 c9–12（中間空 c8），
      圖說、摘要、表 1 用 T 欄 c3–8（AD 40-G2 R-04、10-AD Q-08）；手機：控制項在圖的上方（spec 8.2） */
   @media (min-width: 1200px) {
-    .dome-interactive { display: grid; grid-template-columns: subgrid; grid-column: 3 / -1; }
+    .dome-interactive { display: grid; grid-template-columns: subgrid; grid-template-rows: auto auto 1fr; grid-column: 3 / -1; } /* D-C153：多出的高度給第 3 列（圖說），讀數留在圖例正下方 */
     .plot { grid-column: 1 / span var(--plot-cols); grid-row: 1 / span 3; }
-    .caption, .summary, .bands, .band-note { grid-column: 1 / 7; }
+    .summary, .bands, .band-note { grid-column: 1 / 7; }
     .periods, .readout { grid-column: 7 / -1; }
+    /* D-C153（委託人 2026-11-25）：圖說放到圖的右側、貼齊圖的底邊（圖下方原本疊了圖說、摘要、表 1，太擠） */
+    .caption { grid-column: 7 / -1; grid-row: 3; align-self: end; margin: 0; }
   }
 </style>
