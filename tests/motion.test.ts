@@ -36,7 +36,7 @@ test('D-C128：互動回饋與視窗開關的過渡只出現在清單檔案，�
     const hits = [...strip(css).matchAll(/transition\s*:([^;}]*)/g)].map((m) => m[1].trim());
     if (hits.length) found[f.split('\\').join('/')] = hits;
   }
-  assert.deepEqual(Object.keys(found).sort(), ['src/components/Cover.astro', 'src/components/FolderIcon.astro', 'src/components/Footer.astro', 'src/components/IndexTable.astro', 'src/components/Masthead.astro', 'src/components/WeekNotes.astro', 'src/components/WorkFolders.astro', 'src/components/figures/DomeSvg.astro', 'src/layouts/Case.astro', 'src/styles/base.css', 'src/styles/y2k.css']);
+  assert.deepEqual(Object.keys(found).sort(), ['src/components/Cover.astro', 'src/components/FolderIcon.astro', 'src/components/Footer.astro', 'src/components/IndexTable.astro', 'src/components/LangBall.astro', 'src/components/Masthead.astro', 'src/components/WeekNotes.astro', 'src/components/WorkFolders.astro', 'src/components/figures/DomeSvg.astro', 'src/layouts/Case.astro', 'src/styles/base.css', 'src/styles/y2k.css']);
   for (const [f, hits] of Object.entries(found)) for (const h of hits) {
     assert.match(h, /var\(--dur-(micro|state|fuse|fold|ring)\)/, `${f}：${h}`);
     assert.match(h, /var\(--ease-out\)/, `${f}：${h}`);
