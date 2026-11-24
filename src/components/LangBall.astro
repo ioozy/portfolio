@@ -1,0 +1,85 @@
+---
+/**
+ * 語言懸浮球（D-C154，委託人 2026-11-25 選樣式 1：鈷藍像素球）。每一頁右下角固定一顆，平常 75% 不透明，
+ * 游標碰到或鍵盤移到時完全不透明。按下去打開「語言 Language」視窗（同歡迎視窗的復古對話框）：選目前的語言只關視窗；
+ * 選另一個語言就換到這一頁的另一種語言，保留 query 與 hash（lang.ts）。頂列的語言切換照舊保留（委託人）。
+ * 沒有 JS：球就是連到另一種語言的一般連結。
+ * 網站不用圓形按鈕（Y2K 定案，forbidden-css）：球是 SVG 像素畫（階梯邊），連結本身沒有圓角與陰影；陰影也是像素。
+ * 75% 不透明時，白底上球的鈷藍仍 ≥3:1（WCAG 1.4.11 非文字對比），所以不再調低。
+ */
+import { localePath, other, hreflang, inlineLang, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  path: string;
+}
+const { locale, path } = Astro.props;
+const to = other(locale);
+
+/** 17 × 17 格的像素圓（一格 1 個單位）：外圈白邊、裡面鈷藍；陰影是外圈往右下錯一格 */
+const N = 17;
+const c = (N - 1) / 2;
+const inside = (r: number) => { const s: [number, number][] = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if ((x - c) ** 2 + (y - c) ** 2 <= r * r) s.push([x, y]); return s; };
+const key = ([x, y]: [number, number]) => `${x},${y}`;
+const outer = inside(8.2);
+const innerSet = new Set(inside(7).map(key));
+const toD = (cells: [number, number][], dx = 0, dy = 0) => cells.map(([x, y]) => `M${x + dx} ${y + dy}h1v1h-1z`).join('');
+const shadowD = toD(outer, 1, 1);
+const ringD = toD(outer.filter((p) => !innerSet.has(key(p))));
+const fillD = toD(outer.filter((p) => innerSet.has(key(p))));
+/** 右上角的像素四角星（同網站其他地方的像素星） */
+const sx = N - 1, sy = 1;
+const starD = `M${sx} ${sy - 2}h1v5h-1z M${sx - 2} ${sy}h5v1h-5z M${sx - 1} ${sy - 1}h3v3h-3z`;
+const choices = (['zh', 'en'] as const).map((l) => ({ l, href: localePath(l, path), label: ui[l === 'zh' ? 'en' : 'zh'].langSwitch }));
+---
+<a class="lang-ball" href={localePath(to, path)} hreflang={hreflang[to]} data-lang-switch data-lang-ball>
+  <span class="vh"><span lang={inlineLang.zh}>語言</span> <span lang={inlineLang.en}>Language</span></span>
+  <svg viewBox="-1 -3 21 22" aria-hidden="true" focusable="false">
+    <path class="b-shadow" d={shadowD} />
+    <path class="b-ring" d={ringD} />
+    <path class="b-fill" d={fillD} />
+    <text class="b-zh" x="6.9" y="8.9" font-size="6" text-anchor="middle" lang={inlineLang.zh}>文</text>
+    <text class="b-en" x="10.3" y="13.1" font-size="7" text-anchor="middle" lang={inlineLang.en}>A</text>
+    <path class="b-star" d={starD} />
+  </svg>
+</a>
+
+<dialog class="dlg lang-dialog" aria-labelledby="lang-h" aria-describedby="lang-d" data-lang-dialog data-locale={locale}>
+  <div class="dlg-bar"><h2 id="lang-h"><span lang={inlineLang.zh}>語言</span> <span lang={inlineLang.en}>Language</span></h2><button class="dlg-x" type="button" aria-label={ui[locale].welcome.close} data-lang-close>×</button></div>
+  <div class="body">
+    <p class="prompt" id="lang-d"><span lang={inlineLang.zh}>{ui.zh.welcome.prompt}</span>{'　'}<span lang={inlineLang.en}>{ui.en.welcome.prompt}</span></p>
+    <p class="choices">
+      {choices.map(({ l, href, label }) => (
+        <a class="b95" href={href} hreflang={hreflang[l]} lang={inlineLang[l]} data-lang-choice={l} data-lang-switch={l !== locale ? '' : undefined} aria-current={l === locale ? 'true' : undefined} autofocus={l === locale}>{label}</a>
+      ))}
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import '~/scripts/lang-ball.ts';
+</script>
+
+<style>
+  /* 固定在視窗右下角；z-index 低於頂列（10）與下拉選單（9），選單、視窗打開時球在它們下面 */
+  .lang-ball { position: fixed; right: var(--gutter); bottom: var(--gutter); z-index: 8; display: block; width: 64px; height: 67px; opacity: .75; transition: opacity var(--dur-micro) var(--ease-out); -webkit-tap-highlight-color: transparent; }
+  .lang-ball:hover, .lang-ball:focus-visible { opacity: 1; }
+  .lang-ball:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
+  .lang-ball svg { display: block; width: 100%; height: 100%; overflow: visible; shape-rendering: crispEdges; }
+  .b-shadow { fill: var(--shadow-lift-2); }
+  .b-ring { fill: var(--paper); }
+  .b-fill { fill: var(--ui); }
+  .b-star { fill: var(--h2); } /* 全息黃；螢光筆的 --hl 只給螢光筆用 */
+  .b-zh, .b-en { fill: var(--paper); font-weight: 700; }
+  .b-zh { font-family: var(--font-cjk); } /* 字級寫在 <text> 的 font-size：SVG 的使用者單位，跟著球縮放，不是網頁字級 */
+  .b-en { font-family: var(--font-tech); }
+  @media print { .lang-ball { display: none; } }
+  @media (forced-colors: active) { .lang-ball { opacity: 1; } .b-ring { fill: CanvasText; } .b-fill { fill: Canvas; } .b-zh, .b-en { fill: CanvasText; } }
+
+  .lang-dialog { box-sizing: border-box; width: min(26rem, calc(100vw - 2 * var(--gutter))); }
+  .body { padding: 16px 16px 20px; display: grid; gap: var(--gap-group); }
+  .body p { margin: 0; }
+  .prompt { font-size: var(--fs-ui); line-height: var(--lh-ui); color: var(--ink-2); }
+  .choices { display: flex; flex-wrap: wrap; gap: var(--gap-text); justify-content: flex-end; }
+</style>

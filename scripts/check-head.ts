@@ -229,7 +229,8 @@ for (const file of pages) {
 
   // 畫面上看得到的文字＋head 裡會被分享出去的文字（title、description、og、alt）
   const visible = decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));
-  const attrs = [...html.matchAll(/(?:content|alt|aria-label)="([^"]*)"/g)].map((m) => decode(m[1])).join(' ');
+  // CSP 的 content 是 sha256 雜湊（例如 …Fs5+9Iw…），不是給人看的字，不掃（2026-11-25：新的樣式雜湊剛好含「5+」，誤報 E-INT-10）
+  const attrs = [...html.replace(/<meta http-equiv="content-security-policy"[^>]*>/gi, ' ').matchAll(/(?:content|alt|aria-label)="([^"]*)"/g)].map((m) => decode(m[1])).join(' ');
   for (const text of [visible, attrs]) {
     if (AUTHOR.test(text)) add('E-INT-11', 'always', where, `出現「${text.match(AUTHOR)![0]}」；網站一律寫「共同作者」（D-C01）`);
     if (PLUS.test(text)) add('E-INT-10', 'always', where, `「${text.match(PLUS)![0]}」用了「+」湊整`);

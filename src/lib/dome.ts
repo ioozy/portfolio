@@ -706,6 +706,7 @@ export function layout(rows: Tx[], g: Geometry = GEOMETRY, texts: LabelText[] = 
   const samplingPick = pickFirst([samplingCand(true), samplingCand(false)]);
   placed.push({ name: SAMPLING, parts: samplingPick.cand.parts, leader: samplingPick.cand.leader });
 
+  // D-C152（2026-11-25）：最近、最遠的標籤與引線已不畫（DomeSvg.astro），這裡照算是為了不讓抽樣範圍等其他標籤的避讓位置改變；不是漏改。
   // 最近、最遠點：16 方位 × 引線長 from–to 個錯開間距；先試短的，同長取方位編號小的。
   // 引線起點離點的外緣 pointLeaderGapPx（AD 60 第 2 點）：起點＝點心（%）加固定的 px 位移（x1Px、y1Px），所以每個圖寬都離 2px（桌面點大 0.5px，離 1.5px）
   const rr = g.dotPx.mobile / 2 + g.pointLeaderGapPx;
