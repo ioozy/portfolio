@@ -247,3 +247,16 @@ test('D-C148（委託人 2026-11-24）：KPMG 大標拿掉「兼職」（英文�
   assert.match(caseSrc, /const caseType = practice\?\.hideType \? undefined : typeName\(d, locale, u\.context\);/);
   assert.match(caseSrc, /\{\(caseType \|\| isTeamWork\(d\) \|\| originText\) && <p class="case-type">/);
 });
+
+test('D-C155（委託人 2026-11-26）：手機首頁封面＝名字與主張句 → 墨線 → 拍立得照片和三項重點並排 → 斜面資訊框 → 作品；Now 表與三條導讀只在平板以上；拍立得只用在首頁封面', () => {
+  const c = read('src/components/Cover.astro');
+  assert.match(c, /grid-template-areas: 'greet greet' 'who who' 'claim claim' 'note note' 'en en' 'rule rule' 'photo key' 'memo memo'/);
+  assert.match(c, /\.m-rule, \.m-key, \.m-memo \{ display: none; \}/, '手機用的區塊在平板以上不出');
+  assert.match(c, /\.now, \.guides \{ display: none; \}/, '手機不出 Now 表與三條導讀');
+  assert.match(c, /phonePolaroid \/>/);
+  assert.match(c, /\.claim \{ font-size: var\(--fs-claim-m\); \}/);
+  assert.doesNotMatch(read('src/pages/[...locale]/about.astro'), /phonePolaroid/, '關於我的照片不變');
+  const p = read('src/components/PhotoSlot.astro');
+  assert.match(p, /\.portrait\.pola-m \{ width: 100%;[^}]*box-shadow: 2px 3px 0 var\(--shadow-2\); \}/);
+  assert.match(read('src/styles/tokens.css'), /--fs-claim-m:\s+40px;/);
+});
