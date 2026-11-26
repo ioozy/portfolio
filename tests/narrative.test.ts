@@ -258,5 +258,5 @@ test('D-C155（委託人 2026-11-26）：手機首頁封面＝名字與主張句
   assert.doesNotMatch(read('src/pages/[...locale]/about.astro'), /phonePolaroid/, '關於我的照片不變');
   const p = read('src/components/PhotoSlot.astro');
   assert.match(p, /\.portrait\.pola-m \{ width: 100%;[^}]*box-shadow: 2px 3px 0 var\(--shadow-2\); \}/);
-  assert.match(read('src/styles/tokens.css'), /--fs-claim-m:\s+40px;/);
+  assert.match(read('src/styles/tokens.css'), /--fs-claim-m:\s+clamp\(40px, 9vw, 64px\);/); // D-C159：444 寬以下 40px，600–767 隨寬度放大、最大 64px
 });
