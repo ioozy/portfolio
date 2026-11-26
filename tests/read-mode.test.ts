@@ -57,3 +57,12 @@ test('D-C161：專案頁的角色排在大標後面（DOM 與畫面同順序）�
   assert.doesNotMatch(css, /order: -1/);
   assert.doesNotMatch(css, /\.hl-wrap/, '閱讀模式不拿掉 .hl-wrap');
 });
+
+test('D-C161：關於我在閱讀模式拿掉照片；「看作品」畫成標籤紙（同專案頁連結的 .p-tag），焦點框補回（委託人 2026-11-27）', () => {
+  assert.match(rule(/html\.read :is\(\.about-star, \.about-photo-wrap\)/), /display: none/);
+  const y2k = strip(read('styles/y2k.css'));
+  assert.match(y2k, /\.sticker, html\.read \.about-link \{/, '貼紙的底與外框');
+  assert.match(y2k, /\.p-tag, html\.read \.about-link \{/, '標籤的版面');
+  assert.match(y2k, /\.p-tag::before, html\.read \.about-link::before \{/, '標籤的小方孔');
+  assert.match(y2k, /html\.read \.about-link:focus-visible \{ outline: var\(--focus-w\) solid var\(--focus\);/, '貼紙的外框蓋過全站焦點框，要補回');
+});

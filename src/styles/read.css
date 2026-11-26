@@ -129,7 +129,7 @@ html.read .p-next-sticker { display: grid !important; grid-template-columns: min
 html.read .p-next-sticker > * { grid-column: 1 !important; }
 html.read .p-next-icon { display: none !important; }
 
-/* 關於我（D-C132 的便條＋照片）：便條攤平，照片接在文字後面、置中；照片上的紙膠帶、像素星、草寫拿掉 */
+/* 關於我（D-C132 的便條＋照片）：便條攤平；照片整張拿掉（委託人 2026-11-27：「閱讀模式中整張圖拿掉」）；「看作品」接在文字後面，畫成標籤紙（外觀在 y2k.css，同專案頁連結的 .p-tag） */
 html.read :is(.about, .build-log) { row-gap: 0 !important; margin-top: calc(var(--rf) * 3) !important; }
 html.read .about > :is(.intro, .about-sheet), html.read .build-log > :is(.intro, .notes) { grid-column: 1 / -1 !important; justify-self: center !important; width: min(100%, var(--rc)) !important; }
 html.read :is(.about, .build-log) .intro h1 { font-size: calc(var(--rf) * 2) !important; line-height: 1.35 !important; }
@@ -137,9 +137,8 @@ html.read .about-sheet { display: block !important; margin-top: calc(var(--rf) *
 html.read .about-note { padding: 0 !important; rotate: none !important; }
 html.read .about-note p { font-size: var(--rf) !important; line-height: 1.9 !important; letter-spacing: .03em !important; }
 html.read .about-note p + p { margin-top: 1em !important; }
-html.read :is(.about-star, .about-photo-tape, .about-photo-wrap .ph-star, .about-photo-wrap .script) { display: none !important; }
-html.read .about-photo-wrap { width: 260px !important; margin: calc(var(--rf) * 2.4) auto 0 !important; rotate: none !important; }
-html.read .about-link { display: block; width: fit-content; margin-top: calc(var(--rf) * 2.4) !important; font-size: var(--rf) !important; }
+html.read :is(.about-star, .about-photo-wrap) { display: none !important; }
+html.read .about-link { margin-top: calc(var(--rf) * 2.4) !important; font-size: var(--rf) !important; }
 
 /* 「這個網站怎麼做的」（D-C124、D-C157、D-C158）：四張便條攤平成段落；分工三張小卡排成三列（同手機）；流程照原本的版面 */
 html.read .build-log .intro h1 { margin: 0 0 calc(var(--rf) * 1.2) !important; }
@@ -167,7 +166,6 @@ html.read .role .items li + li { margin-top: .3em !important; }
   html.read :is(.project-role, .project-part-of, .project-shows, .project-facts) { font-size: var(--fs-small) !important; }
   html.read :is(.project-shows, .project-facts) { grid-template-columns: 5.5em minmax(0, 1fr) !important; }
   html.read .notes, html.read .note-wrap + .note-wrap { margin-top: 52px !important; }
-  html.read .about-photo-wrap { width: 70% !important; }
   /* 左右留白同作品頁的閱讀模式（全站外邊距＋視窗內距，375 寬時兩邊各 34px）：專案頁的紙張與內層格線在手機會多縮一次，關於我與製作說明原本只有全站外邊距 */
   html.read .project-sheet { width: calc(100% - 2 * var(--margin)) !important; }
   html.read .is-project.grid { width: 100% !important; margin-inline: 0 !important; }
