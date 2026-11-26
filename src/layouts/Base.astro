@@ -13,7 +13,7 @@ import Masthead from '~/components/Masthead.astro';
 import Footer from '~/components/Footer.astro';
 import SvgDefs from '~/components/SvgDefs.astro';
 import WelcomeDialog from '~/components/WelcomeDialog.astro';
-import LangBall from '~/components/LangBall.astro';
+import FloatMenu from '~/components/FloatMenu.astro';
 import { graph } from '~/lib/graph';
 import { htmlLang, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -38,8 +38,10 @@ interface Props {
   work?: Record<string, unknown>;
   isPage?: boolean;
   isAbout?: boolean;
+  /** 這一頁有閱讀模式（D-C160）：<html data-readable>，懸浮選單多一個「閱讀模式」 */
+  readable?: boolean;
 }
-const { locale, path, meta, isCase, noindex, sources = false, work, isPage = false, isAbout = false } = Astro.props;
+const { locale, path, meta, isCase, noindex, sources = false, work, isPage = false, isAbout = false, readable = false } = Astro.props;
 const g = await graph();
 const p = g.profile;
 // JSON-LD 的 knowsAbout（D-C81）：方法與工具「不動產分析」組（實價登錄資料清理、特徵價格迴歸、地理編碼與距離計算），不另寫
@@ -49,7 +51,7 @@ const personImage = (await getImage({ src: portrait, width: PHOTO.widths[1], for
 const knowsAbout = (g.toolGroups.find((x) => x.group === 're-analysis')?.tools ?? []).flatMap((t) => pick(t.data.name, locale) ?? []);
 ---
 <!doctype html>
-<html lang={htmlLang[locale]}>
+<html lang={htmlLang[locale]} data-readable={readable || undefined}>
   <head>
     <Head {locale} {path} {meta} {isCase} {noindex} person={p} {knowsAbout} {work} {isPage} {isAbout} {personDescription} {personImage} />
   </head>
@@ -61,7 +63,7 @@ const knowsAbout = (g.toolGroups.find((x) => x.group === 're-analysis')?.tools ?
       <slot />
     </main>
     <Footer {locale} {path} profile={p} year={g.asOf.slice(0, 4)} {sources} />
-    <LangBall {locale} {path} />{/* D-C154：每一頁右下角的語言懸浮球 */}
+    <FloatMenu {locale} {path} {readable} />{/* D-C160：每一頁右下角的懸浮選單（語言、閱讀模式、回到頂端；取代 D-C154 的語言球） */}
     {!noindex && <WelcomeDialog {locale} {path} greeting={p.greeting} />}{/* D-C68：第一次進站的歡迎與選語言；開發頁不放 */}
     <script>
       import '~/scripts/lang.ts';

@@ -10,6 +10,8 @@ const zh = {
   skip: '跳到主要內容', // TS 7
   nav: { work: '作品', about: '關於', contact: '聯絡' }, // D-C132：作品／關於／聯絡
   langSwitch: 'English', // spec 5.3：中文頁顯示「English」
+  // 右下角的懸浮選單（D-C160）：玻璃球按下去沿弧線展開三個選項；閱讀模式只在有這個功能的頁面出現
+  floatMenu: { label: '更多', lang: '中 / En', langTo: '切換到英文版', read: '閱讀模式', readOff: '回到原版', top: '回到頂端' },
   menu: '選單', // spec 5.5
   menuClose: '關閉選單', // 規格沒寫；介面控制鈕的字，不是事實
   navAbout: { me: '關於我', build: '這個網站怎麼做的' }, // D-C140：「關於」底下的兩頁（頁名同各頁標題）
@@ -285,6 +287,7 @@ const en: typeof zh = {
   skip: 'Skip to main content',
   nav: { work: 'Work', about: 'About', contact: 'Contact' }, // D-C132：Work／About／Contact
   langSwitch: '中文', // spec 5.3
+  floatMenu: { label: 'More', lang: '中 / En', langTo: 'Switch to Chinese', read: 'Reading mode', readOff: 'Original layout', top: 'Back to top' },
   menu: 'Menu',
   menuClose: 'Close menu',
   navAbout: { me: 'About', build: 'How I built this site' },

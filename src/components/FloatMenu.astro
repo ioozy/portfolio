@@ -1,0 +1,146 @@
+---
+/**
+ * 右下角的懸浮選單（D-C160，委託人 2026-11-26；取代 D-C154 的語言球）。
+ * 主球：液態玻璃底（y2k.css 的 .orb）＋鈷藍像素星「＋」。按下去星星轉 45 度、漸變成鈷藍→粉紅的「×」（#star-pk），
+ * 三個選項沿一條弧線從球裡依序滑出，弧線（鈷藍虛線）同時畫出來：「中 / En」換語言、「閱讀模式」（只在有這個功能的頁面）、「回到頂端」。
+ * ×、點旁邊、Esc 都會收起。減少動態時直接出現、不播動畫。
+ * 沒有 JS：主球就是連到另一種語言的一般連結（同 D-C154；報讀名稱是「English／中文」，有 JS 時改成「更多」），選項不出現（inert）。
+ * 選項的位置與弧線是固定的幾何（手機球 56px、選項 40px、間距 70px；平板以上 64／46／80px）：圖示中心在以球右上方為圓心的弧上，垂直等距；
+ * CSP 不允許 style 屬性，所以位置寫在下面的 CSS（nth-child），弧線在這裡先算好。
+ */
+import { localePath, other, hreflang, type Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  /** 這一頁有閱讀模式（Base 的 readable）：選單多一個「閱讀模式」 */
+  readable?: boolean;
+}
+const { locale, path, readable = false } = Astro.props;
+const u = ui[locale];
+const to = other(locale);
+const items = readable ? 3 : 2;
+
+/** 像素星（同網站其他地方的 7×7 星星） */
+const STAR = ['...x...', '...x...', '..xxx..', 'xxxxxxx', '..xxx..', '...x...', '...x...'];
+const starCells = STAR.flatMap((row, y) => [...row].flatMap((ch, x) => (ch === 'x' ? [[x, y]] : [])));
+
+/** 弧線：圖示中心的水平位移（以球右上方 170, 200 為圓心的弧，角度 165°、185°、205°），垂直等距；最後多畫一小段 */
+const DX = [165, 185, 205].map((deg) => 170 + 200 * Math.cos((deg * Math.PI) / 180));
+function arc(step: number, ball: number) {
+  const pts: [number, number][] = [[0, 0], ...DX.slice(0, items).map((dx, i): [number, number] => [dx, -step * (i + 1)])];
+  const last = pts[pts.length - 1];
+  pts.push([last[0] + 16, last[1] - step * 0.55]);
+  const f = (n: number) => Math.round(n * 10) / 10;
+  let d = 'M0 0';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  const w = 160, h = step * (items + 1) + 40;
+  return { d, w, h, box: `${-(w - ball / 2)} ${-(h - ball / 2)} ${w} ${h}` };
+}
+const arcs = [{ key: 's', ...arc(70, 56) }, { key: 'l', ...arc(80, 64) }];
+const glyphRead = locale === 'zh' ? '讀' : 'Aa';
+---
+<div class="fm" data-fm>
+  <div class="fm-scrim" data-fm-scrim></div>
+  {arcs.map((a) => (
+    <svg class:list={['fm-arc', `fm-arc-${a.key}`]} width={a.w} height={a.h} viewBox={a.box} aria-hidden="true" focusable="false">
+      <mask id={`fm-mask-${a.key}`} maskUnits="userSpaceOnUse" x={-a.w} y={-a.h} width={a.w * 2} height={a.h * 2}><path class="a-reveal" d={a.d} pathLength="1" /></mask>
+      <path class="a-line" d={a.d} mask={`url(#fm-mask-${a.key})`} />
+    </svg>
+  ))}
+  <a class="fm-main" href={localePath(to, path)} hreflang={hreflang[to]} data-lang-switch data-fm-main aria-label={u.langSwitch} data-label={u.floatMenu.label}>
+    <svg class="orb" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <circle class="o-body" cx="32" cy="32" r="29" />
+      <path class="o-hi" d="M12 26 A21 21 0 0 1 40 11" />
+      <circle class="o-rim" cx="32" cy="32" r="27.6" />
+      <path class="o-ref" d="M44 52 A21 21 0 0 0 54 38" />
+      <circle class="o-focus" cx="32" cy="32" r="31" />
+      <svg x="20.1" y="20.1" width="23.8" height="23.8" viewBox="0 0 7 7" overflow="visible">
+        <g class="fm-star">{starCells.map(([x, y]) => <rect x={x} y={y} width="1" height="1" />)}</g>
+        <g class="fm-x">{starCells.map(([x, y]) => <rect x={x} y={y} width="1" height="1" />)}</g>
+      </svg>
+    </svg>
+  </a>
+  <ul class="fm-list" id="fm-list" role="list" inert>
+    <li>
+      <a class="fm-item" href={localePath(to, path)} hreflang={hreflang[to]} data-lang-switch aria-label={`${u.floatMenu.lang}，${u.floatMenu.langTo}`}>
+        <span class="fm-tag glass-tag">{u.floatMenu.lang}</span>
+        <svg class="orb fm-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle class="o-body" cx="32" cy="32" r="29" /><path class="o-hi" d="M12 26 A21 21 0 0 1 40 11" /><circle class="o-rim" cx="32" cy="32" r="27.6" /><path class="o-ref" d="M44 52 A21 21 0 0 0 54 38" /><text class="o-glyph" x="32" y="41.5" font-size="26" text-anchor="middle">文</text></svg>
+      </a>
+    </li>
+    {readable && (
+      <li>
+        <button class="fm-item" type="button" data-read-toggle>
+          <span class="fm-tag glass-tag" data-on={u.floatMenu.readOff} data-off={u.floatMenu.read}>{u.floatMenu.read}</span>
+          <svg class="orb fm-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle class="o-body" cx="32" cy="32" r="29" /><path class="o-hi" d="M12 26 A21 21 0 0 1 40 11" /><circle class="o-rim" cx="32" cy="32" r="27.6" /><path class="o-ref" d="M44 52 A21 21 0 0 0 54 38" /><text class="o-glyph" x="32" y="41.5" font-size={locale === 'zh' ? 26 : 22} text-anchor="middle">{glyphRead}</text></svg>
+        </button>
+      </li>
+    )}
+    <li>
+      <button class="fm-item" type="button" data-to-top>
+        <span class="fm-tag glass-tag">{u.floatMenu.top}</span>
+        <svg class="orb fm-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle class="o-body" cx="32" cy="32" r="29" /><path class="o-hi" d="M12 26 A21 21 0 0 1 40 11" /><circle class="o-rim" cx="32" cy="32" r="27.6" /><path class="o-ref" d="M44 52 A21 21 0 0 0 54 38" /><text class="o-glyph" x="32" y="41.5" font-size="26" text-anchor="middle">↑</text></svg>
+      </button>
+    </li>
+  </ul>
+</div>
+
+<script>
+  import '~/scripts/float-menu.ts';
+</script>
+
+<style>
+  .fm { position: fixed; right: var(--gutter); bottom: var(--gutter); z-index: 8; width: 56px; height: 56px; }
+  .fm-scrim { position: fixed; inset: 0; background: var(--scrim-soft); opacity: 0; pointer-events: none; transition: opacity var(--dur-state) var(--ease-out); }
+  .fm.open .fm-scrim { opacity: 1; pointer-events: auto; }
+  .fm-main { position: absolute; inset: 0; z-index: 2; display: block; -webkit-tap-highlight-color: transparent; }
+  .fm-main .orb { width: 100%; height: 100%; }
+  .fm-main:focus-visible { outline: none; }
+  .o-focus { fill: none; stroke: none; stroke-width: 2.5; }
+  .fm-main:focus-visible .o-focus { stroke: var(--focus); }
+  /* 星星：平常鈷藍「＋」；打開時轉 45 度，同時淡成漸層的同一顆星（看起來是「×」） */
+  .fm-star rect { fill: var(--ui); }
+  .fm-x rect { fill: url(#star-pk); }
+  .fm-star, .fm-x { transform-origin: 3.5px 3.5px; transform-box: view-box; transition: transform var(--dur-state) var(--ease-out), opacity var(--dur-state) var(--ease-out); }
+  .fm-star { shape-rendering: crispEdges; }
+  .fm-x { opacity: 0; }
+  .fm.open .fm-star { opacity: 0; transform: rotate(45deg); }
+  .fm.open .fm-x { opacity: 1; transform: rotate(45deg); }
+  /* 弧線：打開時由球往上畫出（遮罩的筆畫長度 1 → 0） */
+  .fm-arc { position: absolute; right: 0; bottom: 0; z-index: 1; overflow: visible; pointer-events: none; }
+  .fm-arc-l { display: none; }
+  .a-line { fill: none; stroke: var(--ui); stroke-opacity: .5; stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+  .a-reveal { fill: none; stroke: var(--paper); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--dur-state) var(--ease-out); }
+  .fm.open .a-reveal { stroke-dashoffset: 0; transition-duration: calc(var(--dur-state) * 2); }
+  /* 選項：從球的位置沿弧線依序滑出 */
+  .fm-list { margin: 0; padding: 0; list-style: none; }
+  .fm-list > li { position: absolute; z-index: 3; opacity: 0; pointer-events: none; transform: translate(var(--fx), var(--fy)) scale(.6); transition: transform var(--dur-state) var(--ease-out), opacity var(--dur-state) var(--ease-out); transition-delay: calc(var(--i) * var(--dur-micro) / 3); }
+  .fm.open .fm-list > li { opacity: 1; pointer-events: auto; transform: none; }
+  .fm-list > li:nth-child(1) { --i: 0; right: 31.2px; bottom: 78px; --fx: 23.2px; --fy: 70px; }
+  .fm-list > li:nth-child(2) { --i: 1; right: 37.2px; bottom: 148px; --fx: 29.2px; --fy: 140px; }
+  .fm-list > li:nth-child(3) { --i: 2; right: 19.3px; bottom: 218px; --fx: 11.3px; --fy: 210px; }
+  .fm-item { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .fm-item:focus-visible { outline: none; }
+  .fm-tag { font-family: var(--font-ui); font-size: var(--fs-small); line-height: 1.4; transition: transform var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), outline-color var(--dur-micro) var(--ease-out); }
+  .fm-icon { flex: none; width: 40px; height: 40px; transition: transform var(--dur-micro) var(--ease-out); }
+  .fm-item:hover .fm-icon, .fm-item:focus-visible .fm-icon { transform: scale(1.1); }
+  .fm-item:hover .fm-tag { color: var(--ui-deep); transform: translateX(-4px); outline-color: color-mix(in srgb, var(--ui) 50%, transparent); }
+  .fm-item:focus-visible .fm-tag { color: var(--ui-deep); transform: translateX(-4px); outline: var(--focus-w) solid var(--focus); }
+  .fm-item:active .fm-icon { transform: scale(.94); }
+  @media (min-width: 768px) {
+    .fm { width: 64px; height: 64px; }
+    .fm-arc-s { display: none; }
+    .fm-arc-l { display: block; }
+    .fm-icon { width: 46px; height: 46px; }
+    .fm-list > li:nth-child(1) { right: 32.2px; bottom: 89px; --fy: 80px; }
+    .fm-list > li:nth-child(2) { right: 38.2px; bottom: 169px; --fy: 160px; }
+    .fm-list > li:nth-child(3) { right: 20.3px; bottom: 249px; --fy: 240px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fm-scrim, .fm-star, .fm-x, .a-reveal, .fm-list > li, .fm-tag, .fm-icon { transition-duration: 0s; transition-delay: 0s; } } /* 減少動態：直接出現、不播動畫 */
+  @media print { .fm { display: none; } }
+  @media (forced-colors: active) { .fm-star rect, .fm-x rect { fill: CanvasText; } .a-line { stroke: CanvasText; } .fm-main:focus-visible .o-focus { stroke: Highlight; } }
+</style>
