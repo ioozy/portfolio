@@ -137,15 +137,21 @@ if (existsSync('dist')) {
     return { page, close: () => ctx.close() };
   };
 
-  // 7. 首屏至少 2 列封面導讀（N-4）
-  for (const [w, h] of [[375, 667], [360, 640]]) for (const path of ['/', '/en/']) {
+  // 7. 手機首屏（D-C155，委託人 2026-11-26；原本 N-4 的「首屏至少 2 列封面導讀」隨三條導讀在手機拿掉而改）：看得到主張句與「可到職」；
+  //    三項重點的欄名與值上下排、值不超出右欄（英文「Full-time from Sep 2027」的螢光筆不折行）
+  for (const [w, h] of [[320, 568], [360, 640], [375, 667]]) for (const path of ['/', '/en/']) {
     const { page, close } = await open(path, w, h);
-    const rows = await page.evaluate(() => [...document.querySelectorAll('.leads li')].map((li) => li.getBoundingClientRect().bottom));
-    const seen = rows.filter((b) => b <= h).length;
-    if (seen < 2) fail(`首屏只看得到 ${seen} 列封面導讀（要 ≥2；各列下緣 ${rows.map(Math.round)}）：${w}×${h} ${path}`);
-    const now = await page.evaluate(() => { const d = document.querySelector('.now'); return d && [...d.querySelectorAll(':scope > div')].map((r) => { const t = r.querySelector('dt').getBoundingClientRect(), v = r.querySelector('dd').getBoundingClientRect(); return { sameRow: Math.abs(t.top - v.top) < 6, dtRight: t.right, ddLeft: v.left }; }); });
-    if (!now || now.some((r) => !r.sameRow)) fail(`Now 表在手機不是兩欄（欄名與值不在同一列）：${w}×${h} ${path}`);
-    if (now && new Set(now.map((r) => Math.round(r.ddLeft))).size !== 1) fail(`Now 表的值沒有靠同一條左緣：${w}×${h} ${path}`);
+    const r = await page.evaluate(() => {
+      const claim = document.querySelector('#claim')?.getBoundingClientRect();
+      const key = document.querySelector('.m-key .k1')?.getBoundingClientRect();
+      const col = document.querySelector('.m-key')?.getBoundingClientRect();
+      // 超出：值的內容比自己寬（nowrap 的螢光筆會撐大 scrollWidth），或三項重點的值超出右欄的右緣（資訊框整列寬，不比這一項）
+      const over = [...document.querySelectorAll('.m-key dd, .m-memo dd')].some((d) => d.scrollWidth > d.clientWidth + 1 || (d.closest('.m-key') && d.getBoundingClientRect().right > (col?.right ?? 1e9) + 1));
+      return { claimBottom: claim?.bottom, keyBottom: key?.bottom, over };
+    });
+    if (!r.claimBottom || r.claimBottom > h) fail(`首屏看不到主張句：${w}×${h} ${path}`);
+    if (!r.keyBottom || r.keyBottom > h) fail(`首屏看不到「可到職」（下緣 ${Math.round(r.keyBottom ?? -1)}）：${w}×${h} ${path}`);
+    if (r.over) fail(`手機封面的三項重點或資訊框有字超出欄寬：${w}×${h} ${path}`);
     await close();
   }
 

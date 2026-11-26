@@ -8,9 +8,10 @@
  *   拿掉的裝飾字（委託人 2026-11-01，D-C60；impeccable：等寬字當「技術感」裝飾）：左上「file No. 00 · portfolio」、照片位的「subject is found」「4:5」；導讀標題上方的「No. 0x」（D-C87，委託人 2026-11-03：同一個理由，編號在作品區的資料夾上已經有）。
  * 下（guides）：三條導讀，前面是小資料夾（FolderIcon sm）。
  * 資訊層（署名、主張句、Now、導讀）平整：不傾斜、不疊色；設計層圍在它的周圍與背後。英文頁：主張句是英文（斜體窄體粗體，重點詞草寫），沒有第二行英文主張句。
- * 手機（≤767）的順序（審查 IA#2、HR#1，PM 決定）：名字與主張句 → Now（職位、可到職、交換、語言）→ 照片（70% 寬、置中，D-C86）→ 三條導讀 → 作品。
- *   做法：≤767 時 .wall、.side 變 display: contents，封面改成直排的 flex，用 order 排（桌面順序不動）。375×667 第一屏看得到主張句與「可到職」。
- *   Now 與照片位沒有可聚焦的元素，用 order 搬不影響 Tab 順序。
+ * 手機（≤767，D-C155，委託人 2026-11-26 看過多版後定的方向）：歡迎詞 → 名字 → 主張句 → 註記 → 英文主張句 → 一條墨線 →
+ *   拍立得照片（約四成寬）和三項重點並排（可到職、職位、學歷）→ 斜面資訊框（學程、交換、語言、更新於）→ 作品。三條導讀在手機不出（和作品資料夾重複）。
+ *   做法：≤767 時 .wall、.side 變 display: contents，封面改成兩欄 grid，用 grid-template-areas 排（桌面不動）。手機用的三項重點與資訊框（.m-key、.m-memo）
+ *   只在手機顯示，Now 表只在平板與桌面顯示，報讀器不會讀到兩次。375×667 第一屏看得到主張句與「可到職」。
  * 導讀列直接連到案例頁（和資料夾、閱讀案例一致，審查 IA#12）；封面不印「updated」（保留 Now 的「更新於」與頁尾，審查 IA#11）。
  * 待補的欄位（導讀的說明、Now 的值）整行不輸出（src/lib/pending.ts）。
  */
@@ -60,6 +61,23 @@ const photoMeta = [
 // Now 列的列點（D-C123，委託人 2026-11-06：學歷、交換、語言用列點）：值與第二行各一條，值裡用「；」接起來的句子也拆開；英文每條首字大寫
 const nowSep = locale === 'zh' ? '；' : '; ';
 const nowParts = (i: NowItem) => [i.value, i.note ?? ''].flatMap((t) => t.split(nowSep)).map((t) => t.trim()).filter(Boolean).map((t) => (locale === 'en' ? t[0].toUpperCase() + t.slice(1) : t));
+// 手機封面（D-C155）：Now 的資料拆成「三項重點」與「資訊框」，值照 Now（不另寫）。中文按詞給斷行點（<wbr>）配 keep-all，折行不切在詞中間
+const L = u.now;
+const byLabel = (lab: string) => now.find((i) => i.label === lab);
+const kAvail = byLabel(L.available), kRole = byLabel(L.role), kEdu = byLabel(L.education), kEx = byLabel(L.exchange), kLang = byLabel(L.languages), kUpd = byLabel(L.updated);
+const unparen = (s?: string) => s?.replace(/^[（(]\s*|\s*[）)]$/g, '');
+const lines = (s: string) => s.split(nowSep).map((x) => x.trim()).filter(Boolean).map((x) => (locale === 'en' ? x[0].toUpperCase() + x.slice(1) : x));
+const exText = kEx && (kEx.note ? (locale === 'zh' ? `${kEx.value}（${kEx.note}）` : `${kEx.value} (${kEx.note[0].toLowerCase()}${kEx.note.slice(1)})`) : kEx.value);
+// 學歷的第二行（note）：中文只有學程一段；英文是「系所；學程」兩段。最後一段（學程）進資訊框，前面的（英文的系所）留在三項重點的學歷
+const eduNote = kEdu?.note ? lines(kEdu.note) : [];
+const eduMore = eduNote.slice(0, -1), programs = eduNote.slice(-1);
+const memo = [programs.length ? { label: L.programs, lines: programs } : undefined, exText ? { label: L.exchange, lines: [exText] } : undefined, kLang ? { label: L.languages, lines: lines(kLang.value) } : undefined, kUpd ? { label: L.updated, lines: [kUpd.value] } : undefined].filter((x): x is { label: string; lines: string[] } => Boolean(x));
+/** 斷行點（中文頁）：只放在標點後（、，；／）與「（」前，以及「大學／學系／學院」之後；其他地方不斷（keep-all），詞組不會被拆開。
+ *  比照 Intl.Segmenter 按詞斷：它會把「學分學程」拆成「學分學｜程」、讓「／」掉到下一行開頭，所以不用 */
+const words = (s: string) => (locale === 'zh' ? glueTail(s).split(/(?<=[、，；／）])|(?=（)|(?<=大學|學系|學院)/).filter(Boolean) : [s]);
+/** 最後一段只有一兩個字（「工作 77 天」的「天」）時，前面的空格換成不換行空格，折行時跟前一段一起走，不會單獨留在最後一行（N7）。
+ *  base.css 的 text-wrap: pretty 遇到 keep-all 時不處理這種情形（320 寬實測） */
+function glueTail(s: string) { return s.replace(/ (?=\S{1,2}$)/, ' '); }
 // 導讀：角色（該列最大的字）是必要的；說明、數字待補就不輸出。連到案例頁
 const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), note: pick(w.data.cover!.note, locale), figure: pick(w.data.cover!.figure, locale) })).filter((g) => g.role);
 ---
@@ -84,7 +102,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   </div>
 
   <aside class="side" aria-label={u.cover.side}>
-    <PhotoSlot variant="portrait" label={u.cover.photoLabel} script="Rita" meta={photoMeta} src={portrait} alt={u.cover.photoAlt} />
+    <PhotoSlot variant="portrait" label={u.cover.photoLabel} script="Rita" meta={photoMeta} src={portrait} alt={u.cover.photoAlt} phonePolaroid />
     <dl class="now">
       {now.map((i, k) => (
         <div class:list={{ key: k === 0 }}>
@@ -93,6 +111,14 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
         </div>
       ))}
     </dl>
+    {/* 手機（≤767）才顯示：墨線、三項重點、資訊框（D-C155） */}
+    <div class="m-rule" aria-hidden="true"></div>
+    <dl class="m-key">
+      {kAvail && <div class="k1"><dt>{kAvail.label}</dt><dd><span class="hl" data-anim>{kAvail.value}</span>{kAvail.note && <small>{unparen(kAvail.note)}</small>}</dd></div>}
+      {kRole && <div><dt>{kRole.label}</dt><dd>{words(kRole.value).map((w, n) => <Fragment>{n > 0 && <wbr />}{w}</Fragment>)}</dd></div>}
+      {kEdu && <div><dt>{kEdu.label}</dt><dd>{[...lines(kEdu.value), ...eduMore].map((l) => <span class="ln">{words(l).map((w, n) => <Fragment>{n > 0 && <wbr />}{w}</Fragment>)}</span>)}</dd></div>}
+    </dl>
+    {memo.length > 0 && <dl class="m-memo">{memo.map((m) => <div><dt>{m.label}</dt><dd>{m.lines.map((l) => <span class="ln">{words(l).map((w, n) => <Fragment>{n > 0 && <wbr />}{w}</Fragment>)}</span>)}</dd></div>)}</dl>}
   </aside>
 
   <ol class="guides" aria-label={u.cover.guides}>
@@ -185,22 +211,38 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
     .g-fig { padding-top: 1.35em; }
   }
 
-  /* 手機（≤767）的順序（審查 IA#2、HR#1）：名字與主張句 → Now → 照片 → 三條導讀。
-     .wall、.side 不產生盒子（display: contents），它們的子元素直接成為封面（直排 flex）的項目，用 order 重排；DOM 順序不變，桌面不動。
-     照片位 70% 寬、置中（D-C86，委託人 2026-11-03；原本 50% 靠右）；照片位底部的註記（可到職、交換）在 Now 已經有，手機收掉。
-     375×667 的第一屏要看得到主張句與「可到職」（scripts/stress-check.mjs 量）。 */
+  /* 手機（≤767，D-C155，委託人 2026-11-26）：兩欄 grid（照片四成寬｜三項重點），其餘整列。區塊之間留白適中：主張句段落之後 40px 接墨線，
+     墨線下 28px 是照片與重點，資訊框上方 32px。Now 表與三條導讀在手機不出；手機用的 .m-* 在平板以上不出。
+     375×667 的第一屏看得到主張句與「可到職」（scripts/stress-check.mjs 量 .m-key）。 */
+  .m-rule, .m-key, .m-memo { display: none; }
   @media (max-width: 767px) {
-    .cover { display: flex; flex-direction: column; row-gap: 0; }
+    .cover { display: grid; grid-template-columns: 42% minmax(0, 1fr); grid-template-areas: 'greet greet' 'who who' 'claim claim' 'note note' 'en en' 'rule rule' 'photo key' 'memo memo'; column-gap: 18px; row-gap: 0; align-items: start; padding-block: 30px 64px; }
     .wall, .side { display: contents; }
-    .greet { order: 1; }
-    .who { order: 2; }
-    .claim-wrap { order: 3; }
-    .claim-note { order: 4; }
-    .en-claim { order: 5; }
-    .now { order: 6; margin-top: 26px; }
-    .cover :global(.portrait) { order: 7; width: 70%; margin: 26px auto 0; } /* D-C86：置中、70% 寬（原本 50% 靠右，放了真照片後左半邊空著） */
-    .cover :global(.portrait .meta) { display: none; }
-    .cover :global(.portrait .script) { font-size: calc(var(--fs-script) * 70 / 84); } /* 照片位從 84% 縮到 70%，簽名草寫照比例縮（46px → 38px，仍 ≥26px，Allura 的下限），才不會被框裁掉 */
-    .guides { order: 8; margin-top: 32px; }
+    .greet { grid-area: greet; margin-bottom: 14px; font-size: var(--fs-label); }
+    .who { grid-area: who; margin-bottom: 14px; }
+    .claim-wrap { grid-area: claim; }
+    .claim { font-size: var(--fs-claim-m); }
+    .claim-note { grid-area: note; margin-top: 14px; }
+    .en-claim { grid-area: en; margin: 16px 0 0; font-size: var(--fs-lede); transform: none; max-width: none; }
+    .now, .guides { display: none; }
+    .m-rule { grid-area: rule; display: block; margin: 40px 0 28px; border-top: var(--rule-list) solid var(--ink); }
+    .cover :global(.portrait) { grid-area: photo; align-self: center; margin-left: 2px; }
+    .m-key { grid-area: key; align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0; font-family: var(--font-ui); } /* 欄寬固定成格子的寬度：螢光筆的字不折行（nowrap），不設的話會把整欄撐寬 */
+    .m-key dt { margin-bottom: 2px; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); }
+    .m-key dd { margin: 0; font-size: var(--fs-small); line-height: var(--lh-ui); word-break: keep-all; overflow-wrap: anywhere; }
+    .m-key .k1 dd { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-body); }
+    :global(:root:lang(en)) .m-key .k1 dd { font-size: var(--fs-small); } /* 英文「Full-time from Sep 2027」比中文寬，收一級才放得進右欄 */
+    /* 英文：右欄至少 170px（上面那行螢光筆 14px 時寬 165px，不折行），窄螢幕不夠時由照片欄讓出；375 以上照片仍是四成寬，320 時照片欄約 92px（工程審查 2026-11-26） */
+    :global(:root:lang(en)) .cover { grid-template-columns: minmax(0, 42%) minmax(170px, 1fr); }
+    .m-key small { display: block; margin-top: 2px; font-family: var(--font-ui); font-weight: 400; font-size: var(--fs-label); color: var(--ink-2); }
+    .ln { display: block; }
+    .m-key dd, .m-memo dd, .m-key .ln, .m-memo .ln { hyphens: manual; } /* 窄欄裡英文自動斷字會切成「ad-visory」；全站的斷字規則寫在元素上，這裡也要寫在元素上 */
+    /* 斜面資訊框：同復古對話框的面與斜邊（--dlg、--bev-*），不加陰影 */
+    .m-memo { grid-area: memo; display: block; margin: 32px 0 0; padding: 4px 14px; background: var(--dlg); border: 2px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); font-family: var(--font-ui); }
+    .m-memo > div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: var(--rule) solid var(--line); }
+    .m-memo > div:last-child { border-bottom: 0; }
+    .m-memo dt { padding-top: .15em; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); }
+    .m-memo dd { margin: 0; font-size: var(--fs-small); line-height: var(--lh-ui); word-break: keep-all; overflow-wrap: anywhere; }
+    :global(:root:lang(en)) .m-memo > div { grid-template-columns: 5.4em minmax(0, 1fr); }
   }
 </style>
