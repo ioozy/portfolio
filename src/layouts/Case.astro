@@ -19,7 +19,7 @@
  */
 import Sparkle from '~/components/Sparkle.astro';
 import Base from './Base.astro';
-import '~/styles/read.css'; // 閱讀模式（D-C160）：只有作品頁用得到
+import '~/styles/read.css'; // 閱讀模式（D-C160 作品頁、D-C161 專案頁；關於我、「這個網站怎麼做的」各自載入）
 import Display from '~/components/Display.astro';
 import FolderIcon from '~/components/FolderIcon.astro';
 import PhotoStory from '~/components/PhotoStory.astro';
@@ -218,7 +218,7 @@ const ldWork =
   (research?.citation && articleNode(Astro.site!, work.id, { citation: research.citation.text, url: research.citation.url, me: g.profile.name.zh })) ||
   workNode(Astro.site!, work.id, { name: title, description: dek, role, start: d.period.start, end: d.period.end === 'present' ? undefined : d.period.end, teamTag: isTeamWork(d) ? u.work.teamTagShort : undefined, tools: tools.map((t) => t.name) });
 ---
-<Base {locale} {path} {meta} isCase sources={!project && d.plate.type === 'dome-dots'} work={ldProject ?? ldWork} readable={!project}>
+<Base {locale} {path} {meta} isCase sources={!project && d.plate.type === 'dome-dots'} work={ldProject ?? ldWork} readable>
   {/* 案例視窗（case-open.html）：標題列＋視窗內容。視窗比內容的欄位寬出一個內距，所以裡面的 12 欄網格和原本一樣寬（點圖的圖寬算式不變）。
       開啟轉場：首頁的資料夾放大成這個視窗（跨頁 View Transitions，Head.astro；D-C26）。標題列右邊的「← 作品」回到首頁的作品區（審查 IA#12） */}
   <div class:list={['cwin-wrap', { 'project-sheet grid-paper': project }]}>
@@ -273,8 +273,8 @@ const ldWork =
         <div class="case-main">
           <div class="project-hero">
             <div class="sticker project-title-sticker">
-              <span class="tape project-role">{pRole}{pd.scope === 'team' && `｜${u.work.teamTagShort}`}</span>
               <Display as="h1" class="headline project-title">{pTitle}</Display>
+              <span class="tape project-role">{pRole}{pd.scope === 'team' && `｜${u.work.teamTagShort}`}</span>{/* 角色在大標後面：一般模式是貼在貼紙上緣的紙膠帶（絕對定位），閱讀模式排在大標下面；報讀順序都是先大標（工程審查 2026-11-26，WCAG 1.3.2） */}
               {pLede && <p class="finding-line">{pLede}</p>}
               <p class="project-part-of ff-ui">{u.project.partOf}{locale === 'zh' ? '：' : ': '}<a class="part-of" href={workHref(work)}>{title}</a></p>
             </div>

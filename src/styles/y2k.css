@@ -161,8 +161,9 @@ button.dlg-x::after { content: ''; position: absolute; inset: calc((16px - var(-
 html { background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), linear-gradient(90deg, var(--ui-tint) 1px, transparent 1px); background-size: 18px 18px; }
 @media print { html { background-image: none; } }
 .grid-paper { background-color: var(--paper); background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), linear-gradient(90deg, var(--ui-tint) 1px, transparent 1px); background-size: 18px 18px; }
-.sticker { background: var(--paper); border: 3px solid var(--paper); border-radius: var(--radius-l); outline: 1px solid var(--line); box-shadow: 2px 3px 0 var(--shadow-2); }
+.sticker, html.read .about-link { background: var(--paper); border: 3px solid var(--paper); border-radius: var(--radius-l); outline: 1px solid var(--line); box-shadow: 2px 3px 0 var(--shadow-2); }
 html.read .cwin { border: 0; border-radius: 0; box-shadow: none; background: transparent; } /* 閱讀模式（D-C160，src/styles/read.css）拿掉作品頁的視窗外框 */
+html.read :is(.project-sheet, .project-title-sticker, .project-ticket, .p-note, .p-quote, .p-dlg, .p-card, .p-next-sticker, .about-note, .build-log .note, .build-log .role) { border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; } /* 閱讀模式第二步（D-C161）：專案頁、關於我、「這個網站怎麼做的」的便條、貼紙、小卡、復古對話框攤平 */
 /* 液態玻璃球與標籤（D-C160，委託人 2026-11-26 選「乙版的液態玻璃底」）：右下角懸浮選單的主球、選項圖示與選項標籤。
    玻璃感只用半透明的面、亮邊、高光與陰影，不用背景模糊（RULES：模糊禁止）。圓形是 SVG 畫的，元素本身沒有圓角；標籤的 12px 圓角是這個元件的例外（forbidden-css） */
 .orb { display: block; overflow: visible; filter: drop-shadow(0 6px 9px var(--shadow-lift-1)); }
@@ -177,16 +178,18 @@ html.read .cwin { border: 0; border-radius: 0; box-shadow: none; background: tra
 .tape { display: inline-block; padding: 2px 12px; font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-label); line-height: 1.4; color: var(--ui-deep); white-space: nowrap; background: var(--h4); }
 .tape.v { background: var(--h5); }
 .tape.m { background: var(--h3); }
-@media (forced-colors: active) { .sticker, .tape { outline: 1px solid CanvasText; } }
+@media (forced-colors: active) { .sticker, .tape, html.read .about-link { outline: 1px solid CanvasText; } }
 
 /* 專案頁票根與行李牌（D-C119，委託人 2026-11-06 選概念 A「策展手帳」） */
 .project-ticket { display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: hidden; }
 .project-sheet { box-shadow: 0 4px 12px var(--shadow-2); }
 .project-city { display: grid; place-items: center; padding: 10px 12px; background: var(--h3); font-weight: 700; }
 .project-ticket-info { display: grid; gap: 3px; padding: 9px 12px; border-left: 1px dashed var(--ui-deep); }
-.p-tag { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px 8px 28px; color: var(--ink); text-decoration: none; transition: color var(--dur-micro) var(--ease-out); }
-.p-tag::before { content: ''; position: absolute; left: 10px; top: calc(50% - 3px); width: 6px; height: 6px; border: 1px solid var(--line); border-radius: 0; background: var(--paper); }
-.p-tag:hover { color: var(--ui-deep); }
+.p-tag, html.read .about-link { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px 8px 28px; color: var(--ink); text-decoration: none; transition: color var(--dur-micro) var(--ease-out); }
+.p-tag::before, html.read .about-link::before { content: ''; position: absolute; left: 10px; top: calc(50% - 3px); width: 6px; height: 6px; border: 1px solid var(--line); border-radius: 0; background: var(--paper); }
+.p-tag:hover, html.read .about-link:hover { color: var(--ui-deep); }
+/* 閱讀模式的「看作品」畫成標籤紙（D-C161，委託人 2026-11-27：「改成標籤紙」）：同專案頁連結的標籤；一般模式照舊是文字連結。貼紙的外框權重較高，焦點框要另外補回 */
+html.read .about-link:focus-visible { outline: var(--focus-w) solid var(--focus); box-shadow: 0 0 0 var(--focus-halo) var(--paper); }
 
 /* ---------- 待補 ---------- */
 .tbd { color: var(--ink-2); }
