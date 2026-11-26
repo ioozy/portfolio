@@ -9,6 +9,7 @@
  * 連結只放在「作品」那一格，不把 tr 包進連結；有案例頁的列，hover 時底色改成 --ui-tint。
  */
 import Sparkle from '~/components/Sparkle.astro';
+import Pixel from '~/components/Pixel.astro';
 import TypeSwatch from './TypeSwatch.astro';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -41,7 +42,7 @@ const hasOutcome = rows.some((r) => r.outcome);
       {rows.map(({ work: w, title, year, role, outcome }) => (
         <tr id={`w-${w.id}`} class:list={{ 'has-page': w.data.page }}>
           {hasYear && <td class="year ff-ui">{year}</td>}
-          <th scope="row">{w.data.page ? <a href={localePath(locale, `/work/${w.id}/`)}>{title}</a> : title}</th>
+          <th scope="row"><Pixel kind="star" tone="ui" class="row-mark" />{w.data.page ? <a href={localePath(locale, `/work/${w.id}/`)}>{title}</a> : title}</th>
           <td class="type">{!w.data.typeLabel && <Fragment><TypeSwatch type={w.data.context} />{' '}</Fragment>}{typeName(w.data, locale, u.context)}</td>
           <td class="role">{role}</td>
           {hasOutcome && <td class="outcome">{outcome && <Fragment><span class="out-label" aria-hidden="true">{c.outcome}</span>{outcome}</Fragment>}</td>}
@@ -69,14 +70,17 @@ const hasOutcome = rows.some((r) => r.outcome);
   tr.has-page:hover { background: var(--ui-tint); } /* spec 6.6 */
   .note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); color: var(--ink-2); }
   .out-label { display: none; }
+  th :global(.row-mark) { display: none; } /* 列首星星只在手機畫 */
 
   /* 手機：每筆四行（R-13） */
   @media (max-width: 767px) {
     table, tbody, tr, td, th { display: block; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     tbody { border-top: var(--rule-heavy) solid var(--ink); }
-    tr { display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-text); padding-block: calc(var(--gap-tight) / 2); }
+    tr { display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-text); padding-block: calc(var(--gap-tight) / 2); padding-inline-start: 14px; }
     td, th { padding-block: 0; }
+    tbody th { position: relative; }
+    tbody th :global(.row-mark) { display: block; position: absolute; left: -14px; top: calc(.5lh - 4px); width: 7px; height: 7px; } /* 作品名前的鈷藍像素星星（7px：7×7 點陣每格剛好 1px，邊緣清楚；委託人 2026-11-26 要 10 以下）；字從 14px 起，同作品頁清單的方點（D-C118）；整筆縮排，字對齊在星星右邊 */
     .year { grid-row: 1; grid-column: 1; }
     .type { grid-row: 1; grid-column: 2; }
     tbody th { grid-row: 2; grid-column: 1 / -1; }
