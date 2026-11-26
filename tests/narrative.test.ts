@@ -185,7 +185,7 @@ test('N-6：圖 1 圖說保留「不代表價格」（卡片圖說與案例頁�
 test('D-C66：方法與工具依用途一行一組、全部列出（不再反查作品）；資料裡「我做的部分」每個動作仍標用到的工具（N-9）', () => {
   const kit = body('src/components/Toolkit.astro');
   assert.match(kit, /<dl class="tool-list">/);
-  assert.match(kit, /<dt class="ff-ui">\{u\.tools\.groups\[g\.group\]\}<\/dt>/);
+  assert.match(kit, /<dt class="ff-ui">(<Pixel kind="star" tone="ui" class="row-mark" \/>)?\{u\.tools\.groups\[g\.group\]\}<\/dt>/, '組名（手機版前面有 7px 像素星星，D-C156）');
   assert.match(kit, /<span class="tool" id=\{`tool-\$\{id\}`\}>\{name\}<\/span>/, '每個工具都有錨點，案例頁連得回來');
   assert.doesNotMatch(kit, /usesByTool|uses\.map|leader|<img|logo/i, '沒有反查、點線前導、件數或 logo');
   const graph = read('src/lib/graph.ts');

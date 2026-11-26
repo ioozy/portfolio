@@ -6,6 +6,7 @@
  * 每個工具名有錨點 tool-{id}：案例頁規格列的工具連回這裡（/#tool-{id}），落點用 :target 標出。
  */
 import Sparkle from '~/components/Sparkle.astro';
+import Pixel from '~/components/Pixel.astro';
 import type { Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { pick, isPendingText } from '~/lib/pending';
@@ -31,7 +32,7 @@ const shown = groups
       <dl class="tool-list">
         {shown.map((g) => (
           <Fragment>
-            <dt class="ff-ui">{u.tools.groups[g.group]}</dt>
+            <dt class="ff-ui"><Pixel kind="star" tone="ui" class="row-mark" />{u.tools.groups[g.group]}</dt>
             <dd>{g.tools.map(({ id, name }, i) => <Fragment>{i > 0 && sep}<span class="tool" id={`tool-${id}`}>{name}</span></Fragment>)}</dd>
           </Fragment>
         ))}
@@ -51,10 +52,14 @@ const shown = groups
   .tool-list dd { color: var(--ink); }
   .tool { white-space: nowrap; } /* 工具名不從中間斷開（「Google 試算表」）；換行只發生在分隔號後 */
   .tool:target { text-decoration: underline var(--underline-hover); } /* 從案例頁連過來時標出落點 */
+  .tool-list dt :global(.row-mark) { display: none; } /* 組名前的星星只在手機畫 */
   /* 手機：組名一行、工具名一行（同 Campus 手機的兩行式） */
   @media (max-width: 767px) {
     .tool-list { grid-template-columns: minmax(0, 1fr); }
     .tool-list dt { padding-block-end: 0; }
     .tool-list dd { padding-block-start: 0; }
+    .tool-list dt, .tool-list dd { padding-inline-start: 14px; }
+    .tool-list dt { position: relative; }
+    .tool-list dt :global(.row-mark) { display: block; position: absolute; left: 0; top: calc(7px + .5lh - 4px); width: 7px; height: 7px; } /* 組名前的鈷藍像素星星（同其他作品）；7px 是 dt 的上內距 */
   }
 </style>
