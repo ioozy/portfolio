@@ -26,6 +26,7 @@ const zh = {
     availableValue: (m: string) => `${m} 起全職`, // AD 4.4
     graduation: (m: string) => `（${m} 畢業）`, // spec 6.2：括號寫畢業
     remote: '可線上面試', // spec 6.2
+    programs: '學程', // D-C155：手機封面的資訊框（學歷的第二行：學分學程與微學程）
   },
   work: {
     heading: '作品', // spec 6.3（P-04）
@@ -300,6 +301,7 @@ const en: typeof zh = {
     availableValue: (m) => `Full-time from ${m}`, // spec 6.2：日期寫成「Sep 2027」；「全職」依招募 G1 Q-20（只有日期會被讀成畢業或實習開始），Now 列、description、og 同一句
     graduation: (m) => `(graduating ${m})`, // 審查 HR#2（PM 給的句子）
     remote: 'Available for online interviews',
+    programs: 'Programs', // D-C155
   },
   work: {
     heading: 'Work',
