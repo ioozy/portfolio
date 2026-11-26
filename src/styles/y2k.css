@@ -67,6 +67,13 @@
 .svg-defs .h5 { stop-color: var(--h5); }
 .svg-defs .sp1 { stop-color: var(--ui); }          /* #star-pk：鈷藍 → 粉紅（D-C157，委託人 2026-11-26 選「紫色的」） */
 .svg-defs .sp2 { stop-color: var(--doodle-pk); }
+.svg-defs .ob1 { stop-color: var(--paper); stop-opacity: .84; }   /* #orb-body：液態玻璃球的玻璃面，上白下淡藍、半透明（D-C160） */
+.svg-defs .ob2 { stop-color: var(--ui-soft); stop-opacity: .72; }
+.svg-defs .or1 { stop-color: var(--paper); }                      /* #orb-rim：內圈亮邊，左上與右下亮、中間淡 */
+.svg-defs .or2 { stop-color: var(--paper); stop-opacity: .2; }
+.svg-defs .or3 { stop-color: var(--paper); stop-opacity: .9; }
+.svg-defs .oh1 { stop-color: var(--paper); }                      /* #orb-hi：左上的高光 */
+.svg-defs .oh2 { stop-color: var(--paper); stop-opacity: 0; }
 
 /* ---------- 背景點綴：像素星星（Sparkle.astro，D-C113） ----------
    放在版心兩側留白的正中間（父元素 .grid 的左右各 --margin／2），大小依 7px 倍數縮放，不壓到內容；固定不動。
@@ -155,6 +162,16 @@ html { background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), l
 @media print { html { background-image: none; } }
 .grid-paper { background-color: var(--paper); background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), linear-gradient(90deg, var(--ui-tint) 1px, transparent 1px); background-size: 18px 18px; }
 .sticker { background: var(--paper); border: 3px solid var(--paper); border-radius: var(--radius-l); outline: 1px solid var(--line); box-shadow: 2px 3px 0 var(--shadow-2); }
+html.read .cwin { border: 0; border-radius: 0; box-shadow: none; background: transparent; } /* 閱讀模式（D-C160，src/styles/read.css）拿掉作品頁的視窗外框 */
+/* 液態玻璃球與標籤（D-C160，委託人 2026-11-26 選「乙版的液態玻璃底」）：右下角懸浮選單的主球、選項圖示與選項標籤。
+   玻璃感只用半透明的面、亮邊、高光與陰影，不用背景模糊（RULES：模糊禁止）。圓形是 SVG 畫的，元素本身沒有圓角；標籤的 12px 圓角是這個元件的例外（forbidden-css） */
+.orb { display: block; overflow: visible; filter: drop-shadow(0 6px 9px var(--shadow-lift-1)); }
+.orb .o-body { fill: url(#orb-body); stroke: color-mix(in srgb, var(--ui) 28%, transparent); stroke-width: 1; }
+.orb .o-hi { fill: none; stroke: url(#orb-hi); stroke-width: 5; stroke-linecap: round; opacity: .9; }
+.orb .o-rim { fill: none; stroke: url(#orb-rim); stroke-width: 1.8; }
+.orb .o-ref { fill: none; stroke: var(--h4); stroke-width: 2.5; stroke-linecap: round; opacity: .8; }
+.orb .o-glyph { fill: var(--ui-deep); font-family: var(--font-cjk); font-weight: 700; }
+.glass-tag { padding: 6px 12px; background: color-mix(in srgb, var(--paper) 86%, transparent); border: 1px solid color-mix(in srgb, var(--paper) 95%, transparent); border-radius: 12px; outline: 1px solid color-mix(in srgb, var(--ui) 16%, transparent); box-shadow: 0 6px 18px var(--shadow-2); }
 .sticker.lift { box-shadow: 0 2px 4px var(--shadow-lift-1), 0 14px 32px var(--shadow-lift-2); } /* 浮在貼紙卡上面的小卡（見習週記的迷你貼文卡）：較深的柔和陰影，和底下的卡片分出層次（D-C116） */
 @media (max-width: 767px) { .sticker.flat-m { border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; } } /* 手機上攤平的貼紙（D-C157「這個網站怎麼做的」分工）：便條裡的小卡在手機上變成一般的列，不再是卡片裡的卡片 */
 .tape { display: inline-block; padding: 2px 12px; font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-label); line-height: 1.4; color: var(--ui-deep); white-space: nowrap; background: var(--h4); }
@@ -177,6 +194,8 @@ html { background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), l
 @media (forced-colors: active) {
   .hl::before { background: Mark; }
   .hl-wrap { text-decoration-color: Mark; }
+  .orb { filter: none; } .orb .o-body { fill: Canvas; stroke: CanvasText; } .orb .o-hi, .orb .o-rim, .orb .o-ref { stroke: none; } .orb .o-glyph { fill: CanvasText; }
+  .glass-tag { outline-color: CanvasText; }
   .px .o, .px .u, .px .g, .px .t, .px .b { fill: CanvasText; }
   .px .w { fill: Canvas; }
 }

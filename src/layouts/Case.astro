@@ -19,6 +19,7 @@
  */
 import Sparkle from '~/components/Sparkle.astro';
 import Base from './Base.astro';
+import '~/styles/read.css'; // 閱讀模式（D-C160）：只有作品頁用得到
 import Display from '~/components/Display.astro';
 import FolderIcon from '~/components/FolderIcon.astro';
 import PhotoStory from '~/components/PhotoStory.astro';
@@ -217,7 +218,7 @@ const ldWork =
   (research?.citation && articleNode(Astro.site!, work.id, { citation: research.citation.text, url: research.citation.url, me: g.profile.name.zh })) ||
   workNode(Astro.site!, work.id, { name: title, description: dek, role, start: d.period.start, end: d.period.end === 'present' ? undefined : d.period.end, teamTag: isTeamWork(d) ? u.work.teamTagShort : undefined, tools: tools.map((t) => t.name) });
 ---
-<Base {locale} {path} {meta} isCase sources={!project && d.plate.type === 'dome-dots'} work={ldProject ?? ldWork}>
+<Base {locale} {path} {meta} isCase sources={!project && d.plate.type === 'dome-dots'} work={ldProject ?? ldWork} readable={!project}>
   {/* 案例視窗（case-open.html）：標題列＋視窗內容。視窗比內容的欄位寬出一個內距，所以裡面的 12 欄網格和原本一樣寬（點圖的圖寬算式不變）。
       開啟轉場：首頁的資料夾放大成這個視窗（跨頁 View Transitions，Head.astro；D-C26）。標題列右邊的「← 作品」回到首頁的作品區（審查 IA#12） */}
   <div class:list={['cwin-wrap', { 'project-sheet grid-paper': project }]}>
