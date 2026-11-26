@@ -37,11 +37,13 @@ interface Props {
   alt?: string;
   /** 照片的 sizes（portrait）：預設是首頁封面的顯示寬度；別頁的顯示寬度不同時傳自己的（關於我：260px／手機 70% 寬） */
   sizes?: string;
+  /** D-C155（委託人 2026-11-26）：手機（≤767）改成拍立得（白框、膠帶、簽名寫在白框下緣），拿掉準星、控制點與刷色；只有首頁封面用 */
+  phonePolaroid?: boolean;
 }
-const { variant, label, top, topRight, script, center = [], meta = [], shape = 'sheet', src, alt = '', sizes = '(min-width: 768px) 360px, 50vw' } = Astro.props;
+const { variant, label, top, topRight, script, center = [], meta = [], shape = 'sheet', src, alt = '', sizes = '(min-width: 768px) 360px, 50vw', phonePolaroid = false } = Astro.props;
 ---
 {variant === 'portrait' && (
-  <figure class="portrait">
+  <figure class:list={['portrait', { 'pola-m': phonePolaroid }]}>
     <svg class="reticle" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
       <circle cx="50" cy="50" r="12.5" /><circle cx="50" cy="50" r="25" /><circle cx="50" cy="50" r="31.25" /><circle cx="50" cy="50" r="50" />
       <path d="M50 0 V100 M0 50 H100" />
@@ -61,6 +63,7 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
         <span class="meta" aria-hidden="true">{meta.map((m, i) => <Fragment>{i > 0 && <br />}{m}</Fragment>)}</span>
       </div>
     </div>
+    {phonePolaroid && script && <span class="pola-sig" lang="en" aria-hidden="true">{script}</span>}
   </figure>
 )}
 {variant === 'case' && (
@@ -108,6 +111,17 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
   /* 有照片時簽名放大 1.25 倍、往下移到底部註記上方（委託人 2026-11-02，D-C75） */
   .has-img .script { bottom: 16%; font-size: calc(var(--fs-script) * 1.25); }
   .ph-portrait .meta { bottom: 5%; }
+  /* 手機的拍立得（D-C155，委託人 2026-11-26）：首頁封面在手機把照片和三項重點並排，照片縮到約四成寬；照片保留原色（不疊刷色與掃描線），
+     準星、控制點、十字、星星、照片上的註記都收掉，改成白框＋膠帶（全息天藍），簽名寫在白框下緣 */
+  .pola-sig { display: none; }
+  @media (max-width: 767px) {
+    .portrait.pola-m { width: 100%; margin: 0; transform: rotate(-3deg); background: var(--paper); padding: 6px 6px 24px; outline: 1px solid var(--line); box-shadow: 2px 3px 0 var(--shadow-2); }
+    .pola-m .reticle, .pola-m .hd, .pola-m .xh, .pola-m .meta, .pola-m .script, .pola-m :global(.ph-star) { display: none; }
+    .pola-m .sel { outline: 0; }
+    .pola-m .has-img::before, .pola-m .has-img > .duo::after { display: none; }
+    .pola-m::before { content: ''; position: absolute; left: 50%; top: -8px; z-index: 4; width: 46px; height: 14px; translate: -50% 0; rotate: 4deg; background: var(--h4); opacity: .85; }
+    .pola-sig { display: block; position: absolute; left: 8px; bottom: 0; font-family: var(--font-accent); font-size: calc(var(--fs-script) * .42); line-height: 1.25; color: var(--ui-deep); }
+  }
 
   /* case */
   .case-photo { position: relative; margin-inline: 0; transform: rotate(1.8deg); }
