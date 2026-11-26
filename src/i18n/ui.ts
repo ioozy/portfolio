@@ -18,7 +18,7 @@ const zh = {
   resumeTail: '', // 手機英文頁窄螢幕時視覺上收起的尾段（中文整個按鈕都留著）
   now: {
     available: '可到職', // AD 5.2
-    role: '職位',
+    role: '期待職位', // D-C159：委託人 2026-11-26「標題請改成『期待職位／尋找職位』之類的說法」（英文本來就是 Seeking）
     education: '學歷', // D-C49
     exchange: '交換',
     languages: '語言',

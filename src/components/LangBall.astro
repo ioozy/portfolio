@@ -5,7 +5,7 @@
  * 選另一個語言就換到這一頁的另一種語言，保留 query 與 hash（lang.ts）。頂列的語言切換照舊保留（委託人）。
  * 沒有 JS：球就是連到另一種語言的一般連結。
  * 網站不用圓形按鈕（Y2K 定案，forbidden-css）：球是 SVG 像素畫（階梯邊），連結本身沒有圓角與陰影；陰影也是像素。
- * 75% 不透明時，白底上球的鈷藍仍 ≥3:1（WCAG 1.4.11 非文字對比），所以不再調低。
+ * 75% 不透明時，白底上球的鈷藍仍 ≥3:1（WCAG 1.4.11 非文字對比）。手機與平板另外縮小、調到 55%（D-C159，委託人選擇，低於 3:1；碰到時完全不透明）。
  */
 import { localePath, other, hreflang, inlineLang, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -64,6 +64,7 @@ const choices = (['zh', 'en'] as const).map((l) => ({ l, href: localePath(l, pat
 <style>
   /* 固定在視窗右下角；z-index 低於頂列（10）與下拉選單（9），選單、視窗打開時球在它們下面 */
   .lang-ball { position: fixed; right: var(--gutter); bottom: var(--gutter); z-index: 8; display: block; width: 64px; height: 67px; opacity: .75; transition: opacity var(--dur-micro) var(--ease-out); -webkit-tap-highlight-color: transparent; }
+  @media (max-width: 1199px) { .lang-ball { width: 48px; height: 50px; opacity: .55; } } /* 手機與平板（D-C159，委託人 2026-11-26 選乙）：等比例縮成 75%、平常 55% 不透明，320 寬時不再把資訊框右下的字整個蓋住。55% 時白底上的鈷藍約 2.4:1，低於 3:1，委託人看過比較後選這版；碰到或鍵盤移到時仍是完全不透明 */
   .lang-ball:hover, .lang-ball:focus-visible { opacity: 1; }
   .lang-ball:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
   .lang-ball svg { display: block; width: 100%; height: 100%; overflow: visible; shape-rendering: crispEdges; }

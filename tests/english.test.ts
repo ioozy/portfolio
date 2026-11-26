@@ -75,14 +75,14 @@ test('Now 的英文（PM 給的句子）：Seeking｜Real estate valuation / adv
   assert.match(p, /en: Real estate valuation \/ advisory \/ research analyst \}/);
   assert.ok(p.includes(`en: "${profile.languages.en}"`), '語言列英文照她的原文，不動');
   // 中文頁不變
-  assert.deepEqual(nowItems(profile as never, roles as never, '2026-10', 'zh').map((i) => i.label), ['可到職', '職位', '交換', '語言', '更新於']);
+  assert.deepEqual(nowItems(profile as never, roles as never, '2026-10', 'zh').map((i) => i.label), ['可到職', '期待職位', '交換', '語言', '更新於']);
 });
 
 test('Now：待補或這個語言還沒寫的值整行不輸出（不印待補、不退回中文）', () => {
   const noEn = { ...profile, status: { ...profile.status, seeking: { zh: '不動產估價／顧問／研究 Analyst' } } };
   assert.ok(!nowItems(noEn as never, roles as never, '2026-10', 'en').some((i) => i.label === 'Seeking'));
   const pending = { ...profile, status: { ...profile.status, seeking: { zh: '待補：職位' } } };
-  assert.ok(!nowItems(pending as never, roles as never, '2026-10', 'zh').some((i) => i.label === '職位'));
+  assert.ok(!nowItems(pending as never, roles as never, '2026-10', 'zh').some((i) => i.label === '期待職位'));
 });
 
 test('術語統一：實價登錄＝Taiwan\'s actual-price registration (實價登錄)，首次出現附中文；不再用 price registry', () => {
