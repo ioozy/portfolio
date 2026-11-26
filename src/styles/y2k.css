@@ -163,6 +163,7 @@ html { background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), l
 .grid-paper { background-color: var(--paper); background-image: linear-gradient(var(--ui-tint) 1px, transparent 1px), linear-gradient(90deg, var(--ui-tint) 1px, transparent 1px); background-size: 18px 18px; }
 .sticker { background: var(--paper); border: 3px solid var(--paper); border-radius: var(--radius-l); outline: 1px solid var(--line); box-shadow: 2px 3px 0 var(--shadow-2); }
 html.read .cwin { border: 0; border-radius: 0; box-shadow: none; background: transparent; } /* 閱讀模式（D-C160，src/styles/read.css）拿掉作品頁的視窗外框 */
+html.read :is(.project-sheet, .project-title-sticker, .project-ticket, .p-note, .p-quote, .p-dlg, .p-card, .p-next-sticker, .about-note, .build-log .note, .build-log .role) { border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; } /* 閱讀模式第二步（D-C161）：專案頁、關於我、「這個網站怎麼做的」的便條、貼紙、小卡、復古對話框攤平 */
 /* 液態玻璃球與標籤（D-C160，委託人 2026-11-26 選「乙版的液態玻璃底」）：右下角懸浮選單的主球、選項圖示與選項標籤。
    玻璃感只用半透明的面、亮邊、高光與陰影，不用背景模糊（RULES：模糊禁止）。圓形是 SVG 畫的，元素本身沒有圓角；標籤的 12px 圓角是這個元件的例外（forbidden-css） */
 .orb { display: block; overflow: visible; filter: drop-shadow(0 6px 9px var(--shadow-lift-1)); }
