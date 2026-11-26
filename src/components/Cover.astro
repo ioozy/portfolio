@@ -74,7 +74,8 @@ const eduMore = eduNote.slice(0, -1), programs = eduNote.slice(-1);
 const memo = [programs.length ? { label: L.programs, lines: programs } : undefined, exText ? { label: L.exchange, lines: [exText] } : undefined, kLang ? { label: L.languages, lines: lines(kLang.value) } : undefined, kUpd ? { label: L.updated, lines: [kUpd.value] } : undefined].filter((x): x is { label: string; lines: string[] } => Boolean(x));
 /** 斷行點（中文頁）：只放在標點後（、，；／）與「（」前，以及「大學／學系／學院」之後；其他地方不斷（keep-all），詞組不會被拆開。
  *  比照 Intl.Segmenter 按詞斷：它會把「學分學程」拆成「學分學｜程」、讓「／」掉到下一行開頭，所以不用 */
-const words = (s: string) => (locale === 'zh' ? glueTail(s).split(/(?<=[、，；／）])|(?=（)|(?<=大學|學系|學院)/).filter(Boolean) : [s]);
+const words = (s: string) => (locale === 'zh' ? glueTail(s).split(/(?<=[、，；／）])|(?=（)|(?<=大學|學系|學院)/).filter(Boolean) : [s.replace(/ \//g, '\u00a0/')]);
+// 英文的「 / 」前面換成不換行空格：窄螢幕（360 以下）折行時斜線留在上一行行尾，不會出現在行首（D-C159）
 /** 最後一段只有一兩個字（「工作 77 天」的「天」）時，前面的空格換成不換行空格，折行時跟前一段一起走，不會單獨留在最後一行（N7）。
  *  base.css 的 text-wrap: pretty 遇到 keep-all 時不處理這種情形（320 寬實測） */
 function glueTail(s: string) { return s.replace(/ (?=\S{1,2}$)/, ' '); }
