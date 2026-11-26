@@ -74,7 +74,10 @@ const eduMore = eduNote.slice(0, -1), programs = eduNote.slice(-1);
 const memo = [programs.length ? { label: L.programs, lines: programs } : undefined, exText ? { label: L.exchange, lines: [exText] } : undefined, kLang ? { label: L.languages, lines: lines(kLang.value) } : undefined, kUpd ? { label: L.updated, lines: [kUpd.value] } : undefined].filter((x): x is { label: string; lines: string[] } => Boolean(x));
 /** 斷行點（中文頁）：只放在標點後（、，；／）與「（」前，以及「大學／學系／學院」之後；其他地方不斷（keep-all），詞組不會被拆開。
  *  比照 Intl.Segmenter 按詞斷：它會把「學分學程」拆成「學分學｜程」、讓「／」掉到下一行開頭，所以不用 */
-const words = (s: string) => (locale === 'zh' ? s.split(/(?<=[、，；／）])|(?=（)|(?<=大學|學系|學院)/).filter(Boolean) : [s]);
+const words = (s: string) => (locale === 'zh' ? glueTail(s).split(/(?<=[、，；／）])|(?=（)|(?<=大學|學系|學院)/).filter(Boolean) : [s]);
+/** 最後一段只有一兩個字（「工作 77 天」的「天」）時，前面的空格換成不換行空格，折行時跟前一段一起走，不會單獨留在最後一行（N7）。
+ *  base.css 的 text-wrap: pretty 遇到 keep-all 時不處理這種情形（320 寬實測） */
+function glueTail(s: string) { return s.replace(/ (?=\S{1,2}$)/, ' '); }
 // 導讀：角色（該列最大的字）是必要的；說明、數字待補就不輸出。連到案例頁
 const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), note: pick(w.data.cover!.note, locale), figure: pick(w.data.cover!.figure, locale) })).filter((g) => g.role);
 ---
@@ -229,6 +232,8 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
     .m-key dd { margin: 0; font-size: var(--fs-small); line-height: var(--lh-ui); word-break: keep-all; overflow-wrap: anywhere; }
     .m-key .k1 dd { font-family: var(--font-cjk); font-weight: 700; font-size: var(--fs-body); }
     :global(:root:lang(en)) .m-key .k1 dd { font-size: var(--fs-small); } /* 英文「Full-time from Sep 2027」比中文寬，收一級才放得進右欄 */
+    /* 英文：右欄至少 170px（上面那行螢光筆 14px 時寬 165px，不折行），窄螢幕不夠時由照片欄讓出；375 以上照片仍是四成寬，320 時照片欄約 92px（工程審查 2026-11-26） */
+    :global(:root:lang(en)) .cover { grid-template-columns: minmax(0, 42%) minmax(170px, 1fr); }
     .m-key small { display: block; margin-top: 2px; font-family: var(--font-ui); font-weight: 400; font-size: var(--fs-label); color: var(--ink-2); }
     .ln { display: block; }
     .m-key dd, .m-memo dd, .m-key .ln, .m-memo .ln { hyphens: manual; } /* 窄欄裡英文自動斷字會切成「ad-visory」；全站的斷字規則寫在元素上，這裡也要寫在元素上 */
