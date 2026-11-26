@@ -89,15 +89,21 @@ test('D-C145：桌面下拉選單點一下定住（滑鼠、觸控都一樣）�
   assert.match(m, /top\(it\)\.focus\(\);[^\n]*\n\s*it\.classList\.remove\('is-open'\); it\.classList\.add\('is-shut'\);/);
 });
 
-test('D-C154：語言懸浮球每一頁都有（Base），右下角固定；平常 75% 不透明、碰到或鍵盤移到才完全不透明；沒有 JS 時是連到另一種語言的一般連結；按下去打開中英並列的語言視窗；頂列的語言切換保留', () => {
+test('D-C160：右下角的懸浮選單每一頁都有（Base），取代 D-C154 的語言球；沒有 JS 時主球是連到另一種語言的一般連結；選項收起時 inert；閱讀模式只在有這個功能的頁面、換頁前就套用；頂列的語言切換保留', () => {
   const base = read('layouts/Base.astro');
-  assert.match(base, /<LangBall \{locale\} \{path\} \/>/);
-  const b = read('components/LangBall.astro');
-  assert.match(b, /\.lang-ball \{ position: fixed; right: var\(--gutter\); bottom: var\(--gutter\);[^}]*opacity: \.75; transition: opacity var\(--dur-micro\)/);
-  assert.match(b, /\.lang-ball:hover, \.lang-ball:focus-visible \{ opacity: 1; \}/);
-  assert.match(b, /<a class="lang-ball" href=\{localePath\(to, path\)\} hreflang=\{hreflang\[to\]\} data-lang-switch data-lang-ball>/);
-  assert.match(b, /<h2 id="lang-h"><span lang=\{inlineLang\.zh\}>語言<\/span> <span lang=\{inlineLang\.en\}>Language<\/span><\/h2>/);
-  assert.doesNotMatch(stripComments(b.match(/<style>([\s\S]*?)<\/style>/)![1]), /border-radius|box-shadow/, '球是 SVG 像素畫，不用圓角與陰影');
-  assert.match(read('scripts/lang-ball.ts'), /e\.preventDefault\(\);\s*if \(!dlg\.open/);
+  assert.match(base, /<FloatMenu \{locale\} \{path\} \{readable\} \/>/);
+  assert.match(base, /<html lang=\{htmlLang\[locale\]\} data-readable=\{readable \|\| undefined\}>/);
+  assert.doesNotMatch(base, /LangBall/);
+  const f = read('components/FloatMenu.astro');
+  assert.match(f, /\.fm \{ position: fixed; right: var\(--gutter\); bottom: var\(--gutter\);/);
+  assert.match(f, /<a class="fm-main" href=\{localePath\(to, path\)\} hreflang=\{hreflang\[to\]\} data-lang-switch data-fm-main aria-label=\{u\.langSwitch\} data-label=\{u\.floatMenu\.label\}>/, '沒有 JS：主球是換語言的連結，報讀名稱也是換語言');
+  assert.match(f, /<ul class="fm-list" id="fm-list" role="list" inert>/, '收起時選項不能被 Tab 走到');
+  assert.match(f, /\{readable && \(\s*<li>\s*<button class="fm-item" type="button" data-read-toggle>/, '閱讀模式只在有這個功能的頁面');
+  assert.match(f, /\.fm\.open \.fm-x \{ opacity: 1; transform: rotate\(45deg\); \}/, '打開時星星轉 45 度成「×」');
+  const js = read('scripts/float-menu.ts');
+  assert.match(js, /e\.preventDefault\(\);\s*setOpen\(!fm\.classList\.contains\('open'\)\);/);
+  assert.match(js, /fmList\.inert = !open;/);
+  assert.match(js, /if \(e\.key === 'Escape' && fm\.classList\.contains\('open'\)\) setOpen\(false, true\);/);
+  assert.match(read('components/Head.astro'), /<script is:inline>try\{var d=document\.documentElement;if\(d\.hasAttribute\('data-readable'\)&&localStorage\.getItem\('read-mode'\)==='1'\)d\.classList\.add\('read'\)\}catch\(e\)\{\}<\/script>/, '換頁前就套用閱讀模式');
   assert.match(read('components/Masthead.astro'), /<span class="tools-lang"><LangSwitch \{locale\} \{path\} \/><\/span>/, '頂列的語言切換保留（委託人 2026-11-25）');
 });

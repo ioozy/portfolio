@@ -145,6 +145,8 @@ const jsonLd = pageGraph(Astro.site!, website, personLd, { url: abs(locale), nam
     });
   })();
 </script>
+{/* 閱讀模式（D-C160）：在第一次繪製前套用，換頁時不會先閃一下原版；只在 <html data-readable> 的頁面（Base 的 readable）。讀不到 localStorage 就照原版 */}
+<script is:inline>try{var d=document.documentElement;if(d.hasAttribute('data-readable')&&localStorage.getItem('read-mode')==='1')d.classList.add('read')}catch(e){}</script>
 <script type="speculationrules" is:inline>
   {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/resume/*","/og/*"]}},{"not":{"selector_matches":"a[download]"}}]},"eagerness":"moderate"}]}
 </script>

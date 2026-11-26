@@ -74,7 +74,8 @@ test('圓角的值：--radius-s／m／l、0；沒有藥丸形與圓形按鈕。�
       const token = /^(0|var\(--radius-[sml]\))$/.test(v);
       const caseOpen = posix(f) === 'src/components/PhotoStory.astro' && ['999px', '50%', '14px'].includes(v);
       const highlighter = posix(f) === 'src/styles/y2k.css' && v === '.05em .22em .08em .26em';
-      if (!token && !caseOpen && !highlighter) hits.push(`${f}：border-radius: ${v}`);
+      const glassTag = posix(f) === 'src/styles/y2k.css' && v === '12px'; // 懸浮選單的玻璃標籤（D-C160，委託人 2026-11-26 同意這個例外）
+      if (!token && !caseOpen && !highlighter && !glassTag) hits.push(`${f}：border-radius: ${v}`);
     }
   }
   assert.deepEqual(hits, []);

@@ -1,0 +1,69 @@
+/* 閱讀模式（D-C160，委託人 2026-11-26 選「乙：方格筆記」並調過字級、行距、左右留白）。
+   <html class="read">：由右下角懸浮選單切換（src/scripts/float-menu.ts），換頁前由 Head.astro 的 inline script 套用。
+   保留原本的 12 欄格線：文字放進置中的一欄，圖表照原本的內部版面、整張置中；裝飾（像素星、視窗外框、工具細線、英文副標的草寫）拿掉。
+   需要 !important：案例頁各區塊的 scoped 樣式權重較高（Astro 的 data 屬性）。--rc 文字欄寬、--rf 內文字級：一行約 38–40 字（AD 4.1 的 30–40 字），欄寬約畫面六成 */
+html.read { --rc: clamp(620px, 62vw, 860px); --rf: clamp(18px, 1.5625vw, 21px); }
+@media (max-width: 1199px) { html.read { --rc: 640px; --rf: 18px; } }
+@media (max-width: 767px) { html.read { --rc: 100%; --rf: 16px; } }
+
+html.read .sparkle, html.read .case-no { display: none !important; }
+html.read .cwin { overflow: visible !important; } /* 視窗外框（邊框、陰影、圓角、底色）在 y2k.css 拿掉：陰影與圓角只寫在 y2k.css */
+/* 標題列：藍底與視窗按鈕拿掉，只留「← 作品」返回連結（審查 IA#12 的返回路徑），對齊文字欄 */
+html.read .cwin > .tbar { width: min(100% - 2 * var(--margin), var(--rc)); margin: calc(var(--rf) * 1.2) auto 0; padding: 0; background: none; color: var(--ui-deep); font-size: var(--fs-small); }
+html.read .cwin > .tbar > :not(.back) { display: none !important; }
+html.read .tl::before, html.read .hl::before { display: none !important; }
+
+/* 文字欄：置中 */
+html.read .case > .case-head, html.read .case > .lede, html.read .case > .part > .body, html.read .case > .part > p { grid-column: 1 / -1 !important; justify-self: center !important; width: min(100%, var(--rc)) !important; max-width: none !important; }
+html.read .case-head, html.read .case-main { display: block !important; }
+
+/* 內文 */
+html.read .part > p, html.read .part > .body, html.read .part > .body p, html.read .part > .body li, html.read .lede { font-size: var(--rf) !important; line-height: 1.9 !important; letter-spacing: .03em !important; text-align: start !important; }
+html.read .part > .body p + p { margin-top: 1em !important; }
+html.read .part > .body li + li { margin-top: .6em !important; }
+
+/* 標題區（距離以內文字級為單位） */
+html.read .headline { font-size: calc(var(--rf) * 2) !important; line-height: 1.35 !important; text-shadow: none !important; margin: 0 !important; }
+html.read .case-en { margin: calc(var(--rf) * .7) 0 0 !important; font-family: var(--font-body) !important; font-size: calc(var(--rf) * .9) !important; line-height: 1.6 !important; font-weight: 400 !important; font-stretch: normal !important; font-style: normal !important; color: var(--ink-2) !important; transform: none !important; }
+html.read .headline * { font: inherit !important; color: inherit !important; transform: none !important; letter-spacing: inherit !important; } /* 英文頁的大標裡有草寫字 */
+html.read .case-en * { font: inherit !important; color: inherit !important; transform: none !important; letter-spacing: normal !important; }
+html.read .case-type { margin: calc(var(--rf) * .9) 0 0 !important; font-size: calc(var(--rf) * .85) !important; line-height: 1.8 !important; }
+html.read .spec { display: grid !important; grid-template-columns: 6.5em minmax(0, 1fr) !important; gap: calc(var(--rf) * .7) calc(var(--rf) * 1) !important; margin: calc(var(--rf) * 1.6) 0 0 !important; padding: calc(var(--rf) * 1.4) 0 0 !important; border-top: 1px solid var(--line) !important; }
+html.read .spec > div { display: contents !important; }
+html.read .spec dt, html.read .spec dd { font-size: calc(var(--rf) * .85) !important; line-height: 1.75 !important; margin: 0 !important; }
+html.read .spec dd * { font-size: inherit !important; }
+html.read .spec dt { color: var(--ink-2); }
+html.read .case-head { margin-bottom: 0 !important; }
+html.read .lede { margin: calc(var(--rf) * 2.4) 0 0 !important; font-size: calc(var(--rf) * 1.1) !important; line-height: 1.85 !important; }
+
+/* 段落：段與段之間約兩行半；紙膠帶段名靠文字欄左緣 */
+html.read .part { margin: calc(var(--rf) * 3.4) 0 0 !important; padding: 0 !important; border: 0 !important; }
+html.read .part > .label { grid-column: 1 / -1 !important; justify-self: start !important; margin: 0 0 calc(var(--rf) * 1) max(0px, (100% - var(--rc)) / 2) !important; padding: 3px 12px !important; font-family: var(--font-ui); font-size: max(13px, calc(var(--rf) * .72)) !important; font-weight: 700; line-height: 1.5 !important; color: var(--ui-deep) !important; background: var(--h4); rotate: -1.5deg; }
+html.read .part:nth-child(3n+2) > .label { background: var(--h5); rotate: 1.5deg; }
+html.read .part:nth-child(3n) > .label { background: var(--h3); }
+html.read .ask { margin: 0 0 calc(var(--rf) * .7) !important; font-family: var(--font-ui) !important; font-size: calc(var(--rf) * 1.1) !important; font-weight: 700; line-height: 1.7 !important; }
+html.read .citation { font-size: calc(var(--rf) * .9) !important; line-height: 1.9 !important; }
+
+/* 圖表：照原本的內部版面；圖說與註的小字放大一級；桌面整張置中 */
+html.read .part > figure { margin-top: calc(var(--rf) * 2) !important; }
+html.read .part > figure figcaption, html.read .part > figure .summary, html.read .part > figure .notes li, html.read .part > figure .band-note { font-size: max(15px, calc(var(--rf) * .8)) !important; line-height: 1.8 !important; }
+/* 一般的圖表（表格、點陣圖、時期效果）放進文字欄、置中；只有大巨蛋的互動地圖與專案小視窗需要更寬，桌面放在置中的第 2–11 欄（一樣 10 欄寬，內部版面不變） */
+html.read .part > figure:not(.dome-interactive) { grid-column: 1 / -1 !important; justify-self: center !important; width: min(100%, var(--rc)) !important; max-width: none !important; }
+@media (min-width: 1200px) {
+  html.read .part > :is(figure.dome-interactive, .projects, .proj-folders, .mp-block, .p-body.wide) { grid-column: 2 / 12 !important; }
+}
+html.read .next-work { margin-top: calc(var(--rf) * 4) !important; }
+@media (max-width: 767px) {
+  html.read .headline { font-size: calc(var(--rf) * 1.75) !important; }
+  html.read .lede, html.read .ask { font-size: var(--rf) !important; } /* 手機最大 16px（委託人 2026-11-26）：--rf 在手機是 16px */
+  html.read .spec { grid-template-columns: 5.5em minmax(0, 1fr) !important; }
+  html.read .spec dt, html.read .spec dd, html.read .case-type, html.read .case-en { font-size: var(--fs-small) !important; }
+  html.read .part { margin-top: 52px !important; }
+}
+/* 清單裡的補充小字（104 貼文的做法、日期）：放大到閱讀模式的最小字級 */
+html.read .part > .body :is(.post-did, .post-date, .post-tag) { font-size: max(15px, calc(var(--rf) * .8)) !important; line-height: 1.8 !important; }
+@media (max-width: 767px) { html.read .part > .body :is(.post-did, .post-date, .post-tag) { font-size: var(--fs-small) !important; } }
+/* 實務頁標題下的一句話、頁尾「下一件」標題 */
+html.read .finding-line { margin: calc(var(--rf) * .6) 0 0 !important; font-size: calc(var(--rf) * .95) !important; line-height: 1.7 !important; }
+html.read .next-headline { font-size: calc(var(--rf) * 1.3) !important; line-height: 1.4 !important; }
+@media (max-width: 767px) { html.read .finding-line { font-size: var(--rf) !important; } html.read .next-headline { font-size: calc(var(--rf) * 1.25) !important; } }
