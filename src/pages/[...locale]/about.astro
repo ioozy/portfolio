@@ -1,5 +1,6 @@
 ---
 import Base from '~/layouts/Base.astro';
+import '~/styles/read.css'; // 閱讀模式（D-C161）
 import { about, aboutMeta } from '~/data/about';
 import { LOCALES, localePath, paramOf, type Locale } from '~/i18n/locale';
 import PhotoSlot from '~/components/PhotoSlot.astro';
@@ -22,7 +23,7 @@ const { seeking, available } = seekingOf(p, locale);
 const meta = { ...detail, ogText: content.title, ogAlt: [content.title, seeking, available].join(' · '), ogLines: [content.title], ogSub: [seeking, available] };
 const home = localePath(locale, '/'); // 和頂列、sitemap 用同一個路徑規則（工程審查 2026-11-14）
 ---
-<Base {locale} path="/about/" {meta} isPage isAbout>
+<Base {locale} path="/about/" {meta} isPage isAbout readable>
   <article class="about grid" aria-labelledby="about-title">
     <header class="intro z-main">
       <h1 id="about-title">{content.title}</h1>
