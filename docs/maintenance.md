@@ -48,6 +48,7 @@
 | 照片故事 | `components/PhotoStory.astro`、`StoryShot.astro`、`lib/photos.ts`、`lib/images.ts`、`lib/schema.ts` 的 `Photo` | 每次新增照片：放進 `src/assets/photos/`（先去 EXIF、寬 ≤2000px），在作品檔寫 `photos`（README「照片」有欄位表） | `E-IMG-01`（dist 的圖帶 EXIF／太寬／不是 webp）、`E-INT-35`（缺圖說）、schema 錯誤（版型的張數與欄位）；`photos` 是空陣列時整區不輸出 |
 | 版型展示頁 | `pages/dev/[page].astro`、`lib/photos-demo.ts` | 想看五種版型長什麼樣：`npm run dev` 開 `/dev/photo-layouts` | 只在 dev 輸出；`E-DEV-01` 保證不進正式版（不要在 Vercel 設 `SHOW_DEV_PAGES`） |
 | 距離環篩選 | `components/figures/PlotWindow.astro`、`styles/plot.css`、`lib/dome.ts` 的 `RING_STEPS` | 改環的距離時改 `RING_STEPS` 與 `plot.css`（兩處同步，`tests/dome.test.ts` 核對） | 純 CSS（radio＋`:has()`），沒有 JS 可壞；不支援 `:has()` 的瀏覽器只是沒有篩選效果 |
+| 閱讀模式（D-C160、D-C161） | `styles/read.css`（規則）、`styles/y2k.css` 的 `html.read :is(...)`（拿掉外框）、`scripts/float-menu.ts`（開關）、`Head.astro` 的 inline script（換頁前套用）；作品頁、專案頁、關於我、「這個網站怎麼做的」傳 `readable` 並載入 read.css | 新增一頁要有閱讀模式：Base 傳 `readable`、載入 read.css、在 read.css 寫這頁的欄位規則；新增便條或貼紙類別時，加進 y2k.css 那條 `:is(...)` | 只在 `<html class="read">` 下生效，原版不受影響；某一區沒套到時看 Astro scoped 樣式的權重（read.css 用 `!important` 蓋過）；讀不到 localStorage 時只在這一頁生效 |
 
 **瀏覽器端 JS**：`toolkit.ts`（50）、`lang.ts`（10）、View Transitions inline（25），合計約 85 行，每支都獨立，壞掉只影響那一個互動；沒有 JS 時，網站本來就要能用（U13）。
 
