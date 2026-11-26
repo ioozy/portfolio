@@ -68,12 +68,30 @@ const meta = { ...detail, ogText: content.title, ogAlt: content.title, ogLines: 
   @media (forced-colors: active) { .steps li.selected :global(.px rect) { fill: CanvasText; } } /* 高對比模式同其他星星（y2k.css 的 .px .u） */
   .steps li::before { content: counter(step); font-family: var(--font-tech); color: var(--ui-deep); }
   .steps :global(.px) { width: 14px; height: 14px; align-self: center; } /* Pixel 是子元件，尺寸要用 :global 才套得到；沒套到時 iPhone Safari 會把星星畫成整個畫面大（委託人 2026-11-26 回報） */
-  /* 手機（D-C157，委託人 2026-11-26 選丙「四張便條」）：拿掉外層方格紙，四張便條直接排在頁面上；便條裡不再放小卡（分工改三列）；流程改成直的鈷藍虛線＋像素星（同專案頁手機的 .p-flow），不印編號欄 */
+  /* 手機與平板共用（D-C157、D-C158）：拿掉外層方格紙，便條直接排在頁面上、不傾斜；流程改成直的鈷藍虛線＋像素星（同專案頁手機的 .p-flow），不印編號欄 */
+  @media (max-width: 1199px) {
+    .notes { background: none; }
+    .tilt-a, .tilt-b { rotate: 0deg; }
+    .steps { position: relative; gap: 6px; margin-bottom: 18px; }
+    .steps::before { content: ''; position: absolute; left: 16px; top: 18px; bottom: 18px; border-left: 2px dashed var(--ui); } /* 線的中心對齊星星的直條（邊框 2＋內距 8＋星星中間 6） */
+    .steps li { grid-template-columns: 14px minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 8px 10px 8px 8px; }
+    .steps li::before { display: none; }
+    .steps :global(.px) { position: relative; z-index: 1; }
+  }
+  /* 平板（D-C158，委託人 2026-11-26 選甲「一欄寬便條」）：兩欄便條在 768 寬每張只剩約 330px，太狹長；改一張一列，分工三張小卡並排。
+     便條和導言同寬（左右留白同頁面其他地方；委託人：限寬靠左時「右側的留白比例太奇怪了，請左右均等」）；1024 以上一欄排滿時中文一行約 53 字，超過 30–40 字的閱讀行長（AD 4.1），所以加大便條內的左右內距，內容最寬 684px（約 40 字）置中 */
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .notes { grid-template-columns: minmax(0, 1fr); gap: 52px; padding: 22px 0 0; }
+    .note-wrap, .note-wide { grid-column: 1; }
+    .note { padding: 36px max(28px, calc((100% - 684px) / 2)) 24px; }
+    .roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .role.selected { grid-column: auto; }
+  }
+  /* 手機（D-C157，委託人 2026-11-26 選丙「四張便條」）：便條裡不再放小卡（分工改三列）；內文 14px */
   @media (max-width: 767px) {
-    .notes { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 18px 0 0; background: none; }
+    .notes { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 18px 0 0; }
     .note-wrap, .note-wide { grid-column: 1; }
     .note { padding: 30px 18px 18px; }
-    .tilt-a, .tilt-b { rotate: 0deg; }
     .intro p, .note p, .items, .steps, .roles { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); } /* 手機字級 14px（委託人 2026-11-26 看過 15px／14px 比較選 14：16px 在手機上太擠；同首頁表格的字級） */
     .roles { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .role, .role:nth-child(even) { padding: 14px 0; gap: 6px; rotate: 0deg; } /* 卡片外觀由 y2k.css 的 .sticker.flat-m 在手機拿掉；偶數列的傾斜也要歸零（桌面的 :nth-child(even) 權重較高） */
@@ -81,10 +99,5 @@ const meta = { ...detail, ogText: content.title, ogAlt: content.title, ogLines: 
     .role.selected { padding: 12px; border: 2px solid var(--ui); }
     .role.selected + .role { border-top: 0; }
     .role .items li + li { margin-top: 2px; }
-    .steps { position: relative; gap: 6px; margin-bottom: 18px; }
-    .steps::before { content: ''; position: absolute; left: 16px; top: 18px; bottom: 18px; border-left: 2px dashed var(--ui); } /* 線的中心對齊星星的直條（邊框 2＋內距 8＋星星中間 6） */
-    .steps li { grid-template-columns: 14px minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 8px 10px 8px 8px; }
-    .steps li::before { display: none; }
-    .steps :global(.px) { position: relative; z-index: 1; }
   }
 </style>
