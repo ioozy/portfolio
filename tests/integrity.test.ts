@@ -345,3 +345,9 @@ test('E-INT-41：我做的部分的 project 要是同一件作品底下的專案
   assert.equal(codes(run([page([part({ project: 'b' }), part(), part()])], { projects }), 'E-INT-41').length, 1, '別的作品底下的專案');
   assert.equal(codes(run([page([part({ note: bi('產出', 'Output') }), part(), part()])], { projects }), 'E-INT-41').length, 1, '有 note 沒有 project');
 });
+
+test('D-C163：學到的兩段時，重點詞要整個落在其中一段；跨段的擋下（頁面逐段畫螢光筆，跨段畫不出來）', () => {
+  const kase = (learnedMark: { zh: string }) => ({ template: 'practice', myPart: [], outcomes: [], learned: [bi('第一段的結尾'), bi('開頭的第二段')], learnedMark });
+  assert.equal(codes(run([work('k', { case: kase({ zh: '開頭的第二' }) })]), 'E-INT-34').length, 0, '在第二段裡');
+  assert.ok(codes(run([work('k', { case: kase({ zh: '結尾開頭' }) })]), 'E-INT-34').length > 0, '跨段');
+});

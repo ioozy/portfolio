@@ -18,9 +18,10 @@ test('字型檔依檔名歸類：中文 zh／en 檔、Instrument Sans（含斜�
   assert.equal(roleOf('GenRyuMin2TW-B.woff2'), undefined); // 已移除的舊字型不再歸類
 });
 
-test('預算：中文字（zh 檔）超過 480 KB 是錯、400 KB 起警告；英文檔、Instrument、Allura、Departure 各有上限', () => {
+test('預算：中文字（zh 檔）超過 480 KB 是錯、440 KB 起警告（D-C163）；英文檔、Instrument、Allura、Departure 各有上限', () => {
   assert.deepEqual(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 206 }, { file: 'InstrumentSans.woff2', kb: 76 }]), []);
-  assert.equal(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 420 }])[0].level, 'warn');
+  assert.deepEqual(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 420 }]), [], 'D-C163：440 KB 以下不警告');
+  assert.equal(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 445 }])[0].level, 'warn');
   assert.equal(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 481 }])[0].level, 'error');
   assert.equal(checkFileBudgets([{ file: 'ChironGoRoundTC-en.woff2', kb: 41 }])[0].level, 'error');
   assert.equal(checkFileBudgets([{ file: 'InstrumentSans.woff2', kb: 91 }])[0].level, 'error');
@@ -30,7 +31,7 @@ test('預算：中文字（zh 檔）超過 480 KB 是錯、400 KB 起警告；�
   const total = checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 480 }, { file: 'InstrumentSans.woff2', kb: 90 }, { file: 'Allura.woff2', kb: 40 }]); // 合計 610 KB 在 640 KB 內；只有 zh 檔接近上限的警告
   assert.deepEqual(total.map((x) => x.level), ['warn']);
   assert.ok(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 480 }, { file: 'InstrumentSans.woff2', kb: 90 }, { file: 'Allura.woff2', kb: 40 }, { file: 'DepartureMono.woff2', kb: 10 }, { file: 'x.woff2', kb: 30 }]).some((x) => x.level === 'error' && /640 KB/.test(x.message))); // 合計 650 KB
-  assert.deepEqual(FONT_BUDGET_KB, { cjkZh: 480, cjkZhWarn: 400, cjkEn: 40, instrument: 90, allura: 40, departure: 10, pageZh: 640, pageEn: 260 });
+  assert.deepEqual(FONT_BUDGET_KB, { cjkZh: 480, cjkZhWarn: 440, cjkEn: 40, instrument: 90, allura: 40, departure: 10, pageZh: 640, pageEn: 260 });
 });
 
 test('腳本讀字型用的 fontkitten 還在（Astro 換掉它時這裡先報錯）', async () => {
