@@ -6,7 +6,8 @@
  *     換頁時由 Head.astro 的 inline script 在第一次繪製前套用，畫面不會先閃一下原版。
  *   - 回到頂端：捲到最上面（減少動態時直接跳）。
  *   - 滾輪（D-C162）：選項排在圓心在畫面外的圓上（幾何見 FloatMenu.astro）。畫面太矮、最上面的選項會碰到頂列時可以轉：
- *     上下拖（手指或滑鼠）、滑鼠滾輪／觸控板、Tab 到看不到的選項。放手後停在最近的一格；轉過頭有阻力。
+ *     上下拖（手指或滑鼠）、滑鼠滾輪／觸控板、Tab 到看不到的選項、點變淡或露出一半的選項。放手後停在最近的一格；轉過頭有阻力。
+ *     放不下時打開先轉到最上面的選項在頂列下緣露出一半（委託人 2026-11-30），讓人看得出上面還有。
  *     這裡只算「轉了幾格」（--off、--trail）和每個選項在哪（data-at）；移動本身是 CSS 轉場（不用 requestAnimationFrame）。
  */
 {
@@ -23,16 +24,19 @@
     const items = [...fmList.querySelectorAll<HTMLElement>(':scope > li')];
     const masthead = document.querySelector('.masthead');
     const TB = Math.atan2(140, -245), STEP = 80 / 275; // 同 FloatMenu.astro
-    let off = 0, max = 0, r = 275, top = Math.PI;
+    let off = 0, max = 0, r = 275, top = Math.PI, peek = Math.PI, start = 0;
     const geo = () => {
       const s = matchMedia('(min-width: 768px)').matches ? 1 : 0.875;
       r = 275 * s;
       const ball = fmMain.getBoundingClientRect();
       const icon = 46 * s;
-      const limit = (masthead?.getBoundingClientRect().bottom ?? 0) + 8 + icon / 2; // 選項圖示的中心最高到頂列下方 8px
-      const sin = (limit - (ball.top + ball.height / 2 - 140 * s)) / r;
-      top = Math.PI - Math.asin(Math.min(1, Math.max(-1, sin)));
+      const cy = ball.top + ball.height / 2 - 140 * s; // 圓心的畫面座標 y
+      const edge = masthead?.getBoundingClientRect().bottom ?? 0;
+      const angle = (y: number) => Math.PI - Math.asin(Math.min(1, Math.max(-1, (y - cy) / r)));
+      top = angle(edge + 8 + icon / 2); // 選項圖示的中心最高到頂列下方 8px
+      peek = angle(edge);                // 圖示中心在頂列底邊＝露出一半
       max = Math.max(0, TB + items.length * STEP - top);
+      start = Math.min(max, Math.max(0, TB + items.length * STEP - peek)); // 打開時先轉到最上面的選項露出一半（委託人 2026-11-30）
       fm.classList.toggle('turnable', max > 0);
     };
     const stops = () => {
@@ -48,7 +52,8 @@
       items.forEach((li, i) => {
         const at = TB + (i + 1) * STEP - o;
         const where = li.contains(document.activeElement) ? '' // 有焦點的選項一定看得到（極矮的畫面轉不到完整的位置時也一樣）
-          : at > top + 0.01 || at < TB + 0.3 * STEP ? 'out' : at < TB + 0.75 * STEP ? 'near' : '';
+          : at > top + 0.01 ? (at <= peek + 0.1 * STEP ? 'peek' : 'out') // peek：露出一部分在頂列下緣，點它會轉出來
+          : at < TB + 0.3 * STEP ? 'out' : at < TB + 0.75 * STEP ? 'near' : '';
         if (where) li.dataset.at = where; else delete li.dataset.at;
       });
     };
@@ -61,7 +66,7 @@
     addEventListener('resize', () => { geo(); setOff(nearest(Math.min(off, max))); });
 
     const setOpen = (open: boolean, focusMain = false) => {
-      if (open) { geo(); setOff(0); }
+      if (open) { geo(); setOff(start); }
       fm.classList.toggle('open', open);
       fmMain.setAttribute('aria-expanded', String(open));
       fmList.inert = !open;
@@ -133,9 +138,9 @@
     addEventListener('pointercancel', (e) => { endDrag(e); moved = false; }); // 取消後不會有 click
     fm.addEventListener('click', (e) => {
       if (moved && e.detail > 0) { e.stopPropagation(); e.preventDefault(); moved = false; return; } // 拖完不算點（不收起、不換頁）；鍵盤的 click（detail 0）不攔
-      // 點靠近主球、變淡的選項：先轉到看得到，不直接執行（拖曳以外的單指操作，WCAG 2.5.7）
+      // 點靠近主球、變淡的選項，或頂列下緣露出一半的選項：先轉到看得到，不直接執行（拖曳以外的單指操作，WCAG 2.5.7）
       const li = (e.target as Element).closest<HTMLElement>('.fm-list > li');
-      if (li?.dataset.at === 'near') { e.stopPropagation(); e.preventDefault(); reveal(items.indexOf(li)); }
+      if (li?.dataset.at === 'near' || li?.dataset.at === 'peek') { e.stopPropagation(); e.preventDefault(); reveal(items.indexOf(li)); }
     }, true);
 
     // Tab 到看不到的選項：轉到看得到
