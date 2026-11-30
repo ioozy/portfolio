@@ -10,7 +10,7 @@ import { L } from '../src/lib/limits.ts';
 
 const read = (f: string) => readFileSync(f, 'utf8');
 const unquote = (v: string) => v.replace(/^"(.*)"$/, '$1');
-/** `key: { zh: …, en: … }` 一行寫法（值裡有逗號的要加引號，README 的 YAML 坑） */
+/** `key: { zh: …, en: … }` 一行寫法（值裡有逗號的要加引號，docs/handbook.md 的 YAML 坑） */
 const biLine = (text: string, key: string, indent = '') => {
   const m = text.match(new RegExp(`^${indent}${key}: \\{ zh: (?:"([^"]*)"|([^,}]*))(?:, en: (?:"([^"]*)"|([^}]*?)))? \\}`, 'm'));
   return m ? { zh: (m[1] ?? m[2]).trim(), ...(m[3] !== undefined || m[4] !== undefined ? { en: (m[3] ?? m[4]).trim() } : {}) } : undefined;

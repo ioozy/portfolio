@@ -24,7 +24,7 @@
 - build 期自訂的程式碼約 **1,500 行**，分在 7 個模組；另有約 **340 行**測試（Node 內建的 `node --test`，不必裝測試框架）。瀏覽器端的 JS 約 **190 行**。
 - 她**平常不會碰到這些模組**。日常維護（新增作品、改 Now 列、更新索取履歷表單）只動 `src/content/` 和 `src/data/` 裡的 YAML／Markdown（M1、S7）。
 - 這 7 個模組裡，4 個有**退路開關**：壞掉時改 `site.config.ts` 裡的一個值，網站就能照常上線，只是少一點精緻度，**資料永遠不會錯**。另外 3 個（integrity、dome、privacy-scan）是誠信與隱私的防線，**刻意不給關閉開關**。
-- 每個錯誤都有代碼（例如 `E-VENN-02`），訊息用中文，並寫出檔案與欄位。README 有一張「錯誤代碼 → 怎麼處理」的表。她遇到錯誤時的標準動作是：把代碼與訊息貼給 Claude Code，並說「照 README 的 E-XXX 處理」。
+- 每個錯誤都有代碼（例如 `E-VENN-02`），訊息用中文，並寫出檔案與欄位。`docs/handbook.md` 有一張「錯誤代碼 → 怎麼處理」的表（2026-11-30 從 README 搬過去，D-C165）。她遇到錯誤時的標準動作是：把代碼與訊息貼給 Claude Code，並說「照 docs/handbook.md 的 E-XXX 處理」。
 
 ## 2. 七個 build 期模組
 
@@ -45,7 +45,7 @@
 |---|---|---|---|
 | 字體 | `fonts-src/`（Chiron 完整檔 51 MB、西文來源檔、`sources.json`、`licenses/`）、`scripts/make-latin-fonts.ts`、`integrations/cjk-subset.ts` | 換字型、改字集時跑 `npm run fonts:latin`；文字大量增加時看 `E-FONT-01` | zh 檔超過 480 KB、en 檔超過 40 KB 會擋下：把太長的文字改短，或 `site.config.ts` 的 `fonts.cjkSubset: false`（中文改用系統黑體，版面不變） |
 | 資料夾圖示與打開轉場 | `components/FolderIcon.astro`（外觀只在這一個檔）、`Head.astro` 的 inline script、`styles/motion.css` | 換圖示：只改 `FolderIcon.astro`；用到它的地方（導讀、作品區、案例視窗標題列）不動 | 不支援跨頁 View Transitions 的瀏覽器就是一般換頁；轉場出問題時把 `motion.css` 的 `@view-transition` 改成 `navigation: none` 即可（資料不受影響） |
-| 照片故事 | `components/PhotoStory.astro`、`StoryShot.astro`、`lib/photos.ts`、`lib/images.ts`、`lib/schema.ts` 的 `Photo` | 每次新增照片：放進 `src/assets/photos/`（先去 EXIF、寬 ≤2000px），在作品檔寫 `photos`（README「照片」有欄位表） | `E-IMG-01`（dist 的圖帶 EXIF／太寬／不是 webp）、`E-INT-35`（缺圖說）、schema 錯誤（版型的張數與欄位）；`photos` 是空陣列時整區不輸出 |
+| 照片故事 | `components/PhotoStory.astro`、`StoryShot.astro`、`lib/photos.ts`、`lib/images.ts`、`lib/schema.ts` 的 `Photo` | 每次新增照片：放進 `src/assets/photos/`（先去 EXIF、寬 ≤2000px），在作品檔寫 `photos`（docs/handbook.md「照片」有欄位表） | `E-IMG-01`（dist 的圖帶 EXIF／太寬／不是 webp）、`E-INT-35`（缺圖說）、schema 錯誤（版型的張數與欄位）；`photos` 是空陣列時整區不輸出 |
 | 版型展示頁 | `pages/dev/[page].astro`、`lib/photos-demo.ts` | 想看五種版型長什麼樣：`npm run dev` 開 `/dev/photo-layouts` | 只在 dev 輸出；`E-DEV-01` 保證不進正式版（不要在 Vercel 設 `SHOW_DEV_PAGES`） |
 | 距離環篩選 | `components/figures/PlotWindow.astro`、`styles/plot.css`、`lib/dome.ts` 的 `RING_STEPS` | 改環的距離時改 `RING_STEPS` 與 `plot.css`（兩處同步，`tests/dome.test.ts` 核對） | 純 CSS（radio＋`:has()`），沒有 JS 可壞；不支援 `:has()` 的瀏覽器只是沒有篩選效果 |
 | 閱讀模式（D-C160、D-C161） | `styles/read.css`（規則）、`styles/y2k.css` 的 `html.read :is(...)`（拿掉外框）、`scripts/float-menu.ts`（開關）、`Head.astro` 的 inline script（換頁前套用）；作品頁、專案頁、關於我、「這個網站怎麼做的」傳 `readable` 並載入 read.css | 新增一頁要有閱讀模式：Base 傳 `readable`、載入 read.css、在 read.css 寫這頁的欄位規則；新增便條或貼紙類別時，加進 y2k.css 那條 `:is(...)` | 只在 `<html class="read">` 下生效，原版不受影響；某一區沒套到時看 Astro scoped 樣式的權重（read.css 用 `!important` 蓋過）；讀不到 localStorage 時只在這一頁生效 |
@@ -62,7 +62,7 @@
 | 每次新增作品 | 新增一個 `.md`；需要的話在 `tools.yaml` 加工具 | integrity（擋錯）、venn 自動重算 | 30 分鐘內（S7） |
 | 改實務頁的「學到的」 | 作品檔 `case.learned`：一段寫成 `{ zh, en }`；兩段寫成陣列 `- { zh, en }` 兩行（D-C163，每段中文 120／英文 320）。重點詞 `learnedMark` 要整個落在其中一段 | schema、integrity（E-INT-34） | 5 分鐘 |
 | 每季或身分改變時 | 改 `profile.yaml` 的 `status`、`reviewedAt` | integrity（超過 120 天會警告） | 5 分鐘 |
-| 索取履歷表單 | 履歷 PDF 不公開放在網頁上（D-C10）。拿到 Google 表單後改 `src/data/resume-form.yaml` 的 `formId` 與各欄位 `entry`；改了表單的題目或選項要重新取得「預先填入的連結」並更新 `entry`（README 有步驟） | integrity（E-INT-08、E-FORM-01）、check-head（E-FORM-02、E-RESUME-01） | 10 分鐘 |
+| 索取履歷表單 | 履歷 PDF 不公開放在網頁上（D-C10）。拿到 Google 表單後改 `src/data/resume-form.yaml` 的 `formId` 與各欄位 `entry`；改了表單的題目或選項要重新取得「預先填入的連結」並更新 `entry`（docs/handbook.md 有步驟） | integrity（E-INT-08、E-FORM-01）、check-head（E-FORM-02、E-RESUME-01） | 10 分鐘 |
 | 每年一次 | `npx @astrojs/upgrade`，把套件升到新版；跑 `npm run verify` | 全部；最可能出問題的是 og（原生模組）與 cjk-subset（WASM） | 1–2 小時；卡住時先開退路開關上線 |
 | 每兩年一次 | Vercel 的 Node 版本換到新的 LTS | og、sharp | 30 分鐘 |
 
@@ -84,6 +84,6 @@
 
 - **不需要額外工具**：沒有 Python、沒有無頭瀏覽器、沒有 e2e 框架；只需要 Node 與 npm。
 - **一個設定檔管所有退路開關**：`site.config.ts`，每個開關都附一行註解說明「關掉後少了什麼」。
-- **錯誤訊息即說明書**：每個錯誤都有代碼、中文說明、檔案與欄位、建議做法；README 有對照表。
+- **錯誤訊息即說明書**：每個錯誤都有代碼、中文說明、檔案與欄位、建議做法；`docs/handbook.md` 有對照表。
 - **每個模組開頭都有 10 行內的契約註解**：輸入、輸出、會在什麼情況失敗。她請 AI 修的時候，AI 先讀這段就知道範圍。
 - **版本全部鎖定**，`package-lock.json` 進 repo；升級只在每年一次的固定時間做，不是每次部署都升。
