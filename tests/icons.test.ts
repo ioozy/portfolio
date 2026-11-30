@@ -31,7 +31,9 @@ test('每頁的 <head> 都連到三個小圖示', () => {
 
 test('sitemap 列中英首頁與每件有案例頁的作品，附中、英、x-default（英文）三個 alternate；robots 允許全部並寫出 sitemap', () => {
   const sm = read('src/pages/sitemap.xml.ts');
-  assert.match(sm, /const paths = \['\/', '\/about\/', '\/build-log\/', \.\.\.works\.filter\(\(w\) => w\.data\.page\)\.flatMap\(\(w\) => \[`\/work\/\$\{w\.id\}\/`, \.\.\.projectsOf\(w\)\.map\(\(p\) => `\/work\/\$\{w\.id\}\/\$\{p\.id\}\/`\)\]\)\];/); // D-C107、D-C124、D-C132
+  // D-C107、D-C124、D-C132：首頁、關於、製作說明、每件有案例頁的作品與底下的專案頁（D-C164 起每頁另帶內容檔，用來算 lastmod）
+  for (const path of [`path: '/'`, `path: '/about/'`, `path: '/build-log/'`, 'path: `/work/${w.id}/`', 'path: `/work/${w.id}/${p.id}/`']) assert.ok(sm.includes(path), path);
+  assert.match(sm, /works\.filter\(\(w\) => w\.data\.page\)/);
   assert.match(sm, /hreflang="x-default" href="\$\{abs\('en', p\)\}"/, 'x-default＝英文（同 Head.astro）');
   const robots = read('src/pages/robots.txt.ts');
   assert.match(robots, /User-agent: \*\\nAllow: \/\\n\\nSitemap: \$\{new URL\('\/sitemap\.xml', site\)\.href\}/);
