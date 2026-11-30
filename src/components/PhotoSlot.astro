@@ -99,6 +99,7 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
   .reticle { position: absolute; left: 50%; top: 50%; width: 150%; max-width: 100%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(-1.5deg); pointer-events: none; z-index: 0; }
   .reticle circle, .reticle path { fill: none; stroke: var(--fold-back); stroke-width: .35; }
   .reticle .lab { font-family: var(--font-tech); fill: var(--fold-edge); stroke: none; }
+  /* 選取框與控制點：PhotoStory.astro 的 frame 版型（.psel／.hd，D-C167）沿用同一組數值，改這裡時那邊一起改 */
   .sel { position: relative; z-index: 1; outline: 1px dashed var(--ui); outline-offset: 6px; }
   .sel .hd { position: absolute; width: 9px; height: 9px; background: var(--paper); border: 1.5px solid var(--ui); z-index: 3; }
   .hd.a { left: -11px; top: -11px; } .hd.b { left: calc(50% - 4.5px); top: -11px; } .hd.c { right: -11px; top: -11px; } .hd.d { right: -11px; top: calc(50% - 4.5px); }
@@ -115,6 +116,7 @@ const { variant, label, top, topRight, script, center = [], meta = [], shape = '
      準星、控制點、十字、星星、照片上的註記都收掉，改成白框＋膠帶（全息天藍），簽名寫在白框下緣 */
   .pola-sig { display: none; }
   @media (max-width: 767px) {
+    /* 拍立得的白邊與膠帶：PhotoStory.astro 的 strip 版型（D-C167）沿用同一組數值 */
     .portrait.pola-m { width: 100%; margin: 0; transform: rotate(-3deg); background: var(--paper); padding: 6px 6px 24px; outline: 1px solid var(--line); box-shadow: 2px 3px 0 var(--shadow-2); }
     .pola-m .reticle, .pola-m .hd, .pola-m .xh, .pola-m .meta, .pola-m .script, .pola-m :global(.ph-star) { display: none; }
     .pola-m .sel { outline: 0; }

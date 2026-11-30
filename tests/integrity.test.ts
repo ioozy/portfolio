@@ -1,6 +1,7 @@
 // build 時的誠信檢查（src/lib/integrity.ts）：用捏造的最小輸入逐條試，確認會擋下錯的、放過對的。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { collectIssues, assertIntegrity, isDomeWork, scanCausal, markIssues, type Issue } from '../src/lib/integrity.ts';
 import { suspectCaps } from '../src/lib/proper-nouns.ts';
 import { ui } from '../src/i18n/ui.ts';
@@ -350,4 +351,15 @@ test('D-C163：學到的兩段時，重點詞要整個落在其中一段；跨�
   const kase = (learnedMark: { zh: string }) => ({ template: 'practice', myPart: [], outcomes: [], learned: [bi('第一段的結尾'), bi('開頭的第二段')], learnedMark });
   assert.equal(codes(run([work('k', { case: kase({ zh: '開頭的第二' }) })]), 'E-INT-34').length, 0, '在第二段裡');
   assert.ok(codes(run([work('k', { case: kase({ zh: '結尾開頭' }) })]), 'E-INT-34').length > 0, '跨段');
+});
+
+test('D-C167：文字檢查走訪內容時不讀照片的影像資料（讀了 Astro 會多輸出原圖 jpg，E-IMG-01）', async () => {
+  const { isImageRef } = await import('../src/lib/pending.ts');
+  assert.equal(isImageRef('src', { src: '/x.jpg', width: 1 }), true);
+  assert.equal(isImageRef('src', '../../assets/photos/x.jpg'), false, '字串照舊');
+  let touched = 0;
+  const trap = new Proxy({ src: '/x.jpg', width: 1 }, { get(t, k) { touched++; return (t as Record<string | symbol, unknown>)[k]; }, ownKeys(t) { touched++; return Reflect.ownKeys(t); } });
+  run([work('w', { photos: [{ src: trap, alt: bi('說明', 'Alt'), caption: bi('圖說', 'Caption'), credit: 'c', team: false, layout: 'frame' }] })]);
+  assert.equal(touched, 0, '影像資料一個屬性都沒有被讀');
+  for (const f of ['src/components/StoryShot.astro', 'src/components/PhotoStory.astro']) assert.doesNotMatch(readFileSync(f, 'utf8'), /src\.width/, `${f} 不讀 src.width`);
 });
