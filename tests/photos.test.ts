@@ -192,3 +192,38 @@ test('D-C167：活動現場照的兩種版型（strip 一行左右滑動、frame
   }
 });
 
+
+test('D-C172：Pancouver 專案頁的連結畫成導流小卡片（縮圖＋出處日期＋標題＋連結字），整張是一個站外連結；縮圖只有照片', async () => {
+  const md = readFileSync('src/content/projects/pancouver-hakka-house.md', 'utf8');
+  assert.match(md, /^    card:\n      thumb: \.\.\/\.\.\/assets\/photos\/pancouver-thumb\.jpg$/m);
+  assert.match(md, /meta: \{ zh: "Pancouver · 2026\.09\.22", en: "Pancouver · Sep 22, 2026" \}/, '刊登日期同加拿大頁（2026.09.22）');
+  const cs = readFileSync('src/layouts/Case.astro', 'utf8').replace(/\s+/g, ' ');
+  assert.match(cs, /<a class="sticker p-linkcard" href=\{l\.href\} target="_blank" rel="noopener noreferrer">/);
+  assert.match(cs, /<span class="vh">\{u\.external\}<\/span>/, '報讀器知道是站外連結');
+  const { isImageRef } = await import('../src/lib/pending.ts');
+  assert.equal(isImageRef('thumb', {}), true, '縮圖的影像資料也不走進去（不然會多輸出原圖 jpg）');
+});
+
+test('D-C173：Pancouver 專案頁最前面放原文開頭的節錄（英文、照原文、連結照原文），中英頁都用英文；不左右對齊', () => {
+  const md = readFileSync('src/content/projects/pancouver-hakka-house.md', 'utf8');
+  assert.ok(md.indexOf('\nexcerpt:\n') < md.indexOf('\nsections:\n'), '節錄在各節之前');
+  assert.match(md, /byline: "By Rita Chen 文／陳竹筠"/);
+  assert.match(md, /Hakka, written 客家, means guest families\./, '照原文');
+  assert.equal((md.match(/\]\(https:\/\//g) ?? []).length, 5, '原文的 5 個連結');
+  const cs = readFileSync('src/layouts/Case.astro', 'utf8').replace(/\s+/g, ' ');
+  assert.match(cs, /<div class="body z-t p-body wide p-excerpt" lang="en">/);
+  assert.match(cs, /\.p-excerpt p, :global\(:root:lang\(zh\)\) \.p-excerpt p \{ text-align: start; \}/);
+});
+
+test('D-C174：節錄桌面行長 52em 置中；手機不用卡片、改成左側一條線、字 --fs-ui；先放前兩段，其餘用 Read more… 展開', () => {
+  const cs = readFileSync('src/layouts/Case.astro', 'utf8').replace(/\s+/g, ' ');
+  assert.match(cs, /\.p-body\.wide\.p-excerpt \{ max-width: 52em; margin-inline: auto; \}/, '桌面行長 52em、左右留白相等');
+  assert.match(cs, /lead: pd\.excerpt\.lead \?\? 2/, '預設先放兩段');
+  assert.match(cs, /<details class="p-excerpt-more">/, '其餘段落收在 details');
+  assert.match(cs, /u\.project\.readMore/);
+  assert.match(cs, /u\.project\.readLess/);
+  const ph = cs.slice(cs.indexOf('.p-excerpt-note { background'));
+  assert.ok(cs.lastIndexOf('@media (max-width: 767px)', cs.indexOf('.p-excerpt-note { background')) > cs.indexOf('.p-body.wide.p-excerpt {'), '這組規則在手機斷點裡');
+  assert.match(ph, /\.p-excerpt-note \{[^}]*background: transparent;[^}]*border: 0;/, '手機不用卡片');
+  assert.match(ph, /\.p-excerpt \{[^}]*border-left: 2px solid var\(--ui\);[^}]*font-size: var\(--fs-ui\);/, '手機左側一條線、字小一級');
+});

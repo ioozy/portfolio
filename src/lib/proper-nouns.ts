@@ -9,6 +9,7 @@ export const PROPER_NOUNS = new Set([
   'Chu-Yun', 'Chen', 'Rita', 'LinkedIn', 'Source', 'Python', 'QGIS', 'GDSC', 'AIESEC',
   'Instagram', 'Ichiban', 'Kuji', 'Job', 'Bank', 'Pancouver', 'Harbourfront', 'Centre', 'Fest',
   'Threads', // D-C106：社群平台
+  'Hakka', 'House', 'Chinatown', // D-C172：Pancouver 原文標題（Hakka House 是溫哥華唐人街的地點）
 ]);
 
 /** 中段大寫、又不在 PROPER_NOUNS 的詞（疑似 Title Case）。句首（含冒號、句號之後）和全大寫縮寫不算 */
@@ -16,7 +17,7 @@ export function suspectCaps(s: string): string[] {
   const out: string[] = [];
   let start = true;
   for (const raw of s.split(/\s+/).filter(Boolean)) {
-    const w = raw.replace(/^[("'“‘]+|[)"'”’,.:;!?]+$/g, '');
+    const w = raw.replace(/^[("'“‘]+|[)"'”’,.:;!?]+$/g, '').replace(/['’]s$/, ''); // 所有格（Vancouver’s）看詞本身
     // 連字號的詞逐段看（Post-restart 的 Post）
     if (!start && w.split('-').some((p) => /^[A-Z][a-z]/.test(p) && !PROPER_NOUNS.has(p) && !PROPER_NOUNS.has(w))) out.push(w);
     start = /[.:!?]$/.test(raw);
