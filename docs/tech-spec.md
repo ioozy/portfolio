@@ -107,7 +107,7 @@ site/
 ├── package.json / package-lock.json        # 版本全部鎖定
 ├── tsconfig.json                           # strict；路徑別名 ~/* → src/*
 ├── vercel.json
-├── README.md                               # 給她看：新增專案、更新 Now、換履歷、部署（M8）
+├── README.md                               # 專案介紹；新增專案、更新 Now、換履歷、部署的做法在 docs/handbook.md（M8；D-C165）
 ├── .githooks/pre-push
 ├── fonts-src/                              # 完整原始字型（只在 build 時讀取，不會進 dist）
 │   ├── zh-display.otf                      # 中文標題字，一個字重（由藝術指導決定）
