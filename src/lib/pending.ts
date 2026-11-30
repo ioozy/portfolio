@@ -113,7 +113,7 @@ const HIDDEN_FIELDS = new Set(['indexOrder', 'featured', 'lenses', 'draft', 'pag
  * 照片的 src（Astro image() 的影像資料）不走進去：讀它的屬性會讓 Astro 認為原圖被直接使用，build 就多輸出一份 jpg（E-IMG-01 擋下；D-C167）。
  * 文字檢查只需要雙語欄位，影像資料裡沒有字。integrity.ts 的 texts／missingEn 也用這一個。
  */
-export const isImageRef = (k: string, x: unknown): boolean => k === 'src' && typeof x === 'object' && x !== null;
+export const isImageRef = (k: string, x: unknown): boolean => (k === 'src' || k === 'thumb') && typeof x === 'object' && x !== null; // thumb：連結小卡片的縮圖（D-C172）
 
 function* biNodes(v: unknown, path = ''): Generator<{ path: string; bi: BiLike }> {
   if (Array.isArray(v)) {

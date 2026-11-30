@@ -41,7 +41,7 @@ const ONLY_IN: [RegExp, string, string[]][] = [
     'src/styles/y2k.css', 'src/styles/plot.css', 'src/components/Masthead.astro', 'src/components/WorkFolders.astro', 'src/components/ProjectFolders.astro', // 專案資料夾視窗（D-C107）同首頁作品區
     'src/components/PhotoSlot.astro', 'src/components/PhotoStory.astro', 'src/components/StoryShot.astro', 'src/layouts/Case.astro',
   ]],
-  [/box-shadow\s*:\s*(?!none)/, '陰影', ['src/styles/base.css', 'src/styles/y2k.css', 'src/components/PhotoSlot.astro', 'src/components/PhotoStory.astro']],
+  [/box-shadow\s*:(?!\s*none\s*[;}])/, '陰影', ['src/styles/base.css', 'src/styles/y2k.css', 'src/components/PhotoSlot.astro', 'src/components/PhotoStory.astro']],
   [/(linear|radial|conic)-gradient\(/, '漸層', ['src/styles/y2k.css', 'src/components/PhotoSlot.astro', 'src/components/StoryShot.astro']],
   [/font-style\s*:\s*italic/, '斜體（只用在英文主張句與案例頁英文副標；D-C19）', ['src/components/Cover.astro', 'src/layouts/Case.astro']],
   [/@keyframes|animation(-name)?\s*:/, '動畫（只有螢光筆的 swipe；spec §11）', ['src/styles/y2k.css']],

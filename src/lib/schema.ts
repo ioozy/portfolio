@@ -308,7 +308,7 @@ export function caseRuleIssues(w: CaseRuleInput): { path: (string | number)[]; m
  *   只寫她負責的部分與公開成果，不寫合作單位的內部決定（CLAUDE.md：團隊作品不寫私下決策與困境）。
  */
 export const ProjectRow = z.strictObject({ k: bi(L.specValue), v: bi(L.caption), mark: bi(L.textMark).optional(), mine: z.boolean().optional() });
-export const ProjectPage = (photo: z.ZodType) =>
+export const ProjectPage = (photo: z.ZodType, thumb: z.ZodType = z.string()) =>
   z
     .strictObject({
       parent: z.string().regex(/^[a-z0-9-]+$/),
@@ -335,7 +335,11 @@ export const ProjectPage = (photo: z.ZodType) =>
         )
         .min(1)
         .max(8),
-      links: z.array(z.strictObject({ label: bi({ zh: 30, en: 80 }), href: z.url() })).max(4).default([]),
+      // excerpt（D-C173，委託人 2026-11-30）：原文開頭的節錄當 hook，放在專案頁正文最前面。原文只有英文，中英頁都放英文（lang="en"）；
+      // 段落裡可以用 [連結字](https://…) 照原文加站外連結。她自己寫的報導，照原文不改字
+      excerpt: z.strictObject({ byline: z.string().trim().min(1).max(60), lead: z.number().int().min(1).max(4).default(2), paras: z.array(z.string().trim().min(1).max(600)).min(1).max(8), source: bi({ zh: 40, en: 80 }) }).optional(),
+      // card（D-C172，委託人 2026-11-30）：連結畫成導流小卡片（縮圖＋出處與日期＋標題＋連結字）；thumb 是 Astro image()，不讀它的屬性（見 pending.ts 的 isImageRef）
+      links: z.array(z.strictObject({ label: bi({ zh: 30, en: 80 }), href: z.url(), card: z.strictObject({ thumb, meta: bi({ zh: 30, en: 60 }), title: bi({ zh: 60, en: 140 }) }).optional() })).max(4).default([]),
       photos: z.array(photo).default([]), // 照片故事（同作品頁的 PhotoStory）；照片進來之前是空陣列，整區不輸出
       ...checkedShape,
     })

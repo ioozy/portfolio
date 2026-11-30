@@ -135,6 +135,9 @@ const zh = {
   /** 作品底下的專案頁（D-C107）：作品頁的專案資料夾、專案頁的頁首與下一個 */
   project: {
     projectNav: '專案導覽',
+    excerpt: '專訪節錄', // D-C173：專案頁最前面的原文節錄
+    readMore: 'Read more…', // D-C174：節錄是英文，展開鈕跟著用英文（委託人：「read more... 的設計」）
+    readLess: 'Show less',
     shown: '展出',
     no: (i: number, n: number) => `專案 ${i} / ${n}`,
     prev: '上一個',
@@ -393,6 +396,9 @@ const en: typeof zh = {
   },
   project: {
     projectNav: 'Project navigation',
+    excerpt: 'From the feature',
+    readMore: 'Read more…',
+    readLess: 'Show less',
     shown: 'Shown',
     no: (i, n) => `Project ${i} / ${n}`,
     prev: 'Previous',

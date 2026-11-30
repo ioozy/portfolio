@@ -23,6 +23,8 @@ import '~/styles/read.css'; // 閱讀模式（D-C160 作品頁、D-C161 專案�
 import Display from '~/components/Display.astro';
 import FolderIcon from '~/components/FolderIcon.astro';
 import PhotoStory from '~/components/PhotoStory.astro';
+import { Image } from 'astro:assets';
+import { PHOTO } from '~/lib/images';
 import Lines from '~/components/Lines.astro';
 import Marked from '~/components/Marked.astro';
 import Period from '~/components/Period.astro';
@@ -102,6 +104,8 @@ const pRole = pd && pick(pd.role, locale);
 const pFacts = pd ? pd.facts.flatMap((f) => { const k = pick(f.k, locale), v = pick(f.v, locale); return k && v ? [{ k, v }] : []; }) : [];
 const pShows = pd?.shows?.flatMap((show) => { const city = pick(show.city, locale), dates = pick(show.dates, locale), venue = pick(show.venue, locale); return city && dates && venue ? [{ city, dates, venue }] : []; }) ?? [];
 const iconTone = 'white';
+// 原文節錄（D-C173）：段落裡的 [字](網址) 變成站外連結，其餘照原文
+const pExcerpt = pd?.excerpt ? { byline: pd.excerpt.byline, lead: pd.excerpt.lead ?? 2, source: pick(pd.excerpt.source, locale), paras: pd.excerpt.paras.map((t) => t.split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\))/).filter(Boolean).map((seg) => { const m = seg.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/); return m ? { text: m[1], href: m[2] } : { text: seg }; })) } : undefined;
 const pSections = pd ? pd.sections.flatMap((x) => {
   const heading = pick(x.heading, locale);
   const quote = pick(x.quote, locale);
@@ -112,7 +116,7 @@ const pSections = pd ? pd.sections.flatMap((x) => {
 }) : [];
 // 提問句的換行（D-C119，委託人 2026-11-06：注意換行）：中文在「，」之後、或內容檔標的「｜」處分段，每段是 inline-block 不從中間拆開；英文整句用 text-wrap: balance
 const quoteParts = (q: string) => (locale === 'zh' ? q.split('｜').flatMap((seg) => seg.split(/(?<=，)/)).filter(Boolean) : [q]);
-const pLinks = pd ? pd.links.flatMap((l) => { const label = pick(l.label, locale); return label ? [{ label, href: l.href }] : []; }) : [];
+const pLinks = pd ? pd.links.flatMap((l) => { const label = pick(l.label, locale); const c = l.card; const card = c ? { thumb: c.thumb, meta: pick(c.meta, locale), title: pick(c.title, locale) } : undefined; return label ? [{ label, href: l.href, card: card?.meta && card.title ? card : undefined }] : []; }) : [];
 const pNext = project && pi >= 0 && pi < siblings.length - 1 ? siblings[pi + 1] : undefined;
 const pPrev = project && siblings.length > 1 ? siblings[(pi - 1 + siblings.length) % siblings.length] : undefined;
 const pCycleNext = project && siblings.length > 1 ? siblings[(pi + 1) % siblings.length] : undefined;
@@ -520,6 +524,27 @@ const ldWork =
     {/* 下一件：兩行，整塊一個連結。第 1 行「下一件　No. n」（最後一件寫「回到　No. 01」），第 2 行作品名稱（明體；D-C61 前是發現大標） */}
     {/* 專案頁的正文（D-C107）：一節一個小標；段落、兩欄列（小標粗體在上、說明在下）、條列 */}
     {/* display（D-C108，委託人 2026-11-04：文字太多，改列點、畫重點、用 Y2K 元素）：flow＝展場動線、panels＝摺頁、dialogs＝復古對話框、cards＝小卡 */}
+    {/* 原文節錄（D-C173）：正文最前面，便條同下面各節；原文只有英文，中英頁都用英文 */}
+    {project && pExcerpt && (
+      <section class="part p-note-wrap p-note-wide">
+        <div class="sticker p-note tilt-b p-excerpt-note">
+        <h2 class="tape p-note-tape">{u.project.excerpt}</h2>
+        <div class="body z-t p-body wide p-excerpt" lang="en">
+          <p class="p-excerpt-by ff-ui">{pExcerpt.byline}</p>
+          {pExcerpt.paras.slice(0, pExcerpt.lead).map((segs) => <p>{segs.map((s) => (s.href ? <a class="ext" href={s.href} target="_blank" rel="noopener noreferrer">{s.text}<span class="vh">{u.external}</span></a> : s.text))}</p>)}
+          {/* D-C174：先露出開頭（lead 段），其餘收在 details 裡，按 Read more… 展開（不用 JS，鍵盤與報讀器都能操作） */}
+          {pExcerpt.paras.length > pExcerpt.lead && (
+            <details class="p-excerpt-more">
+              <summary class="ff-ui"><span class="p-more">{u.project.readMore}</span><span class="p-less">{u.project.readLess}</span></summary>
+              {pExcerpt.paras.slice(pExcerpt.lead).map((segs) => <p>{segs.map((s) => (s.href ? <a class="ext" href={s.href} target="_blank" rel="noopener noreferrer">{s.text}<span class="vh">{u.external}</span></a> : s.text))}</p>)}
+              {pExcerpt.source && <p class="p-excerpt-src ff-ui">{pExcerpt.source}</p>}
+            </details>
+          )}
+          {pExcerpt.paras.length <= pExcerpt.lead && pExcerpt.source && <p class="p-excerpt-src ff-ui">{pExcerpt.source}</p>}
+        </div>
+        </div>
+      </section>
+    )}
     {project && pSections.map((x, ix) => (
       <section class:list={['part p-note-wrap', { 'p-note-wide': ['flow', 'panels', 'dialogs', 'cards'].includes(x.display) || Boolean(x.quote) }]}>
         <div class:list={['sticker p-note', ix % 2 ? 'tilt-b' : 'tilt-a']}>
@@ -554,7 +579,14 @@ const ldWork =
     {project && pLinks.length > 0 && (
       <section class="part">
         <h2 class="label">{u.project.links}</h2>
-        <ul class="body z-t p-link-list">{pLinks.map((l) => <li><a class="sticker p-tag ext" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<span class="vh">{u.external}</span></a></li>)}</ul>
+        <ul class="body z-t p-link-list">{pLinks.map((l) => <li>{l.card ? (
+          <a class="sticker p-linkcard" href={l.href} target="_blank" rel="noopener noreferrer">
+            <span class="p-linkcard-img"><Image src={l.card.thumb as any} alt="" widths={[320, 640]} sizes="(max-width: 767px) 90vw, 176px" format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" /></span>
+            <span class="p-linkcard-meta ff-tech">{l.card.meta}</span>
+            <span class="p-linkcard-title">{l.card.title}</span>
+            <span class="p-linkcard-cta">{l.label}<span aria-hidden="true"> ↗</span><span class="vh">{u.external}</span></span>
+          </a>
+        ) : <a class="sticker p-tag ext" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<span class="vh">{u.external}</span></a>}</li>)}</ul>
       </section>
     )}
     {/* 頁尾的原色現場照（D-C167，委託人 2026-11-30）：作品頁在證據下方、專案頁在連結下方，前往下一件的上方 */}
@@ -897,6 +929,33 @@ const ldWork =
   .p-link-list { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; }
   .p-link-list li { padding: 0 !important; }
   .p-link-list li::before { display: none; }
+  .p-excerpt p, :global(:root:lang(zh)) .p-excerpt p { text-align: start; } /* D-C173：英文節錄靠左、不左右對齊（中文頁的 .body p 會左右對齊，英文字距會被拉開） */
+  .p-excerpt, .p-excerpt :global(*) { hyphens: manual; }
+  .p-body.wide.p-excerpt { max-width: 52em; margin-inline: auto; } .p-body.wide.p-excerpt > p { max-width: none; } /* 行長限 52em、在便條裡置中，左右留白相等（D-C174：委託人覺得 40em 左右留白太多） */
+  .p-excerpt-more > p { margin: var(--gap-tight) 0 0; }
+  .p-excerpt-more summary { display: inline-flex; gap: 6px; align-items: baseline; list-style: none; cursor: pointer; font-size: var(--fs-ui); color: var(--ui-deep); text-decoration: underline var(--underline); text-underline-offset: .2em; }
+  .p-excerpt-more summary::-webkit-details-marker { display: none; }
+  .p-excerpt-more summary::after { content: '↓'; } .p-excerpt-more[open] summary::after { content: '↑'; }
+  .p-excerpt-more .p-less, .p-excerpt-more[open] .p-more { display: none; } .p-excerpt-more[open] .p-less { display: inline; }
+  .p-excerpt-more[open] summary { order: 2; }
+  .p-excerpt-more[open] { display: flex; flex-direction: column; } /* 展開後 Show less 移到最後 */
+  /* 手機（D-C174，委託人：「不太適合同樣用卡片式，太佔空間、且不易閱讀」）：不畫便條（沒有底色、外框、陰影、傾斜），改成左邊一條細線的引文；字 15px、行高 1.7 */
+  @media (max-width: 767px) {
+    .p-excerpt-note { background: transparent; border: 0; outline: 0; box-shadow: none; rotate: 0deg; padding: 30px 0 0; }
+    .p-excerpt { padding-left: 14px; border-left: 2px solid var(--ui); font-size: var(--fs-ui); line-height: 1.7; }
+  }
+  .p-excerpt-by { font-weight: 600; } /* D-C173：原文署名 */
+  .p-excerpt-src { font-size: var(--fs-label); color: var(--ink-2); }
+  /* 連結的導流小卡片（D-C172）：版面同下面「下一個專案」的貼紙卡（左邊小圖、右邊文字），縮圖是原文的封面照 */
+  .p-linkcard { display: grid; grid-template-columns: 176px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 4px 16px; max-width: 680px; padding: 14px; color: var(--ink); text-decoration: none; }
+  .p-linkcard-img { grid-row: 1 / span 3; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ui-tint); }
+  .p-linkcard-img :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .p-linkcard-meta { font-size: var(--fs-label); color: var(--ink-2); }
+  .p-linkcard-title { font-weight: 600; line-height: 1.5; }
+  .p-linkcard-cta { align-self: end; font-size: var(--fs-label); color: var(--ui-deep); }
+  .p-linkcard:hover .p-linkcard-title { text-decoration: underline var(--underline-hover); }
+  .p-linkcard-title, .p-linkcard-title :global(*) { hyphens: manual; } /* 標題不斷字（base.css 的 :lang(en) 會自動斷字） */
+  @media (max-width: 767px) { .p-linkcard { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 10px 14px; } .p-linkcard-img { grid-row: auto; aspect-ratio: 16 / 9; margin-bottom: 8px; } .p-linkcard-img :global(img) { object-position: 30% 40%; } } /* 手機：照片在上、字在下，標題才不會擠成一長條 */
   .p-next-sticker { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 0 12px; max-width: 680px; padding: 16px; color: var(--ink); text-decoration: none; }
   .p-next-sticker .next-line, .p-next-sticker .next-headline { grid-column: 2; }
   .p-next-icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 42px; height: 42px; background: var(--ui); }
