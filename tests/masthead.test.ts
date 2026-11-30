@@ -121,8 +121,9 @@ test('D-C162：選項是滾輪（圓心在畫面外的圓）；選項沿圓弧�
   assert.match(js, /fm\.addEventListener\('wheel', \(e\) => \{\s*if \(!fm\.classList\.contains\('open'\) \|\| max <= 0\) return;\s*e\.preventDefault\(\);/, '放得下時滾輪照常捲動頁面');
   assert.match(js, /\}, \{ passive: false \}\);/);
   assert.match(js, /if \(moved && e\.detail > 0\) \{ e\.stopPropagation\(\); e\.preventDefault\(\); moved = false; return; \}/, '拖完不算點，鍵盤的 click 不攔');
-  assert.match(js, /if \(li\?\.dataset\.at === 'near'\) \{ e\.stopPropagation\(\); e\.preventDefault\(\); reveal\(items\.indexOf\(li\)\); \}/, '點變淡的選項先轉過來（拖曳以外的單指操作）');
   assert.match(js, /addEventListener\('pointercancel', \(e\) => \{ endDrag\(e\); moved = false; \}\);/, '取消的拖曳不吞掉下一次點擊');
   assert.match(js, /if \(i >= 0 && max > 0 && \(e\.target as Element\)\.matches\(':focus-visible'\)\) reveal\(i\);/, 'Tab 到看不到的選項會轉過來');
-  assert.match(js, /if \(open\) \{ geo\(\); setOff\(0\); \}/, '每次打開從第一格開始');
+  assert.match(js, /if \(open\) \{ geo\(\); setOff\(start\); \}/, '每次打開從同一個位置開始');
+  assert.match(js, /start = Math\.min\(max, Math\.max\(0, TB \+ items\.length \* STEP - peek\)\);/, '放不下時先轉到最上面的選項在頂列下緣露出一半（委託人 2026-11-30）');
+  assert.match(js, /if \(li\?\.dataset\.at === 'near' \|\| li\?\.dataset\.at === 'peek'\)/, '點露出一半的選項會轉出來');
 });
