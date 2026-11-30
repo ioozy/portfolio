@@ -232,7 +232,11 @@ export function collectIssues(input: IntegrityInput): Issue[] {
       out.push(...markIssues(where, 'case.lead', leadText, cc.leadMark));
       if (cc.template === 'research' && cc.approachTerms) for (const l of ['zh', 'en'] as const) (cc.approachTerms[l] ?? []).forEach((t, i) => out.push(...markIssues(where, `case.approachTerms[${i}]`, cc.approach, { [l]: t })));
       if (cc.template === 'practice') cc.outcomes.forEach((o, i) => out.push(...markIssues(where, `case.outcomes[${i}]`, o.text, o.mark)));
-      if (cc.template === 'practice' && cc.learned) out.push(...markIssues(where, 'case.learned', cc.learned, cc.learnedMark)); // D-C106
+      if (cc.template === 'practice' && cc.learned) { // D-C106；D-C163：兩段時，重點詞要整個落在其中一段（頁面逐段畫螢光筆，跨段的畫不出來）
+        const paras = [cc.learned].flat();
+        const inPara = (l: 'zh' | 'en') => { const m = cc.learnedMark?.[l]; return (m && paras.find((x) => x[l]?.includes(m))?.[l]) ?? paras[0][l]; };
+        out.push(...markIssues(where, 'case.learned', { zh: inPara('zh')!, en: inPara('en') }, cc.learnedMark));
+      }
     }
     // E-INT-35：照片（photos）正式版每張都要有圖說；alt、credit 由 schema 擋（沒有就 build 失敗）
     (w.data.photos ?? []).forEach((p, i) => {

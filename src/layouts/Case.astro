@@ -169,7 +169,10 @@ const next = research && pick(research.next, locale);
 const evidence = c.evidence.flatMap((e) => { const label = pick(e.label, locale); return label ? [{ href: e.href, label }] : []; });
 const outcomesNote = practice && pick(practice.outcomesNote, locale);
 // 實務頁她自己的反思（D-C106）：學到的、還沒解決的
-const learned = practice && pick(practice.learned, locale);
+// D-C163：學到的可以是兩段（陣列）；一段的照舊畫成一個 <p class="body">（加拿大頁不變）
+const learnedSrc = practice?.learned;
+const learned = learnedSrc && !Array.isArray(learnedSrc) ? pick(learnedSrc, locale) : undefined;
+const learnedParas = Array.isArray(learnedSrc) ? learnedSrc.flatMap((v) => pick(v, locale) ?? []) : [];
 const learnedMark = practice && pick(practice.learnedMark, locale);
 const unresolved = practice && pick(practice.unresolved, locale);
 const outcomes = practice ? practice.outcomes.flatMap((x) => { const text = pick(x.text, locale); return text && x.verified ? [{ ...x, text, basis: pick(x.basis, locale) }] : []; }) : [];
@@ -226,7 +229,7 @@ const ldWork =
   <section class:list={[project ? 'project-content' : 'win cwin']} aria-label={title} data-case-win={!project || undefined}>
     {!project && <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a><span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}</Fragment>}<span class="t-name">{d.featured && '｜'}{title}</span></span></div>}
     <div class="wbody">
-  <article class:list={['case grid', { 'is-project': project }]}>
+  <article class:list={['case grid', { 'is-project': project, 'wide-text': !project && practice?.wideText }]}>
     {!project && (
     <header class="case-head z-all">
       <div class="case-main">
@@ -498,6 +501,7 @@ const ldWork =
         )}
         {/* 6d 學到的、還沒解決的（D-C106）：她自己的反思，寫在專案與其他參與之後（同研究頁的發現、限制排在後段） */}
         {learned && <section class="part"><h2 class="label">{s.learned}</h2><p class="body z-t"><Marked text={learned} mark={learnedMark} /></p></section>}
+        {learnedParas.length > 0 && <section class="part"><h2 class="label">{s.learned}</h2><div class="body z-t learned">{learnedParas.map((t) => <p><Marked text={t} mark={learnedMark} /></p>)}</div></section>}
         {unresolved && <section class="part"><h2 class="label">{s.unresolved}</h2><p class="body z-t">{unresolved}</p></section>}
         {/* 7 成果：D-C97 起放在頁首規格表的第一列（第一屏就看得到），這裡不再重複 */}
         {/* 保密說明：圖說（plate.caption，spec 8.4）已經寫了就不重複；沒寫圖說時由介面字串補上 */}
@@ -636,6 +640,7 @@ const ldWork =
      每條前面一個像素方點（和專案頁的 .p-items 同款），讀起來是一條一條（D-C118，委託人 2026-11-05：可以列點的內容列點；取代 L5 的不縮排）。貼文列表（.posts）有自己的分隔線，不加 */
   ul.body.plain { list-style: none; padding: 0; }
   ul.body.plain li + li { margin-top: var(--gap-tight); }
+  .learned > p + p { margin-top: var(--gap-tight); } /* D-C163：學到的兩段之間（一般模式，同其他參與每條之間的距離；閱讀模式由 read.css 的段距 1em 接手） */
   ul.body:not(.posts) { list-style: none; padding: 0; } /* 證據、專案頁的連結清單也換成同款方點，一頁裡不混圓點與方點 */
   ul.body:not(.posts) li { position: relative; padding-left: 14px; }
   ul.body:not(.posts) li::before { content: ''; position: absolute; left: 0; top: calc(.5lh - 4px); width: 6px; height: 6px; background: var(--ui); }
@@ -821,6 +826,9 @@ const ldWork =
     .next-work > .body { grid-column: 3 / -1; }
     .part > .p-body.wide { grid-column: 3 / -1; } /* D-C108：動線、摺頁、對話框、小卡佔到右緣 */
     .p-body.wide > p { max-width: 40em; }
+    /* D-C163（委託人 2026-11-30 選甲，只有 KPMG）：內文欄放寬到 c3–11，右邊留一欄；英文不自動斷字（base.css 的 :lang(en) 套在每個元素上，所以子元素也要設） */
+    .wide-text > .part > .body { grid-column: 3 / 12; }
+    .wide-text > .part > .body, .wide-text > .part > .body :global(*) { hyphens: manual; }
   }
   /* 專案頁紙張（D-C119，委託人 2026-11-06 選概念 A「策展手帳」） */
   .project-sheet { width: min(calc(100% - 2 * var(--margin) + 2 * var(--win-pad)), calc(var(--measure) + 2 * var(--win-pad))); margin: var(--gap-group) auto 0; padding: var(--win-pad); }
