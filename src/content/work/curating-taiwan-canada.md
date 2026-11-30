@@ -56,6 +56,13 @@ plate:
     zh: 實習 77 天（2026.07.01–2026.09.15）。點星星可以跳到那一週；薄荷綠的星星是兩地臺灣節的展出週。
     en: "A 77-day internship (Jul 1–Sep 15, 2026). Select a star to jump to that week; mint stars are the TAIWANfest weeks in Toronto and Vancouver."
 # venue.type：兩檔場地不同（Toronto 是展館、Vancouver 是封街現場），單一欄位寫不下；不填，場地寫在圖說（D-T16）
+photos: # D-C167（委託人 2026-11-30）：溫哥華臺灣節封街現場，攝影 Jay（IG @yunyun_0791）；原色、首頁封面那種虛線選取框（frame），放在證據下方。圖說 Vancouver TAIWANfest（委託人指定官方拼法）
+  - src: ../../assets/photos/taiwanfest-vancouver-street.jpg
+    alt: { zh: "溫哥華臺灣節的封街現場，街道兩旁是帳篷、旗幟與展板，人群在街上走動", en: "Vancouver TAIWANfest on a closed street, with tents, banners and exhibition panels and people walking through" }
+    caption: { zh: "Vancouver TAIWANfest", en: "Vancouver TAIWANfest" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: frame
 locations:
   - { name: { zh: 溫哥華, en: Vancouver }, city: Vancouver, country: CA, precision: city }
   - { name: { zh: 多倫多, en: Toronto }, city: Toronto, country: CA, precision: city }

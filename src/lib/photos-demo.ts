@@ -41,6 +41,12 @@ export const DEMO: Record<PhotoLayout, StoryPhoto[]> = {
     base('plate', { caption: '臺北大巨蛋周邊 180 筆住宅交易的位置，依直線距離與方位繪製；無底圖，位置近似。點＝樣本位置，不代表價格。', credit: '資料：實價登錄（研究團隊整理）　圖：陳竹筠重繪', fig: 1, note: { zh: 'center ≈ 25.04°N 121.56°E · n = 180' } }),
     base('plate', { caption: '期別效果（她重繪後放入）', credit: '圖：陳竹筠重繪', fig: 2, alt: { zh: '期別效果圖', en: 'Period effects' } }),
   ],
+  strip: [
+    base('strip', { caption: '活動現場照（待提供）', credit: '攝影：待提供' }),
+    base('strip', { caption: '活動現場照（待提供）', credit: '攝影：待提供' }),
+    base('strip', { caption: '活動現場照（待提供）', credit: '攝影：待提供' }),
+  ],
+  frame: [base('frame', { caption: '活動現場照（待提供）', credit: '攝影：待提供' })],
 };
 
 /** 每種版型的適用說明（展示頁的規格表） */
@@ -50,4 +56,6 @@ export const SPEC: Record<PhotoLayout, { use: string; count: string; mobile: str
   'poster-grid': { use: '加拿大臺灣節：多倫多港濱與溫哥華街頭兩檔展覽', count: '2–6 張，偶數最好（2 張＝並排；4、6 張＝2×N）', mobile: '2 張時一欄直排；4 張以上兩欄，海報標題最小 34px；示意地圖在最上面全寬', fields: 'title（每格自己的草寫標題）、sub（極小副標）、date（選填）、places（name、x、y，示意地圖用，選填）' },
   scrap: { use: '104：高中生帳號的公開貼文', count: '3–8 張', mobile: '兩欄，傾斜角度減半；貼紙只留一個', fields: 'tag（每張一個膠囊標籤，≤ 12 字）、rotate（選填，−4°～4°）' },
   plate: { use: '大巨蛋：她自己重繪的圖（不放論文原圖、係數表）', count: '1–2 張', mobile: '一欄；十字記號留在四角', fields: 'fig（圖號）、note（技術註記，選填）；不加草寫、不套雙色調' },
+  strip: { use: '活動現場照：一行左右滑動（D-C167）', count: '2–8 張', mobile: '一張約七成寬，露出下一張的邊', fields: '只有共用欄位；保留原色、白邊加紙膠帶' },
+  frame: { use: '活動現場照：單張，外加首頁封面的虛線選取框（D-C167）', count: '1 張', mobile: '全寬', fields: '只有共用欄位；保留原色' },
 };

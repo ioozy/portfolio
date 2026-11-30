@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { z } from 'zod';
-import { LAYOUTS, COUNTS, FIELDS, ZONE_BOX, groupByLayout, photoIssues, titleOverlapsFocus, doodles, overlaps, type StoryPhoto, type PhotoLayout } from '../src/lib/photos.ts';
+import { LAYOUTS, COUNTS, FIELDS, END_LAYOUTS, ZONE_BOX, groupByLayout, photoIssues, titleOverlapsFocus, doodles, overlaps, type StoryPhoto, type PhotoLayout } from '../src/lib/photos.ts';
 import { Photo } from '../src/lib/schema.ts';
 import { DEMO, SPEC } from '../src/lib/photos-demo.ts';
 import { markIssues } from '../src/lib/integrity.ts';
@@ -15,8 +15,8 @@ const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s
 const photo = (layout: PhotoLayout, o: Partial<StoryPhoto> = {}): StoryPhoto => ({ alt: { zh: 'a' }, credit: 'c', team: false, layout, ...o });
 
 test('五種版型、每種的張數範圍', () => {
-  assert.deepEqual([...LAYOUTS], ['cover-script', 'rec-frame', 'poster-grid', 'scrap', 'plate']);
-  assert.deepEqual(COUNTS, { 'cover-script': { min: 1, max: 3 }, 'rec-frame': { min: 1, max: 3 }, 'poster-grid': { min: 2, max: 6 }, scrap: { min: 3, max: 8 }, plate: { min: 1, max: 2 } });
+  assert.deepEqual([...LAYOUTS], ['cover-script', 'rec-frame', 'poster-grid', 'scrap', 'plate', 'strip', 'frame']);
+  assert.deepEqual(COUNTS, { 'cover-script': { min: 1, max: 3 }, 'rec-frame': { min: 1, max: 3 }, 'poster-grid': { min: 2, max: 6 }, scrap: { min: 3, max: 8 }, plate: { min: 1, max: 2 }, strip: { min: 2, max: 8 }, frame: { min: 1, max: 1 } });
 });
 
 test('開發用的假資料：五種版型都符合規則（沒有任何問題），規格表五種都有', () => {
@@ -106,13 +106,14 @@ test('schema：草寫大標只用英文、≤18 字元；rotate −4°–4°；t
 });
 
 /* ───────── 空陣列不輸出、藍色雙色調、插槽位置 ───────── */
-test('五件作品目前都沒有照片：photos 是空陣列或沒寫；沒有佔位框上線（空陣列＝整區不輸出）', () => {
+test('只有委託人給了照片的作品寫 photos（D-C167：加拿大頁，攝影 Jay）；其他作品沒有佔位框上線（空陣列＝整區不輸出）', () => {
   for (const f of readdirSync('src/content/work').filter((x) => x.endsWith('.md'))) {
     const text = read(`src/content/work/${f}`);
-    assert.ok(!/^photos:\s*\n\s+-/m.test(text) && !/^photos:\s*\[\s*\S/m.test(text), `${f} 還沒有授權的照片，不能寫 photos`);
+    const has = /^photos:.*\n\s+-/m.test(text) || /^photos:\s*\[\s*\S/m.test(text);
+    if (has) assert.match(text, /^photos: # D-C\d+（委託人 \d{4}-\d{2}-\d{2}）/m, `${f}：寫了 photos 就要註明委託人哪一天提供（決策編號）`);
   }
   const story = read('src/components/PhotoStory.astro');
-  assert.match(story, /^---[\s\S]*?---\s*\{photos\.length > 0 && \(/, '整個輸出包在 photos.length > 0 裡：空陣列連容器都沒有');
+  assert.match(story, /^---[\s\S]*?---\s*\{photos\.length > 0 && place === 'end' && \(/, '整個輸出包在 photos.length > 0 裡：空陣列連容器都沒有');
   assert.equal((strip(story.split('---')[2]).match(/<section/g) ?? []).length, 1);
 });
 
@@ -120,7 +121,8 @@ test('案例頁的插槽：照片故事在頁首與正文之間（photos 從 fro
   const c = read('src/layouts/Case.astro');
   const body = c.slice(c.indexOf('---', 10) + 3);
   const at = (needle: string) => { const i = body.indexOf(needle); assert.ok(i >= 0, needle); return i; };
-  assert.ok(at('<header') < at('<PhotoStory photos={(pd ? pd.photos : d.photos) as unknown as StoryPhoto[]} {locale} />')); // 專案頁（D-C107）用專案檔的照片
+  assert.match(c, /const storyPhotos = \(pd \? pd\.photos : d\.photos\) as unknown as StoryPhoto\[\];/); // 專案頁（D-C107）用專案檔的照片
+  assert.ok(at('<header') < at('<PhotoStory photos={storyPhotos} {locale} />'));
   assert.ok(at('<PhotoStory photos=') < at('class="body'), '照片故事在正文之前');
   assert.doesNotMatch(c, /PhotoSlot/, '照片還沒有時案例頁整塊不輸出，不放佔位照片位');
 });
@@ -164,3 +166,29 @@ test('E-INT-34：重點詞要是標題（主張句）裡的一段連續文字，
   assert.equal(markIssues('x', 'claim', { zh: '用交易資料｜做不動產分析' }, { zh: '資料｜做' })[0]?.code, 'E-INT-34', '重點詞不能跨過斷行標記');
   assert.equal(markIssues('x', 'claim', { zh: '主張' }, { en: 'real estate' })[0]?.code, 'E-INT-34', '沒有英文主張句卻有英文重點詞');
 });
+
+test('D-C167：活動現場照的兩種版型（strip 一行左右滑動、frame 虛線選取框）保留原色、放在頁尾；不加草寫或其他版型欄位', () => {
+  const ps = readFileSync('src/components/PhotoStory.astro', 'utf8');
+  const cs = readFileSync('src/layouts/Case.astro', 'utf8');
+  assert.deepEqual([...END_LAYOUTS], ['strip', 'frame']);
+  assert.ok(photoIssues([{ ...DEMO.frame[0], title: 'Vancouver' }]).some((x) => x.path.join('.') === '0.title' && /不使用 title/.test(x.message)), 'frame 不加草寫大標');
+  assert.ok(photoIssues([DEMO.strip[0]]).some((x) => /2–8/.test(x.message)), 'strip 至少 2 張');
+  const end = ps.slice(ps.indexOf("place === 'end'"), ps.indexOf("place === 'top'"));
+  assert.doesNotMatch(end, /StoryShot|class="duo"/, '頁尾的照片不經過雙色調（StoryShot 的 .duo）');
+  const flat = (x: string) => x.replace(/\s+/g, ' ');
+  assert.match(flat(end), /<div class="pstrip" role="region" tabindex="0" aria-label=\{u\.photoStory\.stripLabel\}>/, '橫向軌道是有名稱、可以用鍵盤聚焦捲動的區域');
+  assert.match(flat(ps), /\.pstrip \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/);
+  const outlineOf = (src: string, sel: string) => (flat(src).match(new RegExp(`\\${sel} \\{([^}]*)\\}`))?.[1] ?? '').split(';').map((d) => d.trim()).filter((d) => d.startsWith('outline')).join('; ');
+  assert.equal(outlineOf(ps, '.psel'), outlineOf(readFileSync('src/components/PhotoSlot.astro', 'utf8'), '.sel'), '選取框的虛線和首頁封面（PhotoSlot .sel）同一組數值');
+  assert.ok(outlineOf(ps, '.psel').includes('dashed'));
+  assert.match(cs, /<section class="part p-photos"><h2 class="label">\{u\.photoStory\.heading\}<\/h2>/, '照片區有自己的小標「活動照片」（委託人 2026-11-30）');
+  assert.match(end, /<span class="credit">\{u\.photoStory\.photoBy\}\{p\.credit\}<\/span>/, '署名前加「攝影：」');
+  const at = cs.indexOf('class="part p-photos"');
+  assert.ok(at > cs.indexOf('evidence.length > 0') && at > cs.indexOf('pLinks.length > 0') && at < cs.indexOf('class="part next-work'), '證據／連結之後、下一件之前');
+  for (const f of ['src/content/work/curating-taiwan-canada.md', 'src/content/projects/red-brick-era-of-northern-taiwan.md']) {
+    const md = readFileSync(f, 'utf8');
+    assert.match(md, /credit: "Jay \(@yunyun_0791\)"/, `${f}：攝影 Jay`);
+    assert.doesNotMatch(md, /photos: # 試版/, `${f}：沒有留下試版`);
+  }
+});
+

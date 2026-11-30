@@ -109,13 +109,19 @@ const INDEX_FIELDS = new Set(['title', 'role', 'outcome', 'period']);
 /** 不在任何頁面上顯示的欄位（作者用） */
 const HIDDEN_FIELDS = new Set(['indexOrder', 'featured', 'lenses', 'draft', 'page', 'belongsTo', 'tools', 'stakeholders', 'photos', 'kind', 'context']);
 
+/**
+ * 照片的 src（Astro image() 的影像資料）不走進去：讀它的屬性會讓 Astro 認為原圖被直接使用，build 就多輸出一份 jpg（E-IMG-01 擋下；D-C167）。
+ * 文字檢查只需要雙語欄位，影像資料裡沒有字。integrity.ts 的 texts／missingEn 也用這一個。
+ */
+export const isImageRef = (k: string, x: unknown): boolean => k === 'src' && typeof x === 'object' && x !== null;
+
 function* biNodes(v: unknown, path = ''): Generator<{ path: string; bi: BiLike }> {
   if (Array.isArray(v)) {
     for (let i = 0; i < v.length; i++) yield* biNodes(v[i], `${path}[${i}]`);
   } else if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;
     if (typeof o.zh === 'string') yield { path, bi: o as BiLike };
-    for (const [k, x] of Object.entries(o)) if (k !== 'zh' && k !== 'en') yield* biNodes(x, path ? `${path}.${k}` : k);
+    for (const [k, x] of Object.entries(o)) if (k !== 'zh' && k !== 'en' && !isImageRef(k, x)) yield* biNodes(x, path ? `${path}.${k}` : k);
   }
 }
 

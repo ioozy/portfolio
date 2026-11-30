@@ -21,6 +21,43 @@ shows:
   - city: { zh: 溫哥華, en: Vancouver }
     dates: { zh: 2026.09.05–07, en: "Sep 5–7, 2026" }
     venue: { zh: Granville Street 600 Block, en: Granville Street 600 Block }
+photos: # D-C167（委託人 2026-11-30）：多倫多臺灣節展場照片，攝影 Jay（IG @yunyun_0791）；原色、一行左右滑動（strip），放在連結下方。第 3 張是她本人在解說（委託人確認）
+  - src: ../../assets/photos/red-brick-toronto-1.jpg
+    alt: { zh: "多倫多臺灣節《北台灣的紅磚年代》展場，觀眾在桌面圖文與手繪建築展板前", en: "The Red Brick Era of Northern Taiwan at Toronto TAIWANfest, with visitors at the table displays and hand-drawn building panels" }
+    caption: { zh: "多倫多臺灣節展場：觀眾在桌面圖文與手繪建築展板前聽解說", en: "Visitors at the table displays and hand-drawn building panels, Toronto TAIWANfest" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
+  - src: ../../assets/photos/red-brick-toronto-2.jpg
+    alt: { zh: "一位觀眾在滬尾偕醫館的手繪展板前看桌上的圖文", en: "A visitor beside the hand-drawn panel of the Mackay Hospital, looking at the table display" }
+    caption: { zh: "觀眾看滬尾偕醫館的手繪展板", en: "A visitor looks at the hand-drawn panel of the Mackay Hospital" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
+  - src: ../../assets/photos/red-brick-toronto-3.jpg
+    alt: { zh: "陳竹筠在展場向觀眾解說，背後是滬尾偕醫館的展板", en: "Rita Chen explaining the exhibition to visitors, in front of the Mackay Hospital panel" }
+    caption: { zh: "我在展場為觀眾解說", en: "Explaining the exhibition to visitors" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
+  - src: ../../assets/photos/red-brick-toronto-4.jpg
+    alt: { zh: "Harbourfront Centre 的展區告示牌，寫著展名與展期", en: "The sign at Harbourfront Centre with the exhibition title and dates" }
+    caption: { zh: "Harbourfront Centre 的展區告示", en: "The exhibition sign at Harbourfront Centre" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
+  - src: ../../assets/photos/red-brick-toronto-5.jpg
+    alt: { zh: "觀眾在牛津學堂的手繪展板前聽解說", en: "Visitors listening to an explanation in front of the Oxford College panel" }
+    caption: { zh: "在牛津學堂展板前向觀眾解說", en: "Explaining the Oxford College panel to visitors" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
+  - src: ../../assets/photos/red-brick-toronto-6.jpg
+    alt: { zh: "觀眾在滬尾偕醫館的展板前聽解說", en: "Visitors listening to an explanation in front of the Mackay Hospital panel" }
+    caption: { zh: "在滬尾偕醫館展板前向觀眾解說", en: "Explaining the Mackay Hospital panel to visitors" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
 sections:
   - heading: { zh: 策展論述, en: Curatorial statement }
     mark: { zh: 對照臺加兩地的建築形式, en: building forms in Taiwan and Canada }

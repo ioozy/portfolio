@@ -9,22 +9,32 @@
  *   poster-grid   選填的示意地圖（places）＋2–6 張海報格（3:4，每格草寫標題、白框、四角記號）
  *   scrap         3–8 張手機截圖（9:16），微傾、膠囊標籤、貼紙
  *   plate         她自己重繪的圖（1–2 張），白底外框、四角十字記號；不套色、沒有草寫
- * 所有照片（plate 以外）一律藍色雙色調（D-C24）。每張照片一定有 caption 與 credit（正式版 integrity 檢查）。規格表與圖說平整：不傾斜、不錯版、不疊色。
+ *   strip         （D-C167）2–8 張排成一行、左右滑動：白邊照片＋紙膠帶（同首頁手機版封面的拍立得），保留原色
+ *   frame         （D-C167）1 張，外面是首頁封面的虛線選取框與 8 個控制點，保留原色
+ * cover-script 到 scrap 套藍色雙色調（D-C24）；strip、frame 不套色（委託人 2026-11-30：「請勿套太多藍色濾鏡，頂多加上匡」）。
+ * place：top（預設）＝頁首與正文之間，只畫 END_LAYOUTS 以外的版型；end＝頁尾（Case.astro 包在 section.part 裡），只畫 strip、frame。每張照片一定有 caption 與 credit（正式版 integrity 檢查）。規格表與圖說平整：不傾斜、不錯版、不疊色。
  * 開發用的版型展示頁：/dev/photo-layouts（只在 dev 輸出，用假資料；src/pages/dev/[page].astro）。
  */
+import { Image } from 'astro:assets';
 import StoryShot from './StoryShot.astro';
 import Pixel from './Pixel.astro';
-import { groupByLayout, type StoryPhoto } from '~/lib/photos';
+import { groupByLayout, END_LAYOUTS, type StoryPhoto } from '~/lib/photos';
+import { PHOTO } from '~/lib/images';
 import { t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 
 interface Props {
   photos: StoryPhoto[];
   locale: Locale;
+  /** top＝頁首與正文之間（預設）；end＝頁尾的原色現場照（strip、frame，D-C167） */
+  place?: 'top' | 'end';
 }
-const { photos, locale } = Astro.props;
+const { photos: all, locale, place = 'top' } = Astro.props;
 const u = ui[locale];
+const photos = all.filter((p) => END_LAYOUTS.includes(p.layout) === (place === 'end'));
 const groups = groupByLayout(photos);
+const alt = (p: StoryPhoto) => t(p.alt, locale);
+const cap = (p: StoryPhoto) => (p.caption ? t(p.caption, locale) : undefined);
 const pad2 = (n: number) => String(n).padStart(2, '0');
 // 手機截圖預設的傾斜角度（−4°–4°），沒有寫 rotate 時依序用
 const ROT = [-3, 2.5, -1.5, 2, -2, 3, -1, 1.5];
@@ -34,7 +44,40 @@ const mapPlaces = (g: StoryPhoto[]) => {
   return g.flatMap((p) => p.places ?? []).filter((pl) => (seen.has(pl.name.zh) ? false : (seen.add(pl.name.zh), true)));
 };
 ---
-{photos.length > 0 && (
+{photos.length > 0 && place === 'end' && (
+  <div class="story story-end">
+    {groups.map(({ layout, photos: g }) => (
+      <div class={`ly ly-${layout}`} data-layout={layout}>
+        {/* strip：一行左右滑動（同見習週記的橫軸，D-C115）；可以用鍵盤捲動，所以軌道本身可聚焦 */}
+        {layout === 'strip' && (
+          <div class="pstrip" role="region" tabindex="0" aria-label={u.photoStory.stripLabel}>
+          <ul class="pstrip-list" role="list">
+            {g.map((p, i) => (
+              <li class={`pprint t${i % 3}`}>
+                <figure>
+                  <div class="pimg">{p.src && <Image src={p.src as any} alt={alt(p)} widths={[640, 1000]} sizes="(max-width: 767px) 72vw, 300px" format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" />}</div>
+                  <figcaption>{cap(p) && <span class="cap">{cap(p)}</span>}<span class="credit">{u.photoStory.photoBy}{p.credit}</span></figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          </div>
+        )}
+        {/* frame：首頁封面的選取框（虛線＋8 個控制點，PhotoSlot.astro 的 .sel） */}
+        {layout === 'frame' && g.map((p) => (
+          <figure class="pframe">
+            <div class="psel">
+              <i class="hd a" aria-hidden="true"></i><i class="hd b" aria-hidden="true"></i><i class="hd c" aria-hidden="true"></i><i class="hd d" aria-hidden="true"></i><i class="hd e" aria-hidden="true"></i><i class="hd f" aria-hidden="true"></i><i class="hd g" aria-hidden="true"></i><i class="hd h" aria-hidden="true"></i>
+              <div class="pimg">{p.src && <Image src={p.src as any} alt={alt(p)} widths={[...PHOTO.widths]} sizes="(min-width: 1200px) 820px, 100vw" format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" />}</div>
+            </div>
+            <figcaption>{cap(p) && <span class="cap">{cap(p)}</span>}<span class="credit">{u.photoStory.photoBy}{p.credit}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    ))}
+  </div>
+)}
+{photos.length > 0 && place === 'top' && (
   <section class="story z-all" aria-label={u.photoStory.label}>
     {groups.map(({ layout, photos: g }) => (
       <div class={`ly ly-${layout}`} data-layout={layout}>
@@ -194,6 +237,37 @@ const mapPlaces = (g: StoryPhoto[]) => {
   .stk.s1 { right: 2%; top: 0; width: 34px; height: 30px; } .stk.s2 { left: 30%; top: 2px; width: 22px; height: 22px; }
   .stk :global(.px) { width: 100%; height: 100%; filter: drop-shadow(0 0 .6px var(--ink)); }
   .note-pill { right: calc(50% - 90px); top: 0; width: auto !important; height: auto !important; font-family: var(--font-tech); font-size: var(--fs-photo); color: var(--ink); background: var(--paper); border: var(--rule) solid var(--ink); border-radius: 999px; padding: 3px 10px; transform: rotate(-3deg); box-shadow: 2px 2px 0 var(--ui-soft); }
+
+  /* 頁尾的原色現場照（D-C167）：strip、frame。不套雙色調 */
+  .story-end { margin-bottom: 0; gap: var(--gap-card); }
+  .pimg { aspect-ratio: 3 / 2; overflow: hidden; background: var(--ui-tint); }
+  .pimg :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .story-end figcaption { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: var(--fs-label); line-height: 1.55; color: var(--ink-2); }
+  .story-end figcaption .cap { color: var(--ink); }
+  .story-end .credit { font-family: var(--font-tech); }
+  /* strip：白邊照片＋紙膠帶，數值同首頁手機版封面的拍立得（PhotoSlot.astro 的 .pola-m，D-C155；改那邊時這裡一起改）；橫軸同見習週記（WeekNotes.astro，D-C115）。
+     委託人看過示意後選的版本：傾斜 −1.5／1／−0.5 度輪替、紙膠帶天藍／淡紫／薄荷輪替（D-C167） */
+  .ly-strip { min-width: 0; }
+  .pstrip { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 14px 6px 18px; }
+  .pstrip-list { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 18rem; gap: 24px; width: max-content; }
+  .pstrip::-webkit-scrollbar { height: 8px; }
+  .pstrip::-webkit-scrollbar-track { margin: 0 18px; background: var(--ui-tint); }
+  .pstrip::-webkit-scrollbar-thumb { background: var(--ui); }
+  @supports not selector(::-webkit-scrollbar) { .pstrip { scrollbar-width: thin; scrollbar-color: var(--ui) var(--ui-tint); } }
+  .pprint { scroll-snap-align: start; min-width: 0; }
+  .pprint figure { position: relative; margin: 0; display: grid; gap: 8px; background: var(--paper); padding: 6px 6px 10px; outline: 1px solid var(--line); box-shadow: 2px 3px 0 var(--shadow-2); }
+  .pprint.t0 figure { rotate: -1.5deg; } .pprint.t1 figure { rotate: 1deg; } .pprint.t2 figure { rotate: -.5deg; }
+  .pprint figure::before { content: ''; position: absolute; left: 50%; top: -8px; z-index: 2; width: 46px; height: 14px; translate: -50% 0; rotate: 4deg; background: var(--h4); opacity: .85; }
+  .pprint.t1 figure::before { rotate: -3deg; background: var(--h5); } .pprint.t2 figure::before { background: var(--h3); }
+  .pprint figcaption { padding-inline: 2px; }
+  @media (max-width: 767px) { .pstrip-list { grid-auto-columns: 60vw; } } /* 手機露出下一張的邊，看得出可以滑 */
+  @media (forced-colors: active) { .pprint figure::before { outline: 1px solid CanvasText; } } /* 高對比模式背景色會被換掉，紙膠帶改畫外框 */
+  /* frame：選取框與控制點，數值同 PhotoSlot.astro 的 .sel／.hd（改那邊時這裡一起改） */
+  .pframe { margin: 0; max-width: 820px; padding: 12px; display: grid; gap: 18px; }
+  .psel { position: relative; outline: 1px dashed var(--ui); outline-offset: 6px; }
+  .psel .hd { position: absolute; width: 9px; height: 9px; background: var(--paper); border: 1.5px solid var(--ui); z-index: 3; }
+  .hd.a { left: -11px; top: -11px; } .hd.b { left: calc(50% - 4.5px); top: -11px; } .hd.c { right: -11px; top: -11px; } .hd.d { right: -11px; top: calc(50% - 4.5px); }
+  .hd.e { right: -11px; bottom: -11px; } .hd.f { left: calc(50% - 4.5px); bottom: -11px; } .hd.g { left: -11px; bottom: -11px; } .hd.h { left: -11px; top: calc(50% - 4.5px); }
 
   /* plate */
   @media (min-width: 900px) { .ly-plate { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }

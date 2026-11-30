@@ -7,12 +7,17 @@
  *   poster-grid   加拿大兩檔展覽：2–6 張；title、sub、date（選填）；places（示意地圖，選填）
  *   scrap         104 公開貼文：3–8 張；tag、rotate（−4°–4°）
  *   plate         大巨蛋她自己重繪的圖：1–2 張；fig、note；不加草寫、不套調色（重繪圖不是照片）
- * 所有照片（plate 以外）一律套藍色雙色調（D-C24：委託人選定，案例頁也一樣）。KPMG 沒有 photos。
+ *   strip         活動現場照（D-C167）：2–8 張排成一行、左右滑動；白邊照片＋紙膠帶（同首頁手機版封面的拍立得），保留原色
+ *   frame         活動現場照（D-C167）：1 張，外面是首頁封面那種虛線選取框與 8 個控制點，保留原色
+ * cover-script 到 scrap 套藍色雙色調（D-C24）；strip、frame 不套色（委託人 2026-11-30：「請勿套太多藍色濾鏡，頂多加上匡」）。
+ * strip、frame 放在頁尾（作品頁的證據下方、專案頁的連結下方，前往下一件的上方；END_LAYOUTS），其餘在頁首與正文之間。KPMG 沒有 photos。
  * photos 是空陣列時，整區完全不輸出（PhotoStory.astro）。
  */
 
-export const LAYOUTS = ['cover-script', 'rec-frame', 'poster-grid', 'scrap', 'plate'] as const;
+export const LAYOUTS = ['cover-script', 'rec-frame', 'poster-grid', 'scrap', 'plate', 'strip', 'frame'] as const;
 export type PhotoLayout = (typeof LAYOUTS)[number];
+/** 放在頁尾的版型（D-C167）：原色的活動現場照，不在頁首搶走正文 */
+export const END_LAYOUTS: readonly PhotoLayout[] = ['strip', 'frame'];
 export const ZONES = ['tl', 'tr', 'bl', 'br'] as const;
 export type Zone = (typeof ZONES)[number];
 
@@ -23,6 +28,8 @@ export const COUNTS: Record<PhotoLayout, { min: number; max: number }> = {
   'poster-grid': { min: 2, max: 6 },
   scrap: { min: 3, max: 8 },
   plate: { min: 1, max: 2 },
+  strip: { min: 2, max: 8 },
+  frame: { min: 1, max: 1 },
 };
 
 /**
@@ -35,6 +42,8 @@ export const FIELDS: Record<PhotoLayout, { required: string[]; allowed: string[]
   'poster-grid': { required: ['title'], allowed: ['title', 'titleZone', 'date', 'sub', 'places', 'focus'] },
   scrap: { required: ['tag'], allowed: ['tag', 'rotate'] },
   plate: { required: ['fig'], allowed: ['fig', 'note'] },
+  strip: { required: [], allowed: [] }, // 只有共用欄位：圖說與署名寫在白邊下
+  frame: { required: [], allowed: [] },
 };
 /** 版型專屬欄位的全集（共用欄位 src、alt、caption、credit、team、layout 不在這裡） */
 export const EXTRA_FIELDS = ['title', 'titleZone', 'focus', 'date', 'timecode', 'sub', 'places', 'tag', 'rotate', 'fig', 'note'] as const;
