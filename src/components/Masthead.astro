@@ -112,7 +112,7 @@ const sections: { id: string; label: string; href: string; current: boolean; col
         {(['realEstate', 'business'] as const).map((key) => {
           const info = u.resumes;
           const file = key === 'realEstate' ? 'RealEstate' : 'Business';
-          return <section class="chooser-row"><div><h2>{info[key]}</h2><p>{key === 'realEstate' ? info.realEstateFit : info.businessFit}</p></div><div class="chooser-links"><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-ZH.pdf`} download><span class="vh">{info[key]}{locale === 'zh' ? ' ' : ', '}</span>{info.chinesePdf}</a><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-EN.pdf`} download><span class="vh">{info[key]}{locale === 'zh' ? ' ' : ', '}</span>{info.englishPdf}</a></div></section>;
+          return <section class="chooser-row" role="group" aria-labelledby={`chooser-${key}`}><div><p class="chooser-name" id={`chooser-${key}`}>{info[key]}</p><p>{key === 'realEstate' ? info.realEstateFit : info.businessFit}</p></div><div class="chooser-links"><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-ZH.pdf`} download><span class="vh">{info[key]}{locale === 'zh' ? ' ' : ', '}</span>{info.chinesePdf}</a><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-EN.pdf`} download><span class="vh">{info[key]}{locale === 'zh' ? ' ' : ', '}</span>{info.englishPdf}</a></div></section>;
         })}
         <p class="chooser-form"><a href={`${home}#resume-request`}>{u.resumes.requestForm}</a></p>
       </div>
@@ -238,8 +238,9 @@ const sections: { id: string; label: string; href: string; current: boolean; col
   .resume-chooser:popover-open { opacity: 1; translate: 0 0; }
   @starting-style { .resume-chooser:popover-open { opacity: 0; translate: 0 8px; } }
   .chooser-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--gap-group); padding-block: var(--gap-text); border-bottom: 1px solid var(--line); }
-  .chooser-row h2, .chooser-row p, .chooser-form { margin: 0; }
-  .chooser-row h2 { font-size: var(--fs-ui); }
+  .chooser-row p, .chooser-form { margin: 0; }
+  /* D-C164：版本名稱原本是二級標題，排在 main 之前，爬蟲與 AI 摘要把它當成整頁的第一、二個小標；改成一般文字，畫面照舊（15px、粗體、墨色） */
+  .chooser-row .chooser-name { margin: 0; font-size: var(--fs-ui); font-weight: 700; color: inherit; text-wrap: balance; }
   .chooser-row p { margin-top: var(--gap-icon); font-size: var(--fs-label); color: var(--ink-2); }
   .chooser-links { display: flex; align-items: center; gap: var(--gap-text); white-space: nowrap; }
   .chooser-form { padding-top: var(--gap-group); font-size: var(--fs-label); }
