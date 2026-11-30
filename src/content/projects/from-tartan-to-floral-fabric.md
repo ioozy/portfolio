@@ -21,6 +21,31 @@ shows:
   - city: { zh: 溫哥華, en: Vancouver }
     dates: { zh: 2026.09.05–07, en: "Sep 5–7, 2026" }
     venue: { zh: Granville Street 600 Block, en: Granville Street 600 Block }
+photos: # D-C169（委託人 2026-11-30）：多倫多 2 張、溫哥華 2 張展場照片，攝影 Jay（IG @yunyun_0791）；原色、一行左右滑動（strip），同 D-C167。第 1 張左邊是她本人，圖說只寫「多倫多臺灣節展場」（委託人 2026-11-30：「我（左）和團隊夥伴」刪掉）；共同策展的見習夥伴不寫名字（D-C107）
+  - src: ../../assets/photos/tartan-toronto-1.jpg
+    alt: { zh: "陳竹筠（左）和一位團隊夥伴站在展場，背後是蘇格蘭格紋的展板", en: "Rita Chen (left) and a teammate at the exhibition, in front of the Scottish tartan panels" }
+    caption: { zh: "多倫多臺灣節展場", en: "Toronto TAIWANfest" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
+  - src: ../../assets/photos/tartan-toronto-2.jpg
+    alt: { zh: "兩位觀眾在帳篷下看展板，其中一位指著客家花布的展板", en: "Two visitors under the tent, one pointing at the Hakka floral fabric panel" }
+    caption: { zh: "觀眾指著客家花布的展板討論", en: "Visitors discussing the Hakka floral fabric panel" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
+  - src: ../../assets/photos/tartan-vancouver-1.jpg
+    alt: { zh: "兩位觀眾在帳篷裡看飲食主題的展板，旁邊掛著洋芋片等零食", en: "Two visitors in the tent reading the food panels, with snack packets hanging beside them" }
+    caption: { zh: "溫哥華臺灣節展場", en: "Vancouver TAIWANfest" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
+  - src: ../../assets/photos/tartan-vancouver-2.jpg
+    alt: { zh: "三位觀眾在帳篷裡看展板，其中一位拿著相機拍攝", en: "Three visitors in the tent looking at the panels, one filming with a camera" }
+    caption: { zh: "觀眾一邊看展板一邊拍攝", en: "Visitors reading and filming the panels" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
 sections:
   - heading: { zh: 展覽的提問, en: The question }
     quote: { zh: 你認為什麼東西｜最能代表自己的文化？, en: What do you think best represents your own culture? }
