@@ -21,7 +21,7 @@ shows:
   - city: { zh: 溫哥華, en: Vancouver }
     dates: { zh: 2026.09.05–07, en: "Sep 5–7, 2026" }
     venue: { zh: Granville Street 600 Block, en: Granville Street 600 Block }
-photos: # D-C167（委託人 2026-11-30）：多倫多臺灣節展場照片，攝影 Jay（IG @yunyun_0791）；原色、一行左右滑動（strip），放在連結下方。第 3 張是她本人在解說（委託人確認）
+photos: # D-C167（委託人 2026-11-30）：多倫多臺灣節展場 6 張、溫哥華 1 張，攝影 Jay（IG @yunyun_0791）；原色、一行左右滑動（strip），放在連結下方。第 3 張是她本人在解說（委託人確認）
   - src: ../../assets/photos/red-brick-toronto-1.jpg
     alt: { zh: "多倫多臺灣節《北台灣的紅磚年代》展場，觀眾在桌面圖文與手繪建築展板前", en: "The Red Brick Era of Northern Taiwan at Toronto TAIWANfest, with visitors at the table displays and hand-drawn building panels" }
     caption: { zh: "多倫多臺灣節展場：觀眾在桌面圖文與手繪建築展板前聽解說", en: "Visitors at the table displays and hand-drawn building panels, Toronto TAIWANfest" }
@@ -55,6 +55,12 @@ photos: # D-C167（委託人 2026-11-30）：多倫多臺灣節展場照片，�
   - src: ../../assets/photos/red-brick-toronto-6.jpg
     alt: { zh: "觀眾在滬尾偕醫館的展板前聽解說", en: "Visitors listening to an explanation in front of the Mackay Hospital panel" }
     caption: { zh: "在滬尾偕醫館展板前向觀眾解說", en: "Explaining the Mackay Hospital panel to visitors" }
+    credit: "Jay (@yunyun_0791)"
+    team: false
+    layout: strip
+  - src: ../../assets/photos/red-brick-vancouver-1.jpg # 委託人 2026-11-30 補上的溫哥華場（Granville Street）
+    alt: { zh: "兩位觀眾在溫哥華街頭看牛津學堂的手繪建築展板", en: "Two visitors on a Vancouver street looking at the hand-drawn Oxford College panel" }
+    caption: { zh: "溫哥華臺灣節展場：觀眾看牛津學堂的手繪展板", en: "Visitors at the Oxford College panel, Vancouver TAIWANfest" }
     credit: "Jay (@yunyun_0791)"
     team: false
     layout: strip
