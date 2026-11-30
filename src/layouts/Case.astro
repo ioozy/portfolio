@@ -761,6 +761,11 @@ const ldWork =
   .p-dlg { margin: 0; max-width: none; }
   .p-dlg .dlg-bar span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .p-dlg .dlg-body { grid-template-columns: minmax(0, 1fr); } /* D-C170（委託人 2026-11-30）：內文左邊的「?」方格拿掉，只剩問題一欄；標題列的 ? 保留 */
+  /* D-C171（委託人 2026-11-30）：手機的提問展板並排、左右滑動（同加拿大頁「我做的部分」貼紙的手機做法 D-C111：吸附、露出下一張）；底下留空間給對話框的陰影 */
+  @media (max-width: 767px) {
+    .p-dlgs { grid-auto-flow: column; grid-auto-columns: 85%; align-items: stretch; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 2px 8px 12px 2px; }
+    .p-dlgs > li { scroll-snap-align: start; }
+  }
   /* 小卡：她負責的那張加 --ui 框 */
   .p-card { display: grid; gap: 4px; align-content: start; padding: 10px 12px; border: var(--rule) solid var(--line); border-radius: var(--radius-s); }
   .p-card.mine { border: 2px solid var(--ui); }
