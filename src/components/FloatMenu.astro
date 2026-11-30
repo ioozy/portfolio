@@ -2,11 +2,14 @@
 /**
  * 右下角的懸浮選單（D-C160，委託人 2026-11-26；取代 D-C154 的語言球）。
  * 主球：液態玻璃底（y2k.css 的 .orb）＋鈷藍像素星「＋」。按下去星星轉 45 度、漸變成鈷藍→粉紅的「×」（#star-pk），
- * 三個選項沿一條弧線從球裡依序滑出，弧線（鈷藍虛線）同時畫出來：「中 / En」換語言、「閱讀模式」（只在有這個功能的頁面）、「回到頂端」。
+ * 選項是一個滾輪（D-C162，委託人 2026-11-30）：三個選項排在一個圓心在畫面外的圓上，打開時整個輪子從球後面轉出來，
+ * 弧線（鈷藍虛線，就是這個圓的一段）同時畫出來：「中 / En」換語言、「閱讀模式」（只在有這個功能的頁面）、「回到頂端」。
+ * 畫面太矮放不下（手機橫放）時可以轉：上下拖、滑鼠滾輪、Tab 到看不到的選項都會轉；轉動時虛線跟著走。放得下時不轉，樣子同 D-C160。
  * ×、點旁邊、Esc 都會收起。減少動態時直接出現、不播動畫。
  * 沒有 JS：主球就是連到另一種語言的一般連結（同 D-C154；報讀名稱是「English／中文」，有 JS 時改成「更多」），選項不出現（inert）。
- * 選項的位置與弧線是固定的幾何（手機球 56px、選項 40px、間距 70px；平板以上 64／46／80px）：圖示中心在以球右上方為圓心的弧上，垂直等距；
- * CSP 不允許 style 屬性，所以位置寫在下面的 CSS（nth-child），弧線在這裡先算好。
+ * 幾何（平板以上；手機全部 × 0.875，球 56px、選項 40px）：圓心在主球中心往右 245px、往上 140px，半徑 275px；主球在圓上的角度 150.255°，
+ * 相鄰選項差 80px 弧長（16.668°）。放得下時的位置和 D-C160 原本的弧線差不到 5px。
+ * CSP 不允許 style 屬性，所以位置寫在下面的 CSS（nth-child 的 --k、rotate 繞圓心），弧線在這裡先算好；轉了幾格由 scripts/float-menu.ts 設 --off。
  */
 import { localePath, other, hreflang, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -26,22 +29,18 @@ const items = readable ? 3 : 2;
 const STAR = ['...x...', '...x...', '..xxx..', 'xxxxxxx', '..xxx..', '...x...', '...x...'];
 const starCells = STAR.flatMap((row, y) => [...row].flatMap((ch, x) => (ch === 'x' ? [[x, y]] : [])));
 
-/** 弧線：圖示中心的水平位移（以球右上方 170, 200 為圓心的弧，角度 165°、185°、205°），垂直等距；最後多畫一小段 */
-const DX = [165, 185, 205].map((deg) => 170 + 200 * Math.cos((deg * Math.PI) / 180));
-function arc(step: number, ball: number) {
-  const pts: [number, number][] = [[0, 0], ...DX.slice(0, items).map((dx, i): [number, number] => [dx, -step * (i + 1)])];
-  const last = pts[pts.length - 1];
-  pts.push([last[0] + 16, last[1] - step * 0.55]);
+/** 弧線：滾輪那個圓的一段，從主球畫到最後一個選項再過去半格多（0.55 格）；座標原點是主球中心（同下面 CSS 的幾何） */
+const TB = Math.atan2(140, -245); // 主球在圓上的角度（150.255°）
+const STEP = 80 / 275;            // 相鄰選項的角度（16.668°）
+function arc(s: number, ball: number) {
+  const cx = 245 * s, cy = -140 * s, r = 275 * s;
   const f = (n: number) => Math.round(n * 10) / 10;
-  let d = 'M0 0';
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
-    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
-  }
-  const w = 160, h = step * (items + 1) + 40;
+  const at = (a: number) => `${f(cx + r * Math.cos(a))} ${f(cy + r * Math.sin(a))}`;
+  const d = `M${at(TB)} A${f(r)} ${f(r)} 0 0 1 ${at(TB + (items + 0.55) * STEP)}`;
+  const w = 160, h = 80 * s * (items + 1) + 40;
   return { d, w, h, box: `${-(w - ball / 2)} ${-(h - ball / 2)} ${w} ${h}` };
 }
-const arcs = [{ key: 's', ...arc(70, 56) }, { key: 'l', ...arc(80, 64) }];
+const arcs = [{ key: 's', ...arc(0.875, 56) }, { key: 'l', ...arc(1, 64) }];
 const glyphRead = locale === 'zh' ? '讀' : 'Aa';
 ---
 <div class="fm" data-fm>
@@ -67,7 +66,7 @@ const glyphRead = locale === 'zh' ? '讀' : 'Aa';
   </a>
   <ul class="fm-list" id="fm-list" role="list" inert>
     <li>
-      <a class="fm-item" href={localePath(to, path)} hreflang={hreflang[to]} data-lang-switch aria-label={`${u.floatMenu.lang}，${u.floatMenu.langTo}`}>
+      <a class="fm-item" href={localePath(to, path)} hreflang={hreflang[to]} data-lang-switch draggable="false" aria-label={`${u.floatMenu.lang}，${u.floatMenu.langTo}`}>
         <span class="fm-tag glass-tag">{u.floatMenu.lang}</span>
         <svg class="orb fm-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle class="o-body" cx="32" cy="32" r="29" /><path class="o-hi" d="M12 26 A21 21 0 0 1 40 11" /><circle class="o-rim" cx="32" cy="32" r="27.6" /><path class="o-ref" d="M44 52 A21 21 0 0 0 54 38" /><text class="o-glyph" x="32" y="41.5" font-size="26" text-anchor="middle">文</text></svg>
       </a>
@@ -94,10 +93,10 @@ const glyphRead = locale === 'zh' ? '讀' : 'Aa';
 </script>
 
 <style>
-  .fm { position: fixed; right: var(--gutter); bottom: var(--gutter); z-index: 8; width: 56px; height: 56px; }
+  .fm { position: fixed; right: var(--gutter); bottom: var(--gutter); z-index: 8; width: 56px; height: 56px; --off: 0deg; --trail: 0px; }
   .fm-scrim { position: fixed; inset: 0; background: var(--scrim-soft); opacity: 0; pointer-events: none; transition: opacity var(--dur-state) var(--ease-out); }
   .fm.open .fm-scrim { opacity: 1; pointer-events: auto; }
-  .fm-main { position: absolute; inset: 0; z-index: 2; display: block; -webkit-tap-highlight-color: transparent; }
+  .fm-main { position: absolute; inset: 0; z-index: 3; display: block; -webkit-tap-highlight-color: transparent; }
   .fm-main .orb { width: 100%; height: 100%; }
   .fm-main:focus-visible { outline: none; }
   .o-focus { fill: none; stroke: none; stroke-width: 2.5; }
@@ -113,16 +112,31 @@ const glyphRead = locale === 'zh' ? '讀' : 'Aa';
   /* 弧線：打開時由球往上畫出（遮罩的筆畫長度 1 → 0） */
   .fm-arc { position: absolute; right: 0; bottom: 0; z-index: 1; overflow: visible; pointer-events: none; }
   .fm-arc-l { display: none; }
-  .a-line { fill: none; stroke: var(--ui); stroke-opacity: .5; stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+  /* 轉動時虛線跟著走（--trail＝轉過的弧長，float-menu.ts 設定） */
+  .a-line { fill: none; stroke: var(--ui); stroke-opacity: .5; stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; stroke-dashoffset: var(--trail, 0); transition: stroke-dashoffset var(--dur-state) var(--ease-out); }
   .a-reveal { fill: none; stroke: var(--paper); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--dur-state) var(--ease-out); }
   .fm.open .a-reveal { stroke-dashoffset: 0; transition-duration: calc(var(--dur-state) * 2); }
-  /* 選項：從球的位置沿弧線依序滑出 */
+  /* 選項：滾輪（D-C162）。li 的圖示中心先放在圓心，再 rotate（角度）→ translateX（半徑）→ 轉回來，圖示就落在圓上、字保持正的；
+     角度改變時 transform 逐項內插，所以選項沿著圓弧移動。收起時整個輪子往回轉 3 格（--spin），藏到球後面與畫面外；
+     --off＝轉了幾格（float-menu.ts）；data-at＝這個選項現在在哪：near 靠近主球（變淡、縮小）、out 轉到頂列底下或球後面（看不到） */
   .fm-list { margin: 0; padding: 0; list-style: none; }
-  .fm-list > li { position: absolute; z-index: 3; opacity: 0; pointer-events: none; transform: translate(var(--fx), var(--fy)) scale(.6); transition: transform var(--dur-state) var(--ease-out), opacity var(--dur-state) var(--ease-out); transition-delay: calc(var(--i) * var(--dur-micro) / 3); }
-  .fm.open .fm-list > li { opacity: 1; pointer-events: auto; transform: none; }
-  .fm-list > li:nth-child(1) { --i: 0; right: 31.2px; bottom: 78px; --fx: 23.2px; --fy: 70px; }
-  .fm-list > li:nth-child(2) { --i: 1; right: 37.2px; bottom: 148px; --fx: 29.2px; --fy: 140px; }
-  .fm-list > li:nth-child(3) { --i: 2; right: 19.3px; bottom: 218px; --fx: 11.3px; --fy: 210px; }
+  .fm-list > li {
+    --k: 0; --r: 240.6px; --spin: calc(3 * 16.668deg); --sc: 1;
+    --a: calc(150.255deg + (var(--k) + 1) * 16.668deg - var(--off, 0deg) - var(--spin));
+    position: absolute; z-index: 2; right: -206.4px; bottom: 130.5px; transform-origin: calc(100% - 20px) 50%;
+    opacity: 0; pointer-events: none;
+    transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(var(--a) * -1)) scale(var(--sc));
+    transition: transform var(--dur-state) var(--ease-out), opacity var(--dur-state) var(--ease-out);
+    transition-duration: calc(var(--dur-state) * 1.4);
+  }
+  .fm-list > li:nth-child(2) { --k: 1; }
+  .fm-list > li:nth-child(3) { --k: 2; }
+  .fm.open .fm-list > li { --spin: 0deg; opacity: 1; pointer-events: auto; }
+  .fm.open .fm-list > li[data-at='near'] { --sc: .7; opacity: .3; } /* 點它會先轉到看得到（float-menu.ts），不直接執行 */
+  .fm.open .fm-list > li[data-at='out'] { opacity: 0; pointer-events: none; }
+  .fm.dragging .fm-list > li, .fm.dragging .a-line { transition-duration: 0s; }
+  .fm.dragging { -webkit-user-select: none; user-select: none; }
+  .fm.open.turnable .fm-scrim, .fm.open.turnable .fm-list { touch-action: none; }
   .fm-item { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .fm-item:focus-visible { outline: none; }
   .fm-tag { font-family: var(--font-ui); font-size: var(--fs-small); line-height: 1.4; transition: transform var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), outline-color var(--dur-micro) var(--ease-out); }
@@ -136,11 +150,9 @@ const glyphRead = locale === 'zh' ? '讀' : 'Aa';
     .fm-arc-s { display: none; }
     .fm-arc-l { display: block; }
     .fm-icon { width: 46px; height: 46px; }
-    .fm-list > li:nth-child(1) { right: 32.2px; bottom: 89px; --fy: 80px; }
-    .fm-list > li:nth-child(2) { right: 38.2px; bottom: 169px; --fy: 160px; }
-    .fm-list > li:nth-child(3) { right: 20.3px; bottom: 249px; --fy: 240px; }
+    .fm-list > li { --r: 275px; right: -236px; bottom: 149px; transform-origin: calc(100% - 23px) 50%; }
   }
-  @media (prefers-reduced-motion: reduce) { .fm-scrim, .fm-star, .fm-x, .a-reveal, .fm-list > li, .fm-tag, .fm-icon { transition-duration: 0s; transition-delay: 0s; } } /* 減少動態：直接出現、不播動畫 */
+  @media (prefers-reduced-motion: reduce) { .fm-scrim, .fm-star, .fm-x, .a-reveal, .a-line, .fm-list > li, .fm-tag, .fm-icon { transition-duration: 0s; transition-delay: 0s; } } /* 減少動態：直接出現、不播動畫 */
   @media print { .fm { display: none; } }
   @media (forced-colors: active) { .fm-star rect, .fm-x rect { fill: CanvasText; } .a-line { stroke: CanvasText; } .fm-main:focus-visible .o-focus { stroke: Highlight; } }
 </style>
