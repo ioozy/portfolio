@@ -539,7 +539,7 @@ const ldWork =
           )}
           {x.display === 'dialogs' && (
             <ul class="p-dlgs plain" role="list">{x.rows.map((r) => (
-              <li class="dlg p-dlg"><div class="dlg-bar"><span>{r.k}</span><span class="dlg-x" aria-hidden="true">?</span></div><div class="dlg-body"><span class="p-q ff-tech" aria-hidden="true">?</span><p>{r.v}</p></div></li>
+              <li class="dlg p-dlg"><div class="dlg-bar"><span>{r.k}</span><span class="dlg-x" aria-hidden="true">?</span></div><div class="dlg-body"><p>{r.v}</p></div></li>
             ))}</ul>
           )}
           {x.display === 'cards' && (
@@ -760,7 +760,7 @@ const ldWork =
   .p-dlgs { gap: 18px; }
   .p-dlg { margin: 0; max-width: none; }
   .p-dlg .dlg-bar span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .p-q { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--ui); color: var(--ui-deep); font-weight: 700; }
+  .p-dlg .dlg-body { grid-template-columns: minmax(0, 1fr); } /* D-C170（委託人 2026-11-30）：內文左邊的「?」方格拿掉，只剩問題一欄；標題列的 ? 保留 */
   /* 小卡：她負責的那張加 --ui 框 */
   .p-card { display: grid; gap: 4px; align-content: start; padding: 10px 12px; border: var(--rule) solid var(--line); border-radius: var(--radius-s); }
   .p-card.mine { border: 2px solid var(--ui); }
