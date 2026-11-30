@@ -15,6 +15,17 @@ facts:
   - { k: { zh: 刊登, en: Published }, v: { zh: 2026.09.22，Pancouver 官網, en: "Sep 22, 2026, on Pancouver" } }
   - { k: { zh: 我的角色, en: My role }, v: { zh: 獨立撰寫：訪綱、採訪、逐字稿、報導, en: "Sole writer: outline, interview, transcript, story" } }
   - { k: { zh: 受訪, en: Interviewee }, v: { zh: 蕭瑤博士（UBC）, en: UBC scholar Yao Xiao } }
+# 原文節錄（D-C173，委託人 2026-11-30：「將文章的第一段前言當 hook 引用進專案頁…因為沒有中文版的內容，所以就統一都放英文版的新聞內容」）。她自己寫的報導，照原文不改字，連結照原文
+excerpt:
+  byline: "By Rita Chen 文／陳竹筠"
+  paras:
+    - "Hakka, written 客家, means guest families. The meaning was assigned rather than claimed, and Hakka communities have carried it across southern China, through Southeast Asia, and over the Pacific."
+    - "In February a storefront opened inside Vancouver’s Chinatown Plaza, called [Hakka House](https://www.hakkahouse.org/)."
+    - "It sits at 103A-180 Keefer Street, and its own description of itself stays loose: possibly a mini library, a music hall, a research institute, or simply a place where people sit and talk, depending on who comes through the door that afternoon. It has hosted mahjong, film screenings and photography exhibitions, and it is where a Kirin troupe practises."
+    - "One of its founders is [Yao Xiao](https://www.yaoxiao.ca/) (they/them/their), who grew up in a Hakka family in the [Karst terrain](https://whc.unesco.org/en/list/1248/) of inland Guangdong. Xiao teaches and researches social justice and diversity education in UBC’s Department of Educational Studies and The Social Justice Institute. They sit on the boards of the [Critical Alternatives Society](https://www.criticalalternatives.org/) and the [Youth Collaborative for Chinatown](https://ycc-yvr.com/)."
+    - "Asked how they would describe Hakka House to someone meeting them for the first time, Xiao does not begin with culture. They begin with what is disappearing. Hakka are a people few in North America know much about, and this is Chinatown, where the city changes outside the door daily: luxury towers driving up land values until locals can no longer stay; the Chinese library next door, where the books go unborrowed; more English on the street, and less Cantonese, Mandarin, and Hakka."
+    - "“You walk outside now, and to a lot of people it feels less and less like Chinatown.”"
+  source: { zh: "Pancouver，2026.09.22", en: "Pancouver, Sep 22, 2026" }
 sections:
   - heading: { zh: 客家屋, en: Hakka House }
     paras:
@@ -34,7 +45,13 @@ sections:
     paras:
       - { zh: 用社會學的視角，把臺灣客家研究放進北美族群與移民史；用英文寫給當地讀者。, en: "A sociological lens on Taiwanese Hakka studies within North American migration history, written in English for local readers." }
 links:
-  - { label: { zh: 閱讀專訪（Pancouver，英文）, en: Read the feature (Pancouver) }, href: "https://pancouver.ca/a-people-whose-name-means-guest-welcome-visitors-to-hakka-house-in-vancouvers-chinatown/" }
+  - label: { zh: 閱讀專訪（Pancouver，英文）, en: Read the feature (Pancouver) }
+    href: "https://pancouver.ca/a-people-whose-name-means-guest-welcome-visitors-to-hakka-house-in-vancouvers-chinatown/"
+    # 導流小卡片（D-C172，委託人 2026-11-30）：縮圖是委託人從 Pancouver 官網這篇新聞截下來的封面照（只留照片，原網站的字不放）
+    card:
+      thumb: ../../assets/photos/pancouver-thumb.jpg
+      meta: { zh: "Pancouver · 2026.09.22", en: "Pancouver · Sep 22, 2026" }
+      title: { zh: "A people whose name means “guest” welcome visitors to Hakka House in Vancouver’s Chinatown", en: "A people whose name means “guest” welcome visitors to Hakka House in Vancouver’s Chinatown" }
 verified: true
 source: 成果報告書（委託人 2026-11-04 提供）；Pancouver 原文
 ---
