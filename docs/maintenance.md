@@ -60,6 +60,7 @@
 | 頻率 | 事情 | 會碰到的模組 | 時間 |
 |---|---|---|---|
 | 每次新增作品 | 新增一個 `.md`；需要的話在 `tools.yaml` 加工具 | integrity（擋錯）、venn 自動重算 | 30 分鐘內（S7） |
+| 改實務頁的「學到的」 | 作品檔 `case.learned`：一段寫成 `{ zh, en }`；兩段寫成陣列 `- { zh, en }` 兩行（D-C163，每段中文 120／英文 320）。重點詞 `learnedMark` 要整個落在其中一段 | schema、integrity（E-INT-34） | 5 分鐘 |
 | 每季或身分改變時 | 改 `profile.yaml` 的 `status`、`reviewedAt` | integrity（超過 120 天會警告） | 5 分鐘 |
 | 索取履歷表單 | 履歷 PDF 不公開放在網頁上（D-C10）。拿到 Google 表單後改 `src/data/resume-form.yaml` 的 `formId` 與各欄位 `entry`；改了表單的題目或選項要重新取得「預先填入的連結」並更新 `entry`（README 有步驟） | integrity（E-INT-08、E-FORM-01）、check-head（E-FORM-02、E-RESUME-01） | 10 分鐘 |
 | 每年一次 | `npx @astrojs/upgrade`，把套件升到新版；跑 `npm run verify` | 全部；最可能出問題的是 og（原生模組）與 cjk-subset（WASM） | 1–2 小時；卡住時先開退路開關上線 |

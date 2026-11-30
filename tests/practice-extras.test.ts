@@ -103,3 +103,20 @@ test('D-C108：專案頁的畫法（委託人 2026-11-04：文字太多，改列
   // 對話框沿用 y2k.css 的 .dlg（歡迎視窗、索取履歷同一套），不另做
   assert.match(caseSrc, /<li class="dlg p-dlg"><div class="dlg-bar">/);
 });
+
+test('D-C163：KPMG 頁的學到的是委託人自己寫的兩段（定稿鎖定：中文不改字，問號與結尾的「如果...」照原樣）；加拿大頁仍是一段', () => {
+  const f = read('src/content/work/kpmg-advisory.md');
+  const block = f.slice(f.indexOf('\n  learned:\n'));
+  const zh = [...block.matchAll(/^    - \{ zh: "(.*?)", en: /gm)].map((m) => m[1]);
+  assert.equal(zh.length >= 2, true, '兩段');
+  assert.ok(zh[0].includes('不務正業？') && zh[1].endsWith('如果...'), '定稿鎖定：她的原文');
+  assert.match(read('src/content/work/curating-taiwan-canada.md'), /^  learned: \{ zh: /m, '加拿大頁仍是一段');
+});
+
+test('D-C163：只有 KPMG 頁的桌面內文欄放寬到 c3–11、英文不自動斷字（其他作品頁照 D-C118 的 c3–9）', () => {
+  const flagged = workFiles.filter((f) => /^  wideText: true/m.test(read(`src/content/work/${f}`)));
+  assert.deepEqual(flagged, ['kpmg-advisory.md']);
+  const caseSrc = read('src/layouts/Case.astro');
+  assert.match(caseSrc, /\.wide-text > \.part > \.body \{ grid-column: 3 \/ 12; \}/);
+  assert.match(caseSrc, /\.part > \.body \{ grid-column: 3 \/ 10; \}/, '其他頁不變');
+});

@@ -11,11 +11,12 @@
  * 所以英文頁不必為了署名裡的「陳竹筠」下載整份中文字檔。
  *
  * 預算（CDev 提案，待 PM、AD 確認；視覺方向定案前是「標題字 ≤80 KB、首頁字型合計 ≤140 KB」，內文改用 Chiron 後不可能維持）：
- *   中文字 "zh" 檔：AD 的 ab2 樣稿用 3 頁的 626 字就是 337 KB，全站用字更多；上限 480 KB、400 KB 起警告（可變字重軸已限縮到實際用的 400–900）。
+ *   中文字 "zh" 檔：AD 的 ab2 樣稿用 3 頁的 626 字就是 337 KB，全站用字更多；上限 480 KB、440 KB 起警告（可變字重軸已限縮到實際用的 400–900）。
+ *     D-C163（委託人 2026-11-30）：警告線 400 → 440 KB（KPMG 頁「學到的」加了 15 個新字，zh 檔 404.6 KB）；上限 480 不變。
  *   其餘：Instrument Sans 單檔 ≤90 KB（含寬度與字重兩軸）、Allura ≤40 KB、Departure Mono ≤10 KB。
  *   頁面合計：中文頁 ≤640 KB、英文頁 ≤260 KB。
  */
-export const FONT_BUDGET_KB = { cjkZh: 480, cjkZhWarn: 400, cjkEn: 40, instrument: 90, allura: 40, departure: 10, pageZh: 640, pageEn: 260 } as const;
+export const FONT_BUDGET_KB = { cjkZh: 480, cjkZhWarn: 440, cjkEn: 40, instrument: 90, allura: 40, departure: 10, pageZh: 640, pageEn: 260 } as const;
 
 export interface FontFileInfo {
   file: string;

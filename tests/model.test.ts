@@ -213,3 +213,11 @@ test('英文介面字串的大巨蛋區：交易一律 sales（圖說、sample d
   assert.doesNotMatch(caption, /exact/);
   assert.equal(ui.en.dome.byDate, 'by sample date');
 });
+
+test('D-C163：實務頁的學到的可以是一段或剛好兩段（每段 caption 上限）；一段的陣列、三段都擋', () => {
+  assert.ok(PracticeCase.safeParse({ ...practice, learned: bi('一段') }).success, '一段');
+  assert.ok(PracticeCase.safeParse({ ...practice, learned: [bi('第一段'), bi('第二段')] }).success, '兩段');
+  assert.ok(!PracticeCase.safeParse({ ...practice, learned: [bi('只有一段')] }).success, '一段要寫成字串，不寫成陣列');
+  assert.ok(!PracticeCase.safeParse({ ...practice, learned: [bi('一'), bi('二'), bi('三')] }).success, '最多兩段');
+  assert.ok(!PracticeCase.safeParse({ ...practice, learned: [bi('長'.repeat(121)), bi('二')] }).success, '每段仍是 caption 上限');
+});
