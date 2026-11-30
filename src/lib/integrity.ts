@@ -76,7 +76,7 @@ export function formIssues(f: ResumeFormInput): Issue[] {
 const PLACEHOLDER = /待補|TODO|TBD|\*|〔未查證〕/;
 import { AUTHOR, CAUSAL, citationTitles, TRADE_TERM, hyphenIssues, FIRST_PERSON_ZH, FIRST_PERSON_EN, AD_DEMO_ASKS, normalizeAsk, coefficientPattern, SCHOOL_MAIL } from './integrity-patterns.ts';
 import { suspectCaps } from './proper-nouns.ts';
-import { isPendingText, isTruncationOf } from './pending.ts';
+import { isPendingText, isTruncationOf, isImageRef } from './pending.ts';
 
 /** 英文欄位裡的「YYYY.MM」：英文頁期間一律寫成 Jul 2025（R-07）。完整日期 YYYY.MM.DD（D-C06）不算 */
 const DOT_MONTH = /\b\d{4}\.\d{2}\b(?!\.\d)/;
@@ -90,7 +90,7 @@ function* texts(v: unknown, path = ''): Generator<[string, string]> {
   } else if (Array.isArray(v)) {
     for (let i = 0; i < v.length; i++) yield* texts(v[i], `${path}[${i}]`);
   } else if (v && typeof v === 'object') {
-    for (const [k, x] of Object.entries(v)) yield* texts(x, path ? `${path}.${k}` : k);
+    for (const [k, x] of Object.entries(v)) if (!isImageRef(k, x)) yield* texts(x, path ? `${path}.${k}` : k);
   }
 }
 
@@ -101,7 +101,7 @@ function* missingEn(v: unknown, path = ''): Generator<string> {
   } else if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;
     if (typeof o.zh === 'string' && !('en' in o && o.en)) yield path;
-    for (const [k, x] of Object.entries(o)) yield* missingEn(x, path ? `${path}.${k}` : k);
+    for (const [k, x] of Object.entries(o)) if (!isImageRef(k, x)) yield* missingEn(x, path ? `${path}.${k}` : k);
   }
 }
 

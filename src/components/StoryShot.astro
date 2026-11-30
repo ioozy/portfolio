@@ -51,14 +51,14 @@ const SPARK = 'M0 -9 Q1 -1 9 0 Q1 1 0 9 Q-1 1 -9 0 Q-1 -1 0 -9Z';
 const q = (v: number) => String(Math.round(v / 25) * 25);
 const fx = photo.focus ? q(photo.focus.x + photo.focus.w / 2) : '50';
 const fy = photo.focus ? q(photo.focus.y + photo.focus.h / 2) : '50';
-const w = src ? Math.min(src.width, PHOTO.maxWidth) : 0;
+// 不讀 src 的屬性（例如寬度）：讀了 Astro 會多輸出一份原圖 jpg（E-IMG-01；D-C167）。寬度交給 <Image> 從影像資料自己算
 ---
 <figure class:list={['shot', cls, { mini }]}>
   {isPlate ? (
     <div class:list={['plate-frame', { empty: !src }]}>
       <span class="xh a" aria-hidden="true"></span><span class="xh b" aria-hidden="true"></span><span class="xh c" aria-hidden="true"></span><span class="xh d" aria-hidden="true"></span>
       {src ? (
-        <Image src={src as any} alt={alt} width={w} widths={[...PHOTO.widths]} sizes={sizes} format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" class="plate-img" />
+        <Image src={src as any} alt={alt} widths={[...PHOTO.widths]} sizes={sizes} format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" class="plate-img" />
       ) : (
         <div class="plate-empty"><p class="tnote">fig. <b>{photo.fig}</b></p><p>{alt}</p>{photo.note && <p class="tnote">{t(photo.note, locale)}</p>}</div>
       )}
@@ -67,7 +67,7 @@ const w = src ? Math.min(src.width, PHOTO.maxWidth) : 0;
     <div class:list={['ph', ratio, { 'has-img': Boolean(src) }]} data-fx={fx} data-fy={fy} role={src ? undefined : 'img'} aria-label={src ? undefined : u.case.photoLabel}>
       {src && (
         <div class="duo">
-          <Image src={src as any} alt={alt} width={w} widths={[...PHOTO.widths]} sizes={sizes} format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" />
+          <Image src={src as any} alt={alt} widths={[...PHOTO.widths]} sizes={sizes} format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" />
         </div>
       )}
       {!src && photo.layout === 'cover-script' && <span class="holo" aria-hidden="true"></span>}
