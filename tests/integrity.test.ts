@@ -363,3 +363,9 @@ test('D-C167：文字檢查走訪內容時不讀照片的影像資料（讀了 A
   assert.equal(touched, 0, '影像資料一個屬性都沒有被讀');
   for (const f of ['src/components/StoryShot.astro', 'src/components/PhotoStory.astro']) assert.doesNotMatch(readFileSync(f, 'utf8'), /src\.width/, `${f} 不讀 src.width`);
 });
+
+test('D-C172：英文標題的所有格看詞本身（Vancouver’s → Vancouver）；Hakka House、Chinatown 是專有名詞', async () => {
+  const { suspectCaps: sc } = await import('../src/lib/proper-nouns.ts');
+  assert.deepEqual(sc('A people whose name means “guest” welcome visitors to Hakka House in Vancouver’s Chinatown'), []);
+  assert.deepEqual(sc("A visit to Someone's House"), ['Someone']);
+});
