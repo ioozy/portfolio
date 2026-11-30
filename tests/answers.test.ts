@@ -399,8 +399,8 @@ test('CSP：form/frame 限制維持原樣，Speculation Rules 僅新增 inline-s
   assert.doesNotMatch(csp + a, /unsafe-inline|unsafe-eval|\*\s|default-src \*/);
 });
 
-test('README 有給委託人的一段：改了 Google 表單的題目或選項，要重新取得「預先填入的連結」並更新 entry 編號', () => {
-  const r = read('README.md');
+test('維護手冊有給委託人的一段：改了 Google 表單的題目或選項，要重新取得「預先填入的連結」並更新 entry 編號（D-C165 從 README 搬到 docs/handbook.md）', () => {
+  const r = read('docs/handbook.md');
   assert.match(r, /改了 Google 表單的題目或選項後，要重新取得「預先填入的連結」，更新 resume-form\.yaml 的 entry 編號，否則送出的資料會缺欄位/);
   assert.match(r, /E-FORM-01/);
   assert.match(r, /E-FORM-02/);
@@ -534,3 +534,16 @@ test('學歷（D-C49、D-C51）：Now 表「職位」之後一行；學程用官
   assert.ok(now.indexOf('u.role, value: seeking') < now.indexOf('u.education') && now.indexOf('u.education') < now.indexOf('u.exchange'), '順序：職位 → 學歷 → 交換');
 });
 
+
+test('D-C165：README 是英文的專案介紹（連到網站、作品與維護手冊），細節在 docs/handbook.md；大巨蛋只寫共同作者、團隊作品寫出角色', () => {
+  const r = read('README.md');
+  assert.match(r, /\]\(docs\/handbook\.md\)/);
+  assert.match(r, /https:\/\/ritachen\.vercel\.app/);
+  assert.doesNotMatch(r, /第一作者|first author|E-INT-/i);
+  assert.match(r, /Team project; co-author of the paper/);
+  assert.equal((r.match(/\| Team project[.;]/g) ?? []).length, 2, '資料作品表：大巨蛋、104 標團隊作品（英文版 README，委託人 2026-11-30）');
+  assert.match(r, /course team project on land-use control in Chiayi/);
+  assert.match(r, /Helped full-time colleagues review valuation reports/, 'KPMG 寫「協助」（委託人 2026-10-16）');
+  const h = read('docs/handbook.md');
+  for (const code of ['E-INT-01', 'E-SEO-06', 'E-FONT-01', 'E-RESUME-01']) assert.ok(h.includes(code), code);
+});
