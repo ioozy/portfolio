@@ -107,3 +107,23 @@ test('D-C160：右下角的懸浮選單每一頁都有（Base），取代 D-C154
   assert.match(read('components/Head.astro'), /<script is:inline>try\{var d=document\.documentElement;if\(d\.hasAttribute\('data-readable'\)&&localStorage\.getItem\('read-mode'\)==='1'\)d\.classList\.add\('read'\)\}catch\(e\)\{\}<\/script>/, '換頁前就套用閱讀模式');
   assert.match(read('components/Masthead.astro'), /<span class="tools-lang"><LangSwitch \{locale\} \{path\} \/><\/span>/, '頂列的語言切換保留（委託人 2026-11-25）');
 });
+
+test('D-C162：選項是滾輪（圓心在畫面外的圓）；選項沿圓弧移動（rotate→translateX→轉回來，CSS 轉場）；收起時整個輪子轉回球後面；畫面太矮才能轉（拖曳、滾輪、Tab），放得下時不攔頁面捲動', () => {
+  const f = read('components/FloatMenu.astro');
+  assert.match(f, /transform: rotate\(var\(--a\)\) translateX\(var\(--r\)\) rotate\(calc\(var\(--a\) \* -1\)\) scale\(var\(--sc\)\);/, '沿圓弧移動、字保持正的');
+  assert.match(f, /--a: calc\(150\.255deg \+ \(var\(--k\) \+ 1\) \* 16\.668deg - var\(--off, 0deg\) - var\(--spin\)\);/);
+  assert.match(f, /\.fm\.open \.fm-list > li \{ --spin: 0deg; opacity: 1; pointer-events: auto; \}/, '打開時輪子從球後面轉出來');
+  assert.match(f, /\.fm\.open \.fm-list > li\[data-at='out'\] \{ opacity: 0; pointer-events: none; \}/, '轉到頂列底下的選項看不到也點不到');
+  assert.match(f, /\.fm\.dragging \.fm-list > li, \.fm\.dragging \.a-line \{ transition-duration: 0s; \}/, '拖曳時跟著手指走');
+  assert.match(f, /\.fm\.open\.turnable \.fm-scrim, \.fm\.open\.turnable \.fm-list \{ touch-action: none; \}/, '只有能轉的時候才攔觸控捲動');
+  assert.match(f, /\.fm-main \{ position: absolute; inset: 0; z-index: 3;/, '主球蓋在選項上面（選項從球後面轉出來）');
+  const js = read('scripts/float-menu.ts');
+  assert.match(js, /fm\.addEventListener\('wheel', \(e\) => \{\s*if \(!fm\.classList\.contains\('open'\) \|\| max <= 0\) return;\s*e\.preventDefault\(\);/, '放得下時滾輪照常捲動頁面');
+  assert.match(js, /\}, \{ passive: false \}\);/);
+  assert.match(js, /if \(moved && e\.detail > 0\) \{ e\.stopPropagation\(\); e\.preventDefault\(\); moved = false; return; \}/, '拖完不算點，鍵盤的 click 不攔');
+  assert.match(js, /addEventListener\('pointercancel', \(e\) => \{ endDrag\(e\); moved = false; \}\);/, '取消的拖曳不吞掉下一次點擊');
+  assert.match(js, /if \(i >= 0 && max > 0 && \(e\.target as Element\)\.matches\(':focus-visible'\)\) reveal\(i\);/, 'Tab 到看不到的選項會轉過來');
+  assert.match(js, /if \(open\) \{ geo\(\); setOff\(start\); \}/, '每次打開從同一個位置開始');
+  assert.match(js, /start = Math\.min\(max, Math\.max\(0, TB \+ items\.length \* STEP - peek\)\);/, '放不下時先轉到最上面的選項在頂列下緣露出一半（委託人 2026-11-30）');
+  assert.match(js, /if \(li\?\.dataset\.at === 'near' \|\| li\?\.dataset\.at === 'peek'\)/, '點露出一半的選項會轉出來');
+});

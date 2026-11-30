@@ -49,6 +49,7 @@
 | 版型展示頁 | `pages/dev/[page].astro`、`lib/photos-demo.ts` | 想看五種版型長什麼樣：`npm run dev` 開 `/dev/photo-layouts` | 只在 dev 輸出；`E-DEV-01` 保證不進正式版（不要在 Vercel 設 `SHOW_DEV_PAGES`） |
 | 距離環篩選 | `components/figures/PlotWindow.astro`、`styles/plot.css`、`lib/dome.ts` 的 `RING_STEPS` | 改環的距離時改 `RING_STEPS` 與 `plot.css`（兩處同步，`tests/dome.test.ts` 核對） | 純 CSS（radio＋`:has()`），沒有 JS 可壞；不支援 `:has()` 的瀏覽器只是沒有篩選效果 |
 | 閱讀模式（D-C160、D-C161） | `styles/read.css`（規則）、`styles/y2k.css` 的 `html.read :is(...)`（拿掉外框）、`scripts/float-menu.ts`（開關）、`Head.astro` 的 inline script（換頁前套用）；作品頁、專案頁、關於我、「這個網站怎麼做的」傳 `readable` 並載入 read.css | 新增一頁要有閱讀模式：Base 傳 `readable`、載入 read.css、在 read.css 寫這頁的欄位規則；新增便條或貼紙類別時，加進 y2k.css 那條 `:is(...)` | 只在 `<html class="read">` 下生效，原版不受影響；某一區沒套到時看 Astro scoped 樣式的權重（read.css 用 `!important` 蓋過）；讀不到 localStorage 時只在這一頁生效 |
+| 懸浮選單（D-C160、D-C162） | `components/FloatMenu.astro`（外觀、滾輪的幾何與狀態，都在 `<style>`）、`scripts/float-menu.ts`（開關、能不能轉、拖曳、滾輪、Tab）、`Base.astro` 傳 `readable` | 加一個選項：在 `.fm-list` 加 `<li>`、CSS 加 `li:nth-child(n) { --k: n-1; }`、`--spin` 的 3 格改成選項數、`arc()` 的 `items` 會自己算；改圓的大小或位置時 FloatMenu.astro 的 CSS、`arc()` 與 float-menu.ts 的 `TB`、`STEP`、245／140／275 三處要一起改 | 選項跑到奇怪的位置：先看 li 的 `right`／`bottom`（圖示中心要在圓心）與 `transform-origin`（圖示中心）；橫放時「回到頂端」被頂列蓋住：看 float-menu.ts 的 `geo()` 是不是讀到頂列（`.masthead`）；沒有 JS 時主球是換語言的連結、選項不出現 |
 
 **瀏覽器端 JS**：`toolkit.ts`（50）、`lang.ts`（10）、View Transitions inline（25），合計約 85 行，每支都獨立，壞掉只影響那一個互動；沒有 JS 時，網站本來就要能用（U13）。
 
