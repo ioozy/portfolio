@@ -36,7 +36,7 @@ import { graph, neighbours, type Work, type Project } from '~/lib/graph';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
 import { month } from '~/i18n/format';
-import type { StoryPhoto } from '~/lib/photos';
+import { END_LAYOUTS, type StoryPhoto } from '~/lib/photos';
 import { caseMeta, projectMeta } from '~/lib/seo';
 import { ogFigureOf } from '~/lib/og-figure';
 import { teamText, isTeamWork, teamMark } from '~/lib/team';
@@ -170,6 +170,7 @@ const evidence = c.evidence.flatMap((e) => { const label = pick(e.label, locale)
 const outcomesNote = practice && pick(practice.outcomesNote, locale);
 // 實務頁她自己的反思（D-C106）：學到的、還沒解決的
 // D-C163：學到的可以是兩段（陣列）；一段的照舊畫成一個 <p class="body">（加拿大頁不變）
+const storyPhotos = (pd ? pd.photos : d.photos) as unknown as StoryPhoto[];
 const learnedSrc = practice?.learned;
 const learned = learnedSrc && !Array.isArray(learnedSrc) ? pick(learnedSrc, locale) : undefined;
 const learnedParas = Array.isArray(learnedSrc) ? learnedSrc.flatMap((v) => pick(v, locale) ?? []) : [];
@@ -289,8 +290,8 @@ const ldWork =
       </header>
     )}
 
-    {/* 照片故事（委託人 2026-10-19；D-C24、D-C25）：頁首與正文之間；photos 是空陣列時整區不輸出 */}
-    <PhotoStory photos={(pd ? pd.photos : d.photos) as unknown as StoryPhoto[]} {locale} />
+    {/* 照片故事（委託人 2026-10-19；D-C24、D-C25）：頁首與正文之間；photos 是空陣列時整區不輸出。頁尾的原色現場照（strip、frame）在下面 */}
+    <PhotoStory photos={storyPhotos} {locale} />
 
     {!project && research && (
       <Fragment>
@@ -556,6 +557,10 @@ const ldWork =
         <ul class="body z-t p-link-list">{pLinks.map((l) => <li><a class="sticker p-tag ext" href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<span class="vh">{u.external}</span></a></li>)}</ul>
       </section>
     )}
+    {/* 頁尾的原色現場照（D-C167，委託人 2026-11-30）：作品頁在證據下方、專案頁在連結下方，前往下一件的上方 */}
+    {storyPhotos.some((p) => END_LAYOUTS.includes(p.layout)) && (
+      <section class="part p-photos"><h2 class="label">{u.photoStory.heading}</h2><PhotoStory photos={storyPhotos} {locale} place="end" /></section>
+    )}
     {project && (
       <nav class="part next-work p-next" aria-labelledby="next-h">
         <h2 id="next-h" class="vh">{pNext ? u.project.nextProject : u.case.backTo}</h2>
@@ -712,6 +717,8 @@ const ldWork =
   .next-headline { display: block; }
   .notice { font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); } /* AD 7-4：說明 14px ink-2 */
   .next-headline { font-size: var(--fs-finding); } /* AD 4.6：明體 B（--fs-finding） */
+  .p-photos > :global(.story-end) { grid-column: 1 / -1; min-width: 0; } /* D-C167：頁尾的「活動照片」一節，小標照其他節（桌面在旁注欄、手機在上方），照片佔滿內文寬（桌面從 c3 起，同主圖） */
+  @media (min-width: 1200px) { .p-photos > :global(.story-end) { grid-column: 3 / -1; } }
   .next-work { margin-top: var(--gap-card); } /* 下一件和上面的內容隔 2 行（D-A24） */
   .next-work a { text-decoration: none; }
   .next-work a:hover .next-headline { text-decoration: underline var(--underline-hover); }

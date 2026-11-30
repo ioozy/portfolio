@@ -177,6 +177,9 @@ const zh = {
   /** 照片故事（案例頁頁首與正文之間；photos 非空才出現） */
   photoStory: {
     label: '照片',
+    stripLabel: '照片，可以左右捲動', // D-C167：頁尾一行滑動的照片列（可聚焦的捲動區）
+    heading: '活動照片', // D-C167：頁尾照片區的小標（委託人 2026-11-30：「單獨給一欄放『活動照片』」）
+    photoBy: '攝影：', // 署名前的字（委託人 2026-11-30：「請加攝影」）
     mapAlt: (names: string) => `示意地圖：${names}；示意，不按比例`,
     mapNote: '示意，不按比例',
     scrapCenter: ['公開貼文', '截圖待提供'] as string[], // 沒有截圖時的佔位字（只有版型展示頁用到）
@@ -430,6 +433,9 @@ const en: typeof zh = {
   },
   photoStory: {
     label: 'Photos',
+    stripLabel: 'Photos, scroll sideways',
+    heading: 'Event photos',
+    photoBy: 'Photo: ',
     mapAlt: (names) => `Sketch map: ${names}; schematic, not to scale`,
     mapNote: 'schematic, not to scale',
     scrapCenter: ['public post', 'screenshot to come'],

@@ -171,3 +171,5 @@ html.read .role .items li + li { margin-top: .3em !important; }
   html.read .is-project.grid { width: 100% !important; margin-inline: 0 !important; }
   html.read .about > :is(.intro, .about-sheet), html.read .build-log > :is(.intro, .notes) { width: calc(100% - 2 * var(--win-pad)) !important; }
 }
+/* D-C167：頁尾的原色現場照（strip、frame）跟文字欄同寬置中，同一般圖表 */
+html.read .case > .part.p-photos > .story-end { grid-column: 1 / -1 !important; justify-self: center !important; width: min(100%, var(--rc)) !important; }
