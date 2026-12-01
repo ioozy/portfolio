@@ -221,6 +221,8 @@ export const PracticeCase = z.strictObject(
         z
           .strictObject({
             title: bi(L.title),
+            // D-C178（委託人 2026-12-01 選 B）：stickers＝每一列畫成一張貼紙（紙膠帶寫 k；v 用第一個冒號拆成粗體名稱與小字說明），不畫視窗；預設 window
+            display: z.enum(['window', 'stickers']).default('window'),
             lede: bi(L.oneLine).optional(),
             sub: bi(L.dek).optional(),
             rows: z.array(z.strictObject({ k: bi(L.shortLabel), v: bi(L.dek), divider: z.boolean().optional(), bold: z.array(bi(L.textMark)).default([]), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional() })).min(1).max(8),
@@ -246,24 +248,37 @@ export const PracticeCase = z.strictObject(
       .max(3)
       .default([]),
     // D-C176（委託人 2026-12-01，情感詐騙聊天機器人頁：「更亮眼的設計」，給數據分析的讀者看判斷怎麼做、專案怎麼組成）：四個選填段落，
-    //   順序是 我做的部分 → flow（判斷流程）→ chat（對話示範）→ projects → tree（專案結構）；stack 是頁首規格表的「技術」列。
+    //   順序是 我做的部分 → flow（判斷流程）→ chat（對話示範）→ projects → arch（專案結構）；stack 是頁首規格表的「技術」列。
     //   flow：四步動線（沿用專案頁的 p-flow 畫法，D-C108），note＝動線下的一句說明，link＝站外連結（link.text 是 note 裡的一段）
     //   chat：一則訊息與機器人的回覆卡；input 只能用程式碼或公開資料裡的範例句，不放真實對話；note 寫出範例與回覆文字的出處
-    //   tree：資料夾結構（Y2K 檔案視窗）；depth＝縮排層級，mine＝她做的東西所在的位置（加框、加「我」的標記），note 是右邊的小字
     //   只寫來源有的事（程式碼、README）；團隊的部分 scope: team
     flow: z
       .strictObject({ heading: bi(L.shortLabel), steps: z.array(z.strictObject({ k: bi(L.shortLabel), v: bi(L.caption) })).length(4), note: bi(L.caption).optional(), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(), scope: Scope, ...checkedShape })
       .superRefine(needsSource)
       .optional(),
     chat: z
-      .strictObject({ heading: bi(L.shortLabel), title: bi(L.shortLabel), input: bi(L.caption), card: bi(L.title), rows: z.array(z.strictObject({ k: bi(L.shortLabel), v: bi(L.caption) })).min(1).max(4), note: bi(L.caption), scope: Scope, ...checkedShape })
+      // D-C177（委託人 2026-12-01：「設計成更像聊天對話的樣子」，附當時 LINE Bot 的截圖）：bot＝機器人名稱、time＝訊息時間、buttons＝回覆卡下方的按鈕字（照原本的 Flex 卡片）
+      .strictObject({ heading: bi(L.shortLabel), title: bi(L.shortLabel), bot: bi(L.shortLabel), input: bi(L.caption), time: bi(L.shortLabel).optional(), card: bi(L.title), rows: z.array(z.strictObject({ k: bi(L.shortLabel), v: bi(L.caption) })).min(1).max(4), buttons: z.array(bi(L.shortLabel)).max(3).default([]), note: bi(L.caption), scope: Scope, ...checkedShape })
       .superRefine(needsSource)
       .optional(),
-    tree: z
+    // D-C178（委託人 2026-12-01 選 C，取代 D-C176 的檔案樹）：架構圖＝一則訊息怎麼走過程式（取自程式碼的呼叫順序）。每一站一張貼紙：
+    //   tag＝紙膠帶上的資料夾名（或 LINE），k＝這一站做什麼，file＝檔名（技術註記字，只在底線後折行），mine＝她 demo 內容所在的一站（加框、加「我做的」）；
+    //   others＝沒在路線上的資料夾一句話帶過
+    arch: z
       .strictObject({
         heading: bi(L.shortLabel),
-        title: z.string().trim().min(1).max(40),
-        rows: z.array(z.strictObject({ name: z.string().trim().min(1).max(40), depth: z.number().int().min(0).max(4), note: bi(L.title).optional(), mine: z.boolean().optional() })).min(2).max(16),
+        steps: z.array(z.strictObject({ tag: z.string().trim().min(1).max(24), k: bi(L.shortLabel), file: z.string().trim().min(1).max(40).optional(), mine: z.boolean().optional() })).min(3).max(6),
+        others: bi(L.caption).optional(),
+        // D-C180（委託人 2026-12-01：「桌面版請使用這一版設計」＝檔案總管）：桌面（≥768）畫成檔案總管視窗，手機照舊是橫向路線圖（D-C179）。
+        //   folders＝左窗格的資料夾（depth＝縮排，open＝打開的那一層，右窗格列它的檔案）；path＝右窗格上方的路徑；files＝打開那一層的檔案（mine＝加框、標「我做的」）。
+        //   右窗格下方列其餘資料夾的說明（folders 裡沒有 open 的）
+        explorer: z
+          .strictObject({
+            folders: z.array(z.strictObject({ name: z.string().trim().min(1).max(40), v: bi(L.title), depth: z.number().int().min(0).max(2).default(0), open: z.boolean().optional() })).min(2).max(10),
+            path: z.string().trim().min(1).max(60),
+            files: z.array(z.strictObject({ name: z.string().trim().min(1).max(40), v: bi(L.title), mine: z.boolean().optional() })).min(1).max(6),
+          })
+          .optional(),
         link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(),
         status: bi(L.dek),
         scope: Scope,
