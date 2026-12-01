@@ -382,7 +382,7 @@ export function collectIssues(input: IntegrityInput): Issue[] {
   });
 
   // E-INT-39 首頁作品分組（D-C29）：精選作品都要寫 group，否則首頁的資料夾與作品卡放不進任何一組（不會輸出）
-  for (const w of works) if (w.data.featured && !w.data.group) out.push({ code: 'E-INT-39', severity: 'always', where: `src/content/work/${w.id}.md: group`, message: '精選作品要寫 group（realestate＝不動產分析、communication＝溝通與企劃；D-C29）' });
+  for (const w of works) if (w.data.featured && !w.data.group) out.push({ code: 'E-INT-39', severity: 'always', where: `src/content/work/${w.id}.md: group`, message: '精選作品要寫 group（realestate＝不動產分析、communication＝溝通與企劃、code＝程式專案；D-C29、D-C175）' });
 
   // E-INT-38 一件作品一個名字（審查 IA#4）：資料夾短名只能是 title 的截短（只刪字、不改字）。title 還待補時不比
   for (const w of works) {

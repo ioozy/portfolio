@@ -170,8 +170,8 @@ if (existsSync('dist')) {
       })),
       folderGroups: [...document.querySelectorAll('.folders-win .group')].map((g) => g.querySelectorAll('li').length),
     }));
-    if (r.groups.length !== 2) fail(`作品應分兩組（不動產分析、溝通與企劃）：${r.groups}`);
-    if (r.folderGroups.join() !== '2,3') fail(`資料夾分組應為 2＋3：${r.folderGroups}`);
+    if (r.groups.length !== 3) fail(`作品應分三組（不動產分析、溝通與企劃、程式專案，D-C175）：${r.groups}`);
+    if (r.folderGroups.join() !== '2,3,1') fail(`資料夾分組應為 2＋3＋1：${r.folderGroups}`);
     r.cards.forEach((c, i) => {
       if (c.rows > 1) fail(`卡片 ${i + 1} 的資料列是 ${c.rows} 行，應只有「我的角色」（D-C28；大標退到角色時這一行不印）：${w}px`);
       if (c.order.join() !== (c.fig ? 'head,figure,data' : 'head,data')) fail(`卡片 ${i + 1} 的閱讀順序不對：${c.order}`);

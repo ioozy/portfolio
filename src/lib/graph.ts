@@ -17,7 +17,7 @@ export type Work = CollectionEntry<'work'>;
 export type Tool = CollectionEntry<'tools'>;
 export type Project = CollectionEntry<'projects'>;
 /** 首頁作品分組的順序（D-C29：不動產分析｜溝通與企劃；取代視角篩選）。精選作品都要有 group（integrity E-INT-39） */
-export const WORK_GROUPS = ['realestate', 'communication'] as const;
+export const WORK_GROUPS = ['realestate', 'communication', 'code'] as const; // D-C175（委託人 2026-12-01）：第三組「程式專案」放 GitHub 上的專案
 export type WorkGroup = (typeof WORK_GROUPS)[number];
 
 /** 工具組的順序：不動產分析排第一（spec 6.7），其後依用途（D-C66） */
