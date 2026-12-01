@@ -12,3 +12,10 @@
 .masthead { view-transition-name: masthead; }
 ::view-transition-group(masthead) { animation-duration: var(--dur-state); animation-timing-function: var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* 區塊進場（D-C182，委託人 2026-12-01：參考 ritachen.design，選「A 上浮淡入」）：捲到畫面時，區塊從下方 18px 上浮、同時淡入，0.6 秒，只播一次。
+   .rv、.in 由 src/scripts/reveal.ts 加上：沒有 JS、或系統設定減少動態時不加 .rv，內容一開始就在原位；載入時已在畫面內的區塊也不加（不閃一下）。
+   同一組（資料夾、貼紙、步驟…）依序出現：每個晚 70ms（--rv-delay，最多 6 個）。列印時一律顯示 */
+.rv { --rv-delay: 0s; transition: opacity var(--dur-rise) var(--ease-out) var(--rv-delay), transform var(--dur-rise) var(--ease-out) var(--rv-delay); } /* --rv-delay：reveal.ts 依出現順序改寫 */
+.rv:not(.in) { opacity: 0; transform: translateY(18px); }
+@media print { .rv:not(.in) { opacity: 1; transform: none; } }

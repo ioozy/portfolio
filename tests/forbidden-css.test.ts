@@ -91,11 +91,11 @@ test('動畫：@keyframes 只有螢光筆的 swipe；animation 只用 --dur-swip
   assert.equal((y2k.match(/animation\s*:/g) ?? []).length, 1);
 });
 
-test('D-C128：transition 只用既有時長 token（互動 micro、開關 state、資料夾 fold、距離環 ring）', () => {
+test('D-C128：transition 只用既有時長 token（互動 micro、開關 state、資料夾 fold、距離環 ring、區塊進場 rise D-C182）', () => {
   const hits: string[] = [];
   for (const f of src) {
     for (const m of strip(styleOf(f)).matchAll(/transition\s*:([^;}]*)/g)) {
-      if (!/var\(--dur-(micro|state|fuse|fold|ring)\)/.test(m[1])) hits.push(`${f}：transition:${m[1]}`);
+      if (!/var\(--dur-(micro|state|fuse|fold|ring|rise)\)/.test(m[1])) hits.push(`${f}：transition:${m[1]}`);
     }
   }
   assert.deepEqual(hits, []);
