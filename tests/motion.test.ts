@@ -26,7 +26,7 @@ test('動態 tokens：六個時長與兩條曲線（spec 2.7＋Y2K 定案的動�
   assert.equal((tokens.match(/--ease-out:/g) ?? []).length, 1, 'ease-out 全站唯一一條（螢光筆另有 --ease-swipe）');
   assert.equal((tokens.match(/--ease-swipe:/g) ?? []).length, 1);
   const reduced = tokens.match(/@media \(prefers-reduced-motion: reduce\) \{\s*:root \{([^}]*)\}/)![1];
-  for (const k of ['micro', 'state', 'open', 'swipe', 'fold', 'ring']) assert.match(reduced, new RegExp(`--dur-${k}: 0ms`), `--dur-${k}`);
+  for (const k of ['micro', 'state', 'open', 'swipe', 'fold', 'ring', 'rise']) assert.match(reduced, new RegExp(`--dur-${k}: 0ms`), `--dur-${k}`);
 });
 
 test('D-C128：互動回饋與視窗開關的過渡只出現在清單檔案，時長與曲線都是 tokens', () => {
@@ -36,9 +36,9 @@ test('D-C128：互動回饋與視窗開關的過渡只出現在清單檔案，�
     const hits = [...strip(css).matchAll(/transition\s*:([^;}]*)/g)].map((m) => m[1].trim());
     if (hits.length) found[f.split('\\').join('/')] = hits;
   }
-  assert.deepEqual(Object.keys(found).sort(), ['src/components/Cover.astro', 'src/components/FloatMenu.astro', 'src/components/FolderIcon.astro', 'src/components/Footer.astro', 'src/components/IndexTable.astro', 'src/components/Masthead.astro', 'src/components/WeekNotes.astro', 'src/components/WorkFolders.astro', 'src/components/figures/DomeSvg.astro', 'src/layouts/Case.astro', 'src/styles/base.css', 'src/styles/y2k.css']);
+  assert.deepEqual(Object.keys(found).sort(), ['src/components/Cover.astro', 'src/components/FloatMenu.astro', 'src/components/FolderIcon.astro', 'src/components/Footer.astro', 'src/components/IndexTable.astro', 'src/components/Masthead.astro', 'src/components/WeekNotes.astro', 'src/components/WorkFolders.astro', 'src/components/figures/DomeSvg.astro', 'src/layouts/Case.astro', 'src/styles/base.css', 'src/styles/motion.css', 'src/styles/y2k.css']); // motion.css：區塊進場（D-C182）
   for (const [f, hits] of Object.entries(found)) for (const h of hits) {
-    assert.match(h, /var\(--dur-(micro|state|fuse|fold|ring)\)/, `${f}：${h}`);
+    assert.match(h, /var\(--dur-(micro|state|fuse|fold|ring|rise)\)/, `${f}：${h}`);
     assert.match(h, /var\(--ease-out\)/, `${f}：${h}`);
     assert.doesNotMatch(h, /\b\d+(?:\.\d+)?ms\b/, `${f}：不得寫死毫秒數`);
   }

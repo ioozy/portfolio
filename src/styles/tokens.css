@@ -90,6 +90,7 @@
   --dur-open:  280ms;  /* 〔定案樣稿〕case-open ②：資料夾打開成案例視窗（跨頁 View Transitions，從資料夾的位置放大），0.28 秒；取代舊的大巨蛋版畫形變（--dur-morph，D-C26） */
   --dur-swipe: 700ms;  /* 〔定案樣稿〕螢光筆由左畫到右：進入畫面一次，0.7 秒（動畫清單第 1 項） */
   --dur-fold:  180ms;  /* 〔定案樣稿〕資料夾前片往後掀、裡面的紙往上：滑過或鍵盤選到，0.18 秒（動畫清單第 2 項） */
+  --dur-rise:  600ms;  /* 〔功能〕區塊進場：捲到畫面時上浮淡入，一次（D-C182，委託人 2026-12-01 選 A，參考 ritachen.design 的 0.8 秒、收短一點）；同一組依序出現，每個間隔 70ms、最多累積 6 個 */
   --dur-ring:  150ms;  /* 〔定案樣稿〕距離環：環外的點變淡、該環加粗，0.15 秒（動畫清單第 3 項） */
   --ease-out: cubic-bezier(.2, .7, .2, 1);  /* 〔功能〕起步快：點擊後第一幀就有變化（P-11）；除了螢光筆，全站唯一一條 */
   --ease-swipe: cubic-bezier(.3, .6, .2, 1);  /* 〔定案樣稿〕螢光筆的曲線（ab2 的 swipe） */
@@ -268,5 +269,5 @@
 
 /* spec 2.7：減少動態時全部 0ms */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-micro: 0ms; --dur-state: 0ms; --dur-open: 0ms; --dur-swipe: 0ms; --dur-fold: 0ms; --dur-ring: 0ms; }  /* 〔無障礙〕U4：動態改成瞬間切換，資訊不減少；螢光筆直接畫好（base.css 的 swipe 只在 no-preference 時套用） */
+  :root { --dur-micro: 0ms; --dur-state: 0ms; --dur-open: 0ms; --dur-swipe: 0ms; --dur-fold: 0ms; --dur-ring: 0ms; --dur-rise: 0ms; }  /* 〔無障礙〕U4：動態改成瞬間切換，資訊不減少；螢光筆直接畫好（base.css 的 swipe 只在 no-preference 時套用） */
 }
