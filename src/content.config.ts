@@ -88,7 +88,7 @@ const workFields = (image: () => z.ZodType) => ({
   context: Context,
   typeLabel: bi(L.typeLabel).optional(), //            類型欄改寫的字：有寫就取代類型名稱、不畫類型圖樣（D-C31：104 寫「104人力銀行」）
   lenses: z.array(Lens).min(1), //                     視角不再上畫面（D-C29 拿掉視角篩選）；只剩資料圖的主色（Plate.astro）用第一個
-  group: z.enum(['realestate', 'communication']).optional(), // 首頁作品分組（D-C29）：realestate＝不動產分析、communication＝溝通與企劃；精選作品必填（E-INT-39）
+  group: z.enum(['realestate', 'communication', 'code']).optional(), // 首頁作品分組（D-C29）：realestate＝不動產分析、communication＝溝通與企劃、code＝程式專案（D-C175：放 GitHub 上的專案）；精選作品必填（E-INT-39）
   role: bi(L.role), //                                 必填，永遠顯示（J9）
   team: z.object({
     size: z.union([z.number().int().positive(), z.literal('withheld')]).optional(), // M2 必填，正式版缺值由 integrity 擋下；'withheld' 只給 professional（S5，T-17）

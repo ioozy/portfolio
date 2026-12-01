@@ -32,7 +32,7 @@ const zh = {
   },
   work: {
     heading: '作品', // spec 6.3（P-04）
-    groups: { realestate: '不動產分析', communication: '溝通與企劃' }, // D-C29（委託人 2026-10-20）：取代視角篩選
+    groups: { realestate: '不動產分析', communication: '溝通與企劃', code: '程式專案' }, // D-C29（委託人 2026-10-20）：取代視角篩選；D-C175（委託人 2026-12-01 授權命名）：第三組放 GitHub 上的專案
     read: '閱讀案例 →', // AD 5.4
     teamTag: '團隊作品＋我的角色', // 團隊作品一律標（CLAUDE.md）
     teamTagShort: '團隊作品', // 案例頁頁首、照片的團隊印章
@@ -314,7 +314,7 @@ const en: typeof zh = {
   },
   work: {
     heading: 'Work',
-    groups: { realestate: 'Real estate analysis', communication: 'Communication & planning' }, // D-C29；英文介面字串上線前請委託人簽核（D-C09）
+    groups: { realestate: 'Real estate analysis', communication: 'Communication & planning', code: 'Code projects' }, // D-C29、D-C175；英文介面字串上線前請委託人簽核（D-C09）
     read: 'Read the case →',
     teamTag: 'Team project + my role', teamTagShort: 'Team project', folders: 'folders', accent: '', folderStatus: 'Open a folder to read the case.',
   },
