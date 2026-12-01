@@ -4,7 +4,7 @@
  * 區塊大標（設計層）：Chiron 900 的「作品」疊在視窗標題列上，旁邊草寫 Work（Allura）、像素星、技術註記；
  * 視窗：標題列（C:\作品　5 個資料夾）＋ 5 個資料夾（FolderIcon lg，露出裡面的東西：大巨蛋是真的點圖、KPMG 是文件、其餘是藍色雙色調照片位）＋ 狀態列。
  * 每個資料夾是一個連結，開啟該作品的案例頁（案例頁是「案例視窗」，跨頁轉場從資料夾的位置放大，Head.astro；D-C26）。資料夾區是作品的入口（D-C28）。
- * 分兩組（D-C29）：不動產分析｜溝通與企劃。桌面 5 欄：兩組並排（組 1 佔 2 欄、組 2 佔 3 欄，用 subgrid 讓 5 個資料夾同寬）；手機 3 欄：一組一列。
+ * 分組（D-C29、D-C175）：不動產分析｜溝通與企劃｜程式專案（GitHub 上的專案）。桌面 5 欄：前兩組並排（組 1 佔 2 欄、組 2 佔 3 欄，用 subgrid 讓資料夾同寬），第三組另起一列靠左；手機 3 欄：一組一列。
  *   組名寫在每組的資料夾上方（.grp），每組的 <ul> 用 aria-labelledby 指向組名；組名不是標題（作品卡區的分組標題 h3 才是，免得標題重複）。
  * 資料夾下的名字取自作品檔的 folder（機構或作品類型，委託人 2026-11-01，D-C59），沒有就用 short（title 的截短），No. 是技術註記。
  * 首頁不再有作品卡（D-C59 取代 D-C28 的精簡卡）：資料夾是首頁唯一的作品入口。游標停在資料夾上、或用鍵盤移到資料夾時，下方浮出小卡：
@@ -114,8 +114,9 @@ const askOf = (w: Work) => {
   .peek { display: none; opacity: 0; position: absolute; z-index: 2; top: calc(100% - 4px); left: 50%; translate: -50% 4px; width: min(18rem, calc(100vw - 32px)); padding: 12px 14px; text-align: left; transition: opacity var(--dur-fold) var(--ease-out), translate var(--dur-fold) var(--ease-out), display var(--dur-fold) var(--ease-out); transition-behavior: allow-discrete; }
   .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *) { opacity: 1; translate: -50% 0; }
   /* 第一個與最後一個資料夾靠視窗的邊對齊，不置中（不超出視窗） */
-  .group:first-child li:first-child .peek { left: 0; translate: 0 4px; }
-  .group:last-child li:last-child .peek { left: auto; right: 0; translate: 0 4px; }
+  /* D-C175：最後一組只有一個資料夾時（程式專案，自己一列靠左），它在視窗左邊，小卡靠左，不靠右（靠右會往左超出視窗） */
+  .group:first-child li:first-child .peek, .group:last-child[data-n='1'] li .peek { left: 0; translate: 0 4px; }
+  .group:last-child:not([data-n='1']) li:last-child .peek { left: auto; right: 0; translate: 0 4px; }
   .group:first-child li:first-child .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *), .group:last-child li:last-child .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *) { translate: 0 0; }
   /* 只有能懸停的指標裝置在懸停時打開；鍵盤移到資料夾時任何裝置都打開。Esc 收起（.peek-off，下面的 script） */
   @media (hover: hover) and (pointer: fine) { .folders li:hover > .peek { display: grid; } }

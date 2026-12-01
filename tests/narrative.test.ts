@@ -91,6 +91,8 @@ test('N-7：提問句是 PM 定稿（AD 105，委託人 2026-10-16 授權團隊�
     'teen-audience-104.md': { zh: /^104 該對還不用找工作的高中生說什麼？/, en: /^What should 104 Job Bank say to high school students not yet job hunting\?/ },
     // 加拿大：提問句改用她成果報告的核心提問（D-C106，2026-11-04），之後接她的假設與情境句，所以只比提問句那一句
     'curating-taiwan-canada.md': { zh: /^校園的企劃經驗，能把臺灣的故事說給北美的陌生觀眾聽嗎？/, en: /^Could campus event-planning experience tell Taiwan's story to strangers in North America\?/ },
+    // 情感詐騙聊天機器人（D-C175，2026-12-01）：和 KPMG 一樣用陳述句開頭（不是 PM 定稿的提問句），只比開頭
+    'romance-scam-chatbot.md': { zh: /^團隊做了一個 LINE Bot：/, en: /^The team built a LINE bot:/ },
   };
   for (const f of readdirSync('src/content/work').filter((x) => x.endsWith('.md'))) {
     const text = read(join('src/content/work', f));
