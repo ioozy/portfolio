@@ -212,7 +212,9 @@ const projects = practice ? (practice.projects ?? []).flatMap((p) => {
     fills: [...m.fills].sort((a, b) => b.value - a.value).map((f) => ({ w: pctOf(f.value, max), r: f.value / max, tone: f.tone, text: pick(f.text, locale) })),
     tick: m.tick && { w: pctOf(m.tick.value, max), r: m.tick.value / max, text: pick(m.tick.text, locale) },
   } : undefined;
-  return [{ title, status, lede: pick(p.lede, locale), sub: pick(p.sub, locale), rows, meter, link: p.link && pick(p.link.text, locale) ? { href: p.link.href, text: pick(p.link.text, locale)! } : undefined }];
+  // D-C178：貼紙版（stickers）把 v 用第一個冒號拆成粗體名稱與小字說明
+  const stickers = rows.map((r) => { const v = r.parts.join(''); const m = v.match(/^(.+?)(?:：|: )(.+)$/); const desc = m ? m[2] : ''; return { k: r.k, name: m ? m[1] : v, desc: locale === 'en' ? desc.charAt(0).toUpperCase() + desc.slice(1) : desc }; }); // 英文拆開後的說明是新的一句，句首大寫
+  return [{ title, status, display: p.display ?? 'window', stickers, lede: pick(p.lede, locale), sub: pick(p.sub, locale), rows, meter, link: p.link && pick(p.link.text, locale) ? { href: p.link.href, text: pick(p.link.text, locale)! } : undefined }];
 }) : [];
 const also = practice ? (practice.also ?? []).flatMap((a) => { const text = pick(a.text, locale); if (!text || !a.verified) return []; const lt = a.link && pick(a.link.text, locale); const i = lt ? text.indexOf(lt) : -1; return [{ scope: a.scope, href: a.link?.href, bold: picks(a.bold), parts: i >= 0 ? [text.slice(0, i), lt!, text.slice(i + lt!.length)] : [text] }]; }) : [];
 
@@ -223,19 +225,17 @@ const flowSteps = flowSrc ? flowSrc.steps.flatMap((x) => { const k = pick(x.k, l
 const flow = flowSrc && flowSteps.length === 4 && pick(flowSrc.heading, locale) ? { heading: pick(flowSrc.heading, locale)!, steps: flowSteps, link: linkOf(flowSrc.link), parts: splitLink(pick(flowSrc.note, locale) ?? '', flowSrc.link && pick(flowSrc.link.text, locale)) } : undefined;
 const chatSrc = practice?.chat?.verified ? practice.chat : undefined;
 const chat = chatSrc && (() => {
-  const [heading, title, input, card, note] = [chatSrc.heading, chatSrc.title, chatSrc.input, chatSrc.card, chatSrc.note].map((v) => pick(v, locale));
+  const [heading, title, bot, input, card, note] = [chatSrc.heading, chatSrc.title, chatSrc.bot, chatSrc.input, chatSrc.card, chatSrc.note].map((v) => pick(v, locale));
   const rows = chatSrc.rows.flatMap((r) => { const k = pick(r.k, locale), v = pick(r.v, locale); return k && v ? [{ k, v }] : []; });
-  return heading && title && input && card && note && rows.length ? { heading, title, input, card, note, rows } : undefined;
+  return heading && title && bot && input && card && note && rows.length ? { heading, title, bot, input, card, note, rows, time: pick(chatSrc.time, locale), buttons: picks(chatSrc.buttons) } : undefined;
 })();
-const treeSrc = practice?.tree?.verified ? practice.tree : undefined;
-// 樹狀線：每一層看「同一層後面還有沒有兄弟」決定畫 ├─／└─，祖先那一層有兄弟就畫 │
-const treeRows = treeSrc ? treeSrc.rows.map((r, i, rows) => {
-  const hasNext = (lvl: number) => { for (let j = i + 1; j < rows.length; j++) { if (rows[j].depth < lvl) return false; if (rows[j].depth === lvl) return true; } return false; };
-  let prefix = '';
-  for (let l = 1; l <= r.depth; l++) prefix += l < r.depth ? (hasNext(l) ? '│  ' : '   ') : hasNext(l) ? '├─ ' : '└─ ';
-  return { prefix, depth: r.depth, name: r.name, note: pick(r.note, locale), mine: r.mine };
-}) : [];
-const tree = treeSrc && pick(treeSrc.heading, locale) && pick(treeSrc.status, locale) ? { heading: pick(treeSrc.heading, locale)!, title: treeSrc.title, status: pick(treeSrc.status, locale)!, link: linkOf(treeSrc.link), rows: treeRows } : undefined;
+const archSrc = practice?.arch?.verified ? practice.arch : undefined;
+// 架構圖（D-C178）：檔名只在底線後折行（不從字中間斷開）
+const archSteps = archSrc ? archSrc.steps.flatMap((x) => { const k = pick(x.k, locale); return k ? [{ tag: x.tag, k, file: x.file?.split('_'), mine: x.mine }] : []; }) : [];
+const explorerSrc = archSrc?.explorer;
+const explorerFolders = explorerSrc?.folders.flatMap((f) => { const v = pick(f.v, locale); return v ? [{ name: f.name, v, depth: f.depth ?? 0, open: f.open }] : []; }) ?? [];
+const explorer = explorerSrc ? { folders: explorerFolders, files: explorerSrc.files.flatMap((f) => { const v = pick(f.v, locale); return v ? [{ name: f.name.split('_'), v, mine: f.mine }] : []; }), path: explorerSrc.path, others: explorerFolders.filter((f) => !f.open) } : undefined;
+const arch = archSrc && archSteps.length >= 3 && pick(archSrc.heading, locale) && pick(archSrc.status, locale) ? { heading: pick(archSrc.heading, locale)!, steps: archSteps, others: pick(archSrc.others, locale), status: pick(archSrc.status, locale)!, link: linkOf(archSrc.link), explorer } : undefined;
 const stack = practice?.stack ?? [];
 
 // 上一件／下一件：最後一件的「下一件」循環回第一件時，寫「回到 No. 01」（審查 IA#12）
@@ -418,11 +418,19 @@ const ldWork =
             <div class="body z-t p-body wide">
               <div class="win chat">
                 <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">{chat.title}</span></div>
-                <div class="chat-body grid-paper">
-                  <p class="chat-in">{chat.input}</p>
-                  <div class="dlg chat-card">
-                    <div class="dlg-bar"><span>{chat.card}</span></div>
-                    <dl class="chat-rows">{chat.rows.map((r) => <div><dt class="ff-ui">{r.k}</dt><dd>{r.v}</dd></div>)}</dl>
+                {/* D-C177：照當時 LINE Bot 的畫面排成聊天：使用者的訊息靠右（藍底泡泡、左邊小字時間），機器人靠左（方形頭像＋名稱＋回覆卡：階段、觸發因子、建議行動、兩個按鈕字）。只用既有 token */}
+                <div class="chat-body">
+                  <div class="chat-me">{chat.time && <span class="chat-time ff-ui">{chat.time}</span>}<p class="chat-in">{chat.input}</p></div>
+                  <div class="chat-bot">
+                    <span class="chat-ava" aria-hidden="true"><Pixel kind="star" tone="white" /></span>
+                    <div class="chat-bot-main">
+                      <p class="chat-name ff-ui">{chat.bot}</p>
+                      <div class="chat-card">
+                        <p class="chat-stage">{chat.card}</p>
+                        {chat.rows.map((r) => <p class="chat-row"><span class="chat-k">{r.k}{locale === 'zh' ? '：' : ': '}</span>{r.v}</p>)}
+                        {chat.buttons.length > 0 && <p class="chat-btns ff-ui" aria-hidden="true">{chat.buttons.map((t) => <span>{t}</span>)}</p>}
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <p class="status">{chat.note}</p>
@@ -516,7 +524,33 @@ const ldWork =
         {projects.length > 0 && (
           <section class="part"><h2 class="label">{s.projects}</h2>
             <div class="projects">
-              {projects.map((p) => (
+              {projects.map((p) => p.display === 'stickers' ? (
+                <div class="stk-block grid-paper">
+                  <p class="stk-title">{p.title}<span class="sw-hint ff-tech" aria-hidden="true">{u.meta.swipe}</span></p>
+                  <ol class="stk-grid plain" role="list">
+                    {p.stickers.map((x, i) => (
+                      <li class:list={['sticker stk-card', i % 2 ? 'tilt-b' : 'tilt-a']}>
+                        <span class:list={['tape', ['', 'v', 'm'][i % 3], 'stk-tape']}>{x.k}</span>
+                        <b class="stk-name">{x.name}</b>
+                        {x.desc && <span class="stk-desc">{x.desc}</span>}
+                      </li>
+                    ))}
+                  </ol>
+                  <ol class="stk-slides plain" role="list">
+                    {p.stickers.map((x, i) => (
+                      <li class="win stk-slide">
+                        <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">{x.k} / {p.stickers.length - 1}</span></div>
+                        <div class="slide-body">
+                          <span class="pips" aria-hidden="true">{p.stickers.map((_, j) => <i class:list={{ on: j <= i, hot: j <= i && i >= Math.floor(p.stickers.length / 2) }} />)}</span>
+                          <b class="slide-name">{x.name}</b>
+                          <span class="slide-desc">{x.desc}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                  <p class="stk-note">{p.status}</p>
+                </div>
+              ) : (
                 <section class="win proj" aria-label={p.title}>
                   <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">{p.title}</span></div>
                   <div class="proj-body">
@@ -550,27 +584,51 @@ const ldWork =
             </div>
           </section>
         )}
-        {/* 6b 其他參與（D-C92）：一件事一條；連結放在文字上 */}
-        {/* 6d 專案結構（D-C176）：Y2K 檔案視窗；一行一個檔案或資料夾，左邊樹狀線＋名稱（技術註記字），右邊小字說明；她做的東西所在的那一行加框、加「我做的」 */}
-        {tree && (
-          <section class="part"><h2 class="label">{tree.heading}</h2>
-            <div class="body z-t p-body wide">
-              <div class="win tree">
-                <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">{tree.title}</span></div>
-                <ul class="tree-list plain" role="list">
-                  {tree.rows.map((r) => (
-                    <li class:list={['tree-row', { mine: r.mine }]} data-depth={r.depth}>
-                      <span class="tree-name ff-tech"><span class="tree-pre" aria-hidden="true">{r.prefix}</span>{r.name}</span>
-                      {(r.note || r.mine) && <span class="tree-note">{r.note}{r.mine && <span class="tree-mine ff-ui">{u.meta.mine}</span>}</span>}
+        {/* 6d 專案結構（D-C178，取代 D-C176 的檔案樹）：架構圖，一則訊息依序經過的資料夾，一站一張貼紙、虛線串起來；她 demo 內容所在的一站加框、標「我做的」。
+            手機：一排左右滑動（委託人 2026-12-01：「手機…多朝向可以左右滑動來進行設計」） */}
+        {arch && (
+          <section class="part"><h2 class="label">{arch.heading}</h2>
+            <div class:list={["body z-t p-body wide", { "has-explorer": arch.explorer }]}>
+              <div class="arch grid-paper">
+                <p class="sw-row" aria-hidden="true"><span class="sw-hint ff-tech">{u.meta.swipe}</span></p>
+                <ol class="arch-flow plain" role="list">
+                  {arch.steps.map((x, i) => (
+                    <li class:list={['sticker flat-m arch-stop', { mine: x.mine }]}>
+                      <span class="arch-dot" aria-hidden="true"></span>
+                      <span class:list={['tape', ['', 'v', 'm'][i % 3], 'arch-tape ff-tech']}>{x.tag}</span>
+                      <b class="arch-k">{x.k}</b>
+                      {x.file && <span class="arch-file ff-tech">{x.file.map((part, j) => <Fragment>{j > 0 && <Fragment>_<wbr /></Fragment>}{part}</Fragment>)}</span>}
+                      {x.mine && <span class="arch-mine ff-ui">{u.meta.mine}</span>}
                     </li>
                   ))}
-                </ul>
-                {tree.link && <p class="proj-link tree-link"><a class="ext" href={tree.link.href} target="_blank" rel="noopener noreferrer">{tree.link.text}<span class="vh">{u.external}</span></a></p>}
-                <p class="status">{tree.status}</p>
+                </ol>
+                {arch.others && <p class="arch-others">{arch.others}</p>}
+                {arch.link && <p class="arch-link"><a class="ext" href={arch.link.href} target="_blank" rel="noopener noreferrer">{arch.link.text}<span class="vh">{u.external}</span></a></p>}
+                <p class="stk-note">{arch.status}</p>
               </div>
+              {arch.explorer && (
+                <div class="win explorer">
+                  <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span>{arch.link?.href && <span class="t">{arch.link.href.split('/').filter(Boolean).slice(-2).join(' / ')}</span>}</div>
+                  <div class="ex-panes">
+                    <ul class="ex-left plain" role="list">
+                      {arch.explorer.folders.map((f) => <li class:list={{ open: f.open }} data-depth={f.depth}><FolderIcon size="xs" state={f.open ? 'open' : 'default'} /><span class="ff-tech">{f.name}</span></li>)}
+                    </ul>
+                    <div class="ex-right">
+                      <p class="ex-path ff-tech">{arch.explorer.path}</p>
+                      <ul class="ex-files plain" role="list">
+                        {arch.explorer.files.map((f) => <li class:list={{ mine: f.mine }}><b class="ex-name ff-tech">{f.name.map((part, j) => <Fragment>{j > 0 && <Fragment>_<wbr /></Fragment>}{part}</Fragment>)}</b><span>{f.v}</span>{f.mine && <span class="arch-mine ff-ui">{u.meta.mine}</span>}</li>)}
+                      </ul>
+                      <dl class="ex-others">{arch.explorer.others.map((f) => <Fragment><dt class="ff-tech">{f.name}</dt><dd>{f.v}</dd></Fragment>)}</dl>
+                      {arch.link && <p class="arch-link"><a class="ext" href={arch.link.href} target="_blank" rel="noopener noreferrer">{arch.link.text}<span class="vh">{u.external}</span></a></p>}
+                    </div>
+                  </div>
+                  <p class="status">{arch.status}</p>
+                </div>
+              )}
             </div>
           </section>
         )}
+        {/* 6b 其他參與（D-C92）：一件事一條；連結放在文字上 */}
         {also.length > 0 && (
           <section class="part"><h2 class="label">{s.also}</h2>
             <ul class="body z-t plain">{also.map((a) => <li>{a.parts.length === 3 ? <Fragment><Marked text={a.parts[0]} bold={a.bold} /><a class="ext" href={a.href} target="_blank" rel="noopener noreferrer">{a.parts[1]}<span class="vh">{u.external}</span></a><Marked text={a.parts[2]} bold={a.bold} /></Fragment> : <Marked text={a.parts[0]} bold={a.bold} />}{a.scope === 'team' && teamMark(locale, u.meta.team)}</li>)}</ul>
@@ -1056,32 +1114,127 @@ const ldWork =
   /* D-C176：程式專案頁的三個段落。只用既有的 token 與 y2k.css 的視窗、對話框；寬度跟著 .p-body.wide（桌面佔到右緣） */
   .flow-note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); }
   .chat { max-width: 36rem; margin-inline: auto; } /* 限寬的框在全寬容器裡置中，左右留白相等（委託人偏好） */
-  .chat-body { display: grid; gap: 14px; padding: 18px 16px 20px; }
-  .chat-in { justify-self: end; max-width: 80%; margin: 0; padding: 10px 14px; background: var(--ui); color: var(--paper); border-radius: var(--radius-m); font-size: var(--fs-ui); line-height: var(--lh-ui); }
-  .chat-card { justify-self: start; max-width: 90%; margin: 0; }
-  .chat-rows { display: grid; gap: 6px; margin: 0; padding: 12px 14px 14px; }
-  .chat-rows > div { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); column-gap: var(--gap-icon); align-items: baseline; }
-  .chat-rows dt { font-size: var(--fs-label); color: var(--ink-2); }
-  .chat-rows dd { margin: 0; font-size: var(--fs-ui); line-height: var(--lh-ui); }
-  :global(:root:lang(en)) .chat-rows > div { grid-template-columns: 5em minmax(0, 1fr); }
-  .tree { max-width: 44rem; margin-inline: auto; }
-  .p-body > .chat, .p-body > .tree { margin-inline: auto; } /* 內文的 .body > * 會把左右外距歸零，這裡要蓋過 */
-  .tree-list { margin: 0; padding: 12px 14px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 0; } /* 說明欄對齊：每一行用 subgrid 共用兩欄 */
-  .tree-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: 20px; align-items: baseline; padding: 2px 6px; border-radius: var(--radius-s); }
-  .tree-name { white-space: pre; font-size: var(--fs-label); color: var(--ink); }
-  .tree-pre { color: var(--ink-2); }
-  .tree-note { font-size: var(--fs-label); color: var(--ink-2); }
-  .tree-row.mine { background: var(--ui-tint); outline: var(--rule) solid var(--ui); outline-offset: calc(-1 * var(--rule)); }
-  .tree-row.mine .tree-name { color: var(--ui-deep); font-weight: 700; }
-  .tree-mine { display: inline-block; margin-left: 8px; padding: 0 6px; font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); border: var(--rule) solid var(--ui); border-radius: var(--radius-s); }
-  .tree-link { margin: 0; padding: 0 14px 12px; }
+  .chat-body { display: grid; gap: 18px; padding: 18px 16px 22px; background: var(--ui-tint); }
+  .chat-me { justify-self: end; display: flex; align-items: flex-end; gap: 6px; max-width: 85%; }
+  .chat-time { flex: none; font-size: var(--fs-tnote-s); color: var(--ink-2); }
+  .chat-in { margin: 0; padding: 10px 14px; background: var(--ui); color: var(--paper); border-radius: var(--radius-l); font-size: var(--fs-ui); line-height: var(--lh-ui); }
+  .chat-bot { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: start; max-width: 92%; }
+  .chat-ava { display: grid; place-items: center; width: 40px; height: 40px; background: var(--ui); border-radius: var(--radius-m); }
+  .chat-ava :global(.px) { width: 24px; height: 24px; }
+  .chat-name { margin: 0 0 4px; font-size: var(--fs-label); color: var(--ink-2); }
+  .chat-card { background: var(--paper); border: var(--rule) solid var(--line); border-radius: var(--radius-l); padding: 14px 16px 12px; }
+  .chat-stage { margin: 0 0 10px; font-weight: 700; font-size: var(--fs-sub); color: var(--ui-deep); }
+  .chat-row { margin: 0; padding: 10px 0; border-top: var(--rule) solid var(--line); font-size: var(--fs-ui); line-height: var(--lh-ui); }
+  .chat-k { font-weight: 600; }
+  .chat-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; padding-top: 10px; text-align: center; font-size: var(--fs-ui); color: var(--ui-deep); }
+  .chat-btns span { word-break: keep-all; }
+  .chat, .chat :global(*) { hyphens: manual; } /* 英文不自動斷字（base.css 的 :lang(en) 會斷） */
   @media (max-width: 767px) {
-    .tree-list { grid-template-columns: minmax(0, 1fr); }
-    .tree-row { grid-template-columns: minmax(0, 1fr); }
-    .tree-note { padding-left: 3ch; } /* 手機：說明折到名稱下一行，縮排跟著該列的層級（CSP 不允許 style 屬性，用 data-depth） */
-    .tree-row[data-depth='2'] .tree-note { padding-left: 6ch; }
-    .tree-row[data-depth='3'] .tree-note { padding-left: 9ch; }
-    .tree-row[data-depth='4'] .tree-note { padding-left: 12ch; }
-    .tree-name { white-space: pre-wrap; }
+    .chat-body { padding: 16px 12px 20px; }
+    .chat-bot { max-width: none; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; }
+    .chat-ava { width: 36px; height: 36px; }
+    .chat-btns { grid-template-columns: minmax(0, 1fr); gap: 6px; } /* 手機：按鈕字一行一個，不從字中間折行 */
+    /* D-C177（委託人 2026-12-01：手機版字級再小一點）：各降一級——泡泡、內容列、按鈕 15 → 14px（--fs-small），階段 17 → 15px（--fs-ui）；名稱、時間照舊 */
+    .chat-in, .chat-row, .chat-btns { font-size: var(--fs-small); line-height: var(--lh-small); }
+    .chat-stage { font-size: var(--fs-ui); margin-bottom: 8px; }
+    .chat-card { padding: 12px 14px 10px; }
+    .chat-row { padding: 8px 0; }
+  }
+  .p-body > .chat { margin-inline: auto; } /* 內文的 .body > * 會把左右外距歸零，這裡要蓋過 */
+  /* D-C178 六階段貼紙（委託人選 B）：方格紙上六張貼紙，桌面三張一排；紙膠帶寫階段、粗體名稱、小字說明 */
+  .stk-block { grid-column: 1 / -1; min-width: 0; padding: 18px 18px 14px; border: var(--rule) solid var(--line); border-radius: var(--radius-m); }
+  .stk-title { margin: 0 0 18px; font-weight: 700; color: var(--ink); }
+  .stk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 18px; }
+  .stk-card { position: relative; display: grid; gap: 6px; align-content: start; padding: 22px 14px 14px; }
+  .stk-card.tilt-a { rotate: -1deg; } .stk-card.tilt-b { rotate: 1deg; }
+  .stk-tape { position: absolute; top: -11px; left: 12px; rotate: -2deg; }
+  .stk-name { font-size: var(--fs-sub); line-height: 1.4; }
+  .stk-desc { font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .stk-note { margin: 18px 0 0; font-size: var(--fs-label); color: var(--ink-2); }
+  /* D-C178 架構圖（委託人選 C）：一站一張貼紙，後面一條虛線串起來；她的那一站加 --ui 框 */
+  .arch { min-width: 0; padding: 26px 18px 14px; border: var(--rule) solid var(--line); border-radius: var(--radius-m); }
+  .arch-flow { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+  .arch-flow::before { content: ''; position: absolute; left: 6%; right: 6%; top: 50%; border-top: 2px dashed var(--ui); }
+  .arch-stop { position: relative; z-index: 1; display: grid; gap: 6px; align-content: start; padding: 22px 12px 12px; }
+  .arch-stop.mine { border: 2px solid var(--ui); } /* 同 .p-card.mine；outline 留給焦點框 */
+  .arch-tape { position: absolute; top: -11px; left: 10px; }
+  .arch-k { font-size: var(--fs-ui); line-height: 1.4; }
+  .arch-file { font-size: var(--fs-tnote-s); line-height: 1.5; color: var(--ink-2); }
+  .arch-mine { justify-self: start; padding: 0 6px; font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); border: var(--rule) solid var(--ui); border-radius: var(--radius-s); }
+  .arch, .arch :global(*) { hyphens: manual; } /* 檔名、英文不自動斷字 */
+  .arch-others { margin: 22px 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .arch-link { margin: var(--gap-tight) 0 0; }
+  .stk-slides, .arch-dot, .sw-hint, .sw-row { display: none; }
+  /* D-C180：委託人 2026-12-01 表示「桌面版請使用這一版設計」（選檔案總管）。 */
+  .explorer { display: none; }
+  @media (min-width: 768px) {
+    .has-explorer > .arch { display: none; }
+    .explorer { display: block; }
+    .ex-panes { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 16rem; }
+    .ex-left { min-width: 0; padding: 12px 8px; background: var(--ui-tint); border-right: var(--rule) solid var(--line); }
+    .ex-left li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 8px; font-size: var(--fs-label); overflow-wrap: anywhere; }
+    .ex-left [data-depth='1'] { padding-left: 26px; }
+    .ex-left [data-depth='2'] { padding-left: 44px; }
+    .ex-left li.open { background: var(--ui); color: var(--paper); }
+    .ex-right { min-width: 0; padding: 12px 18px 16px; }
+    .ex-path { margin: 0 0 12px; font-size: var(--fs-label); color: var(--ink-2); overflow-wrap: anywhere; }
+    .ex-files li { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 8px; border: 2px solid transparent; font-size: var(--fs-ui); }
+    .ex-files li.mine { background: var(--ui-tint); border: 2px solid var(--ui); }
+    .ex-name { min-width: 0; font-size: var(--fs-label); hyphens: manual; }
+    .ex-others { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 8px; margin: 12px 0 0; padding-top: 12px; border-top: var(--rule) dashed var(--line); }
+    .ex-others dt { font-size: var(--fs-label); font-weight: 700; overflow-wrap: anywhere; }
+    .ex-others dd { margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
+  }
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .ex-files li { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* D-C179：委託人於 2026-12-01 選定「第 1 組：一頁一階段的投影片＋橫向路線圖」。 */
+  @media (max-width: 767px) {
+    .projects { grid-template-columns: minmax(0, 1fr); }
+    .stk-block, .arch { min-width: 0; border: 0; padding: 0; background: none; }
+    .stk-title { display: flex; justify-content: space-between; gap: 8px; }
+    .sw-hint { display: inline; font-size: var(--fs-tnote-s); color: var(--ui-deep); }
+    .sw-row { display: block; text-align: end; margin: 0 0 6px; }
+    .stk-grid { display: none; }
+    .stk-slides, .arch-flow { min-width: 0; display: grid; grid-template-columns: none; grid-auto-flow: column; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .stk-slides { grid-auto-columns: 86%; gap: 12px; padding: 4px 0 12px; }
+    .stk-slides::-webkit-scrollbar, .arch-flow::-webkit-scrollbar { display: none; }
+    .stk-slides > li, .arch-flow > li { scroll-snap-align: start; }
+    .slide-body { display: grid; align-content: start; gap: 8px; min-height: 9.5rem; padding: 16px; }
+    .pips { display: flex; gap: 4px; }
+    .pips i { flex: 1; height: 8px; background: var(--ui-tint); }
+    .pips i.on { background: var(--fold-edge); }
+    .pips i.hot { background: var(--ui-deep); }
+    .slide-name { font-size: var(--fs-lede); font-weight: 700; }
+    .slide-desc { font-size: var(--fs-ui); color: var(--ink-2); line-height: 1.6; }
+    .arch-flow { grid-auto-columns: 44%; gap: 0; }
+    .arch-flow::before { display: none; }
+    .arch-stop { min-width: 0; gap: 2px; padding: 30px 12px 0 0; }
+    .arch-stop.mine { border: 0; }
+    .arch-stop::before { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 4px; background: var(--ui); }
+    .arch-stop:first-child::before { left: 7px; }
+    .arch-stop:last-child::before { right: auto; width: 7px; }
+    .arch-dot { display: block; position: absolute; left: 0; top: 4px; width: 14px; height: 14px; background: var(--paper); border: 3px solid var(--ui); }
+    .arch-stop.mine .arch-dot { width: 20px; height: 20px; top: 1px; background: var(--neon); border-color: var(--ink); }
+    .arch-tape { position: static; background: none; padding: 0; font-size: var(--fs-label); color: var(--ui-deep); rotate: 0deg; }
+    .arch-k { font-size: var(--fs-ui); font-weight: 700; }
+    .arch-file { font-size: var(--fs-tnote-s); color: var(--ink-2); }
+  }
+  /* D-C181（委託人 2026-12-01：手機「專案結構」這一塊「排版有點奇怪，不夠清晰」；再調：「左右的留白不夠，上往下閱讀時的文字行距也偏奇怪，不同層級間的文字字體大小也缺少層次」）：只調手機的路線圖——
+     左右留白：整塊左右各內縮 12px（路線、說明對齊同一條邊；滑動時第一站也從這條邊開始）；
+     三個層級拉開：站名 16px 粗（--fs-body）＞資料夾 12.5px 技術字、鈷藍（--fs-tnote）＞檔名 12px 灰（--fs-tnote-s）；行高各自固定，站名與資料夾之間 2px、站名與檔名之間 6px；
+     每站依自己的內容高度排；下方說明用一條虛線和路線分開：其他資料夾 14px（--fs-small）、GitHub 連結 15px、團隊作品 13px，段與段之間一致 10px */
+  @media (max-width: 767px) {
+    .arch { padding-inline: 12px; }
+    .sw-row { margin: 0 0 4px; }
+    .arch-flow { grid-auto-columns: 8.5rem; align-items: start; padding-bottom: 2px; scroll-padding-inline: 0; } /* 一站固定 8.5rem：16px 的站名（中文 6 字）一行放得下，375 寬約看到兩站多、第三站露一點 */
+    .arch-stop { gap: 0; padding: 32px 14px 0 0; }
+    .arch-tape { font-family: var(--font-tech); font-size: var(--fs-tnote); line-height: 1.4; font-weight: 400; color: var(--ui-deep); }
+    .arch-k { margin-top: 2px; font-size: var(--fs-body); line-height: 1.35; }
+    .arch-file { margin-top: 6px; font-size: var(--fs-tnote-s); line-height: 1.45; color: var(--ink-2); }
+    .arch-mine { margin-top: 8px; }
+    .arch-others { margin: 18px 0 0; padding-top: 14px; border-top: var(--rule) dashed var(--line); font-size: var(--fs-small); line-height: 1.7; color: var(--ink-2); }
+    .arch-link { margin: 10px 0 0; font-size: var(--fs-ui); line-height: 1.5; }
+    .arch > .stk-note { margin-top: 10px; font-size: var(--fs-label); line-height: 1.6; }
   }
 </style>
