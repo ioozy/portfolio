@@ -94,19 +94,75 @@ case:
     others: { zh: 其他：data/ 詐騙範例、階段定義｜Fraud-Sentiment/ 模型訓練：斷詞、標註、分類｜utils/ 紀錄與錯誤處理, en: "Also in the repo: data/ (scam examples, stage definitions), Fraud-Sentiment/ (model training: segmentation, tagging, classification), utils/ (logging and error handling)" }
     # D-C180：桌面的檔案總管（說明取自檔名、README 與檔案開頭；frauddetect 沒有被 import，2026-12-01 查）
     explorer:
+      # D-C184：每個資料夾的檔案取自 MJS-Ermine/Bot 的檔案樹（2026-12-01），說明取自檔名與檔案開頭的說明文字；frauddetect 沒有被 import；storage_service 檔頭寫「棄用」
       folders:
-        - { name: bot/, v: { zh: 接收 LINE 訊息, en: Receives LINE messages } }
-        - { name: clients/, v: { zh: LINE 與分析 API, en: LINE and analysis APIs } }
-        - { name: services/, v: { zh: 對話流程與回覆, en: Conversation flow and replies } }
-        - { name: domain/detection/, v: { zh: 判斷詐騙, en: Scam detection }, depth: 1, open: true }
-        - { name: data/, v: { zh: 詐騙範例、階段定義, en: "Scam examples, stage definitions" } }
-        - { name: Fraud-Sentiment/, v: { zh: 模型訓練：斷詞、標註、分類, en: "Model training: segmentation, tagging, classification" } }
-        - { name: utils/, v: { zh: 紀錄與錯誤處理, en: Logging and error handling } }
-      path: services › domain › detection
-      files:
-        - { name: detection_service.py, v: { zh: 正則規則＋GPT, en: Regex rules + GPT }, mine: true }
-        - { name: frauddetect.py, v: { zh: BERT 分類器（未接入判斷）, en: "BERT classifier (not wired in)" } }
-        - { name: image_detection.py, v: { zh: 圖片訊息, en: Image messages } }
+        - name: Bot/
+          v: { zh: 專案根目錄, en: Project root }
+          path: Bot
+          files:
+            - { name: app.py, v: { zh: 主程式：啟動服務、串起各模組, en: "Entry point: starts the app and wires the modules" } }
+            - { name: config.py, v: { zh: 讀取環境變數（LINE、OpenAI 金鑰）, en: "Reads settings (LINE and OpenAI keys)" } }
+            - { name: requirements.txt, v: { zh: 套件清單, en: Package list } }
+            - { name: Procfile, v: { zh: 部署設定, en: Deployment setting } }
+        - name: bot/
+          v: { zh: 接收 LINE 訊息, en: Receives LINE messages }
+          depth: 1
+          path: Bot › bot
+          files:
+            - { name: line_webhook.py, v: { zh: 接收 LINE 訊息，交給對話服務, en: "Receives LINE messages and passes them on" } }
+        - name: clients/
+          v: { zh: LINE 與分析 API, en: LINE and analysis APIs }
+          depth: 1
+          path: Bot › clients
+          files:
+            - { name: line_client.py, v: { zh: 呼叫 LINE API 回覆訊息, en: Calls the LINE API to reply }  }
+            - { name: analysis_api.py, v: { zh: 外部分析 API 的用戶端, en: Client for an external analysis API } }
+        - name: services/
+          v: { zh: 對話流程與回覆, en: Conversation flow and replies }
+          depth: 1
+          path: Bot › services
+          files:
+            - { name: conversation_service.py, v: { zh: 對話流程與回覆卡片, en: Conversation flow and reply cards } }
+            - { name: domain/storage_service.py, v: { zh: 對話紀錄儲存（已棄用）, en: Chat history storage (retired) } }
+        - name: domain/detection/
+          v: { zh: 判斷詐騙, en: Scam detection }
+          depth: 2
+          open: true
+          path: services › domain › detection
+          files:
+            - { name: detection_service.py, v: { zh: 正則規則＋GPT, en: Regex rules + GPT }, mine: true }
+            - { name: local_detection.py, v: { zh: 本地規則的檢測策略, en: Local rule-based strategy } }
+            - { name: api_detection.py, v: { zh: 外部 API 的檢測策略, en: External API strategy } }
+            - { name: base.py, v: { zh: 檢測策略的共同介面, en: Shared interface for strategies } }
+            - { name: frauddetect.py, v: { zh: BERT 分類器（未接入判斷）, en: "BERT classifier (not wired in)" } }
+            - { name: image_detection.py, v: { zh: 圖片訊息, en: Image messages } }
+        - name: data/
+          v: { zh: 詐騙範例、階段定義, en: "Scam examples, stage definitions" }
+          depth: 1
+          path: Bot › data
+          files:
+            - { name: scam_data.json, v: { zh: 詐騙範例與判斷指標, en: Scam examples and indicators } }
+            - { name: stage_definitions.json, v: { zh: 詐騙階段的定義, en: Scam stage definitions } }
+        - name: Fraud-Sentiment/
+          v: { zh: 模型訓練：斷詞、標註、分類, en: "Model training: segmentation, tagging, classification" }
+          depth: 1
+          path: Bot › Fraud-Sentiment
+          files:
+            - { name: pipeline/, v: { zh: 斷詞、關鍵字、情感、分類模組, en: "Segmentation, keyword, sentiment, classifier modules" } }
+            - { name: train_classifier.py, v: { zh: 訓練分類模型, en: Trains the classifier } }
+            - { name: finetune_ws.py, v: { zh: 微調斷詞模型, en: Fine-tunes word segmentation } }
+            - { name: theory_stage_classifier.py, v: { zh: 依理論分類詐騙階段, en: Theory-based stage classifier } }
+            - { name: batch_infer.py, v: { zh: 批次推論, en: Batch inference } }
+            - { name: tests/, v: { zh: 單元測試, en: Unit tests } }
+        - name: utils/
+          v: { zh: 紀錄與錯誤處理, en: Logging and error handling }
+          depth: 1
+          path: Bot › utils
+          files:
+            - { name: logger.py, v: { zh: 紀錄, en: Logging } }
+            - { name: error_handler.py, v: { zh: 錯誤處理, en: Error handling } }
+            - { name: validator.py, v: { zh: 檢查 LINE 對話匯出格式, en: Checks LINE chat export format } }
+            - { name: agents/agent_factory.py, v: { zh: 建立 AI 代理, en: Creates AI agents } }
     link: { text: { zh: 在 GitHub 看團隊定版, en: "See the team's final version on GitHub" }, href: "https://github.com/MJS-Ermine/Bot" }
     status: { zh: 團隊作品｜加框的檔案保留了我 demo 的關鍵字清單與 GPT 範例, en: "Team project | The framed file kept my demo's keyword lists and GPT examples" }
     scope: team
