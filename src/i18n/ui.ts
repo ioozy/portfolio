@@ -53,6 +53,8 @@ const zh = {
     period: '參與期間', // 案例頁規格列：她的參與期間，不是研究或作品的期間（審查 IA#13）
     type: '類型',
     tools: '工具',
+    stack: '團隊技術', // D-C176：程式專案頁的技術列（團隊用的技術，不是她個人的技能；不連到首頁的方法與工具）
+    mine: '我做的', // D-C176：專案結構裡她做的東西所在的位置
     place: '地點',
     origin: '起源',
     host: '見習機構', // D-C139
@@ -331,6 +333,8 @@ const en: typeof zh = {
     period: 'My involvement',
     type: 'Type',
     tools: 'Tools',
+    stack: 'Team tech stack', // D-C176
+    mine: 'My part', // D-C176
     place: 'Location',
     origin: 'Origin',
     host: 'Host organization', // D-C139
