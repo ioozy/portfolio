@@ -45,22 +45,30 @@ case:
     scope: mine
     verified: true
     source: GitHub ioozy/- app.py（2025-05-17）；併入：MJS-Ermine/Bot detection_service.py 的註解與 RULES 逐字相同（2026-12-01 比對）
-  # 對話示範：範例句與標籤取自她 demo 提示詞裡的範例（「我急需 5000 付媽媽醫藥費…拜託你幫我！」→ stage 3、urgency、crisis）；
-  #   階段名稱、標籤說明與建議取自團隊定版 detection_service.py 的 STAGE_INFO、LABEL_DESC（作者待委託人確認，先標團隊）。不是真實對話
+  # 對話示範（D-C177，委託人 2026-12-01 附當時 LINE Bot 的截圖：「可以幫我設計成更像聊天對話的樣子嗎？」）：照截圖重現，不放截圖本身（頭像、帳號名是組員的，不放）。
+  #   訊息「這是銀行帳號 000-123-456，現在轉帳就能解凍」與時間「上午 10:21」照截圖；回覆卡的格式照團隊定版 conversation_service.py 的 Flex 卡片
+  #   （「目前階段：{n}（{階段名}）」「觸發因子：」「建議行動：」、按鈕「為何這樣判斷？」「如何防範？」）；階段名、觸發因子、建議取自 detection_service.py 的 STAGE_INFO[4]、LABEL_DESC["payment"]。
+  #   截圖的階段字是紅色（程式碼：階段 3 以上用紅色）；網站沒有紅色 token，用 --ui-deep
   chat:
     heading: { zh: 對話示範, en: Example reply }
-    title: { zh: 詐騙偵測 Bot, en: Scam detection bot }
-    input: { zh: 我急需 5000 付媽媽醫藥費…拜託你幫我！, en: "I urgently need 5,000 for my mom's medical bills… please help me!" }
-    card: { zh: 階段 3｜危機敘事期, en: "Stage 3 | Crisis story" }
+    title: { zh: LINE 測試畫面, en: LINE test chat }
+    bot: { zh: 詐騙偵測機器人, en: Scam detection bot }
+    input: { zh: 這是銀行帳號 000-123-456，現在轉帳就能解凍, en: "Here's the bank account, 000-123-456. Transfer now and it'll be unfrozen." }
+    time: { zh: 上午 10:21, en: "10:21 AM" }
+    card: { zh: 目前階段：4（付款引導期）, en: "Current stage: 4 (payment coaching)" }
     rows:
-      - { k: { zh: 標籤, en: Label }, v: { zh: 危機（情緒觸發：恐懼／同情）, en: "Crisis (emotional trigger: fear, sympathy)" } } # 團隊程式對這句只命中 crisis（醫藥費、急需），推出階段 3
-      - { k: { zh: 建議, en: Advice }, v: { zh: 進入情緒勒索，先暫停匯款並與親友討論, en: "Emotional blackmail has started: hold off on any transfer and talk it over with family or friends" } }
-    note: { zh: 範例句取自我 demo 提示詞裡的範例；階段、標籤與建議是團隊定版程式對這句的判斷與回覆文字。不是真實對話。, en: "The message is an example from my demo's prompt; the stage, label and advice are what the team's final code returns for it. Not a real conversation." }
+      - { k: { zh: 觸發因子, en: Trigger }, v: { zh: 經濟榨取：金錢索求, en: "Economic extraction: asking for money" } }
+      - { k: { zh: 建議行動, en: Suggested action }, v: { zh: 金錢索求已出現，建議立即停止匯款並求助 165, en: "A money request has appeared: stop any transfer now and call the 165 anti-fraud hotline" } }
+    buttons:
+      - { zh: 為何這樣判斷？, en: Why this stage? }
+      - { zh: 如何防範？, en: How to stay safe? }
+    note: { zh: 照團隊 LINE Bot 的測試畫面重現；訊息是測試用的句子，不是真實對話。, en: "Recreated from a test screen of the team's LINE bot. The message is a test sentence, not a real conversation." }
     scope: team
     verified: true
-    source: GitHub ioozy/- app.py 的 SYSTEM_PROMPT 範例；MJS-Ermine/Bot detection_service.py 的 STAGE_INFO、LABEL_DESC（2026-12-01 讀）
+    source: 委託人 2026-12-01 提供的 LINE Bot 截圖；MJS-Ermine/Bot conversation_service.py 的 Flex 卡片、detection_service.py 的 STAGE_INFO、LABEL_DESC
   projects:
     - title: { zh: 六階段檢測模型, en: Six-stage detection model }
+      display: stickers # D-C178（委託人 2026-12-01 選 B）：六張貼紙
       rows:
         - { k: { zh: 階段 0, en: Stage 0 }, v: { zh: 初識探索：建立接觸、收集個資, en: "First contact: reaching out, collecting personal details" } }
         - { k: { zh: 階段 1, en: Stage 1 }, v: { zh: 情感綁定：高頻互動、製造親密感, en: "Emotional bonding: constant messages, manufactured intimacy" } }
@@ -72,27 +80,38 @@ case:
       scope: team
       verified: true
       source: 2025 NCCU INNOFEST 海報（委託人 2026-12-01 提供）
-  # 專案結構：團隊定版 MJS-Ermine/Bot 的資料夾（2026-12-01 讀 git tree）；說明取自檔名、README 與檔案開頭的說明。加框＝她 demo 的規則與提示詞併入的檔案
-  tree:
+  # 專案結構（D-C178，委託人 2026-12-01 選 C，取代 D-C176 的檔案樹）：架構圖，一則訊息在團隊定版 MJS-Ermine/Bot 裡經過的檔案，順序取自程式碼的呼叫
+  #   （bot/line_webhook.py → services/conversation_service.py → services/domain/detection/detection_service.py；回覆由 clients/line_client.py 送出 Flex 卡片；2026-12-01 讀 import）。
+  #   加框＝她 demo 的關鍵字清單與 GPT 範例所在的檔案（文案真實性複審：團隊版改寫了門檻與推階段規則，只寫「保留」）
+  arch:
     heading: { zh: 專案結構, en: Project structure }
-    title: MJS-Ermine/Bot # 真實的 repo 名稱（設計複審 #8：不寫假的 C:\ 路徑）
-    rows:
-      - { name: app.py, depth: 1, note: { zh: 主程式, en: Entry point } }
-      - { name: bot/, depth: 1, note: { zh: 接收 LINE 訊息, en: Receives LINE messages } }
-      - { name: clients/, depth: 1, note: { zh: LINE 與分析 API, en: LINE and analysis APIs } }
-      - { name: services/, depth: 1, note: { zh: 對話流程與回覆, en: Conversation flow and replies } }
-      - { name: domain/detection/, depth: 2, note: { zh: 判斷詐騙, en: Scam detection } }
-      - { name: detection_service.py, depth: 3, note: { zh: 正則規則＋GPT, en: Regex rules + GPT }, mine: true }
-      - { name: frauddetect.py, depth: 3, note: { zh: BERT 分類器（未接入判斷）, en: "BERT classifier (not wired in)" } } # detection_service、conversation_service 都沒有 import frauddetect（2026-12-01 查）
-      - { name: image_detection.py, depth: 3, note: { zh: 圖片訊息, en: Image messages } }
-      - { name: data/, depth: 1, note: { zh: 詐騙範例、階段定義, en: "Scam examples, stage definitions" } }
-      - { name: Fraud-Sentiment/, depth: 1, note: { zh: 模型訓練：斷詞、標註、分類, en: "Model training: segmentation, tagging, classification" } }
-      - { name: utils/, depth: 1, note: { zh: 紀錄與錯誤處理, en: Logging and error handling } }
+    steps:
+      - { tag: LINE, k: { zh: 使用者傳訊息, en: User sends a message } }
+      - { tag: bot/, k: { zh: 接收訊息, en: Receives it }, file: line_webhook.py }
+      - { tag: services/, k: { zh: 對話流程, en: Runs the conversation }, file: conversation_service.py }
+      - { tag: detection/, k: { zh: 判斷階段, en: Judges the stage }, file: detection_service.py, mine: true }
+      - { tag: clients/, k: { zh: 回覆卡片, en: Sends the reply card }, file: line_client.py }
+    others: { zh: 其他：data/ 詐騙範例、階段定義｜Fraud-Sentiment/ 模型訓練：斷詞、標註、分類｜utils/ 紀錄與錯誤處理, en: "Also in the repo: data/ (scam examples, stage definitions), Fraud-Sentiment/ (model training: segmentation, tagging, classification), utils/ (logging and error handling)" }
+    # D-C180：桌面的檔案總管（說明取自檔名、README 與檔案開頭；frauddetect 沒有被 import，2026-12-01 查）
+    explorer:
+      folders:
+        - { name: bot/, v: { zh: 接收 LINE 訊息, en: Receives LINE messages } }
+        - { name: clients/, v: { zh: LINE 與分析 API, en: LINE and analysis APIs } }
+        - { name: services/, v: { zh: 對話流程與回覆, en: Conversation flow and replies } }
+        - { name: domain/detection/, v: { zh: 判斷詐騙, en: Scam detection }, depth: 1, open: true }
+        - { name: data/, v: { zh: 詐騙範例、階段定義, en: "Scam examples, stage definitions" } }
+        - { name: Fraud-Sentiment/, v: { zh: 模型訓練：斷詞、標註、分類, en: "Model training: segmentation, tagging, classification" } }
+        - { name: utils/, v: { zh: 紀錄與錯誤處理, en: Logging and error handling } }
+      path: services › domain › detection
+      files:
+        - { name: detection_service.py, v: { zh: 正則規則＋GPT, en: Regex rules + GPT }, mine: true }
+        - { name: frauddetect.py, v: { zh: BERT 分類器（未接入判斷）, en: "BERT classifier (not wired in)" } }
+        - { name: image_detection.py, v: { zh: 圖片訊息, en: Image messages } }
     link: { text: { zh: 在 GitHub 看團隊定版, en: "See the team's final version on GitHub" }, href: "https://github.com/MJS-Ermine/Bot" }
     status: { zh: 團隊作品｜加框的檔案保留了我 demo 的關鍵字清單與 GPT 範例, en: "Team project | The framed file kept my demo's keyword lists and GPT examples" }
     scope: team
     verified: true
-    source: GitHub MJS-Ermine/Bot（2025-05-24 定版；2026-12-01 讀檔案樹與 README）
+    source: GitHub MJS-Ermine/Bot（2025-05-24 定版；2026-12-01 讀 app.py、bot/line_webhook.py、services/conversation_service.py 的 import 與 README）
   stack: [Flask, LINE Messaging API, OpenAI API (gpt-4o-mini), CKIP Transformers, BERT] # 取自團隊定版的程式碼（requirements.txt 只列 Flask、openai；CKIP 在 Fraud-Sentiment，BERT 在 frauddetect.py）；不連首頁的方法與工具。Python 先不列：VERIFIED_PROFILE 記委託人 2026-11-23「網站不列 Python」，待她確認這裡可不可以列
   outcomes:
     - { text: { zh: 2025 NCCU INNOFEST 期末聯展展出, en: Shown at the 2025 NCCU INNOFEST final exhibition }, scope: team, verified: true, source: 政大人工智慧跨域研究中心公告（2025-06-02 至 06-04，四維堂） }

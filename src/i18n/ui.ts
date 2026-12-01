@@ -55,6 +55,7 @@ const zh = {
     tools: '工具',
     stack: '團隊技術', // D-C176：程式專案頁的技術列（團隊用的技術，不是她個人的技能；不連到首頁的方法與工具）
     mine: '我做的', // D-C176：專案結構裡她做的東西所在的位置
+    swipe: '左右滑動 →', // D-C179
     place: '地點',
     origin: '起源',
     host: '見習機構', // D-C139
@@ -335,6 +336,7 @@ const en: typeof zh = {
     tools: 'Tools',
     stack: 'Team tech stack', // D-C176
     mine: 'My part', // D-C176
+    swipe: 'Swipe →', // D-C179
     place: 'Location',
     origin: 'Origin',
     host: 'Host organization', // D-C139
