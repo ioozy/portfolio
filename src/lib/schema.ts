@@ -274,9 +274,9 @@ export const PracticeCase = z.strictObject(
         //   右窗格下方列其餘資料夾的說明（folders 裡沒有 open 的）
         explorer: z
           .strictObject({
-            folders: z.array(z.strictObject({ name: z.string().trim().min(1).max(40), v: bi(L.title), depth: z.number().int().min(0).max(2).default(0), open: z.boolean().optional() })).min(2).max(10),
-            path: z.string().trim().min(1).max(60),
-            files: z.array(z.strictObject({ name: z.string().trim().min(1).max(40), v: bi(L.title), mine: z.boolean().optional() })).min(1).max(6),
+            // D-C184（委託人 2026-12-01：「讓這個區塊變得像一個小網頁（僅桌面版），使用者可以直接點擊左側的資料夾圖示去看更多」）：
+            //   每個資料夾各自帶 path（右窗格上方的路徑）與 files（點這個資料夾時右窗格列出的檔案）；open＝一開始選中的資料夾
+            folders: z.array(z.strictObject({ name: z.string().trim().min(1).max(40), v: bi(L.title), depth: z.number().int().min(0).max(2).default(0), open: z.boolean().optional(), path: z.string().trim().min(1).max(60), files: z.array(z.strictObject({ name: z.string().trim().min(1).max(40), v: bi(L.title), mine: z.boolean().optional() })).min(1).max(8) })).min(2).max(10),
           })
           .optional(),
         link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(),

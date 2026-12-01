@@ -233,8 +233,14 @@ const archSrc = practice?.arch?.verified ? practice.arch : undefined;
 // 架構圖（D-C178）：檔名只在底線後折行（不從字中間斷開）
 const archSteps = archSrc ? archSrc.steps.flatMap((x) => { const k = pick(x.k, locale); return k ? [{ tag: x.tag, k, file: x.file?.split('_'), mine: x.mine }] : []; }) : [];
 const explorerSrc = archSrc?.explorer;
-const explorerFolders = explorerSrc?.folders.flatMap((f) => { const v = pick(f.v, locale); return v ? [{ name: f.name, v, depth: f.depth ?? 0, open: f.open }] : []; }) ?? [];
-const explorer = explorerSrc ? { folders: explorerFolders, files: explorerSrc.files.flatMap((f) => { const v = pick(f.v, locale); return v ? [{ name: f.name.split('_'), v, mine: f.mine }] : []; }), path: explorerSrc.path, others: explorerFolders.filter((f) => !f.open) } : undefined;
+// D-C184：依語言過濾資料夾與檔案，並選出唯一預設資料夾。
+const explorerFolders = explorerSrc?.folders.flatMap((f, i) => {
+  const v = pick(f.v, locale);
+  const files = f.files.flatMap((file) => { const text = pick(file.v, locale); return text ? [{ name: file.name.split('_'), v: text, mine: file.mine }] : []; });
+  return v ? [{ id: `ex-${i}`, name: f.name, v, depth: f.depth, open: f.open, path: f.path, files }] : [];
+}) ?? [];
+const defaultFolder = explorerFolders.find((f) => f.open) ?? explorerFolders[0];
+const explorer = explorerSrc ? { folders: explorerFolders, defaultId: defaultFolder?.id } : undefined;
 const arch = archSrc && archSteps.length >= 3 && pick(archSrc.heading, locale) && pick(archSrc.status, locale) ? { heading: pick(archSrc.heading, locale)!, steps: archSteps, others: pick(archSrc.others, locale), status: pick(archSrc.status, locale)!, link: linkOf(archSrc.link), explorer } : undefined;
 const stack = practice?.stack ?? [];
 
@@ -610,15 +616,17 @@ const ldWork =
                 <div class="win explorer">
                   <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span>{arch.link?.href && <span class="t">{arch.link.href.split('/').filter(Boolean).slice(-2).join(' / ')}</span>}</div>
                   <div class="ex-panes">
-                    <ul class="ex-left plain" role="list">
-                      {arch.explorer.folders.map((f) => <li class:list={{ open: f.open }} data-depth={f.depth}><FolderIcon size="xs" state={f.open ? 'open' : 'default'} /><span class="ff-tech">{f.name}</span></li>)}
-                    </ul>
+                    {/* D-C184：以原生單選按鈕切換資料夾，保留鍵盤操作。 */}
+                    <div class="ex-left" role="radiogroup" aria-label={arch.heading}>
+                      {arch.explorer.folders.map((f) => <label class="ex-folder" data-depth={f.depth}><input type="radio" class="vh-radio" name={`ex-${work.id}`} value={f.id} checked={f.id === arch.explorer?.defaultId} /><FolderIcon size="xs" /><span class="ff-tech">{f.name}</span></label>)}
+                    </div>
                     <div class="ex-right">
-                      <p class="ex-path ff-tech">{arch.explorer.path}</p>
-                      <ul class="ex-files plain" role="list">
-                        {arch.explorer.files.map((f) => <li class:list={{ mine: f.mine }}><b class="ex-name ff-tech">{f.name.map((part, j) => <Fragment>{j > 0 && <Fragment>_<wbr /></Fragment>}{part}</Fragment>)}</b><span>{f.v}</span>{f.mine && <span class="arch-mine ff-ui">{u.meta.mine}</span>}</li>)}
-                      </ul>
-                      <dl class="ex-others">{arch.explorer.others.map((f) => <Fragment><dt class="ff-tech">{f.name}</dt><dd>{f.v}</dd></Fragment>)}</dl>
+                      {arch.explorer.folders.map((f) => <div class="ex-view" data-for={f.id}>
+                        <p class="ex-path ff-tech">{f.path}</p>
+                        <ul class="ex-files plain" role="list">
+                          {f.files.map((file) => <li class:list={{ mine: file.mine }}><b class="ex-name ff-tech">{file.name.map((part, j) => <Fragment>{j > 0 && <Fragment>_<wbr /></Fragment>}{part}</Fragment>)}</b><span>{file.v}</span>{file.mine && <span class="arch-mine ff-ui">{u.meta.mine}</span>}</li>)}
+                        </ul>
+                      </div>)}
                       {arch.link && <p class="arch-link"><a class="ext" href={arch.link.href} target="_blank" rel="noopener noreferrer">{arch.link.text}<span class="vh">{u.external}</span></a></p>}
                     </div>
                   </div>
@@ -1172,18 +1180,36 @@ const ldWork =
     .explorer { display: block; }
     .ex-panes { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 16rem; }
     .ex-left { min-width: 0; padding: 12px 8px; background: var(--ui-tint); border-right: var(--rule) solid var(--line); }
-    .ex-left li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 8px; font-size: var(--fs-label); overflow-wrap: anywhere; }
+    .ex-folder { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 8px; font-size: var(--fs-label); overflow-wrap: anywhere; }
     .ex-left [data-depth='1'] { padding-left: 26px; }
     .ex-left [data-depth='2'] { padding-left: 44px; }
-    .ex-left li.open { background: var(--ui); color: var(--paper); }
+    /* D-C184：單選控制保留輔助科技與鍵盤焦點；不支援 :has 時保留所有內容。 */
+    .vh-radio { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    .ex-folder { cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+    .ex-folder:has(input:checked) { background: var(--ui); color: var(--paper); }
+    .ex-folder:not(:has(input:checked)):hover { background: var(--ui-soft); }
+    .ex-folder:has(input:focus-visible) { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-offset); }
+    @supports selector(:has(*)) {
+      /* 所有資料夾的內容疊在同一格（視窗高度固定為最多檔案的那個，切換時下面的內容不跳動），只有選中的看得見 */
+      .ex-right { display: grid; grid-template-rows: auto auto; align-content: start; }
+      .ex-view { grid-area: 1 / 1; visibility: hidden; }
+      .ex-panes:has(input[value='ex-0']:checked) .ex-view[data-for='ex-0'] { visibility: visible; }
+      .ex-panes:has(input[value='ex-1']:checked) .ex-view[data-for='ex-1'] { visibility: visible; }
+      .ex-panes:has(input[value='ex-2']:checked) .ex-view[data-for='ex-2'] { visibility: visible; }
+      .ex-panes:has(input[value='ex-3']:checked) .ex-view[data-for='ex-3'] { visibility: visible; }
+      .ex-panes:has(input[value='ex-4']:checked) .ex-view[data-for='ex-4'] { visibility: visible; }
+      .ex-panes:has(input[value='ex-5']:checked) .ex-view[data-for='ex-5'] { visibility: visible; }
+      .ex-panes:has(input[value='ex-6']:checked) .ex-view[data-for='ex-6'] { visibility: visible; }
+      .ex-panes:has(input[value='ex-7']:checked) .ex-view[data-for='ex-7'] { visibility: visible; }
+      .ex-panes:has(input[value='ex-8']:checked) .ex-view[data-for='ex-8'] { visibility: visible; }
+      .ex-panes:has(input[value='ex-9']:checked) .ex-view[data-for='ex-9'] { visibility: visible; }
+    }
     .ex-right { min-width: 0; padding: 12px 18px 16px; }
     .ex-path { margin: 0 0 12px; font-size: var(--fs-label); color: var(--ink-2); overflow-wrap: anywhere; }
     .ex-files li { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 8px; border: 2px solid transparent; font-size: var(--fs-ui); }
     .ex-files li.mine { background: var(--ui-tint); border: 2px solid var(--ui); }
     .ex-name { min-width: 0; font-size: var(--fs-label); hyphens: manual; }
-    .ex-others { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 8px; margin: 12px 0 0; padding-top: 12px; border-top: var(--rule) dashed var(--line); }
-    .ex-others dt { font-size: var(--fs-label); font-weight: 700; overflow-wrap: anywhere; }
-    .ex-others dd { margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
+
   }
   @media (min-width: 768px) and (max-width: 1199px) {
     .ex-files li { grid-template-columns: minmax(0, 1fr); }
