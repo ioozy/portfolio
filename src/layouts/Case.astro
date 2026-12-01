@@ -216,6 +216,28 @@ const projects = practice ? (practice.projects ?? []).flatMap((p) => {
 }) : [];
 const also = practice ? (practice.also ?? []).flatMap((a) => { const text = pick(a.text, locale); if (!text || !a.verified) return []; const lt = a.link && pick(a.link.text, locale); const i = lt ? text.indexOf(lt) : -1; return [{ scope: a.scope, href: a.link?.href, bold: picks(a.bold), parts: i >= 0 ? [text.slice(0, i), lt!, text.slice(i + lt!.length)] : [text] }]; }) : [];
 
+// D-C176：程式專案的三個段落（判斷流程、對話示範、專案結構）與技術列。這個語言缺字或未查證的整段不輸出
+const linkOf = (l: { text: { zh: string; en?: string }; href: string } | undefined) => { const text = l && pick(l.text, locale); return text ? { href: l!.href, text } : undefined; };
+const flowSrc = practice?.flow?.verified ? practice.flow : undefined;
+const flowSteps = flowSrc ? flowSrc.steps.flatMap((x) => { const k = pick(x.k, locale), v = pick(x.v, locale); return k && v ? [{ k, v }] : []; }) : [];
+const flow = flowSrc && flowSteps.length === 4 && pick(flowSrc.heading, locale) ? { heading: pick(flowSrc.heading, locale)!, steps: flowSteps, link: linkOf(flowSrc.link), parts: splitLink(pick(flowSrc.note, locale) ?? '', flowSrc.link && pick(flowSrc.link.text, locale)) } : undefined;
+const chatSrc = practice?.chat?.verified ? practice.chat : undefined;
+const chat = chatSrc && (() => {
+  const [heading, title, input, card, note] = [chatSrc.heading, chatSrc.title, chatSrc.input, chatSrc.card, chatSrc.note].map((v) => pick(v, locale));
+  const rows = chatSrc.rows.flatMap((r) => { const k = pick(r.k, locale), v = pick(r.v, locale); return k && v ? [{ k, v }] : []; });
+  return heading && title && input && card && note && rows.length ? { heading, title, input, card, note, rows } : undefined;
+})();
+const treeSrc = practice?.tree?.verified ? practice.tree : undefined;
+// 樹狀線：每一層看「同一層後面還有沒有兄弟」決定畫 ├─／└─，祖先那一層有兄弟就畫 │
+const treeRows = treeSrc ? treeSrc.rows.map((r, i, rows) => {
+  const hasNext = (lvl: number) => { for (let j = i + 1; j < rows.length; j++) { if (rows[j].depth < lvl) return false; if (rows[j].depth === lvl) return true; } return false; };
+  let prefix = '';
+  for (let l = 1; l <= r.depth; l++) prefix += l < r.depth ? (hasNext(l) ? '│  ' : '   ') : hasNext(l) ? '├─ ' : '└─ ';
+  return { prefix, depth: r.depth, name: r.name, note: pick(r.note, locale), mine: r.mine };
+}) : [];
+const tree = treeSrc && pick(treeSrc.heading, locale) && pick(treeSrc.status, locale) ? { heading: pick(treeSrc.heading, locale)!, title: treeSrc.title, status: pick(treeSrc.status, locale)!, link: linkOf(treeSrc.link), rows: treeRows } : undefined;
+const stack = practice?.stack ?? [];
+
 // 上一件／下一件：最後一件的「下一件」循環回第一件時，寫「回到 No. 01」（審查 IA#12）
 const wraps = (to: Work) => Boolean(nb && d.featured && to.data.featured! < d.featured);
 const nextLabel = nb && wraps(nb.next) ? u.case.backTo : s.nextWork;
@@ -264,6 +286,7 @@ const ldWork =
           {tools.length > 0 && (
             <div><dt>{u.meta.tools}</dt><dd>{tools.map(({ name }, i) => <Fragment>{i > 0 && sep}<span class="tl">{name}</span></Fragment>)}</dd>{/* D-C78：工具名稱畫細線、不再連到首頁（委託人：不需要超連結） */}</div>
           )}
+          {stack.length > 0 && <div><dt>{u.meta.stack}</dt><dd>{stack.map((name, i) => <Fragment>{i > 0 && sep}<span class="tl">{name}</span></Fragment>)}</dd></div>}{/* D-C176：技術列（同工具列畫細線；不連首頁） */}
           {c.host && pick(c.host, locale) && <div><dt>{u.meta.host}</dt><dd>{pick(c.host, locale)}</dd></div>}{/* D-C139：見習機構（委託人 2026-11-23）；放在地點上面 */}
           {places.length > 0 && <div><dt>{u.meta.place}</dt><dd>{places.join(sep)}</dd></div>}
         </dl>
@@ -376,6 +399,35 @@ const ldWork =
         {myPart.length > 0 && mpCards.length !== 3 && (
           <section class="part"><h2 class="label">{s.myPart}</h2>
             <ul class="body z-t plain">{practiceParts.map((a) => <li>{a.href ? <a href={a.href}>{a.text}&nbsp;→</a> : a.text}{a.note && <span class="part-note">{a.note}</span>}</li>)}</ul>
+          </section>
+        )}
+        {/* 5' 判斷流程（D-C176）：四步動線，沿用專案頁的 p-flow（D-C108）；下面一句說明，連結放在文字上 */}
+        {flow && (
+          <section class="part"><h2 class="label">{flow.heading}</h2>
+            <div class="body z-t p-body wide">
+              <ol class="p-flow" role="list">{flow.steps.map((r, i) => (
+                <li><Pixel kind="star" tone="ui" class="p-stop-star" /><div class="sticker p-stop-label"><span class="p-n ff-tech" aria-hidden="true">{pad2(i + 1)}</span><span><b class="p-k">{r.k}</b><small class="p-v">{r.v}</small></span></div></li>
+              ))}</ol>
+              {flow.parts[0] && <p class="flow-note">{flow.parts.length === 3 ? <Fragment>{flow.parts[0]}<a class="ext" href={flow.link!.href} target="_blank" rel="noopener noreferrer">{flow.parts[1]}<span class="vh">{u.external}</span></a>{flow.parts[2]}</Fragment> : flow.parts[0]}</p>}
+            </div>
+          </section>
+        )}
+        {/* 5'' 對話示範（D-C176）：Y2K 視窗裡一則訊息（右、藍底）與機器人的回覆卡（左、復古對話框）；狀態列寫範例與回覆文字的出處 */}
+        {chat && (
+          <section class="part"><h2 class="label">{chat.heading}</h2>
+            <div class="body z-t p-body wide">
+              <div class="win chat">
+                <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">{chat.title}</span></div>
+                <div class="chat-body grid-paper">
+                  <p class="chat-in">{chat.input}</p>
+                  <div class="dlg chat-card">
+                    <div class="dlg-bar"><span>{chat.card}</span></div>
+                    <dl class="chat-rows">{chat.rows.map((r) => <div><dt class="ff-ui">{r.k}</dt><dd>{r.v}</dd></div>)}</dl>
+                  </div>
+                </div>
+                <p class="status">{chat.note}</p>
+              </div>
+            </div>
           </section>
         )}
         {/* 5a 代表貼文（D-C92）：一篇一條＝類型小字、篇名（有原始網址就是站外連結）、做法、結果 */}
@@ -499,6 +551,26 @@ const ldWork =
           </section>
         )}
         {/* 6b 其他參與（D-C92）：一件事一條；連結放在文字上 */}
+        {/* 6d 專案結構（D-C176）：Y2K 檔案視窗；一行一個檔案或資料夾，左邊樹狀線＋名稱（技術註記字），右邊小字說明；她做的東西所在的那一行加框、加「我做的」 */}
+        {tree && (
+          <section class="part"><h2 class="label">{tree.heading}</h2>
+            <div class="body z-t p-body wide">
+              <div class="win tree">
+                <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">{tree.title}</span></div>
+                <ul class="tree-list plain" role="list">
+                  {tree.rows.map((r) => (
+                    <li class:list={['tree-row', { mine: r.mine }]} data-depth={r.depth}>
+                      <span class="tree-name ff-tech"><span class="tree-pre" aria-hidden="true">{r.prefix}</span>{r.name}</span>
+                      {(r.note || r.mine) && <span class="tree-note">{r.note}{r.mine && <span class="tree-mine ff-ui">{u.meta.mine}</span>}</span>}
+                    </li>
+                  ))}
+                </ul>
+                {tree.link && <p class="proj-link tree-link"><a class="ext" href={tree.link.href} target="_blank" rel="noopener noreferrer">{tree.link.text}<span class="vh">{u.external}</span></a></p>}
+                <p class="status">{tree.status}</p>
+              </div>
+            </div>
+          </section>
+        )}
         {also.length > 0 && (
           <section class="part"><h2 class="label">{s.also}</h2>
             <ul class="body z-t plain">{also.map((a) => <li>{a.parts.length === 3 ? <Fragment><Marked text={a.parts[0]} bold={a.bold} /><a class="ext" href={a.href} target="_blank" rel="noopener noreferrer">{a.parts[1]}<span class="vh">{u.external}</span></a><Marked text={a.parts[2]} bold={a.bold} /></Fragment> : <Marked text={a.parts[0]} bold={a.bold} />}{a.scope === 'team' && teamMark(locale, u.meta.team)}</li>)}</ul>
@@ -981,4 +1053,35 @@ const ldWork =
   @media (min-width: 1200px) { .is-project > .p-note-wrap:not(.p-note-wide) { grid-column: span 6; } }
   .p-flow :global(.p-stop-star) { width: 21px; height: 21px; } /* Pixel 是子元件，尺寸要用 :global 才套得到 */
   .p-next-sticker :global(.next-headline) { font-size: var(--fs-lede); line-height: var(--lh-lede); } /* 下一個專案的貼紙：標題一行放得下，不用作品頁的大標 */
+  /* D-C176：程式專案頁的三個段落。只用既有的 token 與 y2k.css 的視窗、對話框；寬度跟著 .p-body.wide（桌面佔到右緣） */
+  .flow-note { margin: var(--gap-tight) 0 0; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); }
+  .chat { max-width: 36rem; margin-inline: auto; } /* 限寬的框在全寬容器裡置中，左右留白相等（委託人偏好） */
+  .chat-body { display: grid; gap: 14px; padding: 18px 16px 20px; }
+  .chat-in { justify-self: end; max-width: 80%; margin: 0; padding: 10px 14px; background: var(--ui); color: var(--paper); border-radius: var(--radius-m); font-size: var(--fs-ui); line-height: var(--lh-ui); }
+  .chat-card { justify-self: start; max-width: 90%; margin: 0; }
+  .chat-rows { display: grid; gap: 6px; margin: 0; padding: 12px 14px 14px; }
+  .chat-rows > div { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); column-gap: var(--gap-icon); align-items: baseline; }
+  .chat-rows dt { font-size: var(--fs-label); color: var(--ink-2); }
+  .chat-rows dd { margin: 0; font-size: var(--fs-ui); line-height: var(--lh-ui); }
+  :global(:root:lang(en)) .chat-rows > div { grid-template-columns: 5em minmax(0, 1fr); }
+  .tree { max-width: 44rem; margin-inline: auto; }
+  .p-body > .chat, .p-body > .tree { margin-inline: auto; } /* 內文的 .body > * 會把左右外距歸零，這裡要蓋過 */
+  .tree-list { margin: 0; padding: 12px 14px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 0; } /* 說明欄對齊：每一行用 subgrid 共用兩欄 */
+  .tree-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: 20px; align-items: baseline; padding: 2px 6px; border-radius: var(--radius-s); }
+  .tree-name { white-space: pre; font-size: var(--fs-label); color: var(--ink); }
+  .tree-pre { color: var(--ink-2); }
+  .tree-note { font-size: var(--fs-label); color: var(--ink-2); }
+  .tree-row.mine { background: var(--ui-tint); outline: var(--rule) solid var(--ui); outline-offset: calc(-1 * var(--rule)); }
+  .tree-row.mine .tree-name { color: var(--ui-deep); font-weight: 700; }
+  .tree-mine { display: inline-block; margin-left: 8px; padding: 0 6px; font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); border: var(--rule) solid var(--ui); border-radius: var(--radius-s); }
+  .tree-link { margin: 0; padding: 0 14px 12px; }
+  @media (max-width: 767px) {
+    .tree-list { grid-template-columns: minmax(0, 1fr); }
+    .tree-row { grid-template-columns: minmax(0, 1fr); }
+    .tree-note { padding-left: 3ch; } /* 手機：說明折到名稱下一行，縮排跟著該列的層級（CSP 不允許 style 屬性，用 data-depth） */
+    .tree-row[data-depth='2'] .tree-note { padding-left: 6ch; }
+    .tree-row[data-depth='3'] .tree-note { padding-left: 9ch; }
+    .tree-row[data-depth='4'] .tree-note { padding-left: 12ch; }
+    .tree-name { white-space: pre-wrap; }
+  }
 </style>

@@ -245,6 +245,33 @@ export const PracticeCase = z.strictObject(
       .array(z.strictObject({ text: bi(L.dek), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(), bold: z.array(bi(L.textMark)).default([]), scope: Scope, ...checkedShape }).superRefine(needsSource)) // bold：粗體的結果數字（D-C93）
       .max(3)
       .default([]),
+    // D-C176（委託人 2026-12-01，情感詐騙聊天機器人頁：「更亮眼的設計」，給數據分析的讀者看判斷怎麼做、專案怎麼組成）：四個選填段落，
+    //   順序是 我做的部分 → flow（判斷流程）→ chat（對話示範）→ projects → tree（專案結構）；stack 是頁首規格表的「技術」列。
+    //   flow：四步動線（沿用專案頁的 p-flow 畫法，D-C108），note＝動線下的一句說明，link＝站外連結（link.text 是 note 裡的一段）
+    //   chat：一則訊息與機器人的回覆卡；input 只能用程式碼或公開資料裡的範例句，不放真實對話；note 寫出範例與回覆文字的出處
+    //   tree：資料夾結構（Y2K 檔案視窗）；depth＝縮排層級，mine＝她做的東西所在的位置（加框、加「我」的標記），note 是右邊的小字
+    //   只寫來源有的事（程式碼、README）；團隊的部分 scope: team
+    flow: z
+      .strictObject({ heading: bi(L.shortLabel), steps: z.array(z.strictObject({ k: bi(L.shortLabel), v: bi(L.caption) })).length(4), note: bi(L.caption).optional(), link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(), scope: Scope, ...checkedShape })
+      .superRefine(needsSource)
+      .optional(),
+    chat: z
+      .strictObject({ heading: bi(L.shortLabel), title: bi(L.shortLabel), input: bi(L.caption), card: bi(L.title), rows: z.array(z.strictObject({ k: bi(L.shortLabel), v: bi(L.caption) })).min(1).max(4), note: bi(L.caption), scope: Scope, ...checkedShape })
+      .superRefine(needsSource)
+      .optional(),
+    tree: z
+      .strictObject({
+        heading: bi(L.shortLabel),
+        title: z.string().trim().min(1).max(40),
+        rows: z.array(z.strictObject({ name: z.string().trim().min(1).max(40), depth: z.number().int().min(0).max(4), note: bi(L.title).optional(), mine: z.boolean().optional() })).min(2).max(16),
+        link: z.strictObject({ text: bi(L.title), href: z.url() }).optional(),
+        status: bi(L.dek),
+        scope: Scope,
+        ...checkedShape,
+      })
+      .superRefine(needsSource)
+      .optional(),
+    stack: z.array(z.string().trim().min(1).max(40)).max(8).default([]),
     // learned、unresolved（D-C106，加拿大頁）：她自己的反思，各一段。learnedMark＝learned 裡的一段連續文字（螢光筆，E-INT-34）
     // D-C163（委託人 2026-11-30，KPMG 頁）：learned 可以寫成兩段（陣列），每段仍是 caption 的上限，合計中文 240／英文 640
     learned: z.union([bi(L.caption), z.array(bi(L.caption)).min(2).max(2)]).optional(),
