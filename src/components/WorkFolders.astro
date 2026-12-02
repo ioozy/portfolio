@@ -63,13 +63,13 @@ const askOf = (w: Work) => {
               <li>
                 <a class="fold-link folder-host" href={href(w)} data-folder={w.id} aria-describedby={`peek-${w.id}`}>
                   <FolderIcon size="lg" peek={peekOf(w)} dots={dome.layout.dots} label={`No.${pad2(w.data.featured!)}`} />
+                  {isTeamWork(w.data) && <span class="tag tag-m" aria-hidden="true">{u.work.teamTagShort}</span>}{/* D-C191：手機的團隊標記，在資料夾圖示下方（委託人選乙），只寫「團隊作品」；報讀器已從標題後面的 .tag 念到 */}
                   <span class="fold-lbl">{label(w)}</span>
                 </a>
                 <div class="peek win" id={`peek-${w.id}`}>
                   {askOf(w) && <p class="peek-q">{askOf(w)}</p>}
                   <p class="peek-t">{displayTitle(w.data, locale, u.context)}{isTeamWork(w.data) && <span class="tag">{u.work.teamTag}</span>}</p>
                   {pick(w.data.role, locale) && <dl class="peek-m ff-ui"><div><dt>{u.meta.role}</dt><dd>{pick(w.data.role, locale)}</dd></div></dl>}
-                  {isTeamWork(w.data) && <span class="tag tag-m" aria-hidden="true">{u.work.teamTagShort}</span>}{/* D-C191：手機的團隊標記（只寫「團隊作品」）；報讀器已從標題後面的 .tag 念到 */}
                 </div>
               </li>
             ))}
@@ -168,7 +168,7 @@ const askOf = (w: Work) => {
     .folders { display: block; margin: 0 0 8px; }
     .folders li { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 16px; align-items: start; padding: 18px 0 20px; }
     .folders li + li { border-top: var(--rule) dashed var(--line); }
-    .fold-link { position: static; padding: 4px 0 0; }
+    .fold-link { position: static; padding: 4px 0 0; gap: 8px; }
     .fold-link::after { content: ''; position: absolute; inset: 0; }
     .fold-link :global(.fi) { width: 52px; height: auto; }
     .fold-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 資料夾名留給報讀器（連結的名字），畫面上不重複 */
@@ -181,12 +181,14 @@ const askOf = (w: Work) => {
     .peek-m dt { display: inline; }
     .peek-m dt::after { content: '｜'; color: var(--line); margin: 0 2px; }
     .peek-m dd { display: inline; color: var(--ink-2); word-break: normal; text-wrap: pretty; }
-    .tag-m { display: inline-block; justify-self: start; margin-top: 8px; padding: 0 6px; font-size: var(--fs-tnote-s); line-height: 1.6; }
+    .tag-m { display: inline-block; white-space: nowrap; padding: 0 4px; font-size: var(--fs-tnote-s); line-height: 1.6; } /* 資料夾圖示下方置中；右欄只留三層文字 */
   }
-  /* 最窄的手機（320）：資料夾小一點，作品名（最長 10 字）放得進一行，不留單字孤行 */
+  /* 最窄的手機（320）：資料夾小一點，作品名（最長 10 字，17px 約 170px）放得進一行（文字欄 178px），不留單字孤行；
+     團隊標籤左右內距收窄，兩邊各凸出圖示約 6px，和文字之間仍留約 10px */
   @media (max-width: 359px) {
-    .folders li { grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; }
+    .folders li { grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; }
     .fold-link :global(.fi) { width: 44px; }
+    .tag-m { padding: 0 2px; }
   }
 </style>
 
