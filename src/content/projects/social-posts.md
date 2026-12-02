@@ -1,7 +1,7 @@
 ---
 # 專案頁（D-C190，委託人 2026-12-02：「我還想要一個『社群貼文』的專案」）：104 作品底下的第 1 個專案（帳號經營的日常工作，排在講座、懶人包、Podcast 前面）。
 # 內容是原作品頁的「三篇貼文」（D-C92、D-C93，個人作品集 PDF p.2–4）整段搬過來，文字不變；「每週一篇貼文，限動配合高中生行事曆」取自作品頁「我做的部分」。
-# scope 標團隊：貼文是她寫的，但帳號是團隊經營（待委託人確認要不要改標個人）。英文是團隊翻譯，待委託人確認（D-C09）。
+# scope 標個人（委託人 2026-12-02：「社群貼文是個人作品」）；帳號本身是團隊經營，規格列照寫。英文是團隊翻譯，待委託人確認（D-C09）。
 parent: teen-audience-104
 order: 1
 icon: carousel # IG 輪播卡片（D-C189，委託人選）
@@ -9,7 +9,7 @@ brief: { zh: 每週一篇；開學歌單是帳號年度最熱門貼文。, en: "
 title: { zh: 社群貼文, en: Social media posts }
 folder: { zh: 社群貼文, en: Social posts }
 role: { zh: 貼文撰寫, en: Post writing }
-scope: team
+scope: mine
 lede: { zh: 校園大使那一年，在 104seniorhigh 每週寫一篇貼文，限動配合高中生的行事曆。下面三篇各試了一種寫法。, en: "One post a week for 104seniorhigh during the campus ambassador year, with stories timed to the school calendar. The three below each tried a different approach." }
 facts:
   - { k: { zh: 期間, en: Period }, v: { zh: 2023.01–2024.01, en: Jan 2023–Jan 2024 } }
