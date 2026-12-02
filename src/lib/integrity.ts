@@ -363,7 +363,7 @@ export function collectIssues(input: IntegrityInput): Issue[] {
     scanContent(where, { ...p.data, title: undefined }, out);
     scanContent(`${where}: title`, p.data.title, out);
     // 螢光筆（D-C108）：段落的 mark 要是該節段落裡的一段；卡片的 mark 要是該張的說明裡的一段（E-INT-34）
-    p.data.sections.forEach((x, i) => {
+    (p.data.sections ?? []).forEach((x, i) => { // ?? []：建置快取可能是舊 schema
       const joined = { zh: x.paras.map((t) => t.zh).join(''), en: x.paras.map((t) => t.en ?? '').join(' ') };
       if (x.mark) out.push(...markIssues(where, `sections[${i}]`, joined, x.mark));
       x.rows.forEach((r, j) => r.mark && out.push(...markIssues(where, `sections[${i}].rows[${j}]`, r.v, r.mark)));

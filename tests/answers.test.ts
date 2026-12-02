@@ -161,8 +161,11 @@ test('104：作品檔的數字是總量數字（粉絲約 2 萬 → 3.2 萬、�
   assert.doesNotMatch(noComments(f), /月度|每月|monthly(?! reviews)|0\.8 萬|11\.2 萬/, '月度數據與觸及拆分不放（「週報、月報」是她的做法，不是數據，D-C92）');
   // 案例頁的成果同樣標團隊
   assert.equal([...f.matchAll(/scope: team, verified: true/g)].length, 3 + 3, '成果、metrics 都標團隊');
-  assert.equal([...f.matchAll(/^      scope: team$/gm)].length, 2, '兩個專案小視窗（D-C95）都標團隊');
-  assert.match(f, /^  compare:[\s\S]*?^    scope: team$/m, '期中 → 期末對照圖標團隊（D-C92）');
+  // D-C188：講座、懶人包、Podcast 改成專案頁（原本是作品頁的專案小視窗，D-C95），每一頁都標團隊
+  assert.match(read('src/content/projects/social-posts.md'), /^scope: mine$/m, '社群貼文是個人作品（委託人 2026-12-02，D-C190）');
+  for (const id of ['learning-portfolio-talk', 'resource-packs', 'graduation-podcast']) assert.match(read(`src/content/projects/${id}.md`), /^parent: teen-audience-104\n[\s\S]*^scope: team$/m, `${id} 標團隊`);
+  assert.match(read('src/content/projects/resource-packs.md'), /^compare:[\s\S]*?^  scope: team$/m, '期中 → 期末對照圖標團隊（D-C92；D-C188 搬到懶人包專案頁）');
+  assert.doesNotMatch(f, /^  compare:/m, '作品頁不再畫對照圖（D-C188）');
 });
 
 test('104：數字裡有中文字（約 2 → 3.2）卻沒有 valueEn → E-INT-02（strict）；純數字不需要', () => {

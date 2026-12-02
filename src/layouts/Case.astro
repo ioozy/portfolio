@@ -106,7 +106,7 @@ const pShows = pd?.shows?.flatMap((show) => { const city = pick(show.city, local
 const iconTone = 'white';
 // 原文節錄（D-C173）：段落裡的 [字](網址) 變成站外連結，其餘照原文
 const pExcerpt = pd?.excerpt ? { byline: pd.excerpt.byline, lead: pd.excerpt.lead ?? 2, source: pick(pd.excerpt.source, locale), paras: pd.excerpt.paras.map((t) => t.split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\))/).filter(Boolean).map((seg) => { const m = seg.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/); return m ? { text: m[1], href: m[2] } : { text: seg }; })) } : undefined;
-const pSections = pd ? pd.sections.flatMap((x) => {
+const pSections = pd ? (pd.sections ?? []).flatMap((x) => {
   const heading = pick(x.heading, locale);
   const quote = pick(x.quote, locale);
   const paras = x.paras.flatMap((v) => pick(v, locale) ?? []);
@@ -156,13 +156,14 @@ const practiceParts = c.myPart.flatMap((a) => {
   return [{ text, href: p && projectHref(p), note: note && note + team }];
 });
 // 我做的部分的貼紙（D-C111，委託人 2026-11-05：要有專屬設計、點進子頁；選「試作 Y 貼紙拼貼」）：三條都連到專案頁時才畫，其他作品照舊是清單
-const mpCards = c.myPart.flatMap((a) => {
-  const p = a.project ? siblings.find((x) => x.id === a.project) : undefined;
+// 貼紙的來源（D-C188）：「我做的部分」連到專案頁時（加拿大）照那幾條；作品的「我做的部分」不連專案時（104：帳號經營），直接用專案頁本身
+const mpFromParts = c.myPart.some((a) => a.project);
+const mpCards = (mpFromParts ? c.myPart.map((a) => (a.project ? siblings.find((x) => x.id === a.project) : undefined)) : siblings).flatMap((p) => {
   if (!p) return [];
   // 名稱兩行（D-C111，委託人 2026-11-05）：中文頁＝中文正式名稱一行、英文名縮小一行；報導用資料夾名（原題名太長）。
   // 英文頁只放英文名：加上中文名會讓英文頁的中文字型子集超過 40 KB 預算（E-FONT-01）
   const names = p.data.folder ?? p.data.title;
-  const name = pick(names, locale), alt = locale === 'zh' ? names.en : undefined, role = pick(p.data.role, locale), brief = pick(p.data.brief, locale);
+  const name = pick(names, locale), alt = locale === 'zh' && names.en !== names.zh ? names.en : undefined, role = pick(p.data.role, locale), brief = pick(p.data.brief, locale);
   return name && role && brief ? [{ name, alt, role, brief, icon: p.data.icon, team: p.data.scope === 'team', href: projectHref(p) }] : [];
 });
 const decisions = research ? list(research.decisions) : [];
@@ -183,10 +184,10 @@ const unresolved = practice && pick(practice.unresolved, locale);
 const outcomes = practice ? practice.outcomes.flatMap((x) => { const text = pick(x.text, locale); return text && x.verified ? [{ ...x, text, basis: pick(x.basis, locale) }] : []; }) : [];
 const showQuestion = q && (q.ask || q.rest);
 // 實務頁的三個選填段落（D-C92）：代表貼文、前後對照圖、其他參與。這個語言缺字或未查證的整條不輸出
-const postsHeading = practice && pick(practice.postsHeading, locale);
+const postsHeading = pd && pick(pd.postsHeading, locale); // D-C190：代表貼文只在專案頁
 const picks = (xs: { zh: string; en?: string }[] | undefined) => (xs ?? []).flatMap((x) => pick(x, locale) ?? []);
-const posts = practice ? (practice.posts ?? []).flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href }] : []; }) : [];
-const cmp = practice?.compare?.verified ? practice.compare : undefined;
+const posts = pd ? (pd.posts ?? []).flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href }] : []; }) : [];
+const cmp = pd?.compare?.verified ? pd.compare : undefined; // D-C188：對照圖只在專案頁
 const cmpSide = (x: { label: { zh: string; en?: string }; name: { zh: string; en?: string }; period: { zh: string; en?: string }; href?: string }) => ({ label: pick(x.label, locale), name: pick(x.name, locale), period: pick(x.period, locale), href: x.href });
 const cmpBefore = cmp && cmpSide(cmp.before);
 const cmpAfter = cmp && cmpSide(cmp.after);
@@ -402,7 +403,7 @@ const ldWork =
         )}
         {/* 5 我做的部分：實務模板是平行項目，不編號（G2 判定第 4 節）；手機上要在兩屏內（N-8）。動作都待補時整節不輸出。
             三條都連到專案頁時（加拿大），這一節由主圖的見習週記擔任（D-C114），動作清單不輸出 */}
-        {myPart.length > 0 && mpCards.length !== 3 && (
+        {myPart.length > 0 && !(mpFromParts && mpCards.length === 3) && (
           <section class="part"><h2 class="label">{s.myPart}</h2>
             <ul class="body z-t plain">{practiceParts.map((a) => <li>{a.href ? <a href={a.href}>{a.text}&nbsp;→</a> : a.text}{a.note && <span class="part-note">{a.note}</span>}</li>)}</ul>
           </section>
@@ -444,54 +445,11 @@ const ldWork =
             </div>
           </section>
         )}
-        {/* 5a 代表貼文（D-C92）：一篇一條＝類型小字、篇名（有原始網址就是站外連結）、做法、結果 */}
-        {posts.length > 0 && postsHeading && (
-          <section class="part"><h2 class="label">{postsHeading}</h2>
-            <ul class="body z-t plain posts">
-              {posts.map((p) => (
-                <li>
-                  <span class="post-top">{p.tag && <span class="tag post-tag">{p.tag}</span>}{p.date && <time class="post-date ff-ui" datetime={p.date}>{month(p.date, locale)}</time>}</span>
-                  <span class="post-name">{p.href ? <a class="ext" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}<span class="vh">{u.external}</span></a> : p.name}</span>
-                  <span class="post-result"><Marked text={p.result} mark={p.mark} bold={p.bold} /></span>
-                  <span class="post-did">{s.how}{locale === 'zh' ? '：' : ': '}{p.did}</span>{/* D-C97：結果大、做法小 */}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {/* 5b 前後對照圖（D-C92）：每一列兩條長條（前＝--fold-edge、後＝--ui），數字寫在條尾；圖說寫兩次的名稱（連結）、期間與第二次調整了什麼 */}
-        {cmp && cmpHeading && cmpBefore && cmpAfter && cmpRows.length > 0 && (
-          <section class="part"><h2 class="label cmp-h">{cmpHeading}{cmp.scope === 'team' && teamMark(locale, u.meta.team)}</h2>
-            <figure class="body z-t compare">
-              <dl class="cmp">
-                {cmpRows.map((r) => (
-                  <div class="cmp-row">
-                    <dt class="ff-ui">{r.label}</dt>
-                    {/* 每條長條前面直接寫「期中／期末」（D-C94：不用回頭對圖例）；同一組的兩條靠近、組與組之間拉開 */}
-                    <dd>
-                      {[[cmpBefore, r.wb, r.bt, 'cmp-before'], [cmpAfter, r.wa, r.at, 'cmp-after']].map(([side, w, t, cls]) => (
-                        <span class:list={['cmp-bar', cls]}>
-                          <span class="cmp-who ff-ui">{(side as typeof cmpBefore).label}</span>
-                          <svg width="100%" height="14" aria-hidden="true" focusable="false"><rect x="0" y="2" width={w as string} height="10" /><text x={w as string} dx="6" y="11.5">{t as string}</text></svg>
-                          <span class="vh">{t as string}</span>
-                        </span>
-                      ))}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <figcaption class="caption">
-                {[cmpBefore, cmpAfter].map((x, k) => (
-                  <span class="cmp-key">{x.label}{locale === 'zh' ? '：' : ': '}{x.href ? <a class="ext" href={x.href} target="_blank" rel="noopener noreferrer">{x.name}<span class="vh">{u.external}</span></a> : x.name}{locale === 'zh' ? '' : ' '}<span class="nb">{locale === 'zh' ? `（${x.period}）` : `(${x.period})`}</span></span>
-                ))}
-                {cmpNote && <span class="cmp-note"><Marked text={cmpNote} mark={cmpNoteMark} /></span>}
-              </figcaption>
-            </figure>
-          </section>
-        )}
+        {/* 5a 代表貼文：D-C190 起畫在專案頁（下方專案頁正文，sections 之前） */}
+        {/* 5b 前後對照圖：D-C188 起畫在專案頁（下方專案頁正文的 sections 之後） */}
         {/* 6 主圖：figure＋figcaption，不當 h2，沒有旁注欄標籤（N-8）。
             例外：見習週記（加拿大）是她每週做的事，獨立成「見習歷程」一區（D-C114，委託人 2026-11-05 選的區名） */}
-        {d.plate.type !== 'type-only' && (d.plate.type === 'timeline' && d.plate.diary && mpCards.length === 3 ? (
+        {d.plate.type !== 'type-only' && (d.plate.type === 'timeline' && d.plate.diary && mpFromParts && mpCards.length === 3 ? (
           <section class="part"><h2 class="label">{u.diary.section}</h2>
             <figure class="plate-main"><Plate work={work} {locale} />{pick(d.plate.caption, locale) && <figcaption class="caption">{pick(d.plate.caption, locale)}</figcaption>}</figure>
           </section>
@@ -502,9 +460,9 @@ const ldWork =
         ))}
         {/* 6c' 專案（D-C107、D-C114）：作品底下有專案頁時，專案區連到各專案頁。
             「我做的部分」三條都連到專案頁時（加拿大）畫成三張專案貼紙（D-C111），其他作品畫成資料夾 */}
-        {mpCards.length === 3 ? (
+        {mpCards.length === 3 || mpCards.length === 4 ? (
           <section class="part"><h2 class="label">{s.projects}</h2>
-              <ul class="mp-block grid-paper mp-stickers" role="list">
+              <ul class:list={['mp-block grid-paper mp-stickers', mpCards.length === 4 && 'mp-four']} role="list">
                 {mpCards.map((m, i) => (
                   <li>
                     <a class="sticker mp-st" href={m.href}>
@@ -683,6 +641,21 @@ const ldWork =
         </div>
       </section>
     )}
+    {/* 專案頁的代表貼文（D-C190，原作品頁 5a（D-C92）：一篇一條＝類型小字、篇名（有原始網址就是站外連結）、做法、結果 */}
+    {project && posts.length > 0 && postsHeading && (
+      <section class="part"><h2 class="label">{postsHeading}</h2>
+        <ul class="body z-t plain posts">
+          {posts.map((p) => (
+            <li>
+              <span class="post-top">{p.tag && <span class="tag post-tag">{p.tag}</span>}{p.date && <time class="post-date ff-ui" datetime={p.date}>{month(p.date, locale)}</time>}</span>
+              <span class="post-name">{p.href ? <a class="ext" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}<span class="vh">{u.external}</span></a> : p.name}</span>
+              <span class="post-result"><Marked text={p.result} mark={p.mark} bold={p.bold} /></span>
+              <span class="post-did">{s.how}{locale === 'zh' ? '：' : ': '}{p.did}</span>{/* D-C97：結果大、做法小 */}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
     {project && pSections.map((x, ix) => (
       <section class:list={['part p-note-wrap', { 'p-note-wide': ['flow', 'panels', 'dialogs', 'cards'].includes(x.display) || Boolean(x.quote) }]}>
         <div class:list={['sticker p-note', ix % 2 ? 'tilt-b' : 'tilt-a']}>
@@ -714,6 +687,36 @@ const ldWork =
         </div>
       </section>
     ))}
+    {/* 專案頁的前後對照圖（D-C188，原作品頁 5b（D-C92）：每一列兩條長條（前＝--fold-edge、後＝--ui），數字寫在條尾；圖說寫兩次的名稱（連結）、期間與第二次調整了什麼 */}
+    {project && cmp && cmpHeading && cmpBefore && cmpAfter && cmpRows.length > 0 && (
+      <section class="part"><h2 class="label cmp-h">{cmpHeading}{cmp.scope === 'team' && teamMark(locale, u.meta.team)}</h2>
+        <figure class="body z-t compare">
+          <dl class="cmp">
+            {cmpRows.map((r) => (
+              <div class="cmp-row">
+                <dt class="ff-ui">{r.label}</dt>
+                {/* 每條長條前面直接寫「期中／期末」（D-C94：不用回頭對圖例）；同一組的兩條靠近、組與組之間拉開 */}
+                <dd>
+                  {[[cmpBefore, r.wb, r.bt, 'cmp-before'], [cmpAfter, r.wa, r.at, 'cmp-after']].map(([side, w, t, cls]) => (
+                    <span class:list={['cmp-bar', cls]}>
+                      <span class="cmp-who ff-ui">{(side as typeof cmpBefore).label}</span>
+                      <svg width="100%" height="14" aria-hidden="true" focusable="false"><rect x="0" y="2" width={w as string} height="10" /><text x={w as string} dx="6" y="11.5">{t as string}</text></svg>
+                      <span class="vh">{t as string}</span>
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <figcaption class="caption">
+            {[cmpBefore, cmpAfter].map((x, k) => (
+              <span class="cmp-key">{x.label}{locale === 'zh' ? '：' : ': '}{x.href ? <a class="ext" href={x.href} target="_blank" rel="noopener noreferrer">{x.name}<span class="vh">{u.external}</span></a> : x.name}{locale === 'zh' ? '' : ' '}<span class="nb">{locale === 'zh' ? `（${x.period}）` : `(${x.period})`}</span></span>
+            ))}
+            {cmpNote && <span class="cmp-note"><Marked text={cmpNote} mark={cmpNoteMark} /></span>}
+          </figcaption>
+        </figure>
+      </section>
+    )}
     {project && pLinks.length > 0 && (
       <section class="part">
         <h2 class="label">{u.project.links}</h2>
@@ -954,6 +957,7 @@ const ldWork =
   .mp-stickers > li { display: grid; rotate: -1.2deg; } /* 細線不跨卡對齊（委託人 2026-11-05：硬對齊很醜，高度不同沒關係） */
   .mp-stickers > li:nth-child(2) { rotate: .8deg; }
   .mp-stickers > li:nth-child(3) { rotate: -.6deg; }
+  .mp-stickers > li:nth-child(4) { rotate: .5deg; } /* D-C190：104 有四張（社群貼文、講座、懶人包、Podcast） */
   .mp-st { position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 16px 14px; color: var(--ink); text-decoration: none; transition: translate var(--dur-fold) var(--ease-out); }
   .mp-st:hover, .mp-st:focus-visible { translate: 0 -2px; }
   .mp-tape { position: absolute; top: -12px; left: 50%; translate: -50% 0; rotate: -3deg; }
@@ -979,6 +983,7 @@ const ldWork =
   @media (min-width: 768px) {
     .part > .mp-block { grid-column: 1 / -1; }
     .mp-stickers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+    .mp-stickers.mp-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* D-C190：四張排成 2 × 2，卡片不會窄到一行只剩幾個字 */
   }
   @media (min-width: 1200px) { .part > .mp-block { grid-column: 3 / -1; } }
 
