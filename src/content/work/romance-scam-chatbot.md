@@ -9,7 +9,7 @@ short: { zh: 情感詐騙聊天機器人, en: Romance scam chatbot }
 folder: { zh: 人工智慧專題, en: AI course project } # 首頁資料夾的名字：課程名（同 D-C59 的「機構或作品類型」）
 title: { zh: 情感詐騙聊天機器人, en: Romance scam detection chatbot }
 headline: { zh: LINE Bot 判斷一段對話是詐騙的第幾階段。, en: The LINE bot tells which stage of a scam a conversation has reached. } # D-C175：委託人 2026-12-01 選 C（要更精簡、去 AI 味；也不和情境句重複）
-dek: { zh: 「人工智慧專題」課程的九人團隊作品，2025 年 6 月在政大 INNOFEST 期末聯展展出。, en: "A nine-person team project for an AI project course, shown at the NCCU INNOFEST final exhibition in June 2025." }
+dek: { zh: "九人團隊做的詐騙階段偵測 LINE Bot，2025 年 6 月在政大 INNOFEST 展出；我做了測試對話與階段偵測、關鍵字判斷的初版 demo。", en: "A nine-person team's LINE bot flagging scam stages, shown at NCCU INNOFEST in June 2025. My part: test dialogues and a first detection demo." } # D-C185（委託人 2026-12-02 選 B）：實務模板的 dek 只進 meta、og 文字、JSON-LD、llms.txt，不印在畫面；補上她做的部分（「初版 demo」對應 myPart，文案真實性複審）
 period: { start: 2025-02, end: 2025-06, verified: true } # 113-2 學期課程（INNOFEST 是 113-2 課程期末聯展，2025-06-02 至 06-04，政大人工智慧跨域研究中心公告）；委託人 2026-12-01 確認 2025.02–2025.06
 context: coursework
 lenses: [story]
