@@ -18,15 +18,15 @@ test('D-C92：其他參與的連結字（link.text）是該條文字裡的一段
     }
 });
 
-test('D-C92、D-C95：104 頁有三篇貼文、期中 → 期末對照（三列都是期末比期中多）、兩個專案小視窗（講座 → 禮包、Podcast 量表）', () => {
+test('D-C92、D-C188：104 頁有三篇貼文、期中 → 期末對照（三列都是期末比期中多）；講座、懶人包、Podcast 是專案頁（取代 D-C95 的小視窗）', () => {
   const f = read('src/content/work/teen-audience-104.md');
   assert.equal((f.match(/^    - \{ tag: /gm) ?? []).length, 3);
   const rows = [...f.matchAll(/^      - \{ label: .*?, before: (\d+), after: (\d+),/gm)].map((m) => +m[2] > +m[1]);
   assert.deepEqual(rows, [true, true, true]);
-  const projects = f.match(/^  projects:\n([\s\S]*?)(?=^  [#a-z])/m)![1];
-  assert.equal((projects.match(/^    - title: /gm) ?? []).length, 2);
-  assert.match(projects, /divider: true/, '講座 → 禮包是同一個視窗的兩段');
-  assert.match(projects, /meter:\n        label: \{ zh: 不重複下載數/);
+  assert.doesNotMatch(f, /^  projects:/m, '小視窗改成專案頁（D-C188）');
+  const kids = readdirSync('src/content/projects').filter((x) => x.endsWith('.md')).map((x) => read(`src/content/projects/${x}`)).filter((x) => /^parent: teen-audience-104$/m.test(x));
+  assert.deepEqual(kids.map((x) => +x.match(/^order: (\d+)/m)![1]).sort(), [1, 2, 3]);
+  assert.ok(kids.every((x) => /^brief: /m.test(x) && /^icon: /m.test(x)), '作品頁畫成專案貼紙：每頁都要有 brief 與 icon');
   assert.doesNotMatch(f, /^  also:/m, '其他參與換成專案小視窗');
 });
 
@@ -53,7 +53,7 @@ test('D-C93：代表貼文的 mark、bold 都是 result 裡的一段；date 是 
     const date = line.match(/ date: ([^,]+),/)?.[1];
     if (date) assert.match(date, /^\d{4}-(0[1-9]|1[0-2])$/);
   }
-  assert.ok(checked >= 10, `檢查了 ${checked} 個詞`);
+  assert.ok(checked >= 8, `檢查了 ${checked} 個詞`); // D-C188：講座、Podcast 小視窗的重點詞搬到專案頁
   const note = biAt(f, '    note')!;
   const mark = biAt(f, 'noteMark')!;
   assert.ok(note[0].includes(mark[0]) && note[1].includes(mark[1]));

@@ -56,37 +56,7 @@ case:
     scope: team
     verified: true
     source: 個人作品集 PDF p.7–9（委託人 2026-11-03）
-  # 專案（D-C95，委託人 2026-11-03：講座、Podcast 是重要經歷，簡單帶過可惜）：取代 D-C92 的「其他參與」，每個專案一個 Y2K 小視窗。內容取自 PDF p.5、p.6、p.10
-  projects:
-    - title: { zh: "升學講座 → 講座禮包", en: "Talk → resource pack" } # 箭頭兩邊是不換行空格
-      rows:
-        - { k: { zh: 講座, en: Talk }, v: { zh: "2023.02–04，3 人小組", en: "Feb–Apr 2023, three-person team" } }
-        - { k: { zh: 我做的, en: My part }, v: { zh: 邀學長姐講者、寫文書、排流程、宣傳、主持, en: "Invited senior students to speak, wrote the paperwork, planned the rundown, promoted and hosted" } }
-        - { k: { zh: 結果, en: Result }, v: { zh: 830 人報名、滿意度約 4.5／5, en: "830 sign-ups, satisfaction about 4.5/5" }, bold: [{ zh: 830 人, en: "830" }, { zh: 4.5／5, en: 4.5/5 }] }
-        - { k: { zh: 禮包, en: Pack }, v: { zh: 2023.05–2024.07, en: May 2023–Jul 2024 }, divider: true }
-        - { k: { zh: 接著做, en: Then }, v: { zh: 把講座內容整理成禮包；照講座的檢討，排程多留緩衝, en: "Turned the talk into a resource pack, with more slack in the schedule after the talk's review" } }
-        - { k: { zh: 結果, en: Result }, v: { zh: "發放逾 1,000 份，至今仍在 104 官網", en: "Over 1,000 copies given out, still on the 104 site" }, bold: [{ zh: "1,000 份", en: "1,000" }], link: { text: { zh: 104 官網, en: 104 site }, href: "https://heybar.an9.104.com.tw/resource/2p7ue46bdJTmqBpLaB9WiUJn4Vuy8u268WFyaNV5Fku2RgZz2rJCtZfREhuS31jWs2mBf88SyAM3E7vHkvbG8Hkj" } }
-      status: { zh: 團隊作品｜由 104 設定講座主題與日期, en: "Team project | Topic and date set by 104" }
-      scope: team
-      verified: true
-      source: 個人作品集 PDF p.5–6（委託人 2026-11-03）
-    - title: { zh: Podcast｜畢業季特別企劃, en: "Podcast | graduation-season special" }
-      lede: { zh: 從面對職涯選擇的焦慮，到學校轉入職場, en: From career-choice anxiety to the move from school to work }
-      sub: { zh: 搭配 104 畢業季「我的未來無限」品牌日, en: "Part of 104's graduation-season brand day (我的未來無限)" }
-      rows:
-        - { k: { zh: 期間, en: Period }, v: { zh: 2023.03–06, en: Mar–Jun 2023 } }
-        - { k: { zh: 我做的, en: My part }, v: { zh: 企劃提案、邀來賓、寫訪綱、協助主持, en: "Pitch, guest booking, interview outline, co-hosting" } }
-      meter:
-        label: { zh: 不重複下載數, en: "Unique downloads (line: last 10 episodes' 7-day average)" }
-        fills:
-          - { value: 1374, text: { zh: "30 天 1,374", en: "30 days: 1,374" }, tone: light }
-          - { value: 724, text: { zh: 7 天 724, en: "7 days: 724" }, tone: dark }
-        tick: { value: 500, text: { zh: 近十集 7 天平均約 500, en: "Average: about 500" } }
-      link: { text: { zh: 收聽這一集, en: Listen to the episode }, href: "https://podcasts.apple.com/tw/podcast/%E9%9D%92%E6%98%A5%E9%80%9A%E8%AD%98%E8%AA%B2-%E5%BE%9E%E9%AB%98%E4%B8%AD%E5%88%B0%E5%A4%A7%E5%AD%B8/id1609340208?i=1000615121904" }
-      status: { zh: 團隊作品｜跨團隊合作, en: "Team project | Cross-team" }
-      scope: team
-      verified: true
-      source: 個人作品集 PDF p.10（委託人 2026-11-03）
+  # 專案（D-C95 的講座、Podcast 小視窗）：D-C188（委託人 2026-12-02）改成專案頁（src/content/projects：learning-portfolio-talk、resource-packs、graduation-podcast），作品頁畫成專案貼紙
   # 成果：總量數字，團隊經營的帳號，不寫月度數據（委託人 2026-10-19）。D-C96（委託人 2026-11-03）：寫出是校園大使那一年（PDF p.1：Jan 2023 – Jan 2024；roles.yaml job104-ambassador 同），期間寫一次在上方，每條不再重複「團隊經營的帳號」
   outcomesNote: { zh: 校園大使期間 2023.01–2024.01，團隊經營的帳號, en: "Campus ambassador year, Jan 2023–Jan 2024; team-run account" }
   outcomes:

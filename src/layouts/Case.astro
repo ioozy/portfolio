@@ -156,13 +156,14 @@ const practiceParts = c.myPart.flatMap((a) => {
   return [{ text, href: p && projectHref(p), note: note && note + team }];
 });
 // 我做的部分的貼紙（D-C111，委託人 2026-11-05：要有專屬設計、點進子頁；選「試作 Y 貼紙拼貼」）：三條都連到專案頁時才畫，其他作品照舊是清單
-const mpCards = c.myPart.flatMap((a) => {
-  const p = a.project ? siblings.find((x) => x.id === a.project) : undefined;
+// 貼紙的來源（D-C188）：「我做的部分」連到專案頁時（加拿大）照那幾條；作品的「我做的部分」不連專案時（104：帳號經營），直接用專案頁本身
+const mpFromParts = c.myPart.some((a) => a.project);
+const mpCards = (mpFromParts ? c.myPart.map((a) => (a.project ? siblings.find((x) => x.id === a.project) : undefined)) : siblings).flatMap((p) => {
   if (!p) return [];
   // 名稱兩行（D-C111，委託人 2026-11-05）：中文頁＝中文正式名稱一行、英文名縮小一行；報導用資料夾名（原題名太長）。
   // 英文頁只放英文名：加上中文名會讓英文頁的中文字型子集超過 40 KB 預算（E-FONT-01）
   const names = p.data.folder ?? p.data.title;
-  const name = pick(names, locale), alt = locale === 'zh' ? names.en : undefined, role = pick(p.data.role, locale), brief = pick(p.data.brief, locale);
+  const name = pick(names, locale), alt = locale === 'zh' && names.en !== names.zh ? names.en : undefined, role = pick(p.data.role, locale), brief = pick(p.data.brief, locale);
   return name && role && brief ? [{ name, alt, role, brief, icon: p.data.icon, team: p.data.scope === 'team', href: projectHref(p) }] : [];
 });
 const decisions = research ? list(research.decisions) : [];
@@ -402,7 +403,7 @@ const ldWork =
         )}
         {/* 5 我做的部分：實務模板是平行項目，不編號（G2 判定第 4 節）；手機上要在兩屏內（N-8）。動作都待補時整節不輸出。
             三條都連到專案頁時（加拿大），這一節由主圖的見習週記擔任（D-C114），動作清單不輸出 */}
-        {myPart.length > 0 && mpCards.length !== 3 && (
+        {myPart.length > 0 && !(mpFromParts && mpCards.length === 3) && (
           <section class="part"><h2 class="label">{s.myPart}</h2>
             <ul class="body z-t plain">{practiceParts.map((a) => <li>{a.href ? <a href={a.href}>{a.text}&nbsp;→</a> : a.text}{a.note && <span class="part-note">{a.note}</span>}</li>)}</ul>
           </section>
@@ -491,7 +492,7 @@ const ldWork =
         )}
         {/* 6 主圖：figure＋figcaption，不當 h2，沒有旁注欄標籤（N-8）。
             例外：見習週記（加拿大）是她每週做的事，獨立成「見習歷程」一區（D-C114，委託人 2026-11-05 選的區名） */}
-        {d.plate.type !== 'type-only' && (d.plate.type === 'timeline' && d.plate.diary && mpCards.length === 3 ? (
+        {d.plate.type !== 'type-only' && (d.plate.type === 'timeline' && d.plate.diary && mpFromParts && mpCards.length === 3 ? (
           <section class="part"><h2 class="label">{u.diary.section}</h2>
             <figure class="plate-main"><Plate work={work} {locale} />{pick(d.plate.caption, locale) && <figcaption class="caption">{pick(d.plate.caption, locale)}</figcaption>}</figure>
           </section>
