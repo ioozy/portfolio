@@ -3,9 +3,9 @@
 # 委託人 2026-10-19：作品集裡放的數字都可以公開——用總量數字（粉絲約 2 萬 → 3.2 萬、總觸及 349.5 萬、平均互動率 15.7%），皆為團隊經營的帳號，標「（團隊）」；月度數據不放。
 # 她在 104：校園大使 2023.01–2024.01；大使領頭羊 2024.01–2026.07；2026.07 起轉為社群合作夥伴（接案性質，進行中）。英文名 104 Job Bank。
 kind: project
-short: { zh: 104 高中生帳號, en: 104 high school account } # title 的截短（審查 IA#4）
+short: { zh: 104人力銀行, en: 104 Job Bank } # title 的截短（審查 IA#4）；D-C188 標題改成機構名後與 title 同字
 folder: { zh: 104人力銀行, en: 104 Job Bank } # 首頁資料夾的名字（委託人 2026-11-01，D-C59）；和類型欄 typeLabel 同字（D-C31）
-title: { zh: 104 高中生帳號經營, en: 104 Job Bank high school account management } # 暫用 AD 4.4 草稿，待確認
+title: { zh: 104人力銀行, en: 104 Job Bank } # D-C188（委託人 2026-12-02）：「這一頁首頁標題就改成104人力銀行就好了」（原「104 高中生帳號經營」；帳號經營改由頁面內容與之後的專案說明）
 headline: { zh: 104 對還不用找工作的高中生，先陪他們預習大學生活。, en: "For high school students not yet job hunting, 104 Job Bank starts by helping them preview college life." } # D-C61（原本是大標「先陪高中生｜預習大學生活」，D-C53）：回答提問句；取自 104 公開的帳號定位（104職場力 2026-05-28：「透過104seniorhigh IG陪高中生，預習大學生活」），委託人確認她經營的就是 104seniorhigh
 dek: { zh: 校園大使那一年經營 104seniorhigh；升上大使領頭羊後，帶領高中生、高職生、大學生三個帳號。, en: "A year running 104seniorhigh as a Campus Ambassador, then Ambassador Lead for the high school, vocational school and college accounts." } # D-C56（委託人 2026-10-21）
 period: { start: 2023-01, end: 2026-07, verified: true } # 校園大使＋大使領頭羊（委託人 2026-10-19）。2026.07 起的接案階段也寫這三個帳號（委託人 2026-10-21），但這件作品講的是校園大使計畫（角色、動作都是大使與領頭羊），接案是地層的另一段，作品期間維持到 2026.07（D-C56）
@@ -29,6 +29,7 @@ locations:
 case:
   # 實務模板（R-11）：我做的部分、情境、主圖、成果（選填，逐條標團隊與查證）；沒有月度數據欄位（不對外公開）
   template: practice
+  hideType: true # D-C188（委託人 2026-12-02：「拿掉重複」）：標題改成 104人力銀行 後，大標下面的類型（同字）不印；團隊作品印章照舊
   # D-C92（委託人 2026-11-03）：內容取自她整理的「個人作品集（陳竹筠）」PDF（10 頁，104 校園大使那一年），委託人確認檔案裡的資料都可以公開。
   # 原本的三個動作（經營帳號、產製新媒體內容、帶領校園大使分工，D-C47、D-C56）換成 PDF 裡更具體的三件；領頭羊的角色仍在規格列與導言
   myPart: [{ zh: 每週一篇貼文，限動配合高中生行事曆, en: "One post a week, with stories timed to the school calendar" }, { zh: 把 IG 數據做成 Excel 週報、月報, en: Logged Instagram insights in Excel for weekly and monthly reviews }, { zh: 和 50 多位 IG 創作者合作宣傳, en: Promoted posts with more than 50 Instagram creators }]
