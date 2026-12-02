@@ -39,6 +39,14 @@ cover:
   figure: { zh: 2025.07–2026.06, en: Jul 2025–Jun 2026 } # spec 6.2；英文期間一律「Jul 2025–Jun 2026」（R-07）
   role: { zh: KPMG 不動產顧問實習, en: KPMG real estate intern } # D-C149：拿掉兼職
   note: { zh: 估價報告書複核與交易資料, en: "Valuation report review, transaction data" } # D-R39：導讀說明只寫她做的工作類型（C-01）；取自 workTypes
+photosHeading: { zh: 實習紀錄, en: From the internship } # D-C186：頁尾照片區的小標（委託人：不要叫「活動照片」，要專業一點，類似紀錄）
+photos: # D-C186（委託人 2026-12-02）：她離職前在辦公室門口拍的照片；裁成橫式 4:3（留中間段：標誌與臨時識別證），原色、虛線選取框（frame），擺法照加拿大臺灣節頁
+  - src: ../../assets/photos/kpmg-taipei-office.jpg
+    alt: { zh: "KPMG 辦公室入口的標誌牆前，一隻手舉著 KPMG 臨時識別證", en: "A hand holding up a KPMG temporary permit in front of the KPMG logo wall at the office entrance" }
+    caption: { zh: "KPMG 臺北辦公室", en: "KPMG Taipei office" }
+    byMe: true # 她自己拍的：不印署名（委託人 2026-12-02）
+    team: false
+    layout: frame
 locations:
   - { name: { zh: 臺北市, en: Taipei }, city: Taipei, country: TW, precision: city } # 委託人 2026-11-01：辦公室在台北 101；專業工作只寫到城市（S5，D-C62）
 case:

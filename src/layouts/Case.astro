@@ -729,7 +729,7 @@ const ldWork =
     )}
     {/* 頁尾的原色現場照（D-C167，委託人 2026-11-30）：作品頁在證據下方、專案頁在連結下方，前往下一件的上方 */}
     {storyPhotos.some((p) => END_LAYOUTS.includes(p.layout)) && (
-      <section class="part p-photos"><h2 class="label">{u.photoStory.heading}</h2><PhotoStory photos={storyPhotos} {locale} place="end" /></section>
+      <section class="part p-photos"><h2 class="label">{(!project && pick(d.photosHeading, locale)) || u.photoStory.heading}</h2><PhotoStory photos={storyPhotos} {locale} place="end" /></section>
     )}
     {project && (
       <nav class="part next-work p-next" aria-labelledby="next-h">

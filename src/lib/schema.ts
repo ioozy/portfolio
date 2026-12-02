@@ -86,7 +86,7 @@ export const Outcome = z
  *   src      照片檔（Astro 的 image()，放在 src/assets/photos/；build 時由 Astro 的 image 管線去掉 EXIF（尤其 GPS）、寬度上限 2000px、輸出 webp，見 src/lib/images.ts）
  *   alt      替代文字（中英；不寫「照片」「圖片」之類，描述看得到的內容）
  *   caption  圖說（中英；schema 選填，但正式版每張都要有，integrity E-INT-35）
- *   credit   攝影者或提供者
+ *   credit   攝影者或提供者；byMe（她自己拍的）時不寫、不印署名（D-C186），其餘一定要寫
  *   team     是不是團隊作品的照片（true 時照片右下角自動出現「團隊作品」印章；CLAUDE.md：團隊作品一律標團隊與她的角色）
  *   layout   版型：cover-script、rec-frame、poster-grid、scrap、plate（src/lib/photos.ts）
  * 版型多出來的欄位（都是選填的形狀；哪個版型一定要寫、哪個不准寫由 photoIssues 檢查）：
@@ -103,7 +103,8 @@ export const Photo = (src: z.ZodType) =>
     src,
     alt: bi(L.photoAlt),
     caption: bi(L.photoCaption).optional(),
-    credit: z.string().trim().min(1),
+    credit: z.string().trim().min(1).optional(),
+    byMe: z.boolean().default(false), // D-C186：她自己拍的照片不印署名（委託人 2026-12-02：「拍攝者是我自己，所以應該不用加署名」）
     team: z.boolean(),
     layout: z.enum(LAYOUTS),
     title: z.string().trim().min(1).max(18).regex(/^[\x20-\x7E]+$/, { error: '草寫大標只用英文（Allura 沒有中文），≤18 字元' }).optional(),
@@ -117,7 +118,8 @@ export const Photo = (src: z.ZodType) =>
     rotate: z.number().min(-4).max(4).optional(),
     fig: z.number().int().positive().optional(),
     note: bi({ zh: 30, en: 60 }).optional(),
-  });
+  })
+  .refine((p) => (p.byMe ? !p.credit : Boolean(p.credit)), { error: '照片署名：別人拍的要寫 credit；她自己拍的寫 byMe: true、不寫 credit（D-C186）', path: ['credit'] });
 
 /* ───────── 案例頁（spec 7；R-11 分成兩種模板） ───────── */
 const EvidenceLink = z.object({

@@ -81,7 +81,7 @@ const omitted = (['zh', 'en'] as const).flatMap((l) => g.featured.filter((w) => 
             {LAYOUTS.map((l, i) => <tr><td>{l}</td><td>{SPEC[l].use}</td><td>{SPEC[l].count}</td>{i === 0 && <td rowspan={LAYOUTS.length}>src、alt（中英）、caption（中英）、credit、team、layout</td>}<td>{SPEC[l].fields}</td></tr>)}
           </tbody>
         </table></div>
-        <p>KPMG 沒有 photos（保密原則，schema 擋下）。team: true 時照片右下角自動出現「{ui.zh.work.teamTagShort}」印章。每張照片一定有 caption 與 credit，沒有就不能上線（正式版 build 擋下，E-INT-35）。草寫只放在 titleZone（不壓 focus，schema 擋下）；草寫只用英文、26px 以上；手繪筆畫每張最多三筆。</p>
+        <p>KPMG 只能放一張 frame 現場照（D-C186，schema 擋下）。team: true 時照片右下角自動出現「{ui.zh.work.teamTagShort}」印章。每張照片一定有 caption 與 credit，沒有就不能上線（正式版 build 擋下，E-INT-35）。草寫只放在 titleZone（不壓 focus，schema 擋下）；草寫只用英文、26px 以上；手繪筆畫每張最多三筆。</p>
         <p>照片處理：放進 src/assets/photos/；原檔要先去除 EXIF（尤其 GPS）、寬度 ≤2000px（tests/images.test.ts 掃 repo）；頁面用 Astro 內建 &lt;Image&gt; 輸出 webp，build 後 scripts/check-head.ts 再檢查 dist（E-IMG-01）。</p>
       </div>
     </section>

@@ -142,7 +142,7 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 **2026-11-30 更新（D-C167）**：委託人給了加拿大臺灣節的活動照（攝影 Jay，IG @yunyun_0791），並決定「請勿套太多藍色濾鏡，頂多加上匡」。新增兩種原色版型，放在頁尾（作品頁證據下方、專案頁連結下方、前往下一件上方）：`strip`（2–8 張排成一行、左右滑動，白邊照片＋紙膠帶）、`frame`（1 張，首頁封面那種虛線選取框）。兩者只用共用欄位（src、alt、caption、credit、team、layout），不加草寫。程式走訪內容資料時不要讀照片 `src` 的屬性（例如 `src.width`），否則 Astro 會多輸出一份原圖 jpg、被 E-IMG-01 擋下。
 
 1. 把照片放進 `src/assets/photos/`。**放進 repo 之前先去除 EXIF（尤其 GPS）、寬度 ≤2000px**：用相片軟體「匯出」時勾選移除位置資訊與中繼資料。`tests/images.test.ts` 掃 repo 裡所有圖檔，帶 EXIF 或太寬就失敗；build 後 `check-head.ts` 再掃 `dist`（E-IMG-01）。頁面用 Astro 內建的 `<Image>` 輸出 webp，不帶任何中繼資料。
-2. 在作品檔（`src/content/work/*.md`）的 frontmatter 加 `photos`（欄位見 `src/lib/schema.ts` 的 `Photo`）：每張都要有 `src`、`alt`（中英）、`caption`（中英，正式版必填）、`credit`、`team`（是不是團隊照片）、`layout`。KPMG 不放照片（保密原則，schema 擋下）。
+2. 在作品檔（`src/content/work/*.md`）的 frontmatter 加 `photos`（欄位見 `src/lib/schema.ts` 的 `Photo`）：每張都要有 `src`、`alt`（中英）、`caption`（中英，正式版必填）、`credit`、`team`（是不是團隊照片）、`layout`。KPMG 只能放一張頁尾的 frame 現場照，不放客戶或案件資料（D-C186，schema 擋下）；她自己拍的照片寫 `byMe: true`、不寫 credit（不印署名）；作品可用 `photosHeading` 換頁尾照片區的小標。
 3. `layout` 五選一，每種版型的張數與多出來的欄位：
 
 | layout | 適用 | 張數 | 多出來的欄位 |
