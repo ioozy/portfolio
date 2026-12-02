@@ -106,7 +106,7 @@ const pShows = pd?.shows?.flatMap((show) => { const city = pick(show.city, local
 const iconTone = 'white';
 // 原文節錄（D-C173）：段落裡的 [字](網址) 變成站外連結，其餘照原文
 const pExcerpt = pd?.excerpt ? { byline: pd.excerpt.byline, lead: pd.excerpt.lead ?? 2, source: pick(pd.excerpt.source, locale), paras: pd.excerpt.paras.map((t) => t.split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\))/).filter(Boolean).map((seg) => { const m = seg.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/); return m ? { text: m[1], href: m[2] } : { text: seg }; })) } : undefined;
-const pSections = pd ? pd.sections.flatMap((x) => {
+const pSections = pd ? (pd.sections ?? []).flatMap((x) => {
   const heading = pick(x.heading, locale);
   const quote = pick(x.quote, locale);
   const paras = x.paras.flatMap((v) => pick(v, locale) ?? []);
@@ -186,7 +186,7 @@ const showQuestion = q && (q.ask || q.rest);
 // 實務頁的三個選填段落（D-C92）：代表貼文、前後對照圖、其他參與。這個語言缺字或未查證的整條不輸出
 const postsHeading = pd && pick(pd.postsHeading, locale); // D-C190：代表貼文只在專案頁
 const picks = (xs: { zh: string; en?: string }[] | undefined) => (xs ?? []).flatMap((x) => pick(x, locale) ?? []);
-const posts = pd ? pd.posts.flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href }] : []; }) : [];
+const posts = pd ? (pd.posts ?? []).flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href }] : []; }) : [];
 const cmp = pd?.compare?.verified ? pd.compare : undefined; // D-C188：對照圖只在專案頁
 const cmpSide = (x: { label: { zh: string; en?: string }; name: { zh: string; en?: string }; period: { zh: string; en?: string }; href?: string }) => ({ label: pick(x.label, locale), name: pick(x.name, locale), period: pick(x.period, locale), href: x.href });
 const cmpBefore = cmp && cmpSide(cmp.before);
