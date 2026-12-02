@@ -21,7 +21,8 @@ test('D-C92：其他參與的連結字（link.text）是該條文字裡的一段
 test('D-C92、D-C188：104 頁有三篇貼文、期中 → 期末對照（三列都是期末比期中多）；講座、懶人包、Podcast 是專案頁（取代 D-C95 的小視窗）', () => {
   const f = read('src/content/work/teen-audience-104.md');
   assert.equal((f.match(/^    - \{ tag: /gm) ?? []).length, 3);
-  const rows = [...f.matchAll(/^      - \{ label: .*?, before: (\d+), after: (\d+),/gm)].map((m) => +m[2] > +m[1]);
+  const packs = read('src/content/projects/resource-packs.md'); // D-C188：對照圖搬到懶人包專案頁
+  const rows = [...packs.matchAll(/^    - \{ label: .*?, before: (\d+), after: (\d+),/gm)].map((m) => +m[2] > +m[1]);
   assert.deepEqual(rows, [true, true, true]);
   assert.doesNotMatch(f, /^  projects:/m, '小視窗改成專案頁（D-C188）');
   const kids = readdirSync('src/content/projects').filter((x) => x.endsWith('.md')).map((x) => read(`src/content/projects/${x}`)).filter((x) => /^parent: teen-audience-104$/m.test(x));
@@ -54,8 +55,9 @@ test('D-C93：代表貼文的 mark、bold 都是 result 裡的一段；date 是 
     if (date) assert.match(date, /^\d{4}-(0[1-9]|1[0-2])$/);
   }
   assert.ok(checked >= 8, `檢查了 ${checked} 個詞`); // D-C188：講座、Podcast 小視窗的重點詞搬到專案頁
-  const note = biAt(f, '    note')!;
-  const mark = biAt(f, 'noteMark')!;
+  const packs = read('src/content/projects/resource-packs.md'); // D-C188：對照圖在懶人包專案頁
+  const note = biAt(packs, '  note')!;
+  const mark = biAt(packs, 'noteMark')!;
   assert.ok(note[0].includes(mark[0]) && note[1].includes(mark[1]));
 });
 

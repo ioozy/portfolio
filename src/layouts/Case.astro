@@ -187,7 +187,7 @@ const showQuestion = q && (q.ask || q.rest);
 const postsHeading = practice && pick(practice.postsHeading, locale);
 const picks = (xs: { zh: string; en?: string }[] | undefined) => (xs ?? []).flatMap((x) => pick(x, locale) ?? []);
 const posts = practice ? (practice.posts ?? []).flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href }] : []; }) : [];
-const cmp = practice?.compare?.verified ? practice.compare : undefined;
+const cmp = pd?.compare?.verified ? pd.compare : undefined; // D-C188：對照圖只在專案頁
 const cmpSide = (x: { label: { zh: string; en?: string }; name: { zh: string; en?: string }; period: { zh: string; en?: string }; href?: string }) => ({ label: pick(x.label, locale), name: pick(x.name, locale), period: pick(x.period, locale), href: x.href });
 const cmpBefore = cmp && cmpSide(cmp.before);
 const cmpAfter = cmp && cmpSide(cmp.after);
@@ -460,36 +460,7 @@ const ldWork =
             </ul>
           </section>
         )}
-        {/* 5b 前後對照圖（D-C92）：每一列兩條長條（前＝--fold-edge、後＝--ui），數字寫在條尾；圖說寫兩次的名稱（連結）、期間與第二次調整了什麼 */}
-        {cmp && cmpHeading && cmpBefore && cmpAfter && cmpRows.length > 0 && (
-          <section class="part"><h2 class="label cmp-h">{cmpHeading}{cmp.scope === 'team' && teamMark(locale, u.meta.team)}</h2>
-            <figure class="body z-t compare">
-              <dl class="cmp">
-                {cmpRows.map((r) => (
-                  <div class="cmp-row">
-                    <dt class="ff-ui">{r.label}</dt>
-                    {/* 每條長條前面直接寫「期中／期末」（D-C94：不用回頭對圖例）；同一組的兩條靠近、組與組之間拉開 */}
-                    <dd>
-                      {[[cmpBefore, r.wb, r.bt, 'cmp-before'], [cmpAfter, r.wa, r.at, 'cmp-after']].map(([side, w, t, cls]) => (
-                        <span class:list={['cmp-bar', cls]}>
-                          <span class="cmp-who ff-ui">{(side as typeof cmpBefore).label}</span>
-                          <svg width="100%" height="14" aria-hidden="true" focusable="false"><rect x="0" y="2" width={w as string} height="10" /><text x={w as string} dx="6" y="11.5">{t as string}</text></svg>
-                          <span class="vh">{t as string}</span>
-                        </span>
-                      ))}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <figcaption class="caption">
-                {[cmpBefore, cmpAfter].map((x, k) => (
-                  <span class="cmp-key">{x.label}{locale === 'zh' ? '：' : ': '}{x.href ? <a class="ext" href={x.href} target="_blank" rel="noopener noreferrer">{x.name}<span class="vh">{u.external}</span></a> : x.name}{locale === 'zh' ? '' : ' '}<span class="nb">{locale === 'zh' ? `（${x.period}）` : `(${x.period})`}</span></span>
-                ))}
-                {cmpNote && <span class="cmp-note"><Marked text={cmpNote} mark={cmpNoteMark} /></span>}
-              </figcaption>
-            </figure>
-          </section>
-        )}
+        {/* 5b 前後對照圖：D-C188 起畫在專案頁（下方專案頁正文的 sections 之後） */}
         {/* 6 主圖：figure＋figcaption，不當 h2，沒有旁注欄標籤（N-8）。
             例外：見習週記（加拿大）是她每週做的事，獨立成「見習歷程」一區（D-C114，委託人 2026-11-05 選的區名） */}
         {d.plate.type !== 'type-only' && (d.plate.type === 'timeline' && d.plate.diary && mpFromParts && mpCards.length === 3 ? (
@@ -715,6 +686,36 @@ const ldWork =
         </div>
       </section>
     ))}
+    {/* 專案頁的前後對照圖（D-C188，原作品頁 5b（D-C92）：每一列兩條長條（前＝--fold-edge、後＝--ui），數字寫在條尾；圖說寫兩次的名稱（連結）、期間與第二次調整了什麼 */}
+    {project && cmp && cmpHeading && cmpBefore && cmpAfter && cmpRows.length > 0 && (
+      <section class="part"><h2 class="label cmp-h">{cmpHeading}{cmp.scope === 'team' && teamMark(locale, u.meta.team)}</h2>
+        <figure class="body z-t compare">
+          <dl class="cmp">
+            {cmpRows.map((r) => (
+              <div class="cmp-row">
+                <dt class="ff-ui">{r.label}</dt>
+                {/* 每條長條前面直接寫「期中／期末」（D-C94：不用回頭對圖例）；同一組的兩條靠近、組與組之間拉開 */}
+                <dd>
+                  {[[cmpBefore, r.wb, r.bt, 'cmp-before'], [cmpAfter, r.wa, r.at, 'cmp-after']].map(([side, w, t, cls]) => (
+                    <span class:list={['cmp-bar', cls]}>
+                      <span class="cmp-who ff-ui">{(side as typeof cmpBefore).label}</span>
+                      <svg width="100%" height="14" aria-hidden="true" focusable="false"><rect x="0" y="2" width={w as string} height="10" /><text x={w as string} dx="6" y="11.5">{t as string}</text></svg>
+                      <span class="vh">{t as string}</span>
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <figcaption class="caption">
+            {[cmpBefore, cmpAfter].map((x, k) => (
+              <span class="cmp-key">{x.label}{locale === 'zh' ? '：' : ': '}{x.href ? <a class="ext" href={x.href} target="_blank" rel="noopener noreferrer">{x.name}<span class="vh">{u.external}</span></a> : x.name}{locale === 'zh' ? '' : ' '}<span class="nb">{locale === 'zh' ? `（${x.period}）` : `(${x.period})`}</span></span>
+            ))}
+            {cmpNote && <span class="cmp-note"><Marked text={cmpNote} mark={cmpNoteMark} /></span>}
+          </figcaption>
+        </figure>
+      </section>
+    )}
     {project && pLinks.length > 0 && (
       <section class="part">
         <h2 class="label">{u.project.links}</h2>
