@@ -24,6 +24,14 @@ featured: 4
 group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true
 plate: { type: type-only }
+photosHeading: { zh: 大使紀錄, en: From the ambassadorship } # D-C187：頁尾照片區的小標（照 D-C186 KPMG「實習紀錄」的規格）
+photos: # D-C187（委託人 2026-12-02）：104 辦公室的標語牆；裁成橫式 4:3，保留右上角的 104 人力銀行招牌，原色、虛線選取框（frame），擺法照 D-C186
+  - src: ../../assets/photos/104-office-wall.jpg
+    alt: { zh: "104 辦公室的木格標語牆，排著「當我們有能力了，會不會記得我們曾經被幫助？」「BE A GIVER」等字塊，右上角是橘色的 104 人力銀行招牌", en: "The wooden tile slogan wall at the 104 office, with phrases such as \"BE A GIVER\" and an orange 104 Job Bank sign at the top right" }
+    caption: { zh: "104 人力銀行", en: "104 Job Bank" }
+    byMe: true # 她自己拍的：不印署名（同 D-C186）
+    team: false
+    layout: frame
 locations:
   - { name: { zh: 線上（遠端協作）, en: Remote }, city: Taipei, country: TW, precision: city } # 委託人 2026-11-01：遠端協作（D-C62）；city 是 104 的所在地，畫面只印 name
 case:
