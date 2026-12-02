@@ -104,6 +104,7 @@ const workFields = (image: () => z.ZodType) => ({
   indexOrder: z.number().int().positive().optional(), // Index 釘選順序（spec 6.6：嘉義土管放第一列）
   page: z.boolean().default(false),
   plate: Plate.default({ type: 'type-only' }),
+  photosHeading: bi(L.shortLabel).optional(), // 頁尾照片區的小標，只給這件作品（D-C186：KPMG 不是活動）；沒有就用介面字串「活動照片」
   photos: z.array(Photo(image())).default([]), //      照片故事（案例頁頁首與正文之間）；空陣列＝整區不輸出。欄位見 src/lib/schema.ts 的 Photo
   locations: z.array(Place).min(1),
   stakeholders: z.array(Stakeholder).optional(),
@@ -136,8 +137,8 @@ const work = defineCollection({
           ctx.addIssue({ code: 'custom', message: 'stakeholder-dots 需要 stakeholders[]（P-10）' });
         if (w.plate.type === 'work-types' && w.kind !== 'professional')
           ctx.addIssue({ code: 'custom', message: 'work-types 只給 professional 作品' });
-        // 照片故事（D-C24、D-C25）：KPMG（專業工作，不揭露客戶）沒有照片；版型的張數與專屬欄位、草寫大標不壓主體
-        if (w.kind === 'professional' && w.photos.length > 0) ctx.addIssue({ code: 'custom', path: ['photos'], message: '專業工作（KPMG）不放照片（保密原則，不揭露客戶）' });
+        // 照片故事（D-C24、D-C25）：KPMG（專業工作，不揭露客戶）只能放一張頁尾的 frame 現場照（D-C186：辦公室標誌牆與她的識別證，不含客戶或案件資料）；版型的張數與專屬欄位、草寫大標不壓主體
+        if (w.kind === 'professional' && w.photos.some((p) => p.layout !== 'frame')) ctx.addIssue({ code: 'custom', path: ['photos'], message: '專業工作（KPMG）只能放一張 frame 現場照（D-C186；保密原則，不放客戶或案件資料）' });
         for (const i of photoIssues(w.photos as unknown as StoryPhoto[])) ctx.addIssue({ code: 'custom', path: ['photos', ...i.path], message: i.message });
         if (w.team.size === 'withheld' && w.kind !== 'professional')
           ctx.addIssue({ code: 'custom', path: ['team', 'size'], message: "'withheld'（不公開人數）只給 professional 作品（S5）" });

@@ -56,7 +56,7 @@ const mapPlaces = (g: StoryPhoto[]) => {
               <li class={`pprint t${i % 3}`}>
                 <figure>
                   <div class="pimg">{p.src && <Image src={p.src as any} alt={alt(p)} widths={[640, 1000]} sizes="(max-width: 767px) 72vw, 300px" format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" />}</div>
-                  <figcaption>{cap(p) && <span class="cap">{cap(p)}</span>}<span class="credit">{u.photoStory.photoBy}{p.credit}</span></figcaption>
+                  <figcaption>{cap(p) && <span class="cap">{cap(p)}</span>}{p.credit && <span class="credit">{u.photoStory.photoBy}{p.credit}</span>}</figcaption>
                 </figure>
               </li>
             ))}
@@ -70,7 +70,7 @@ const mapPlaces = (g: StoryPhoto[]) => {
               <i class="hd a" aria-hidden="true"></i><i class="hd b" aria-hidden="true"></i><i class="hd c" aria-hidden="true"></i><i class="hd d" aria-hidden="true"></i><i class="hd e" aria-hidden="true"></i><i class="hd f" aria-hidden="true"></i><i class="hd g" aria-hidden="true"></i><i class="hd h" aria-hidden="true"></i>
               <div class="pimg">{p.src && <Image src={p.src as any} alt={alt(p)} widths={[...PHOTO.widths]} sizes="(min-width: 1200px) 820px, 100vw" format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" />}</div>
             </div>
-            <figcaption>{cap(p) && <span class="cap">{cap(p)}</span>}<span class="credit">{u.photoStory.photoBy}{p.credit}</span></figcaption>
+            <figcaption>{cap(p) && <span class="cap">{cap(p)}</span>}{p.credit && <span class="credit">{u.photoStory.photoBy}{p.credit}</span>}</figcaption>
           </figure>
         ))}
       </div>

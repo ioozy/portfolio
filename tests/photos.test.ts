@@ -93,6 +93,10 @@ test('schema：共用欄位 src、alt（中英）、credit、team、layout 必�
   }
   assert.ok(!Schema.safeParse({ ...base, layout: 'collage' }).success, '版型只有五種');
   assert.ok(!Schema.safeParse({ ...base, credit: '  ' }).success);
+  // D-C186：她自己拍的（byMe）不寫署名；byMe 又寫 credit 也不行
+  const { credit: _c, ...noCredit } = base;
+  assert.ok(Schema.safeParse({ ...noCredit, byMe: true }).success, '她自己拍的不用 credit');
+  assert.ok(!Schema.safeParse({ ...base, byMe: true }).success, 'byMe 不能同時寫 credit');
 });
 
 test('schema：草寫大標只用英文、≤18 字元；rotate −4°–4°；tag ≤12 字；focus 不超出照片；timecode 是 hh:mm:ss', () => {
@@ -181,8 +185,8 @@ test('D-C167：活動現場照的兩種版型（strip 一行左右滑動、frame
   const outlineOf = (src: string, sel: string) => (flat(src).match(new RegExp(`\\${sel} \\{([^}]*)\\}`))?.[1] ?? '').split(';').map((d) => d.trim()).filter((d) => d.startsWith('outline')).join('; ');
   assert.equal(outlineOf(ps, '.psel'), outlineOf(readFileSync('src/components/PhotoSlot.astro', 'utf8'), '.sel'), '選取框的虛線和首頁封面（PhotoSlot .sel）同一組數值');
   assert.ok(outlineOf(ps, '.psel').includes('dashed'));
-  assert.match(cs, /<section class="part p-photos"><h2 class="label">\{u\.photoStory\.heading\}<\/h2>/, '照片區有自己的小標「活動照片」（委託人 2026-11-30）');
-  assert.match(end, /<span class="credit">\{u\.photoStory\.photoBy\}\{p\.credit\}<\/span>/, '署名前加「攝影：」');
+  assert.match(cs, /<section class="part p-photos"><h2 class="label">\{\(!project && pick\(d\.photosHeading, locale\)\) \|\| u\.photoStory\.heading\}<\/h2>/, '照片區有自己的小標「活動照片」（委託人 2026-11-30）；作品可用 photosHeading 換字（D-C186：KPMG「實習紀錄」）');
+  assert.match(end, /\{p\.credit && <span class="credit">\{u\.photoStory\.photoBy\}\{p\.credit\}<\/span>\}/, '署名前加「攝影：」；她自己拍的（byMe）不印署名（D-C186）');
   const at = cs.indexOf('class="part p-photos"');
   assert.ok(at > cs.indexOf('evidence.length > 0') && at > cs.indexOf('pLinks.length > 0') && at < cs.indexOf('class="part next-work'), '證據／連結之後、下一件之前');
   for (const f of ['src/content/work/curating-taiwan-canada.md', 'src/content/projects/red-brick-era-of-northern-taiwan.md']) {

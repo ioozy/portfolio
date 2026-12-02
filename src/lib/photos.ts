@@ -10,7 +10,7 @@
  *   strip         活動現場照（D-C167）：2–8 張排成一行、左右滑動；白邊照片＋紙膠帶（同首頁手機版封面的拍立得），保留原色
  *   frame         活動現場照（D-C167）：1 張，外面是首頁封面那種虛線選取框與 8 個控制點，保留原色
  * cover-script 到 scrap 套藍色雙色調（D-C24）；strip、frame 不套色（委託人 2026-11-30：「請勿套太多藍色濾鏡，頂多加上匡」）。
- * strip、frame 放在頁尾（作品頁的證據下方、專案頁的連結下方，前往下一件的上方；END_LAYOUTS），其餘在頁首與正文之間。KPMG 沒有 photos。
+ * strip、frame 放在頁尾（作品頁的證據下方、專案頁的連結下方，前往下一件的上方；END_LAYOUTS），其餘在頁首與正文之間。KPMG 有一張 frame（D-C186）。
  * photos 是空陣列時，整區完全不輸出（PhotoStory.astro）。
  */
 
@@ -70,7 +70,8 @@ export interface StoryPhoto {
   src?: { src: string; width: number; height: number; format: string };
   alt: { zh: string; en?: string };
   caption?: { zh: string; en?: string };
-  credit: string;
+  credit?: string;
+  byMe?: boolean;
   team: boolean;
   layout: PhotoLayout;
   title?: string;
