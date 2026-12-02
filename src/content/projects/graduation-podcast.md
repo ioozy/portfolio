@@ -1,9 +1,9 @@
 ---
-# 專案頁（D-C188，委託人 2026-12-02）：104 作品底下的第 3 個專案。內容取自她的個人作品集（Canva，PODCAST 頁）與原作品頁的 Podcast 小視窗（D-C95）。
+# 專案頁（D-C188，委託人 2026-12-02）：104 作品底下的第 4 個專案（D-C190 起）。內容取自她的個人作品集（Canva，PODCAST 頁）與原作品頁的 Podcast 小視窗（D-C95）。
 # 英文是團隊翻譯，待委託人確認（D-C09）。
 parent: teen-audience-104
-order: 3
-icon: tri
+order: 4
+icon: mic # D-C189（委託人 2026-12-02 選）
 brief: { zh: 畢業季特別集，7 天不重複下載 724 次。, en: "A graduation-season episode; 724 unique downloads in 7 days." }
 title: { zh: Podcast｜畢業季特別企劃, en: "Podcast | graduation-season special" }
 folder: { zh: Podcast, en: Podcast }

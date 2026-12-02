@@ -184,9 +184,9 @@ const unresolved = practice && pick(practice.unresolved, locale);
 const outcomes = practice ? practice.outcomes.flatMap((x) => { const text = pick(x.text, locale); return text && x.verified ? [{ ...x, text, basis: pick(x.basis, locale) }] : []; }) : [];
 const showQuestion = q && (q.ask || q.rest);
 // 實務頁的三個選填段落（D-C92）：代表貼文、前後對照圖、其他參與。這個語言缺字或未查證的整條不輸出
-const postsHeading = practice && pick(practice.postsHeading, locale);
+const postsHeading = pd && pick(pd.postsHeading, locale); // D-C190：代表貼文只在專案頁
 const picks = (xs: { zh: string; en?: string }[] | undefined) => (xs ?? []).flatMap((x) => pick(x, locale) ?? []);
-const posts = practice ? (practice.posts ?? []).flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href }] : []; }) : [];
+const posts = pd ? pd.posts.flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href }] : []; }) : [];
 const cmp = pd?.compare?.verified ? pd.compare : undefined; // D-C188：對照圖只在專案頁
 const cmpSide = (x: { label: { zh: string; en?: string }; name: { zh: string; en?: string }; period: { zh: string; en?: string }; href?: string }) => ({ label: pick(x.label, locale), name: pick(x.name, locale), period: pick(x.period, locale), href: x.href });
 const cmpBefore = cmp && cmpSide(cmp.before);
@@ -445,21 +445,7 @@ const ldWork =
             </div>
           </section>
         )}
-        {/* 5a 代表貼文（D-C92）：一篇一條＝類型小字、篇名（有原始網址就是站外連結）、做法、結果 */}
-        {posts.length > 0 && postsHeading && (
-          <section class="part"><h2 class="label">{postsHeading}</h2>
-            <ul class="body z-t plain posts">
-              {posts.map((p) => (
-                <li>
-                  <span class="post-top">{p.tag && <span class="tag post-tag">{p.tag}</span>}{p.date && <time class="post-date ff-ui" datetime={p.date}>{month(p.date, locale)}</time>}</span>
-                  <span class="post-name">{p.href ? <a class="ext" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}<span class="vh">{u.external}</span></a> : p.name}</span>
-                  <span class="post-result"><Marked text={p.result} mark={p.mark} bold={p.bold} /></span>
-                  <span class="post-did">{s.how}{locale === 'zh' ? '：' : ': '}{p.did}</span>{/* D-C97：結果大、做法小 */}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {/* 5a 代表貼文：D-C190 起畫在專案頁（下方專案頁正文，sections 之前） */}
         {/* 5b 前後對照圖：D-C188 起畫在專案頁（下方專案頁正文的 sections 之後） */}
         {/* 6 主圖：figure＋figcaption，不當 h2，沒有旁注欄標籤（N-8）。
             例外：見習週記（加拿大）是她每週做的事，獨立成「見習歷程」一區（D-C114，委託人 2026-11-05 選的區名） */}
@@ -474,9 +460,9 @@ const ldWork =
         ))}
         {/* 6c' 專案（D-C107、D-C114）：作品底下有專案頁時，專案區連到各專案頁。
             「我做的部分」三條都連到專案頁時（加拿大）畫成三張專案貼紙（D-C111），其他作品畫成資料夾 */}
-        {mpCards.length === 3 ? (
+        {mpCards.length === 3 || mpCards.length === 4 ? (
           <section class="part"><h2 class="label">{s.projects}</h2>
-              <ul class="mp-block grid-paper mp-stickers" role="list">
+              <ul class:list={['mp-block grid-paper mp-stickers', mpCards.length === 4 && 'mp-four']} role="list">
                 {mpCards.map((m, i) => (
                   <li>
                     <a class="sticker mp-st" href={m.href}>
@@ -653,6 +639,21 @@ const ldWork =
           {pExcerpt.paras.length <= pExcerpt.lead && pExcerpt.source && <p class="p-excerpt-src ff-ui">{pExcerpt.source}</p>}
         </div>
         </div>
+      </section>
+    )}
+    {/* 專案頁的代表貼文（D-C190，原作品頁 5a（D-C92）：一篇一條＝類型小字、篇名（有原始網址就是站外連結）、做法、結果 */}
+    {project && posts.length > 0 && postsHeading && (
+      <section class="part"><h2 class="label">{postsHeading}</h2>
+        <ul class="body z-t plain posts">
+          {posts.map((p) => (
+            <li>
+              <span class="post-top">{p.tag && <span class="tag post-tag">{p.tag}</span>}{p.date && <time class="post-date ff-ui" datetime={p.date}>{month(p.date, locale)}</time>}</span>
+              <span class="post-name">{p.href ? <a class="ext" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}<span class="vh">{u.external}</span></a> : p.name}</span>
+              <span class="post-result"><Marked text={p.result} mark={p.mark} bold={p.bold} /></span>
+              <span class="post-did">{s.how}{locale === 'zh' ? '：' : ': '}{p.did}</span>{/* D-C97：結果大、做法小 */}
+            </li>
+          ))}
+        </ul>
       </section>
     )}
     {project && pSections.map((x, ix) => (
@@ -956,6 +957,7 @@ const ldWork =
   .mp-stickers > li { display: grid; rotate: -1.2deg; } /* 細線不跨卡對齊（委託人 2026-11-05：硬對齊很醜，高度不同沒關係） */
   .mp-stickers > li:nth-child(2) { rotate: .8deg; }
   .mp-stickers > li:nth-child(3) { rotate: -.6deg; }
+  .mp-stickers > li:nth-child(4) { rotate: .5deg; } /* D-C190：104 有四張（社群貼文、講座、懶人包、Podcast） */
   .mp-st { position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 16px 14px; color: var(--ink); text-decoration: none; transition: translate var(--dur-fold) var(--ease-out); }
   .mp-st:hover, .mp-st:focus-visible { translate: 0 -2px; }
   .mp-tape { position: absolute; top: -12px; left: 50%; translate: -50% 0; rotate: -3deg; }
@@ -981,6 +983,7 @@ const ldWork =
   @media (min-width: 768px) {
     .part > .mp-block { grid-column: 1 / -1; }
     .mp-stickers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+    .mp-stickers.mp-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* D-C190：四張排成 2 × 2，卡片不會窄到一行只剩幾個字 */
   }
   @media (min-width: 1200px) { .part > .mp-block { grid-column: 3 / -1; } }
 

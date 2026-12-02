@@ -35,15 +35,9 @@ case:
   myPart: [{ zh: 每週一篇貼文，限動配合高中生行事曆, en: "One post a week, with stories timed to the school calendar" }, { zh: 把 IG 數據做成 Excel 週報、月報, en: Logged Instagram insights in Excel for weekly and monthly reviews }, { zh: 和 50 多位 IG 創作者合作宣傳, en: Promoted posts with more than 50 Instagram creators }]
   # 提問句定稿（PM、AD 105，2026-10-19）；情境句（D-C92）取自 PDF：依 TA 行事曆、學測、學習歷程
   situation: { zh: 104 該對還不用找工作的高中生說什麼？讀者離找工作還很遠，內容先接住他們當下的事：開學、段考、學測、學習歷程。, en: "What should 104 Job Bank say to high school students not yet job hunting? Readers were years from a job search, so the content met them where they were: new terms, exams, college applications." } # 「104 Job Bank」以官網為準
-  # 三篇貼文（D-C92）：她寫的貼文，數字是單篇成效（PDF p.2–4）。後兩篇的短網址失效，委託人 2026-11-03：先不放連結
-  postsHeading: { zh: 三篇貼文, en: Three posts }
-  posts:
-    # D-C93：發文月份（演算法會變）——歌單 2023.09（由貼文網址推得 2023-09-11）、報復性＊＊ 2023.10（PDF：帳號 10 月熱門貼文）、時事統整 2023.10（委託人 2026-11-03 給連結，由網址推得 2023-10-18）；文字精簡；螢光筆畫歌單的「年度最熱門」，結果數字粗體
-    - { tag: { zh: 情境共鳴, en: Shared moment }, name: { zh: 開學通勤歌單, en: Back-to-school commute playlist }, date: 2023-09, did: { zh: 分享中、英、韓文歌單；留言區再請粉絲補日文歌, en: "Chinese, English and Korean songs, with Japanese picks invited in the comments" }, result: { zh: "帳號年度最熱門貼文：總觸及逾 12 萬、互動率逾 20%", en: "The account's top post of the year: over 120K reach, over 20% engagement" }, mark: { zh: 帳號年度最熱門貼文, en: top post of the year }, bold: [{ zh: 12 萬, en: 120K }, { zh: 20%, en: 20% }], href: "https://www.instagram.com/p/CxDWyZiSG3O/", verified: true, source: 個人作品集 PDF p.2（委託人 2026-11-03） }
-    - { tag: { zh: 句型模仿, en: Copyable pattern }, name: { zh: 「報復性＊＊」, en: "“Revenge ___”" }, date: 2023-10, did: { zh: 一個好模仿的句型，套進高中生常見的人際現象, en: "One easy pattern applied to everyday high-school social life" }, result: { zh: "當月互動最多：愛心近 6,600、分享近 1,000", en: "Most interactions that month: about 6,600 likes, 1,000 shares" }, bold: [{ zh: "6,600", en: "6,600" }, { zh: "1,000", en: "1,000" }], verified: true, source: 個人作品集 PDF p.3（委託人 2026-11-03） }
-    - { tag: { zh: 硬主題實驗, en: Harder topic }, name: { zh: 學測時事統整, en: Exam-season news roundup }, date: 2023-10, did: { zh: 依 Google Trends 選題，每三個月整理一次學測時事, en: "Topics from Google Trends, rounded up every three months for exam takers" }, result: { zh: "收藏近 600；統整型內容搭不上時事，擴散有限", en: "About 600 saves; a roundup couldn't ride the news cycle, so it spread less" }, bold: [{ zh: "600", en: "600" }], href: "https://www.instagram.com/p/CyioIfHSBe6/", verified: true, source: 個人作品集 PDF p.4；連結委託人 2026-11-03 提供，發文時間由網址推得 2023-10-18 }
+  # 三篇貼文（D-C92、D-C93）：D-C190（委託人 2026-12-02：另開「社群貼文」專案）搬到專案頁 src/content/projects/social-posts.md
   # 期中 → 期末對照圖（D-C92、D-C125）：D-C188（委託人 2026-12-02：「搬進專案頁」）搬到懶人包專案頁（src/content/projects/resource-packs.md）
-  # 專案（D-C95 的講座、Podcast 小視窗）：D-C188（委託人 2026-12-02）改成專案頁（src/content/projects：learning-portfolio-talk、resource-packs、graduation-podcast），作品頁畫成專案貼紙
+  # 專案（D-C95 的講座、Podcast 小視窗）：D-C188（委託人 2026-12-02）改成專案頁（src/content/projects：learning-portfolio-talk、resource-packs、graduation-podcast），作品頁畫成專案貼紙；D-C190 加 social-posts（社群貼文）
   # 成果：總量數字，團隊經營的帳號，不寫月度數據（委託人 2026-10-19）。D-C96（委託人 2026-11-03）：寫出是校園大使那一年（PDF p.1：Jan 2023 – Jan 2024；roles.yaml job104-ambassador 同），期間寫一次在上方，每條不再重複「團隊經營的帳號」
   outcomesNote: { zh: 校園大使期間 2023.01–2024.01，團隊經營的帳號, en: "Campus ambassador year, Jan 2023–Jan 2024; team-run account" }
   outcomes:
