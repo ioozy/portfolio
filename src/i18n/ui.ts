@@ -132,6 +132,7 @@ const zh = {
     version: '版本', // spec 6.8
     updated: '更新日期',
     sources: '資料出處',
+    copyright: '版權', // D-C199：版權列的欄名（只給螢幕閱讀器）；原本寫「©」，讀出來、複製出來是「© © 2026 陳竹筠」
     edition: (n: number) => `第 ${n} 版`, // AD 4.4
     domeSource: '大巨蛋交易：內政部實價登錄；座標以 Google Maps API 地理編碼', // AD 4.4
   },
@@ -397,6 +398,7 @@ const en: typeof zh = {
     version: 'Edition',
     updated: 'Updated',
     sources: 'Data sources',
+    copyright: 'Copyright', // D-C199
     edition: (n) => `Edition ${n}`,
     domeSource: "Taipei Dome sales: Taiwan's actual-price registration (Ministry of the Interior); coordinates geocoded with the Google Maps API",
   },
