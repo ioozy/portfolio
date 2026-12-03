@@ -173,6 +173,7 @@ html.read :is(.project-sheet, .project-title-sticker, .project-ticket, .p-note, 
 .orb .o-ref { fill: none; stroke: var(--h4); stroke-width: 2.5; stroke-linecap: round; opacity: .8; }
 .orb .o-glyph { fill: var(--ui-deep); font-family: var(--font-cjk); font-weight: 700; }
 .glass-tag { padding: 6px 12px; background: color-mix(in srgb, var(--paper) 86%, transparent); border: 1px solid color-mix(in srgb, var(--paper) 95%, transparent); border-radius: 12px; outline: 1px solid color-mix(in srgb, var(--ui) 16%, transparent); box-shadow: 0 6px 18px var(--shadow-2); }
+.post-cover { box-shadow: 2px 3px 0 var(--shadow-2); } /* 104 社群貼文的封面（D-C200）：和貼紙同一個硬陰影 */
 .sticker.lift { box-shadow: 0 2px 4px var(--shadow-lift-1), 0 14px 32px var(--shadow-lift-2); } /* 浮在貼紙卡上面的小卡（見習週記的迷你貼文卡）：較深的柔和陰影，和底下的卡片分出層次（D-C116） */
 @media (max-width: 767px) { .sticker.flat-m { border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; } } /* 手機上攤平的貼紙（D-C157「這個網站怎麼做的」分工）：便條裡的小卡在手機上變成一般的列，不再是卡片裡的卡片 */
 .tape { display: inline-block; padding: 2px 12px; font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-label); line-height: 1.4; color: var(--ui-deep); white-space: nowrap; background: var(--h4); }
