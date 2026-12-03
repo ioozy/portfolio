@@ -8,12 +8,12 @@ icon: screen # D-C189（委託人 2026-12-02 選）
 brief: { zh: 邀學長姐分享學習歷程，830 人報名。, en: "Senior students on learning portfolios; 830 sign-ups." }
 title: { zh: 學習歷程自述講座, en: Learning-portfolio talk }
 folder: { zh: 升學講座, en: College-prep talk }
-role: { zh: 籌辦與主持, en: Organizer and host }
+role: { zh: 籌辦, en: Organizer } # D-C196（委託人 2026-12-03）：「學習歷程講座我沒有主持」，拿掉「主持」
 scope: team
-lede: { zh: 104 校園大使 3 人小組籌辦的升學講座：主題與日期由 104 設定，講者邀約、文書、流程、宣傳與主持由小組負責。, en: "A college-prep talk run by a three-person team of 104 campus ambassadors. 104 set the topic and date; the team handled speakers, paperwork, rundown, promotion and hosting." }
+lede: { zh: 104 校園大使 3 人小組籌辦的升學講座：主題與日期由 104 設定，講者邀約、文書、流程與宣傳由小組負責。, en: "A college-prep talk run by a three-person team of 104 campus ambassadors. 104 set the topic and date; the team handled speakers, paperwork, rundown and promotion." }
 facts:
   - { k: { zh: 期間, en: Period }, v: { zh: 2023.02–04, en: Feb–Apr 2023 } }
-  - { k: { zh: 我的角色, en: My role }, v: { zh: 邀學長姐講者、寫文書、排流程、宣傳、主持, en: "Invited senior students to speak, wrote the paperwork, planned the rundown, promoted and hosted" } }
+  - { k: { zh: 我的角色, en: My role }, v: { zh: 邀學長姐講者、寫文書、排流程、宣傳, en: "Invited senior students to speak, wrote the paperwork, planned the rundown and promoted the talk" } }
   - { k: { zh: 團隊, en: Team }, v: { zh: 3 人小組, en: Team of three } }
 sections:
   - heading: { zh: 籌辦方式, en: How we ran it }

@@ -1273,4 +1273,15 @@ const ldWork =
     .arch-link { margin: 10px 0 0; font-size: var(--fs-ui); line-height: 1.5; }
     .arch > .stk-note { margin-top: 10px; font-size: var(--fs-label); line-height: 1.6; }
   }
+  /* D-C197（委託人 2026-12-03 選甲）：手機（≤767）作品頁、專案頁的字級專屬一套，三層：大標 22（原本 34，專案頁 30）、導言 16 與內文 15、小字 14 與欄名 13。
+     放在檔尾，蓋過上面各區塊的手機以外的設定；閱讀模式（read.css，!important）照委託人 2026-11-26 調過的字級，不在這裡改 */
+  @media (max-width: 767px) {
+    .headline, .project-title { font-size: var(--fs-title-m); line-height: var(--lh-title-m); font-weight: var(--weight-title-m); }
+    .finding-line, .lede { font-size: var(--fs-lede-m); line-height: var(--lh-body); }
+    .situation-text, .situation-text:first-child, .case-en { font-size: var(--fs-body-m); }
+    .situation-text { line-height: var(--lh-body-m); }
+    .body, .p-body { font-size: var(--fs-body-m); line-height: var(--lh-body-m); }
+    .spec dd, .project-facts dd { font-size: var(--fs-small); }
+    .next-headline, .p-next-sticker :global(.next-headline) { font-size: var(--fs-next-m); line-height: var(--lh-title-m); }
+  }
 </style>
