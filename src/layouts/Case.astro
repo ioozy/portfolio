@@ -1108,10 +1108,12 @@ const ldWork =
   .p-next-icon :global(.px) { width: 28px; height: 28px; }
   @media (max-width: 767px) {
     .project-sheet { width: calc(100% - 2 * var(--gutter)); padding: 14px; }
-    .project-hero { grid-template-columns: minmax(0, 1fr) 60px; gap: 10px; }
+    /* D-C195（委託人 2026-12-03）：手機的小圖徽章疊在標題貼紙右上角（不另佔一欄），貼紙用滿整排寬，大標、導言不被擠窄；
+       徽章底緣停在大標上方，上方留出空間不壓到「上一個／下一個」 */
+    .project-hero { position: relative; grid-template-columns: minmax(0, 1fr); margin-top: 18px; }
     .project-title-sticker { padding: 24px 12px 14px; }
-    .project-badge { width: 56px; height: 56px; }
-    .project-badge :global(.px) { width: 42px; height: 42px; }
+    .project-badge { position: absolute; z-index: 1; top: -30px; right: -4px; width: 52px; height: 52px; }
+    .project-badge :global(.px) { width: 38px; height: 38px; }
     .project-shows { grid-template-columns: 1fr; }
     .project-facts { grid-template-columns: 1fr; }
     .p-note-wrap, .p-note-wide { grid-column: 1 / -1; }
