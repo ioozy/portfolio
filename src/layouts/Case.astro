@@ -186,7 +186,8 @@ const showQuestion = q && (q.ask || q.rest);
 // 實務頁的三個選填段落（D-C92）：代表貼文、前後對照圖、其他參與。這個語言缺字或未查證的整條不輸出
 const postsHeading = pd && pick(pd.postsHeading, locale); // D-C190：代表貼文只在專案頁
 const picks = (xs: { zh: string; en?: string }[] | undefined) => (xs ?? []).flatMap((x) => pick(x, locale) ?? []);
-const posts = pd ? (pd.posts ?? []).flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href }] : []; }) : [];
+const posts = pd ? (pd.posts ?? []).flatMap((p) => { const [tag, name, did, result] = [p.tag, p.name, p.did, p.result].map((v) => pick(v, locale)); return name && did && result && p.verified ? [{ tag, name, did, result, date: p.date, mark: pick(p.mark, locale), bold: picks(p.bold), href: p.href, cover: p.cover }] : []; }) : [];
+const postCovers = posts.some((p) => p.cover); // D-C200：有封面時一篇一張卡（封面＋文字）
 const cmp = pd?.compare?.verified ? pd.compare : undefined; // D-C188：對照圖只在專案頁
 const cmpSide = (x: { label: { zh: string; en?: string }; name: { zh: string; en?: string }; period: { zh: string; en?: string }; href?: string }) => ({ label: pick(x.label, locale), name: pick(x.name, locale), period: pick(x.period, locale), href: x.href });
 const cmpBefore = cmp && cmpSide(cmp.before);
@@ -644,13 +645,16 @@ const ldWork =
     {/* 專案頁的代表貼文（D-C190，原作品頁 5a（D-C92）：一篇一條＝類型小字、篇名（有原始網址就是站外連結）、做法、結果 */}
     {project && posts.length > 0 && postsHeading && (
       <section class="part"><h2 class="label">{postsHeading}</h2>
-        <ul class="body z-t plain posts">
+        <ul class:list={['body z-t plain posts', { 'has-covers': postCovers }]}>
           {posts.map((p) => (
             <li>
-              <span class="post-top">{p.tag && <span class="tag post-tag">{p.tag}</span>}{p.date && <time class="post-date ff-ui" datetime={p.date}>{month(p.date, locale)}</time>}</span>
+              {p.cover && (p.href
+                ? <a class="post-cover" href={p.href} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><Image src={p.cover as any} alt="" widths={[240, 480, 720]} sizes="(max-width: 767px) 74vw, 132px" format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" /></a>
+                : <span class="post-cover"><Image src={p.cover as any} alt="" widths={[240, 480, 720]} sizes="(max-width: 767px) 74vw, 132px" format={PHOTO.format} quality={PHOTO.quality} loading="lazy" decoding="async" /></span>)}
+              <span class="post-text"><span class="post-top">{p.tag && <span class="tag post-tag">{p.tag}</span>}{p.date && <time class="post-date ff-ui" datetime={p.date}>{month(p.date, locale)}</time>}</span>
               <span class="post-name">{p.href ? <a class="ext" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}<span class="vh">{u.external}</span></a> : p.name}</span>
               <span class="post-result"><Marked text={p.result} mark={p.mark} bold={p.bold} /></span>
-              <span class="post-did">{s.how}{locale === 'zh' ? '：' : ': '}{p.did}</span>{/* D-C97：結果大、做法小 */}
+              <span class="post-did">{s.how}{locale === 'zh' ? '：' : ': '}{p.did}</span></span>{/* D-C97：結果大、做法小 */}
             </li>
           ))}
         </ul>
@@ -840,6 +844,20 @@ const ldWork =
   .post-date { font-size: var(--fs-label); color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
   .post-name { font-weight: 600; }
   .post-did { font-size: var(--fs-small); color: var(--ink-2); } /* D-C97：結果大、做法小 */
+  .post-text { display: grid; align-content: start; min-width: 0; }
+  /* D-C200（委託人 2026-12-03）：貼文封面（IG 輪播第一張，4:5）。封面是裝飾、連到同一篇（tabindex -1，鍵盤只停在篇名連結） */
+  .post-cover { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-s); outline: 1px solid var(--line); background: var(--ui-tint); } /* 陰影在 y2k.css（陰影只寫在 y2k.css） */
+  .post-cover :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  a.post-cover:hover { outline-color: var(--ui); }
+  /* 平板、桌面（委託人選甲）：一篇一列，封面在左、文字在右，像 Pancouver 的導流小卡片 */
+  .posts.has-covers li { grid-template-columns: 132px minmax(0, 1fr); column-gap: 20px; align-items: start; }
+  /* 手機（委託人選乙）：三篇排成一排左右滑，封面在上、文字在下；露出下一張，提示可以滑（同其他手機滑動列的做法） */
+  @media (max-width: 767px) {
+    .posts.has-covers { display: grid; grid-auto-flow: column; grid-auto-columns: 74%; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 4px 4px 2px; }
+    .posts.has-covers::-webkit-scrollbar { display: none; }
+    .posts.has-covers li { grid-template-columns: minmax(0, 1fr); row-gap: 12px; scroll-snap-align: start; }
+    ul.posts.has-covers li + li { margin: 0; padding: 0; border: 0; } /* 蓋過清單的「上一條下面加線」（ul.body.plain li + li、.posts li + li）：並排時不用分隔線 */
+  }
   /* 專案小視窗（D-C95）：沿用 y2k.css 的 .win／.tbar／.status；內容列左欄小字（ink-2）、右欄內文；同一個視窗的第二段上面畫虛線 */
   .projects { display: grid; gap: var(--gap-group); align-items: start; }
   .proj-body { padding: 12px 14px 14px; }

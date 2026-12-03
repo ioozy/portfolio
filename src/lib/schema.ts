@@ -335,7 +335,8 @@ export function caseRuleIssues(w: CaseRuleInput): { path: (string | number)[]; m
  *   只寫她負責的部分與公開成果，不寫合作單位的內部決定（CLAUDE.md：團隊作品不寫私下決策與困境）。
  */
 // 代表貼文（D-C92；D-C190 起放在專案頁）：同一個帳號的幾篇代表貼文，每篇寫做法（did）與結果（result）；href＝原始網址（不用短網址）
-export const Post = z.strictObject({ tag: bi(L.shortLabel), name: bi(L.title), date: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, '格式：YYYY-MM').optional(), did: bi(L.dek), result: bi(L.oneLine), mark: bi(L.textMark).optional(), bold: z.array(bi(L.textMark)).default([]), href: z.url().optional(), ...checkedShape }).superRefine(needsSource); 
+// cover（D-C200，委託人 2026-12-03）：貼文封面圖（Astro image()，同 links 的 card.thumb）；沒有就照原本只列文字
+export const Post = (thumb: z.ZodType = z.string()) => z.strictObject({ tag: bi(L.shortLabel), name: bi(L.title), date: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, '格式：YYYY-MM').optional(), did: bi(L.dek), result: bi(L.oneLine), mark: bi(L.textMark).optional(), bold: z.array(bi(L.textMark)).default([]), href: z.url().optional(), cover: thumb.optional(), ...checkedShape }).superRefine(needsSource); 
 
 // 前後對照圖（D-C92；D-C188 起放在專案頁）：同一類專案前後兩次的成效對照（長條圖）；note 寫第二次調整了什麼（只寫調整，不寫內部困境）
 export const Compare = z
@@ -386,7 +387,7 @@ export const ProjectPage = (photo: z.ZodType, thumb: z.ZodType = z.string()) =>
       // card（D-C172，委託人 2026-11-30）：連結畫成導流小卡片（縮圖＋出處與日期＋標題＋連結字）；thumb 是 Astro image()，不讀它的屬性（見 pending.ts 的 isImageRef）
       links: z.array(z.strictObject({ label: bi({ zh: 30, en: 80 }), href: z.url(), card: z.strictObject({ thumb, meta: bi({ zh: 30, en: 60 }), title: bi({ zh: 60, en: 140 }) }).optional() })).max(4).default([]),
       postsHeading: bi(L.shortLabel).optional(), // D-C190：代表貼文的段落名（104 社群貼文專案的「三篇貼文」）
-      posts: z.array(Post).max(3).default([]),
+      posts: z.array(Post(thumb)).max(3).default([]),
       compare: Compare.optional(), // D-C188：前後對照圖（104 懶人包的期中 → 期末）
       photos: z.array(photo).default([]), // 照片故事（同作品頁的 PhotoStory）；照片進來之前是空陣列，整區不輸出
       ...checkedShape,
