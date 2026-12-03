@@ -25,7 +25,7 @@
   title: { zh: 共同作者, en: Co-author } # D-C01
   type: research
   period: { start: 2025-04, end: 2025-10, verified: true }
-# 104（委託人 2026-10-19）：校園大使 2023.01–2024.01；大使領頭羊 2024.01–2026.07；2026.07 起至今轉為社群合作夥伴（接案性質，進行中）。
+# 104（委託人 2026-10-19）：校園大使 2023.01–2024.01；大使領頭羊 2024.01–2026.06（D-C193 更正）；2026.07 起至今轉為社群合作夥伴（接案性質，進行中）。
 # 第三段是接案，不是實習，但顯示類型只有四種（P-05），類型維持實習（D-C02、D-C07）。英文機構名 104 Job Bank（委託人 2026-10-19）。
 - id: job104-ambassador
   org: { zh: 104人力銀行, en: 104 Job Bank }
@@ -36,7 +36,7 @@
   org: { zh: 104人力銀行, en: 104 Job Bank }
   title: { zh: 大使領頭羊, en: Ambassador lead }
   type: internship
-  period: { start: 2024-01, end: 2026-07, verified: true }
+  period: { start: 2024-01, end: 2026-06, verified: true } # D-C193（委託人 2026-12-03）：領頭羊到 2026.06，原本的 2026.07 是打錯的
 - id: job104-partner
   org: { zh: 104人力銀行, en: 104 Job Bank }
   title: { zh: 社群合作夥伴, en: Social media partner } # 接案性質，進行中。中文和 LinkedIn 一字不差（委託人 2026-10-21，D-C58）；英文是團隊翻譯，用 sentence case（E-INT-24）

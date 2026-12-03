@@ -18,7 +18,7 @@ test('D-C92：其他參與的連結字（link.text）是該條文字裡的一段
     }
 });
 
-test('D-C92、D-C188、D-C190：104 的三篇貼文在社群貼文專案頁、期中 → 期末對照在懶人包專案頁（三列都是期末比期中多）；社群貼文、講座、懶人包、Podcast 是專案頁（取代 D-C95 的小視窗）', () => {
+test('D-C92、D-C188、D-C190：104 的三篇貼文在社群貼文專案頁、期中 → 期末對照在懶人包專案頁（三列都是期末比期中多）；社群貼文、講座、懶人包、Podcast、校園大使指導（D-C193）是專案頁（取代 D-C95 的小視窗）', () => {
   const f = read('src/content/work/teen-audience-104.md');
   assert.equal((read('src/content/projects/social-posts.md').match(/^  - \{ tag: /gm) ?? []).length, 3);
   assert.doesNotMatch(f, /^  posts:/m, '三篇貼文搬到社群貼文專案頁（D-C190）');
@@ -27,7 +27,7 @@ test('D-C92、D-C188、D-C190：104 的三篇貼文在社群貼文專案頁、�
   assert.deepEqual(rows, [true, true, true]);
   assert.doesNotMatch(f, /^  projects:/m, '小視窗改成專案頁（D-C188）');
   const kids = readdirSync('src/content/projects').filter((x) => x.endsWith('.md')).map((x) => read(`src/content/projects/${x}`)).filter((x) => /^parent: teen-audience-104$/m.test(x));
-  assert.deepEqual(kids.map((x) => +x.match(/^order: (\d+)/m)![1]).sort(), [1, 2, 3, 4]);
+  assert.deepEqual(kids.map((x) => +x.match(/^order: (\d+)/m)![1]).sort(), [1, 2, 3, 4, 5]);
   assert.ok(kids.every((x) => /^brief: /m.test(x) && /^icon: /m.test(x)), '作品頁畫成專案貼紙：每頁都要有 brief 與 icon');
   assert.doesNotMatch(f, /^  also:/m, '其他參與換成專案小視窗');
 });

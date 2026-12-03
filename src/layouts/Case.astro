@@ -460,9 +460,9 @@ const ldWork =
         ))}
         {/* 6c' 專案（D-C107、D-C114）：作品底下有專案頁時，專案區連到各專案頁。
             「我做的部分」三條都連到專案頁時（加拿大）畫成三張專案貼紙（D-C111），其他作品畫成資料夾 */}
-        {mpCards.length === 3 || mpCards.length === 4 ? (
+        {mpCards.length >= 3 && mpCards.length <= 5 ? (
           <section class="part"><h2 class="label">{s.projects}</h2>
-              <ul class:list={['mp-block grid-paper mp-stickers', mpCards.length === 4 && 'mp-four']} role="list">
+              <ul class:list={['mp-block grid-paper mp-stickers', mpCards.length === 4 && 'mp-four', mpCards.length === 5 && 'mp-five']} role="list">
                 {mpCards.map((m, i) => (
                   <li>
                     <a class="sticker mp-st" href={m.href}>
@@ -958,6 +958,7 @@ const ldWork =
   .mp-stickers > li:nth-child(2) { rotate: .8deg; }
   .mp-stickers > li:nth-child(3) { rotate: -.6deg; }
   .mp-stickers > li:nth-child(4) { rotate: .5deg; } /* D-C190：104 有四張（社群貼文、講座、懶人包、Podcast） */
+  .mp-stickers > li:nth-child(5) { rotate: -.9deg; } /* D-C193：第五張（校園大使指導） */
   .mp-st { position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 16px 14px; color: var(--ink); text-decoration: none; transition: translate var(--dur-fold) var(--ease-out); }
   .mp-st:hover, .mp-st:focus-visible { translate: 0 -2px; }
   .mp-tape { position: absolute; top: -12px; left: 50%; translate: -50% 0; rotate: -3deg; }

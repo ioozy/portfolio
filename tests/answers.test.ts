@@ -137,9 +137,9 @@ test('KPMG：資產類型 商辦、廠房、住宅、土地；工作類型併入
 });
 
 /* ───────── 4：104 ───────── */
-test('104：校園大使 2023.01–2024.01、大使領頭羊 2024.01–2026.07、社群合作夥伴 2026.07 起（進行中）；三段都已查證；英文名 104 Job Bank', () => {
+test('104：校園大使 2023.01–2024.01、大使領頭羊 2024.01–2026.06（D-C193 更正）、社群合作夥伴 2026.07 起（進行中）；三段都已查證；英文名 104 Job Bank', () => {
   assert.deepEqual(period('job104-ambassador'), ['2023-01', '2024-01', 'true']);
-  assert.deepEqual(period('job104-lead'), ['2024-01', '2026-07', 'true']);
+  assert.deepEqual(period('job104-lead'), ['2024-01', '2026-06', 'true']);
   assert.deepEqual(period('job104-partner'), ['2026-07', 'present', 'true']);
   for (const id of ['job104-ambassador', 'job104-lead', 'job104-partner']) {
     assert.match(roleBlock(id), /org: \{ zh: 104人力銀行, en: 104 Job Bank \}/); // D-C91：「其他經歷」表裡只寫 104 看不出是什麼
@@ -157,7 +157,7 @@ test('104：作品檔的數字是總量數字（粉絲約 2 萬 → 3.2 萬、�
   assert.equal(rows[0][2], 'about 20K → 32K');
   assert.equal(rows[1][2], '3.495M', '英文與中文同一個精度（349.5 萬＝3.495M，審查 IA#15）');
   for (const r of rows) assert.ok(displayWidth(r[5]) + 4 <= L.metricLabel.zh, `${r[5]} 加上（團隊）放得進 ${L.metricLabel.zh}`);
-  assert.match(f, /^period: \{ start: 2023-01, end: 2026-07, verified: true \}/m);
+  assert.match(f, /^period: \{ start: 2023-01, end: 2026-06, verified: true \}/m);
   assert.doesNotMatch(noComments(f), /月度|每月|monthly(?! reviews)|0\.8 萬|11\.2 萬/, '月度數據與觸及拆分不放（「週報、月報」是她的做法，不是數據，D-C92）');
   // 案例頁的成果同樣標團隊
   assert.equal([...f.matchAll(/scope: team, verified: true/g)].length, 3 + 3, '成果、metrics 都標團隊');
