@@ -460,9 +460,9 @@ const ldWork =
         ))}
         {/* 6c' 專案（D-C107、D-C114）：作品底下有專案頁時，專案區連到各專案頁。
             「我做的部分」三條都連到專案頁時（加拿大）畫成三張專案貼紙（D-C111），其他作品畫成資料夾 */}
-        {mpCards.length === 3 || mpCards.length === 4 ? (
+        {mpCards.length >= 3 && mpCards.length <= 5 ? (
           <section class="part"><h2 class="label">{s.projects}</h2>
-              <ul class:list={['mp-block grid-paper mp-stickers', mpCards.length === 4 && 'mp-four']} role="list">
+              <ul class:list={['mp-block grid-paper mp-stickers', mpCards.length === 4 && 'mp-four', mpCards.length === 5 && 'mp-five']} role="list">
                 {mpCards.map((m, i) => (
                   <li>
                     <a class="sticker mp-st" href={m.href}>
@@ -958,6 +958,7 @@ const ldWork =
   .mp-stickers > li:nth-child(2) { rotate: .8deg; }
   .mp-stickers > li:nth-child(3) { rotate: -.6deg; }
   .mp-stickers > li:nth-child(4) { rotate: .5deg; } /* D-C190：104 有四張（社群貼文、講座、懶人包、Podcast） */
+  .mp-stickers > li:nth-child(5) { rotate: -.9deg; } /* D-C193：第五張（校園大使指導）；桌面照三欄排成三張＋兩張（委託人選排法一） */
   .mp-st { position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 16px 14px; color: var(--ink); text-decoration: none; transition: translate var(--dur-fold) var(--ease-out); }
   .mp-st:hover, .mp-st:focus-visible { translate: 0 -2px; }
   .mp-tape { position: absolute; top: -12px; left: 50%; translate: -50% 0; rotate: -3deg; }
@@ -1031,6 +1032,8 @@ const ldWork =
   .project-role { position: absolute; top: -12px; left: 16px; rotate: -4deg; }
   .project-title { font-size: var(--fs-finding); }
   .project-title-sticker .finding-line { margin-top: 8px; }
+  /* D-C194（委託人 2026-12-03 選乙）：桌面標題貼紙維持整排寬，左右內距一樣加大到 32px，導言填滿貼紙（不受 34em 上限），文字右緣不再貼著邊框 */
+  @media (min-width: 768px) { .project-title-sticker { padding: 28px 32px 22px; } .project-title-sticker .finding-line { max-width: none; } }
   .project-part-of { margin: 10px 0 0; font-size: var(--fs-label); color: var(--ink-2); }
   .project-badge { display: grid; place-items: center; width: 84px; height: 84px; background: var(--ui); rotate: 3deg; }
   .project-badge span { display: grid; place-items: center; width: 100%; height: 100%; }
@@ -1105,10 +1108,12 @@ const ldWork =
   .p-next-icon :global(.px) { width: 28px; height: 28px; }
   @media (max-width: 767px) {
     .project-sheet { width: calc(100% - 2 * var(--gutter)); padding: 14px; }
-    .project-hero { grid-template-columns: minmax(0, 1fr) 60px; gap: 10px; }
+    /* D-C195（委託人 2026-12-03）：手機的小圖徽章疊在標題貼紙右上角（不另佔一欄），貼紙用滿整排寬，大標、導言不被擠窄；
+       徽章底緣停在大標上方，上方留出空間不壓到「上一個／下一個」 */
+    .project-hero { position: relative; grid-template-columns: minmax(0, 1fr); margin-top: 18px; }
     .project-title-sticker { padding: 24px 12px 14px; }
-    .project-badge { width: 56px; height: 56px; }
-    .project-badge :global(.px) { width: 42px; height: 42px; }
+    .project-badge { position: absolute; z-index: 1; top: -30px; right: -4px; width: 52px; height: 52px; }
+    .project-badge :global(.px) { width: 38px; height: 38px; }
     .project-shows { grid-template-columns: 1fr; }
     .project-facts { grid-template-columns: 1fr; }
     .p-note-wrap, .p-note-wide { grid-column: 1 / -1; }
@@ -1267,5 +1272,16 @@ const ldWork =
     .arch-others { margin: 18px 0 0; padding-top: 14px; border-top: var(--rule) dashed var(--line); font-size: var(--fs-small); line-height: 1.7; color: var(--ink-2); }
     .arch-link { margin: 10px 0 0; font-size: var(--fs-ui); line-height: 1.5; }
     .arch > .stk-note { margin-top: 10px; font-size: var(--fs-label); line-height: 1.6; }
+  }
+  /* D-C197（委託人 2026-12-03 選甲）：手機（≤767）作品頁、專案頁的字級專屬一套，三層：大標 22（原本 34，專案頁 30）、導言 16 與內文 15、小字 14 與欄名 13。
+     放在檔尾，蓋過上面各區塊的手機以外的設定；閱讀模式（read.css，!important）照委託人 2026-11-26 調過的字級，不在這裡改 */
+  @media (max-width: 767px) {
+    .headline, .project-title { font-size: var(--fs-title-m); line-height: var(--lh-title-m); font-weight: var(--weight-title-m); }
+    .finding-line, .lede { font-size: var(--fs-lede-m); line-height: var(--lh-body); }
+    .situation-text, .situation-text:first-child, .case-en { font-size: var(--fs-body-m); }
+    .situation-text { line-height: var(--lh-body-m); }
+    .body, .p-body { font-size: var(--fs-body-m); line-height: var(--lh-body-m); }
+    .spec dd, .project-facts dd { font-size: var(--fs-small); }
+    .next-headline, .p-next-sticker :global(.next-headline) { font-size: var(--fs-next-m); line-height: var(--lh-title-m); }
   }
 </style>
