@@ -1032,6 +1032,8 @@ const ldWork =
   .project-role { position: absolute; top: -12px; left: 16px; rotate: -4deg; }
   .project-title { font-size: var(--fs-finding); }
   .project-title-sticker .finding-line { margin-top: 8px; }
+  /* D-C194（委託人 2026-12-03 選乙）：桌面標題貼紙維持整排寬，左右內距一樣加大到 32px，導言填滿貼紙（不受 34em 上限），文字右緣不再貼著邊框 */
+  @media (min-width: 768px) { .project-title-sticker { padding: 28px 32px 22px; } .project-title-sticker .finding-line { max-width: none; } }
   .project-part-of { margin: 10px 0 0; font-size: var(--fs-label); color: var(--ink-2); }
   .project-badge { display: grid; place-items: center; width: 84px; height: 84px; background: var(--ui); rotate: 3deg; }
   .project-badge span { display: grid; place-items: center; width: 100%; height: 100%; }
