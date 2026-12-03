@@ -5,12 +5,12 @@
 # 英文是團隊翻譯，待委託人確認（D-C09）。
 parent: teen-audience-104
 order: 5
-icon: paper # 暫用：小圖候選待委託人選
+icon: team # 三個人，中間是領頭羊（D-C193，委託人 2026-12-03 選甲）
 brief: { zh: 帶過 3 屆校園大使，每屆一組約 8–10 人。, en: "Mentored three cohorts of campus ambassadors, about 8–10 people each." }
 title: { zh: 校園大使指導, en: Mentoring campus ambassadors }
 folder: { zh: 校園大使指導, en: Ambassador mentoring }
 role: { zh: 大使領頭羊, en: Ambassador lead }
-scope: mine # 待委託人確認：指導是她個人的職責，標個人；帳號本身是團隊經營
+scope: mine # 委託人 2026-12-03：「對，是個人」（指導是她個人的職責；帳號本身是團隊經營）
 lede: { zh: 升上大使領頭羊後，帶校園大使經營 104 的高中生、高職生、大學生三個帳號：審稿、看數據開週會，也跨組指導增粉專案與企劃。, en: "As Ambassador Lead, I guided campus ambassadors running 104's high school, vocational school and college accounts: reviewing posts, running data-led weekly meetings, and coaching follower-growth projects across teams." }
 facts:
   - { k: { zh: 期間, en: Period }, v: { zh: 2024.01–2026.06, en: Jan 2024–Jun 2026 } }

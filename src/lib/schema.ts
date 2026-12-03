@@ -360,7 +360,7 @@ export const ProjectPage = (photo: z.ZodType, thumb: z.ZodType = z.string()) =>
       order: z.number().int().positive(),
       title: bi(L.oneLine),
       folder: bi(L.title).optional(),
-      icon: z.enum(['brick', 'tartan', 'paper', 'screen', 'gift', 'mic', 'carousel']).optional(), // screen、gift、mic、carousel：104 的講座、懶人包、Podcast、社群貼文（D-C189）; // 作品頁「我做的部分」貼紙上的像素小圖（D-C111；點陣在 pixels.ts）
+      icon: z.enum(['brick', 'tartan', 'paper', 'screen', 'gift', 'mic', 'carousel', 'team']).optional(), // screen、gift、mic、carousel：104 的講座、懶人包、Podcast、社群貼文（D-C189）；team：校園大使指導（D-C193）; // 作品頁「我做的部分」貼紙上的像素小圖（D-C111；點陣在 pixels.ts）
       brief: bi({ zh: 30, en: 90 }).optional(), // 作品頁「我做的部分」貼紙細線下的一句簡介（D-C111，委託人 2026-11-05：最精簡的展覽簡介）
       role: bi(L.shortLabel),
       scope: Scope,
