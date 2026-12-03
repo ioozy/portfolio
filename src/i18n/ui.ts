@@ -85,7 +85,7 @@ const zh = {
     close: '關閉',
   },
   resumeRequest: {
-    heading: '索取履歷',
+    heading: '索取客製版履歷', // D-C198（委託人 2026-12-03）：公開版可以直接下載，表單只給要客製版的人；原本「索取履歷」會讓人以為要申請才拿得到
     open: '填寫索取表單', // D-C67：首頁最下方的按鈕，按下去彈出表單視窗
     close: '關閉', // 視窗標題列 × 的報讀名稱
     intro: '公開版履歷可以直接下載。若您有興趣，也歡迎填寫下方表單，寫下想了解的職缺或方向，我會依職缺調整履歷，於 1–3 個工作天內寄給您。也歡迎透過 LinkedIn 私訊與我聯繫。', // D-C151（委託人 2026-11-25）：公開版已可下載（D-C126），原本「履歷不公開放在網頁上」和下載區矛盾；語氣放柔和（委託人：初出社會的新人，不要太高傲）。D-C33、D-C34 的 1–3 個工作天保留
@@ -132,6 +132,7 @@ const zh = {
     version: '版本', // spec 6.8
     updated: '更新日期',
     sources: '資料出處',
+    copyright: '版權', // D-C199：版權列的欄名（只給螢幕閱讀器）；原本寫「©」，讀出來、複製出來是「© © 2026 陳竹筠」
     edition: (n: number) => `第 ${n} 版`, // AD 4.4
     domeSource: '大巨蛋交易：內政部實價登錄；座標以 Google Maps API 地理編碼', // AD 4.4
   },
@@ -356,7 +357,7 @@ const en: typeof zh = {
     close: 'Close',
   },
   resumeRequest: {
-    heading: 'Request my résumé',
+    heading: 'Request a tailored résumé', // D-C198
     open: 'Fill in the request form',
     close: 'Close',
     intro: 'You can download the public résumés directly. If you are interested, you are welcome to fill in the form below with the role or area you have in mind; I will tailor my résumé to the role and send it within 1–3 working days. You are also welcome to message me on LinkedIn.', // D-C151
@@ -397,6 +398,7 @@ const en: typeof zh = {
     version: 'Edition',
     updated: 'Updated',
     sources: 'Data sources',
+    copyright: 'Copyright', // D-C199
     edition: (n) => `Edition ${n}`,
     domeSource: "Taipei Dome sales: Taiwan's actual-price registration (Ministry of the Interior); coordinates geocoded with the Google Maps API",
   },

@@ -46,7 +46,7 @@ const resume = resumeLink(locale);
     <div><dt>{u.version}</dt><dd>{u.edition(site.edition)} <a class="build-log-link" href={locale === 'zh' ? '/build-log/' : '/en/build-log/'}>{locale === 'zh' ? '這個網站怎麼做的' : 'How I built this site'}</a></dd></div>
     <div><dt>{u.updated}</dt><dd>{date(p.reviewedAt, locale)}</dd></div>
     {sources && <div><dt>{u.sources}</dt><dd>{u.domeSource}</dd></div>}
-    <div><dt class="vh">©</dt><dd>© {year} {t(p.name, locale)}</dd></div>
+    <div><dt class="vh">{u.copyright}</dt><dd>© {year} {t(p.name, locale)}</dd></div>
   </dl>
 </footer>
 
