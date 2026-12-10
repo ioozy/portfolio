@@ -49,7 +49,7 @@
   type: internship # D-C07（取代 D-C02 的 ACSEA 部分）
   period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07.01–2026.09.15，共 77 天（委託人 2026-10-19）
 # 校內社團與活動（委託人 2026-10-19）：GDSC 2023.09–2024.06，期間已查證。AIESEC（2022.09–2023.01）拿掉（委託人 2026-10-20，D-C40：只是社員，原本要辦的營隊取消，沒有可以呈現的產出）。
-# D-C206（委託人 2026-12-10 提供時間軸截圖）：地政之夜、經濟營、地政宿營、ITlab 加進「其他經歷」；英文名稱是團隊翻譯，待委託人確認。包種茶節還沒有期間，先不放。
+# D-C206（委託人 2026-12-10 提供時間軸截圖）：地政之夜、經濟營、地政宿營、ITlab 加進「其他經歷」；英文名稱是團隊翻譯，待委託人確認。包種茶節委託人決定不放（D-C207）。
 # 首頁的「其他經歷」表（Campus.astro，D-C91）列出 other: true 的角色。
 - id: campus-landnight
   org: { zh: 地政之夜, en: Land Economics Night } # 英文是團隊翻譯
@@ -77,7 +77,7 @@
   other: true
 - id: campus-gdsc
   org: { zh: GDSC, en: GDSC }
-  title: { zh: 行銷, en: Marketing } # 取自 AD 的草稿「GDSC NCCU 行銷」，委託人說角色正確；LinkedIn 的寫法待確認（A13）
+  title: { zh: 行銷幹部, en: Marketing officer } # D-C207（委託人 2026-12-10）：時間軸寫「行銷幹部」，網站照改；原本取自 AD 的草稿「GDSC NCCU 行銷」；LinkedIn 的寫法待確認（A13）
   type: extracurricular
   period: { start: 2023-09, end: 2024-06, verified: true }
   other: true # D-C91：首頁「其他經歷」表
