@@ -245,8 +245,8 @@ test('烏特勒支交換 2027.02–07 已查證（Now 列「2027 春 烏特勒�
 test('D-C91：經歷區拿掉；「其他經歷」表（原本的課外活動與社團）接在其他作品下面，列 other: true 的角色：104 社群合作夥伴、GDSC、雨山祭第一屆組員', () => {
   assert.deepEqual(period('campus-gdsc'), ['2023-09', '2024-06', 'true']);
   assert.doesNotMatch(read('src/data/roles.yaml'), /^- id: campus-aiesec$/m, 'AIESEC 拿掉（D-C40）');
-  for (const id of ['job104-partner', 'campus-gdsc', 'yushan-member']) assert.match(roleBlock(id), /\n  other: true/, id);
-  assert.equal((read('src/data/roles.yaml').match(/^  other: true/gm) ?? []).length, 3);
+  for (const id of ['job104-partner', 'campus-gdsc', 'yushan-member', 'campus-landnight', 'campus-econcamp', 'campus-landcamp', 'campus-itlab']) assert.match(roleBlock(id), /\n  other: true/, id);
+  assert.equal((read('src/data/roles.yaml').match(/^  other: true/gm) ?? []).length, 7); // D-C206 加地政之夜、經濟營、地政宿營、ITlab
   const home = read('src/pages/[...locale]/index.astro');
   assert.match(home, /<IndexTable \{locale\} works=\{g\.index\} \/>\s*<Campus \{locale\} \/>/);
   assert.doesNotMatch(home, /Strata/);
