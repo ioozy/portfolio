@@ -4,7 +4,7 @@ My data work so far is in real estate: cleaning sales records, geocoding them an
 
 This repository is the source of my portfolio site, in English and Chinese.
 
-[Site](https://ritachen.vercel.app/en/) · [中文](https://ritachen.vercel.app/) · [How I built this site](https://ritachen.vercel.app/en/build-log/) · [LinkedIn](https://www.linkedin.com/in/chu-yun-chen-22774725b/)
+[Site](https://ritachen.vercel.app/en/) · [中文](https://ritachen.vercel.app/) · [How I built this site](https://ritachen.vercel.app/en/build-log/) · [LinkedIn](https://www.linkedin.com/in/rita-chen-22774725b/)
 
 ## Work with data
 

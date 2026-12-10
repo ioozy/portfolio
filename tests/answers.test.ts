@@ -412,7 +412,7 @@ test('維護手冊有給委託人的一段：改了 Google 表單的題目或選
 /* ───────── 11：LinkedIn、email（D-C15 → D-C50） ───────── */
 test('LinkedIn 寫進 profile；email 換成長期個人信箱（D-C50）；學校信箱仍是預覽版警告、正式版（STRICT）build 失敗，訊息「上線前請換成長期個人信箱（S8）」', () => {
   const p = read('src/data/profile.yaml');
-  assert.match(p, /^  linkedin: https:\/\/www\.linkedin\.com\/in\/chu-yun-chen-22774725b\/ /m);
+  assert.match(p, /^  linkedin: https:\/\/www\.linkedin\.com\/in\/rita-chen-22774725b\/ /m);
   assert.match(p, /^  email: ioozy\.yun@gmail\.com$/m);
   assert.ok(!SCHOOL_MAIL.test('ioozy.yun@gmail.com'));
   assert.ok(SCHOOL_MAIL.test('student@g.nccu.edu.tw') && SCHOOL_MAIL.test('a@nccu.edu.tw'));
