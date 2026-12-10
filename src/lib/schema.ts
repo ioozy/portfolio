@@ -195,26 +195,9 @@ export const PracticeCase = z.strictObject(
       .default([]),
     // D-C92（委託人 2026-11-03，104 頁）：三個選填段落，順序是 我做的部分 → posts → compare → also → 成果。只寫公開成果與她負責的部分；連結直接放在文字上（不另列證據）
     // posts：同一個帳號的幾篇代表貼文，每篇寫做法（did）與結果（result）；href＝原始網址（不用短網址）
-    postsHeading: bi(L.shortLabel).optional(),
-    posts: z
-      .array(z.strictObject({ tag: bi(L.shortLabel), name: bi(L.title), date: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, '格式：YYYY-MM').optional(), did: bi(L.dek), result: bi(L.oneLine), mark: bi(L.textMark).optional(), bold: z.array(bi(L.textMark)).default([]), href: z.url().optional(), ...checkedShape }).superRefine(needsSource)) // date：發文月份（演算法會變，D-C93）；mark＝螢光筆、bold＝粗體的結果數字（都要是 result 裡的一段）
-      .max(3)
-      .default([]),
+    // posts、postsHeading：D-C190 起放在專案頁（ProjectPage.posts，104 的「社群貼文」專案），作品頁不畫
     // compare：同一類專案前後兩次的成效對照（長條圖）；note 寫第二次調整了什麼（只寫調整，不寫內部困境）
-    compare: z
-      .strictObject({
-        heading: bi(L.title), //       段落名（h2），團隊作品後面接「（團隊）」
-        // label：每條長條前面直接寫的短名（期中／期末，D-C94：不用回頭對圖例）
-        before: z.strictObject({ label: bi(L.shortLabel), name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
-        after: z.strictObject({ label: bi(L.shortLabel), name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
-        rows: z.array(z.strictObject({ label: bi(L.shortLabel), before: z.number().positive(), after: z.number().positive(), beforeText: bi(L.shortLabel), afterText: bi(L.shortLabel) })).min(1).max(4),
-        note: bi(L.caption),
-        noteMark: bi(L.textMark).optional(), // 圖說裡的重點（螢光筆，D-C93）
-        scope: Scope,
-        ...checkedShape,
-      })
-      .superRefine(needsSource)
-      .optional(),
+    // compare：D-C188 起放在專案頁（ProjectPage.compare），作品頁不畫
     // projects（D-C95）：她從企劃做到執行的小專案，各畫成一個 Y2K 小視窗（標題列＋內容列＋底部狀態列），最多 3 個。
     //   rows：一列一件事（k＝左欄小字、v＝內容）；divider＝這一列上面畫虛線（同一個視窗裡的第二段，例：講座 → 講座禮包）；link.text、bold 要是 v 裡的一段
     //   meter：一條量表（例：Podcast 下載數）：fills 由長到短疊畫（light／dark），tick＝對照值（例：近十集平均），文字直接標在條上
@@ -351,6 +334,25 @@ export function caseRuleIssues(w: CaseRuleInput): { path: (string | number)[]; m
  *   dialogs＝復古對話框（引導思考板）、cards＝小卡（mine＝她負責的那張加框）。（試算表視窗 sheet 在 D-C110 拿掉：只有欄位名稱，資訊一句話就說得完）
  *   只寫她負責的部分與公開成果，不寫合作單位的內部決定（CLAUDE.md：團隊作品不寫私下決策與困境）。
  */
+// 代表貼文（D-C92；D-C190 起放在專案頁）：同一個帳號的幾篇代表貼文，每篇寫做法（did）與結果（result）；href＝原始網址（不用短網址）
+// cover（D-C200，委託人 2026-12-03）：貼文封面圖（Astro image()，同 links 的 card.thumb）；沒有就照原本只列文字
+export const Post = (thumb: z.ZodType = z.string()) => z.strictObject({ tag: bi(L.shortLabel), name: bi(L.title), date: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, '格式：YYYY-MM').optional(), did: bi(L.dek), result: bi(L.oneLine), mark: bi(L.textMark).optional(), bold: z.array(bi(L.textMark)).default([]), href: z.url().optional(), cover: thumb.optional(), ...checkedShape }).superRefine(needsSource); 
+
+// 前後對照圖（D-C92；D-C188 起放在專案頁）：同一類專案前後兩次的成效對照（長條圖）；note 寫第二次調整了什麼（只寫調整，不寫內部困境）
+export const Compare = z
+      .strictObject({
+        heading: bi(L.title), //       段落名（h2），團隊作品後面接「（團隊）」
+        // label：每條長條前面直接寫的短名（期中／期末，D-C94：不用回頭對圖例）
+        before: z.strictObject({ label: bi(L.shortLabel), name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
+        after: z.strictObject({ label: bi(L.shortLabel), name: bi(L.title), period: bi(L.specValue), href: z.url().optional() }),
+        rows: z.array(z.strictObject({ label: bi(L.shortLabel), before: z.number().positive(), after: z.number().positive(), beforeText: bi(L.shortLabel), afterText: bi(L.shortLabel) })).min(1).max(4),
+        note: bi(L.caption),
+        noteMark: bi(L.textMark).optional(), // 圖說裡的重點（螢光筆，D-C93）
+        scope: Scope,
+        ...checkedShape,
+      })
+      .superRefine(needsSource);
+
 export const ProjectRow = z.strictObject({ k: bi(L.specValue), v: bi(L.caption), mark: bi(L.textMark).optional(), mine: z.boolean().optional() });
 export const ProjectPage = (photo: z.ZodType, thumb: z.ZodType = z.string()) =>
   z
@@ -359,7 +361,7 @@ export const ProjectPage = (photo: z.ZodType, thumb: z.ZodType = z.string()) =>
       order: z.number().int().positive(),
       title: bi(L.oneLine),
       folder: bi(L.title).optional(),
-      icon: z.enum(['brick', 'tartan', 'paper']).optional(), // 作品頁「我做的部分」貼紙上的像素小圖（D-C111；點陣在 pixels.ts）
+      icon: z.enum(['brick', 'tartan', 'paper', 'screen', 'gift', 'mic', 'carousel', 'team']).optional(), // screen、gift、mic、carousel：104 的講座、懶人包、Podcast、社群貼文（D-C189）；team：校園大使指導（D-C193）; // 作品頁「我做的部分」貼紙上的像素小圖（D-C111；點陣在 pixels.ts）
       brief: bi({ zh: 30, en: 90 }).optional(), // 作品頁「我做的部分」貼紙細線下的一句簡介（D-C111，委託人 2026-11-05：最精簡的展覽簡介）
       role: bi(L.shortLabel),
       scope: Scope,
@@ -377,13 +379,16 @@ export const ProjectPage = (photo: z.ZodType, thumb: z.ZodType = z.string()) =>
             items: z.array(bi(L.caption)).max(8).default([]),
           }),
         )
-        .min(1)
-        .max(8),
+        .max(8)
+        .default([]), // D-C190：可以沒有段落（社群貼文專案只有代表貼文）
       // excerpt（D-C173，委託人 2026-11-30）：原文開頭的節錄當 hook，放在專案頁正文最前面。原文只有英文，中英頁都放英文（lang="en"）；
       // 段落裡可以用 [連結字](https://…) 照原文加站外連結。她自己寫的報導，照原文不改字
       excerpt: z.strictObject({ byline: z.string().trim().min(1).max(60), lead: z.number().int().min(1).max(4).default(2), paras: z.array(z.string().trim().min(1).max(600)).min(1).max(8), source: bi({ zh: 40, en: 80 }) }).optional(),
       // card（D-C172，委託人 2026-11-30）：連結畫成導流小卡片（縮圖＋出處與日期＋標題＋連結字）；thumb 是 Astro image()，不讀它的屬性（見 pending.ts 的 isImageRef）
       links: z.array(z.strictObject({ label: bi({ zh: 30, en: 80 }), href: z.url(), card: z.strictObject({ thumb, meta: bi({ zh: 30, en: 60 }), title: bi({ zh: 60, en: 140 }) }).optional() })).max(4).default([]),
+      postsHeading: bi(L.shortLabel).optional(), // D-C190：代表貼文的段落名（104 社群貼文專案的「三篇貼文」）
+      posts: z.array(Post(thumb)).max(3).default([]),
+      compare: Compare.optional(), // D-C188：前後對照圖（104 懶人包的期中 → 期末）
       photos: z.array(photo).default([]), // 照片故事（同作品頁的 PhotoStory）；照片進來之前是空陣列，整區不輸出
       ...checkedShape,
     })

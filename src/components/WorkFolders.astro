@@ -12,6 +12,9 @@
  *   點進去才看得到答案（委託人 2026-11-01：首頁和案例頁開頭一樣，讀完首頁就不想點）。小卡不放 No.、標題上方不放小標籤（impeccable 的禁用項）。
  *   小卡是說明，不是另一個連結：資料夾連結用 aria-describedby 指向它（隱藏時報讀器照樣念）。觸控裝置沒有懸停，點資料夾直接進案例頁。
  *   Esc 收起（WCAG 1.4.13）；游標可以移到小卡上（小卡在同一個 <li> 裡）。整區的 <h2> 是「作品」；視窗有 aria-labelledby 指向它。
+ * 手機（≤767，D-C191，委託人 2026-12-02 選 A）：手機沒有懸停，小卡改成一直看得到的清單：一列一件作品＝資料夾小圖（左）＋作品名 → 一句話 → 我的角色 → 團隊作品（右），整列都是連結；
+ *   分組是可收合的列（同手機選單 .menu-d：V 形箭頭、展開中淡藍底），預設全部展開。團隊標記在手機只寫「團隊作品」（委託人：「＋我的角色」和上面的角色重複）。
+ *   分組用 <details open>；桌面（≥768）照舊不收合（分組列不能點，script 把 summary 移出 tab 順序）。
  */
 import Display from './Display.astro';
 import FolderIcon from './FolderIcon.astro';
@@ -53,13 +56,14 @@ const askOf = (w: Work) => {
   <div class="wbody">
     <div class="groups">
       {groups.map((g) => (
-        <div class="group" data-n={g.works.length}>
-          <h3 class="grp ff-ui" id={`fold-grp-${g.id}`}>{u.work.groups[g.id]}</h3>
+        <details class="group" data-n={g.works.length} open>
+          <summary class="grp-s"><h3 class="grp ff-ui" id={`fold-grp-${g.id}`}>{u.work.groups[g.id]}</h3><span class="grp-n" aria-hidden="true">{g.works.length}</span></summary>
           <ul class="folders" aria-labelledby={`fold-grp-${g.id}`}>
             {g.works.map((w) => (
               <li>
                 <a class="fold-link folder-host" href={href(w)} data-folder={w.id} aria-describedby={`peek-${w.id}`}>
                   <FolderIcon size="lg" peek={peekOf(w)} dots={dome.layout.dots} label={`No.${pad2(w.data.featured!)}`} />
+                  {isTeamWork(w.data) && <span class="tag tag-m" aria-hidden="true">{u.work.teamTagShort}</span>}{/* D-C191：手機的團隊標記，在資料夾圖示下方（委託人選乙），只寫「團隊作品」；報讀器已從標題後面的 .tag 念到 */}
                   <span class="fold-lbl">{label(w)}</span>
                 </a>
                 <div class="peek win" id={`peek-${w.id}`}>
@@ -70,7 +74,7 @@ const askOf = (w: Work) => {
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       ))}
     </div>
   </div>
@@ -132,9 +136,75 @@ const askOf = (w: Work) => {
   .peek-m dd { margin: 0; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
   /* 「團隊作品＋我的角色」標籤（CLAUDE.md：團隊作品一律標）；原本在首頁作品卡上，D-C59 移到小卡的標題後面 */
   .tag { display: inline-block; font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); border: var(--rule) solid var(--ui); border-radius: var(--radius-s); padding: 1px 8px; }
+  .tag-m { display: none; }
+
+  /* 分組（D-C191）：<details> 只在手機能收合；桌面的 summary 只是組名列 */
+  .grp-s { display: block; list-style: none; }
+  .grp-s::-webkit-details-marker { display: none; }
+  .grp-n { display: none; }
+  /* 桌面：<details> 的內容不能用 subgrid 接到外層的欄，改成每組自己的格子（n 欄、欄距同外層 24px），資料夾仍和其他組同寬 */
+  @media (min-width: 768px) {
+    .grp-s { pointer-events: none; margin-bottom: 10px; }
+    .group { display: block; }
+    .folders { grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); column-gap: 24px; }
+    .group[data-n='2'] .folders { --n: 2; } .group[data-n='3'] .folders { --n: 3; } .group[data-n='4'] .folders { --n: 4; }
+  }
+
+  /* 手機（≤767，D-C191，委託人 2026-12-02 選 A）：可收合的分組＋清單。三層字級：作品名（--fs-sub 粗體）→ 一句話（--fs-ui）→ 我的角色（--fs-label 灰） */
+  @media (max-width: 767px) {
+    .wbody { padding: 8px 20px 12px; } /* 左右留白相同 */
+    .groups { display: block; }
+    .group { display: block; border-bottom: var(--rule) solid var(--line); }
+    .group:last-child { border-bottom: 0; }
+    /* 分組列（同手機選單 .menu-d）：整列可點、≥44px、右邊 V 形箭頭；展開中淡藍底 */
+    .grp-s { display: flex; align-items: center; gap: 10px; min-height: calc(var(--target) + 4px); margin: 6px -10px; padding: 0 10px; border-radius: var(--radius-s); cursor: pointer; }
+    .grp-s .grp { padding: 0; border: 0; font-size: var(--fs-ui); color: var(--ink); }
+    .grp-n { display: inline; font-family: var(--font-tech); font-size: var(--fs-tnote-s); color: var(--ink-2); }
+    .grp-s::after { content: ''; margin-left: auto; width: .5em; height: .5em; border-right: var(--rule-heavy) solid var(--ui); border-bottom: var(--rule-heavy) solid var(--ui); rotate: 45deg; translate: 0 -25%; transition: rotate var(--dur-micro) var(--ease-out); }
+    .group[open] > .grp-s { background: var(--ui-tint); }
+    .group[open] > .grp-s .grp { color: var(--ui-deep); }
+    .group[open] > .grp-s::after { rotate: 225deg; translate: 0 25%; }
+    /* 清單：一列一件作品，整列都是連結（資料夾連結的 ::after 蓋滿整列） */
+    .folders { display: block; margin: 0 0 8px; }
+    .folders li { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 16px; align-items: start; padding: 18px 0 20px; }
+    .folders li + li { border-top: var(--rule) dashed var(--line); }
+    .fold-link { position: static; padding: 4px 0 0; gap: 8px; }
+    .fold-link::after { content: ''; position: absolute; inset: 0; }
+    .fold-link :global(.fi) { width: 52px; height: auto; }
+    .fold-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 資料夾名留給報讀器（連結的名字），畫面上不重複 */
+    .folders .peek, .folders li:hover > .peek, .folders li:has(> .fold-link:focus-visible) > .peek { display: grid; opacity: 1; position: static; translate: none; width: auto; padding: 0; gap: 0; border: 0; box-shadow: none; background: none; }
+    .peek-t { order: -1; display: block; margin: 0 0 6px; font-size: var(--fs-sub); font-weight: 700; line-height: 1.45; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; } /* 作品名只在空白處換行（「KPMG／不動產顧問實習」），太長才任意斷 */
+    .peek-t .tag { display: none; }
+    .peek-q { margin: 0 0 10px; font-size: var(--fs-ui); font-weight: 400; line-height: 1.75; color: var(--ink); text-wrap: pretty; }
+    .peek-m { font-size: var(--fs-label); line-height: 1.65; }
+    .peek-m div { display: block; }
+    .peek-m dt { display: inline; }
+    .peek-m dt::after { content: '｜'; color: var(--line); margin: 0 2px; }
+    .peek-m dd { display: inline; color: var(--ink-2); word-break: normal; text-wrap: pretty; }
+    .tag-m { display: inline-block; white-space: nowrap; padding: 0 4px; font-size: var(--fs-tnote-s); line-height: 1.6; } /* 資料夾圖示下方置中；右欄只留三層文字 */
+  }
+  /* 最窄的手機（320）：資料夾小一點，作品名（最長 10 字，17px 約 170px）放得進一行（文字欄 178px），不留單字孤行；
+     團隊標籤左右內距收窄，兩邊各凸出圖示約 6px，和文字之間仍留約 10px */
+  @media (max-width: 359px) {
+    .folders li { grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; }
+    .fold-link :global(.fi) { width: 44px; }
+    .tag-m { padding: 0 2px; }
+  }
 </style>
 
 <script>
+  // D-C191：分組只在手機收合。桌面的組名列不能點、不在 tab 順序裡；視窗從手機變寬時把收起的組打開
+  const wide = matchMedia('(min-width: 768px)');
+  const syncGroups = () => {
+    for (const d of document.querySelectorAll<HTMLDetailsElement>('.folders-win details.group')) {
+      const sum = d.querySelector('summary');
+      if (wide.matches) { d.open = true; sum?.setAttribute('tabindex', '-1'); } else sum?.removeAttribute('tabindex');
+    }
+  };
+  syncGroups();
+  wide.addEventListener('change', syncGroups);
+  document.addEventListener('click', (e) => { if (wide.matches && (e.target as Element).closest?.('.folders-win .grp-s')) e.preventDefault(); });
+
   // Esc 收起懸浮小卡（WCAG 1.4.13）：游標離開或焦點離開那個資料夾後恢復
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;

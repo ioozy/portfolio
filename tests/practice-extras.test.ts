@@ -18,15 +18,17 @@ test('D-C92：其他參與的連結字（link.text）是該條文字裡的一段
     }
 });
 
-test('D-C92、D-C95：104 頁有三篇貼文、期中 → 期末對照（三列都是期末比期中多）、兩個專案小視窗（講座 → 禮包、Podcast 量表）', () => {
+test('D-C92、D-C188、D-C190：104 的三篇貼文在社群貼文專案頁、期中 → 期末對照在懶人包專案頁（三列都是期末比期中多）；社群貼文、講座、懶人包、Podcast、校園大使指導（D-C193）是專案頁（取代 D-C95 的小視窗）', () => {
   const f = read('src/content/work/teen-audience-104.md');
-  assert.equal((f.match(/^    - \{ tag: /gm) ?? []).length, 3);
-  const rows = [...f.matchAll(/^      - \{ label: .*?, before: (\d+), after: (\d+),/gm)].map((m) => +m[2] > +m[1]);
+  assert.equal((read('src/content/projects/social-posts.md').match(/^  - \{ tag: /gm) ?? []).length, 3);
+  assert.doesNotMatch(f, /^  posts:/m, '三篇貼文搬到社群貼文專案頁（D-C190）');
+  const packs = read('src/content/projects/resource-packs.md'); // D-C188：對照圖搬到懶人包專案頁
+  const rows = [...packs.matchAll(/^    - \{ label: .*?, before: (\d+), after: (\d+),/gm)].map((m) => +m[2] > +m[1]);
   assert.deepEqual(rows, [true, true, true]);
-  const projects = f.match(/^  projects:\n([\s\S]*?)(?=^  [#a-z])/m)![1];
-  assert.equal((projects.match(/^    - title: /gm) ?? []).length, 2);
-  assert.match(projects, /divider: true/, '講座 → 禮包是同一個視窗的兩段');
-  assert.match(projects, /meter:\n        label: \{ zh: 不重複下載數/);
+  assert.doesNotMatch(f, /^  projects:/m, '小視窗改成專案頁（D-C188）');
+  const kids = readdirSync('src/content/projects').filter((x) => x.endsWith('.md')).map((x) => read(`src/content/projects/${x}`)).filter((x) => /^parent: teen-audience-104$/m.test(x));
+  assert.deepEqual(kids.map((x) => +x.match(/^order: (\d+)/m)![1]).sort(), [1, 2, 3, 4, 5]);
+  assert.ok(kids.every((x) => /^brief: /m.test(x) && /^icon: /m.test(x)), '作品頁畫成專案貼紙：每頁都要有 brief 與 icon');
   assert.doesNotMatch(f, /^  also:/m, '其他參與換成專案小視窗');
 });
 
@@ -40,7 +42,7 @@ test('D-C92、D-C97：版面順序是 情境 → 我做的部分 → 代表貼�
 });
 
 test('D-C93：代表貼文的 mark、bold 都是 result 裡的一段；date 是 YYYY-MM；其他參與的 bold 在 text 裡；對照圖的 noteMark 在 note 裡', () => {
-  const f = read('src/content/work/teen-audience-104.md');
+  const f = read('src/content/work/teen-audience-104.md') + '\n' + read('src/content/projects/social-posts.md'); // D-C190：貼文在社群貼文專案頁
   // 一個 { zh: …, en: … }：值可能有引號（含逗號的數字）
   const V = String.raw`(?:"([^"]*)"|([^,}]*?))`;
   const biAt = (s: string, key: string) => { const m = s.match(new RegExp(`${key}: \\{ zh: ${V}, en: ${V} \\}`)); return m && [m[1] ?? m[2], m[3] ?? m[4]]; };
@@ -53,9 +55,10 @@ test('D-C93：代表貼文的 mark、bold 都是 result 裡的一段；date 是 
     const date = line.match(/ date: ([^,]+),/)?.[1];
     if (date) assert.match(date, /^\d{4}-(0[1-9]|1[0-2])$/);
   }
-  assert.ok(checked >= 10, `檢查了 ${checked} 個詞`);
-  const note = biAt(f, '    note')!;
-  const mark = biAt(f, 'noteMark')!;
+  assert.ok(checked >= 8, `檢查了 ${checked} 個詞`); // D-C188：講座、Podcast 小視窗的重點詞搬到專案頁
+  const packs = read('src/content/projects/resource-packs.md'); // D-C188：對照圖在懶人包專案頁
+  const note = biAt(packs, '  note')!;
+  const mark = biAt(packs, 'noteMark')!;
   assert.ok(note[0].includes(mark[0]) && note[1].includes(mark[1]));
 });
 

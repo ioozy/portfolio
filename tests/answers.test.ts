@@ -137,9 +137,9 @@ test('KPMG：資產類型 商辦、廠房、住宅、土地；工作類型併入
 });
 
 /* ───────── 4：104 ───────── */
-test('104：校園大使 2023.01–2024.01、大使領頭羊 2024.01–2026.07、社群合作夥伴 2026.07 起（進行中）；三段都已查證；英文名 104 Job Bank', () => {
+test('104：校園大使 2023.01–2024.01、大使領頭羊 2024.01–2026.06（D-C193 更正）、社群合作夥伴 2026.07 起（進行中）；三段都已查證；英文名 104 Job Bank', () => {
   assert.deepEqual(period('job104-ambassador'), ['2023-01', '2024-01', 'true']);
-  assert.deepEqual(period('job104-lead'), ['2024-01', '2026-07', 'true']);
+  assert.deepEqual(period('job104-lead'), ['2024-01', '2026-06', 'true']);
   assert.deepEqual(period('job104-partner'), ['2026-07', 'present', 'true']);
   for (const id of ['job104-ambassador', 'job104-lead', 'job104-partner']) {
     assert.match(roleBlock(id), /org: \{ zh: 104人力銀行, en: 104 Job Bank \}/); // D-C91：「其他經歷」表裡只寫 104 看不出是什麼
@@ -157,12 +157,15 @@ test('104：作品檔的數字是總量數字（粉絲約 2 萬 → 3.2 萬、�
   assert.equal(rows[0][2], 'about 20K → 32K');
   assert.equal(rows[1][2], '3.495M', '英文與中文同一個精度（349.5 萬＝3.495M，審查 IA#15）');
   for (const r of rows) assert.ok(displayWidth(r[5]) + 4 <= L.metricLabel.zh, `${r[5]} 加上（團隊）放得進 ${L.metricLabel.zh}`);
-  assert.match(f, /^period: \{ start: 2023-01, end: 2026-07, verified: true \}/m);
+  assert.match(f, /^period: \{ start: 2023-01, end: 2026-06, verified: true \}/m);
   assert.doesNotMatch(noComments(f), /月度|每月|monthly(?! reviews)|0\.8 萬|11\.2 萬/, '月度數據與觸及拆分不放（「週報、月報」是她的做法，不是數據，D-C92）');
   // 案例頁的成果同樣標團隊
   assert.equal([...f.matchAll(/scope: team, verified: true/g)].length, 3 + 3, '成果、metrics 都標團隊');
-  assert.equal([...f.matchAll(/^      scope: team$/gm)].length, 2, '兩個專案小視窗（D-C95）都標團隊');
-  assert.match(f, /^  compare:[\s\S]*?^    scope: team$/m, '期中 → 期末對照圖標團隊（D-C92）');
+  // D-C188：講座、懶人包、Podcast 改成專案頁（原本是作品頁的專案小視窗，D-C95），每一頁都標團隊
+  assert.match(read('src/content/projects/social-posts.md'), /^scope: mine$/m, '社群貼文是個人作品（委託人 2026-12-02，D-C190）');
+  for (const id of ['learning-portfolio-talk', 'resource-packs', 'graduation-podcast']) assert.match(read(`src/content/projects/${id}.md`), /^parent: teen-audience-104\n[\s\S]*^scope: team$/m, `${id} 標團隊`);
+  assert.match(read('src/content/projects/resource-packs.md'), /^compare:[\s\S]*?^  scope: team$/m, '期中 → 期末對照圖標團隊（D-C92；D-C188 搬到懶人包專案頁）');
+  assert.doesNotMatch(f, /^  compare:/m, '作品頁不再畫對照圖（D-C188）');
 });
 
 test('104：數字裡有中文字（約 2 → 3.2）卻沒有 valueEn → E-INT-02（strict）；純數字不需要', () => {

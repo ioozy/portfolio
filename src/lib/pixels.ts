@@ -3,7 +3,7 @@
  * 一個字元一個像素：`.` 空、其餘字母是顏色類別（對應 base.css 的 .px 規則）。Pixel.astro 把每一列相連的同色像素合成一個 <rect>，輸出的 SVG 比樣稿小很多。
  * 純函式；tests/pixels.test.ts 核對尺寸與 rect 合併。
  */
-export type PixelKind = 'star' | 'folder' | 'cursor' | 'tri' | 'heart' | 'batt' | 'plane' | 'brick' | 'tartan' | 'paper';
+export type PixelKind = 'star' | 'folder' | 'cursor' | 'tri' | 'heart' | 'batt' | 'plane' | 'brick' | 'tartan' | 'paper' | 'screen' | 'gift' | 'mic' | 'carousel' | 'team';
 /** star、tri 的 'x' 依 tone 換成顏色類別；folder、cursor 的字母直接是顏色類別（o 墨、w 紙、t 資料夾後片、b 資料夾前片） */
 export type Tone = 'ui' | 'holo' | 'white' | 'ink' | 'neon' | 'current';
 
@@ -68,6 +68,14 @@ export const BITMAPS: Record<PixelKind, string[]> = {
     '.sss..m..sss..m.',
   ],
   paper: ['wwwwwwwwwwwwww..', 'woooooooooooow..', 'wwwwwwwwwwwwwwww', 'wsssssw.oooooo.w', 'wsssssw.wwwwww.w', 'wsssssw.oooooo.w', 'wsssssw.wwwwww.w', 'wwwwwww.oooooo.w', 'woooooo.wwwwww.w', 'wwwwwww.oooooo.w', 'woooooo.wwwwww.w', 'wwwwwwwwwwwwwwww'],
+  // 104 專案貼紙的像素小圖（D-C189，委託人 2026-12-02 選）：講座＝投影幕＋長條圖、懶人包＝禮物盒（禮包）、Podcast＝麥克風、社群貼文＝IG 輪播卡片。
+  // 同 D-C111 的配色：放在鈷藍底上（w 紙、s 天藍、v 淡紫、m 薄荷、y 黃、o 墨；'.' 透明，露出鈷藍）
+  screen: ['wwwwwwwwwwwwwwww', '.wwwwwwwwwwwwww.', '.wwwwwwwwwwmmww.', '.wwwwwwwwwwmmww.', '.wwwwwwvvwwmmww.', '.wwwwwwvvwwmmww.', '.wwsswwvvwwmmww.', '.wwsswwvvwwmmww.', '.wwwwwwwwwwwwww.', '.......ww.......', '......w..w......', '.....w....w.....', '....w......w....'],
+  gift: ['....yy....yy....', '...y..y..y..y...', '....yyyyyyyy....', 'wwwwwwwyywwwwwww', 'wwwwwwwyywwwwwww', '.ssssssyyssssss.', '.ssssssyyssssss.', '.ssssssyyssssss.', '.ssssssyyssssss.', '.ssssssyyssssss.', '.ssssssyyssssss.', '.ssssssyyssssss.'],
+  mic: ['...wwww...', '..wssssw..', '..wwwwww..', 'w.wssssw.w', 'w.wwwwww.w', 'w.wssssw.w', 'w..wwww..w', '.w......w.', '..wwwwww..', '....ww....', '....ww....', '....ww....', '.wwwwwwww.'],
+  carousel: ['....vvvvvvvvvv', '..sssssssssssv', 'wwwwwwwwwwwssv', 'woooooooowwssv', 'wwwwwwwwwwwssv', 'wmmmmmmmmmwssv', 'wmmmmmmmmmwssv', 'wmmmmmmmmmwssv', 'wmmmmmmmmmwssv', 'wwwwwwwwwwwss.', 'wwwwwwwwwww...', '..............', '...w.s.s......'],
+  // 校園大使指導＝三個人，中間較大的是領頭羊（D-C193，委託人 2026-12-03 選甲）
+  team: ['......wwww......', '.....wwwwww.....', '.....wwwwww.....', '.ww...wwww...ww.', 'wwww........wwww', 'wwww.ssssss.wwww', '.ww.ssssssss.ww.', 'vvv.ssssssss.mmm', 'vvv.ssssssss.mmm', 'vvv.ssssssss.mmm', 'vvv.ssssssss.mmm'],
 };
 
 /** x、u 的顏色類別（tone → 類別字母）；其他字母原樣 */
