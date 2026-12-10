@@ -81,8 +81,8 @@ case:
       en: Sole curator of The Red Brick Era of Northern Taiwan
       project: red-brick-era-of-northern-taiwan
       note: { zh: 四個展區的中英展板、四面十二欄小冊, en: "Bilingual panels for four zones; a 4-panel, 12-column booklet" }
-    - zh: 另一檔負責飲食線的研究與展板
-      en: Researched and wrote the food strand of the co-curated exhibition
+    - zh: 另一檔共同發想企劃，展板負責飲食線 # D-C204（委託人 2026-12-10）：展覽企劃概念是她和夥伴一起討論出來的，最後展板分工她寫飲食線
+      en: Co-developed the concept of the co-curated show; wrote its food strand
       project: from-tartan-to-floral-fabric
       note: { zh: 四道食物的研究與展板、四面引導思考板, en: Research and panels on four dishes; four prompt boards } # D-C106：原本「與李乾朗教授合作」移到情境句與第一個專案視窗的狀態列。展覽一律寫正式名稱，不用簡稱（委託人 2026-11-04） # 英文拼法照多倫多臺灣節展覽頁的署名「Li Chien-lang」（她策展的那一檔；文化部 Books from Taiwan 寫 Lee Chian-Lang），D-C42
     - zh: 獨立撰寫 Pancouver 英文專訪
