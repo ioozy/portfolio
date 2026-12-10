@@ -62,8 +62,8 @@ test('發現句還待補時：標題只有「作品標題｜名字」，不印�
   assert.equal(zh.ogText, '雨山祭 2025 活動企劃');
   assert.equal(zh.ogLabel, undefined);
   assert.equal(zh.ogAlt, '雨山祭 2025 活動企劃');
-  const en = caseMeta('en', { id: 'yushan-2025', name: 'Rita Chen', workTitle: 'Yushan Fest 2025 event planning', dek: 'When the events team recruited vendors, what did stallholders and shops need to see?' });
-  assert.equal(en.title, 'Yushan Fest 2025 event planning | Rita Chen');
+  const en = caseMeta('en', { id: 'yushan-2025', name: 'Rita Chen', workTitle: 'NCCU Music Festival 2025 event planning', dek: 'When the events team recruited vendors, what did stallholders and shops need to see?' });
+  assert.equal(en.title, 'NCCU Music Festival 2025 event planning | Rita Chen');
   for (const m of [zh, en]) assert.doesNotMatch(`${m.title}${m.description}${m.ogText}${m.ogAlt}`, /待補|EN pending|undefined/);
 });
 

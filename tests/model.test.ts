@@ -64,10 +64,10 @@ test('團隊列：人數不公開時，後面加「（人數不公開）」，�
   assert.equal(teamText({ size: 'withheld', note: bi('協助正職同事', 'Assisting full-time colleagues') }, 'zh', '人數不公開'), '協助正職同事（人數不公開）');
   assert.equal(teamText({ size: 'withheld', note: bi('協助正職同事', 'Assisting full-time colleagues') }, 'en', 'size not public'), 'Assisting full-time colleagues (size not public)');
   // 案例頁（withDetail）在身分後面補一句（雨山祭，審查 IA#8）；卡片不補
-  const yushan = { note: bi('雨山祭活動組', 'Yushan Fest events team'), detail: bi('組員 9 人，與另一位活動組長共同帶領', '9 team members, co-led with another Events Lead') };
+  const yushan = { note: bi('雨山祭活動組', 'NCCU Music Festival events team'), detail: bi('組員 9 人，與另一位活動組長共同帶領', '9 team members, co-led with the other lead') };
   assert.equal(teamText(yushan, 'zh', 'x'), '雨山祭活動組');
   assert.equal(teamText(yushan, 'zh', 'x', true), '雨山祭活動組：組員 9 人，與另一位活動組長共同帶領');
-  assert.equal(teamText(yushan, 'en', 'x', true), 'Yushan Fest events team: 9 team members, co-led with another Events Lead');
+  assert.equal(teamText(yushan, 'en', 'x', true), 'NCCU Music Festival events team: 9 team members, co-led with the other lead');
 });
 
 /* ───────── R-11：案例頁兩種模板 ───────── */

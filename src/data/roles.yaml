@@ -9,14 +9,14 @@
   period: { start: 2025-07, end: 2026-06, verified: true } # CLAUDE.md、spec §1
 # 雨山祭（委託人 2026-10-16）：第一屆活動組員 2023.02–2023.09；第二屆活動組長 2024.06–2025.06。
 - id: yushan-member
-  org: { zh: 雨山祭, en: Yushan Fest }
+  org: { zh: 雨山祭, en: NCCU Music Festival }
   title: { zh: 活動組員, en: Events team member } # LinkedIn 的寫法待委託人確認（A13）
   type: extracurricular
   period: { start: 2023-02, end: 2023-09, verified: true } # 委託人 2026-10-16：第一屆
   other: true # D-C91：首頁「其他經歷」表
 - id: yushan-lead
-  org: { zh: 雨山祭, en: Yushan Fest }
-  title: { zh: 活動組長, en: Events lead } # LinkedIn 的寫法待委託人確認（A13）；英文 sentence case（D-R39）
+  org: { zh: 雨山祭, en: NCCU Music Festival }
+  title: { zh: 活動組長, en: Events team co-lead } # LinkedIn 的寫法待委託人確認（A13）；英文 sentence case（D-R39）
   type: extracurricular
   period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆；和另一位組長共同擔任活動組 PM 與企劃
 # 大巨蛋研究（委託人 2026-10-19）：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10

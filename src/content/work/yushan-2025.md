@@ -5,17 +5,17 @@
 #   第二屆 2024.06–2025.06 她是活動組長，和另一位活動組長一起擔任活動組所有活動的 PM 與企劃；
 #   前期的活動規劃與架構由兩位組長共同完成，組員負責後續的活動執行（寫情境、我做的部分時照這個分工，不要把組員的執行寫成她做的）。
 kind: project
-short: { zh: 雨山祭, en: Yushan Fest } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
-title: { zh: 雨山祭 2025 活動企劃, en: Yushan Fest 2025 event planning } # 暫用 AD 4.4 草稿，待確認
+short: { zh: 雨山祭, en: NCCU Music Festival } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
+title: { zh: 雨山祭 2025 活動企劃, en: NCCU Music Festival 2025 event planning } # 暫用 AD 4.4 草稿，待確認
 headline: { zh: 前導活動的一番賞串起政大周邊店家，讓音樂節從校園走進街道。, en: A pre-festival prize draw with shops near campus took the festival into the neighborhood. } # D-C61（原本是大標「讓音樂節走出校園｜走進街道」，D-C57）：她計畫申請書 1.6.3 的小標「讓音樂節走出校園，走進街道」，加上是什麼活動做到的
-dek: { zh: 擔任第二屆雨山祭活動組長，和另一位組長規劃交換歌單、金曲 DJ 晚會、前導市集與一番賞等前導活動。, en: "Co-led the events team for the second Yushan Fest and planned its pre-festival events: a song swap, a DJ night, a market and a prize draw." } # D-C57：前導活動取自她的計畫申請書（1.6.4）與雨山祭 IG
+dek: { zh: 擔任第二屆雨山祭活動組長，和另一位組長規劃交換歌單、金曲 DJ 晚會、前導市集與一番賞等前導活動。, en: "Co-led the events team for the second NCCU Music Festival and planned its pre-festival song swap, DJ night, market and prize draw." } # D-C57：前導活動取自她的計畫申請書（1.6.4）與雨山祭 IG
 period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆活動組長的任期（roles.yaml yushan-lead 同）
 context: extracurricular
 lenses: [story, place] # TS 10.2：先用 v1 的指派
-role: { zh: 活動組長：與另一位組長共同擔任活動組 PM 與企劃, en: "Events Lead: co-PM and co-planner of the events team" } # 委託人 2026-10-16。英文 Events Lead（審查 IA#15：雨山祭組長）。規格列寫完整 role（身分＋動作），動作和「我做的部分」同詞（N-1；實務頁 integrity 不比，tests/facts.test.ts 比）；23／24 字寬
+role: { zh: 活動組長：與另一位組長共同擔任活動組 PM 與企劃, en: "Events Team Co-Lead: co-PM and co-planner" } # 委託人 2026-10-16。英文 Events Lead（審查 IA#15：雨山祭組長）。規格列寫完整 role（身分＋動作），動作和「我做的部分」同詞（N-1；實務頁 integrity 不比，tests/facts.test.ts 比）；23／24 字寬
 # 團隊是活動組，不是全雨山祭（委託人 2026-10-16）。人數（size）還沒有確定的數字：組員 9 人是她與另一位組長帶領的人數（委託人 2026-10-19），要不要加上兩位組長算團隊人數待確認；正式版會擋下（E-INT-04）
 # detail（審查 IA#8，PM 決定；事實來源：委託人 2026-10-19 回答）：案例頁團隊列補「組員 9 人，與另一位活動組長共同帶領」，讓封面導讀的「9 人（團隊）」查得到；卡片的團隊列只寫活動組
-team: { size: 11, note: { zh: 雨山祭活動組, en: Yushan Fest events team }, detail: { zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" } }
+team: { size: 11, note: { zh: 雨山祭活動組, en: NCCU Music Festival events team }, detail: { zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with the other lead" } }
 belongsTo: yushan-lead
 tools: [google-sheets, google-docs, google-slides, canva, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Google 系列；最常用 Sheets 拉計畫進度甘特圖、Docs 會議記錄，所以排前面
 featured: 5 # D-C122（委託人 2026-11-06）：首頁導讀第 3 列換成加拿大，雨山祭由 No. 03 移到 No. 05
@@ -26,7 +26,7 @@ plate:
   # 圖說寫出件數與出處（spec 8.4）。委託人 2026-10-19：攤位 74 是「市集」、店家 29 是「一番賞」，是兩場各自獨立的活動，件數不加總
   caption:
     zh: 前導市集的攤位與一番賞店家是兩場各自獨立的活動，件數不加總；皆為雨山祭活動組的團隊成果。來源：雨山祭 Instagram 公開貼文（見證據）。
-    en: "The pre-festival market and the Ichiban Kuji prize draw were two separate events, so the counts are not added together. Both are team results of the Yushan Fest events team. Source: public Yushan Fest Instagram posts (see Evidence)."
+    en: "The pre-festival market and the Ichiban Kuji prize draw were two separate events, so the counts are not added together. Both are team results of the NCCU Music Festival events team. Source: public NCCU Music Festival Instagram posts (see Evidence)."
 stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數，不加總（D-T16）。志工 21 刪掉（只有活動當天，委託人 2026-10-19）
   # 組員 9：她與另一位組長帶領的人數（委託人 2026-10-19）。團隊的數字，所以 scope: team；D-A46：組員人數放封面導讀與團隊列，不進點陣
   - { type: crew, count: 9, scope: team, verified: true, source: "委託人 2026-10-19 回覆（個人紀錄）：雨山祭活動組帶的組員人數" }
@@ -50,5 +50,5 @@ case:
     - { label: { zh: 一番賞貼文（Instagram）, en: Ichiban Kuji post (Instagram) }, href: "https://www.instagram.com/p/DGHpeqXpGEp/", kind: post }
   # 提問句定稿（PM、AD 105，2026-10-19）：主詞是活動組，不寫誰負責招商，也不寫 74、29。
   # 情境句（D-C54 → D-C57）：三件招商的事——前導市集 74 攤由活動組招（委託人 2026-10-21）、一番賞走訪文山區店家、音樂節當天的市集由活動組談成大兵市集（計畫申請書 1.6.2；IG 貼文「市集統籌：大兵市集」）
-  situation: { zh: 雨山祭活動組招商時，攤商與店家要看到什麼？雨山祭是政大學生自己辦的音樂祭。前導市集要招攤商，一番賞要說服文山區店家加入，音樂節當天的市集也要找品牌合作。, en: "When the events team recruited vendors, what did stallholders and shops need to see? Yushan Fest is a student-run music festival at National Chengchi University. The pre-festival market needed vendors, the prize draw needed local shops, and the festival itself needed a market partner." }
+  situation: { zh: 雨山祭活動組招商時，攤商與店家要看到什麼？雨山祭是政大學生自己辦的音樂祭。前導市集要招攤商，一番賞要說服文山區店家加入，音樂節當天的市集也要找品牌合作。, en: "When the events team recruited vendors, what did stallholders and shops need to see? NCCU Music Festival is run by National Chengchi University students. The pre-festival market needed vendors, the prize draw needed local shops, and the festival itself needed a market partner." }
 ---
