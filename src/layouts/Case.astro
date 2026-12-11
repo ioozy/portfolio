@@ -32,6 +32,7 @@ import Plate from '~/components/Plate.astro';
 import WorkNo from '~/components/WorkNo.astro';
 import ProjectFolders from '~/components/ProjectFolders.astro';
 import Pixel from '~/components/Pixel.astro';
+import NavOptions from '~/components/NavOptions.astro'; // 暫時：專案導覽的三個方案，只在預覽輸出（委託人選定後刪掉）
 import DomeDots from '~/components/figures/DomeDots.astro';
 import PeriodEffects from '~/components/figures/PeriodEffects.astro';
 import { graph, neighbours, type Work, type Project } from '~/lib/graph';
@@ -126,6 +127,7 @@ const shortName = (x: Project) => pick(x.data.folder, locale) ?? pick(x.data.tit
 const pPos = project ? posOf(project) : undefined;
 const pPrev = project && siblings.length > 1 ? siblings[(pi - 1 + siblings.length) % siblings.length] : undefined;
 const pCycleNext = project && siblings.length > 1 ? siblings[(pi + 1) % siblings.length] : undefined;
+const showNavOptions = process.env.VERCEL_ENV !== 'production' && process.env.STRICT !== '1'; // 暫時：導覽方案比較只在預覽 build 輸出（委託人 2026-12-11）
 const meta = project && pTitle && pLede ? projectMeta(locale, { work: work.id, id: project.id, name: pick(g.profile.name, locale)!, workTitle: title, title: pTitle, lede: pLede, no: d.featured }) : caseMetaOf();
 
 const tools = d.tools.flatMap((ref) => {
@@ -318,6 +320,7 @@ const ldWork =
           {pPos && <span class="pn-where">{pPos.stage && <span class="pn-stage">{pPos.stage}</span>}<span>{u.project.no(pPos.i, pPos.n)}</span></span>}
           <span class="project-nav-cycle">{pPrev && <a class="sticker" href={projectHref(pPrev)} rel="prev">← {u.project.prev}{locale === 'zh' ? '：' : ': '}{shortName(pPrev)}</a>}{pCycleNext && <a class="sticker" href={projectHref(pCycleNext)} rel="next">{u.project.next}{locale === 'zh' ? '：' : ': '}{shortName(pCycleNext)} →</a>}</span>
         </nav>
+        {showNavOptions && <NavOptions back={{ href: workHref(work), label: u.project.backToWork(pick(d.short, locale) ?? title) }} stage={pPos?.stage} pos={pPos ? u.project.no(pPos.i, pPos.n) : undefined} i={pPos?.i} n={pPos?.n} prev={pPrev && { href: projectHref(pPrev), name: shortName(pPrev) ?? '' }} next={pCycleNext && { href: projectHref(pCycleNext), name: shortName(pCycleNext) ?? '' }} prevLabel={u.project.prev} nextLabel={u.project.next} sep={locale === 'zh' ? '：' : ': '} />}
         <div class="case-main">
           <div class="project-hero">
             <div class="sticker project-title-sticker">
