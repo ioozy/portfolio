@@ -302,7 +302,7 @@ const ldWork =
           {/* 成果（D-C97，委託人 2026-11-03：第一屏就看得到成果）：實務頁的成果放在規格表第一列，一條一行；共用的期間寫在下面小字。頁尾不再有成果段 */}
           {outcomes.length > 0 && (
             <div class="outcomes-row"><dt>{s.outcomes}</dt><dd>
-              <ul class="spec-outcomes">{outcomes.map((x) => <li><Marked text={x.text} mark={pick(x.mark, locale)} />{x.scope === 'team' && teamMark(locale, u.meta.team)}{x.basis && <span class="basis">{locale === 'zh' ? '　' : ' '}{x.basis}</span>}</li>)}</ul>
+              <ul class="spec-outcomes">{outcomes.map((x) => <li><Marked text={x.text} mark={pick(x.mark, locale)} />{x.scope === 'team' && !d.teamTagOnce && teamMark(locale, u.meta.team)}{/* D-C221：teamTagOnce 的作品只在頁首標一次 */}{x.basis && <span class="basis">{locale === 'zh' ? '　' : ' '}{x.basis}</span>}</li>)}</ul>
               {outcomesNote && <span class="outcomes-note">{outcomesNote}</span>}
             </dd></div>
           )}
@@ -485,7 +485,7 @@ const ldWork =
                 <div class="mp-block grid-paper mp-staged">
                   {mpGroups.map((grp, gi) => (
                     <div class="mp-stage">
-                      <h3 class="mp-stage-h">{grp.stage}{grp.cards.every((m) => m.team) && <span class="mp-stage-team">{u.work.teamTagShort}</span>}</h3>{/* D-C212：階段名是比貼紙高一層的小標（不用紙膠帶）；角色只在這裡寫一次，貼紙不再重複角色；整組都是團隊作品時「團隊作品」也只標在這裡 */}
+                      <h3 class="mp-stage-h">{grp.stage}{grp.cards.every((m) => m.team) && !d.teamTagOnce && <span class="mp-stage-team">{u.work.teamTagShort}</span>}</h3>{/* D-C212：階段名是比貼紙高一層的小標（不用紙膠帶）；角色只在這裡寫一次，貼紙不再重複角色；整組都是團隊作品時「團隊作品」也只標在這裡 */}
                       <ul class:list={['mp-stickers', grp.cards.length === 4 && 'mp-four', grp.cards.length < 3 && 'mp-few']} role="list">
                         {grp.cards.map((m, i) => (
                         <li>

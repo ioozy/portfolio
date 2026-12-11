@@ -204,6 +204,8 @@ test('D-C209、D-C220：雨山祭作品頁分兩個階段（第二屆活動組�
   // D-C220：第一屆不寫 DJ 名字、不寫團隊的籌備困境（皮納塔重做）；中場互動只有小卡、沒有專案頁
   for (const f of files.slice(4)) assert.doesNotMatch(read(`src/content/projects/${f}.md`).replace(/^#.*$/gm, ''), /緋村|杜宗祐|beedot|范博誠|漏氣|重做/, f);
   assert.equal(existsSync('src/content/projects/yushan-first-year.md'), false);
+  // D-C221：「團隊作品」每頁只標一次（頁首），成果列與階段名不再重複
+  assert.match(read('src/content/work/yushan-2025.md'), /^teamTagOnce: true/m);
   assert.match(read('src/content/work/yushan-2025.md'), /^projectNotes:\n  - \{ stage: \{ zh: 雨山祭（第一屆）活動組員,.*name: \{ zh: 中場互動,/m);
   // 委託人 2026-12-11：「互惠這件事不能寫的這麼直白，不可以讓大兵因此未來還這樣被砍價」
   const dabing = read('src/content/projects/yushan-dabing.md').replace(/^#.*$/gm, '');

@@ -106,6 +106,8 @@ const workFields = (image: () => z.ZodType) => ({
   plate: Plate.default({ type: 'type-only' }),
   photosHeading: bi(L.shortLabel).optional(), // 頁尾照片區的小標，只給這件作品（D-C186：KPMG 不是活動）；沒有就用介面字串「活動照片」
   photos: z.array(Photo(image())).default([]), //      照片故事（案例頁頁首與正文之間）；空陣列＝整區不輸出。欄位見 src/lib/schema.ts 的 Photo
+  // D-C221（委託人 2026-12-11「每頁要有團隊作品標籤，但不是頁面中的每個區塊都要放，這樣太多了」）：true＝「團隊作品」只標在頁首一次，成果列不加「（團隊）」、專案區的階段名不再標
+  teamTagOnce: z.boolean().optional(),
   locations: z.array(Place).min(1),
   // D-C220（委託人 2026-12-11「中場互動也請一個小卡簡介就好」）：作品頁專案區的小卡，沒有專案頁、不連結；排在同階段（stage）的專案貼紙後面
   projectNotes: z.array(z.strictObject({ stage: bi({ zh: 16, en: 60 }), name: bi(L.folderLabel), brief: bi({ zh: 30, en: 90 }), icon: z.enum(['mic', 'star', 'heart']), team: z.boolean() })).max(2).default([]),
