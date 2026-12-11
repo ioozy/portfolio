@@ -96,3 +96,10 @@ export function splitAsk(s: string): { ask?: string; rest: string } {
 
 /** 句數：以句末標點「。！？」與英文 .!? 後接空白或結尾計（情境「≤2 句」用） */
 export const sentenceCount = (s: string): number => (s.trim().match(/[。！？!?]|\.(?=\s|$)/g) ?? []).length;
+
+/**
+ * 大字、非內文的一句話不加句號（D-C214，委託人 2026-12-11：「小標題/非內文等比較大的字級段落，可以減少『。』的使用」）：
+ * 只處理中文、只有一句（句尾之外沒有別的「。」）的字串；多句的段落與內文照舊。英文不動。
+ */
+export const dropFinalStop = (s: string, l: 'zh' | 'en'): string =>
+  l === 'zh' && s.endsWith('。') && !s.slice(0, -1).includes('。') ? s.slice(0, -1) : s;

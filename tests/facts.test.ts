@@ -104,7 +104,7 @@ test('攤位 74＝市集、店家 29＝一番賞：各自獨立的活動，scope
   const y = frontmatter('yushan-2025');
   for (const url of [stall.source!, shop.source!]) assert.ok(y.includes(`href: "${url}"`), `證據連結要有 ${url}`);
   assert.deepEqual(stakeholders.map((s) => s.type), ['crew', 'stall', 'shop'], '志工 21 刪掉（只有活動當天），不再有 volunteer');
-  assert.match(y, /前導市集的攤位與一番賞店家是兩場各自獨立的活動，件數不加總/);
+  assert.match(y, /前導市集攤位與一番賞店家是兩場各自獨立的活動，件數不加總/); // D-C211：圖說前面加「第二屆的」
 });
 
 test('組員 9：她與另一位組長帶領的人數，團隊的數字、已查證；放封面導讀與團隊列，不進點陣（D-A46）', () => {

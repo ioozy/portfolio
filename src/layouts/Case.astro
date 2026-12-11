@@ -42,7 +42,7 @@ import { END_LAYOUTS, type StoryPhoto } from '~/lib/photos';
 import { caseMeta, projectMeta } from '~/lib/seo';
 import { ogFigureOf } from '~/lib/og-figure';
 import { teamText, isTeamWork, teamMark } from '~/lib/team';
-import { splitAsk, plain } from '~/lib/text';
+import { splitAsk, plain, dropFinalStop } from '~/lib/text';
 import { figureNumbers } from '~/lib/figures';
 import { pick, displayTitle, typeName } from '~/lib/pending';
 import { articleNode, workNode } from '~/lib/jsonld';
@@ -72,7 +72,7 @@ const headline = pick(d.headline, locale);
 // 大標（D-C61，委託人 2026-11-01：大標一直喊口號有 AI 味）：研究頁的大標是論文題名（headline＝題名，D-C23）；實務頁的大標是作品名稱，
 // 發現句（headline）改成大標下面一句內文大小的完整句子，不拆行
 const h1IsHeadline = Boolean(research && headline);
-const findingLine = !research && headline && !practice?.hideFinding ? plain(headline, locale) : undefined; // D-C146：KPMG 不印（和情境段重疊）
+const findingLine = !research && headline && !practice?.hideFinding ? dropFinalStop(plain(headline, locale), locale) : undefined; // D-C146：KPMG 不印（和情境段重疊）
 // 內文的重點詞（D-C77）：實務頁的發現句用 headlineMark（研究頁的 headlineMark 給 H1）；導言、提問句後那一段、成果各有自己的欄位
 const findingMark = !research ? pick(d.headlineMark, locale) : undefined;
 const dekMark = pick(d.dekMark, locale);
@@ -108,7 +108,7 @@ const iconTone = 'white';
 const pExcerpt = pd?.excerpt ? { byline: pd.excerpt.byline, lead: pd.excerpt.lead ?? 2, source: pick(pd.excerpt.source, locale), paras: pd.excerpt.paras.map((t) => t.split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\))/).filter(Boolean).map((seg) => { const m = seg.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/); return m ? { text: m[1], href: m[2] } : { text: seg }; })) } : undefined;
 const pSections = pd ? (pd.sections ?? []).flatMap((x) => {
   const heading = pick(x.heading, locale);
-  const quote = pick(x.quote, locale);
+  const quote = ((q) => q && dropFinalStop(q, locale))(pick(x.quote, locale)); // D-C214：大字引言不加句號
   const paras = x.paras.flatMap((v) => pick(v, locale) ?? []);
   const rows = x.rows.flatMap((r) => { const k = pick(r.k, locale), v = pick(r.v, locale); return k && v ? [{ k, v, mark: pick(r.mark, locale), mine: r.mine }] : []; });
   const items = x.items.flatMap((v) => pick(v, locale) ?? []);
@@ -118,6 +118,12 @@ const pSections = pd ? (pd.sections ?? []).flatMap((x) => {
 const quoteParts = (q: string) => (locale === 'zh' ? q.split('｜').flatMap((seg) => seg.split(/(?<=，)/)).filter(Boolean) : [q]);
 const pLinks = pd ? pd.links.flatMap((l) => { const label = pick(l.label, locale); const c = l.card; const card = c ? { thumb: c.thumb, meta: pick(c.meta, locale), title: pick(c.title, locale) } : undefined; return label ? [{ label, href: l.href, card: card?.meta && card.title ? card : undefined }] : []; }) : [];
 const pNext = project && pi >= 0 && pi < siblings.length - 1 ? siblings[pi + 1] : undefined;
+// D-C215（委託人 2026-12-11「這個切換標籤也相當不清楚，請同步更新104頁」）：專案的位置在有階段時算階段裡的第幾個（雨山祭：活動組長 4 個裡的第 2 個），
+// 沒有階段時算整件作品（104：5 個裡的第 2 個）；上一個／下一個寫出專案名
+const stageOf = (x: Project) => pick(x.data.stage, locale);
+const posOf = (x: Project) => { const st = stageOf(x); const grp = st ? siblings.filter((y) => stageOf(y) === st) : siblings; return { stage: st, i: grp.indexOf(x) + 1, n: grp.length }; };
+const shortName = (x: Project) => pick(x.data.folder, locale) ?? pick(x.data.title, locale);
+const pPos = project ? posOf(project) : undefined;
 const pPrev = project && siblings.length > 1 ? siblings[(pi - 1 + siblings.length) % siblings.length] : undefined;
 const pCycleNext = project && siblings.length > 1 ? siblings[(pi + 1) % siblings.length] : undefined;
 const meta = project && pTitle && pLede ? projectMeta(locale, { work: work.id, id: project.id, name: pick(g.profile.name, locale)!, workTitle: title, title: pTitle, lede: pLede, no: d.featured }) : caseMetaOf();
@@ -308,22 +314,22 @@ const ldWork =
     {project && pd && (
       <header class="case-head z-all">
         <nav class="project-nav" aria-label={u.project.projectNav}>
-          <a class="tape" href={workHref(work)}>← {pick(d.short, locale) ?? title}</a>
-          <span class="sticker">{u.project.no(pi + 1, siblings.length)}</span>
-          <span class="project-nav-cycle">{pPrev && <a class="sticker" href={projectHref(pPrev)} rel="prev">← {u.project.prev}</a>}{pCycleNext && <a class="sticker" href={projectHref(pCycleNext)} rel="next">{u.project.next} →</a>}</span>
+          <a class="pn-back" href={workHref(work)}>← {u.project.backToWork(pick(d.short, locale) ?? title)}</a>
+          {pPos && <span class="pn-where">{pPos.stage && <span class="pn-stage">{pPos.stage}</span>}<span>{u.project.no(pPos.i, pPos.n)}</span></span>}
+          <span class="project-nav-cycle">{pPrev && <a class="sticker" href={projectHref(pPrev)} rel="prev">← {u.project.prev}{locale === 'zh' ? '：' : ': '}{shortName(pPrev)}</a>}{pCycleNext && <a class="sticker" href={projectHref(pCycleNext)} rel="next">{u.project.next}{locale === 'zh' ? '：' : ': '}{shortName(pCycleNext)} →</a>}</span>
         </nav>
         <div class="case-main">
           <div class="project-hero">
             <div class="sticker project-title-sticker">
               <Display as="h1" class="headline project-title">{pTitle}</Display>
-              <span class="tape project-role">{pRole}{pd.scope === 'team' && `｜${u.work.teamTagShort}`}</span>{/* 角色在大標後面：一般模式是貼在貼紙上緣的紙膠帶（絕對定位），閱讀模式排在大標下面；報讀順序都是先大標（工程審查 2026-11-26，WCAG 1.3.2） */}
-              {pLede && <p class="finding-line">{pLede}</p>}
+              {pPos?.stage ? (pd.scope === 'team' && <span class="tape project-role">{u.work.teamTagShort}</span>) : <span class="tape project-role">{pRole}{pd.scope === 'team' && `｜${u.work.teamTagShort}`}</span>}{/* D-C215：有階段時角色已寫在上面的階段名，膠帶只標團隊作品 */}{/* 角色在大標後面：一般模式是貼在貼紙上緣的紙膠帶（絕對定位），閱讀模式排在大標下面；報讀順序都是先大標（工程審查 2026-11-26，WCAG 1.3.2） */}
+              {pLede && <p class="finding-line">{dropFinalStop(pLede, locale)}</p>}
               <p class="project-part-of ff-ui">{u.project.partOf}{locale === 'zh' ? '：' : ': '}<a class="part-of" href={workHref(work)}>{title}</a></p>
             </div>
             <div class="sticker project-badge" aria-hidden="true"><span>{pd.icon && <Pixel kind={pd.icon} tone={iconTone} />}</span></div>
           </div>
           {pShows.length > 0 && <ul class="project-shows" aria-label={u.project.shown} role="list">{pShows.map((show) => <li class="sticker project-ticket"><span class="project-city">{show.city}</span><span class="project-ticket-info"><b>{show.dates}</b><span>{show.venue}</span></span></li>)}</ul>}
-          {pFacts.length > 0 && <dl class="project-facts ff-ui">{pFacts.map((f) => <div><dt class="tape v">{f.k}</dt><dd>{f.v}</dd></div>)}</dl>}
+          {pFacts.length > 0 && <dl class="project-facts ff-ui" style={`--pf-n: ${Math.min(pFacts.length, 3)}`}>{pFacts.map((f) => <div><dt class="tape v">{f.k}</dt><dd>{f.v}</dd></div>)}</dl>}
         </div>
       </header>
     )}
@@ -470,17 +476,17 @@ const ldWork =
                 <div class="mp-block grid-paper mp-staged">
                   {mpGroups.map((grp, gi) => (
                     <div class="mp-stage">
-                      <h3 class:list={['tape mp-stage-h', ['', 'v', 'm'][gi % 3]]}>{grp.stage}</h3>
+                      <h3 class="mp-stage-h">{grp.stage}{grp.cards.every((m) => m.team) && <span class="mp-stage-team">{u.work.teamTagShort}</span>}</h3>{/* D-C212：階段名是比貼紙高一層的小標（不用紙膠帶）；角色只在這裡寫一次，貼紙不再重複角色；整組都是團隊作品時「團隊作品」也只標在這裡 */}
                       <ul class:list={['mp-stickers', grp.cards.length === 4 && 'mp-four', grp.cards.length < 3 && 'mp-few']} role="list">
                         {grp.cards.map((m, i) => (
                         <li>
                           <a class="sticker mp-st" href={m.href}>
-                            <span class:list={['tape', ['', 'v', 'm'][i % 3], 'mp-tape']}>{m.role}{m.team && `｜${u.work.teamTagShort}`}</span>
+                            {m.team && !grp.cards.every((x) => x.team) && <span class:list={['tape', ['', 'v', 'm'][i % 3], 'mp-tape']}>{u.work.teamTagShort}</span>}
                             <span class="mp-head">
                               <span class="mp-ico" aria-hidden="true">{m.icon && <Pixel kind={m.icon} tone="white" />}</span>
                               <span class="mp-names"><span class="mp-name">{m.name}</span>{m.alt && <span class="mp-alt" lang="en">{m.alt}</span>}</span>
                             </span>
-                            <span class="mp-brief">{m.brief}</span>
+                            <span class="mp-brief">{dropFinalStop(m.brief, locale)}</span>
                             <span class="mp-open">{u.project.open} →</span>
                             <Pixel kind="star" tone={i % 2 ? 'neon' : 'holo'} class="mp-star" />
                           </a>
@@ -500,7 +506,7 @@ const ldWork =
                         <span class="mp-ico" aria-hidden="true">{m.icon && <Pixel kind={m.icon} tone="white" />}</span>
                         <span class="mp-names"><span class="mp-name">{m.name}</span>{m.alt && <span class="mp-alt" lang="en">{m.alt}</span>}</span>
                       </span>
-                      <span class="mp-brief">{m.brief}</span>
+                      <span class="mp-brief">{dropFinalStop(m.brief, locale)}</span>
                       <span class="mp-open">{u.project.open} →</span>
                       <Pixel kind="star" tone={i % 2 ? 'neon' : 'holo'} class="mp-star" />
                     </a>
@@ -771,7 +777,7 @@ const ldWork =
       <nav class="part next-work p-next" aria-labelledby="next-h">
         <h2 id="next-h" class="vh">{pNext ? u.project.nextProject : u.case.backTo}</h2>
         <a class="body z-main sticker p-next-sticker" href={pNext ? projectHref(pNext) : workHref(work)}>
-          <span class="next-line ff-ui"><span class="next-label">{pNext ? u.project.nextProject : u.case.backTo}</span>{pNext && u.project.no(pi + 2, siblings.length)}</span>
+          <span class="next-line ff-ui"><span class="next-label">{pNext ? u.project.nextProject : u.case.backTo}</span>{pNext && ((q) => `${q.stage ? `${q.stage}${locale === 'zh' ? '・' : ' · '}` : ''}${u.project.no(q.i, q.n)}`)(posOf(pNext))}</span>
           {pNext?.data.icon && <span class="p-next-icon" aria-hidden="true"><Pixel kind={pNext.data.icon} tone="white" /></span>}
           <Display class="next-headline">{pNext ? pick(pNext.data.title, locale) : title} →</Display>
         </a>
@@ -1036,8 +1042,11 @@ const ldWork =
   @media (min-width: 1200px) { .part > .mp-block { grid-column: 3 / -1; } }
   /* D-C209：分階段的貼紙（雨山祭）：一組一個階段名（紙膠帶，同專案頁規格列的 dt），組與組之間空一段；貼紙本身照舊 */
   .mp-staged { padding: 22px 14px 4px; }
-  .mp-stage + .mp-stage { margin-top: 18px; }
-  .mp-stage-h { margin: 0; white-space: normal; }
+  .mp-stage + .mp-stage { margin-top: 30px; }
+  /* D-C212（委託人 2026-12-11「這個分類標籤不夠清楚，未作出層級」）：階段名改成小標：字級同首頁導讀的角色列（--fs-lead-role）、深色粗體、下面一條粗線，
+     和貼紙上斜貼的角色膠帶分開層級 */
+  .mp-stage-h { margin: 0; padding-bottom: 8px; font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-lead-role); line-height: 1.35; color: var(--ink); border-bottom: var(--rule-heavy) solid var(--ink); }
+  .mp-stage-team { margin-inline-start: 12px; font-size: var(--fs-label); font-weight: 400; color: var(--ink-2); }
   .mp-staged .mp-stickers { padding: 26px 0 18px; }
   @media (max-width: 767px) {
     .mp-staged { padding: 22px var(--win-pad) 4px; margin-inline: calc(var(--win-pad) * -1); }
@@ -1081,7 +1090,11 @@ const ldWork =
   .project-content > .wbody { padding: 0; }
   .is-project { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-group) var(--gap-icon); }
   .is-project > .case-head { display: block; }
-  .project-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 22px; }
+  .project-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 22px; }
+  /* D-C215：返回連結是文字連結（深藍、底線），不再是紙膠帶；位置是一般文字（階段名＋專案 i / n），不再是看起來能按的貼紙 */
+  .pn-back { font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-label); color: var(--ui-deep); text-decoration: underline; text-underline-offset: 3px; }
+  .pn-where { display: inline-flex; flex-wrap: wrap; gap: 0 10px; font-family: var(--font-ui); font-size: var(--fs-label); color: var(--ink-2); }
+  .pn-stage { font-weight: 700; color: var(--ink); }
   .project-nav .sticker { padding: 4px 10px; font-size: var(--fs-label); text-decoration: none; color: var(--ink); }
   .project-nav-cycle { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
   .project-hero { display: grid; grid-template-columns: minmax(0, 1fr) 94px; gap: 22px; align-items: center; }
@@ -1096,7 +1109,9 @@ const ldWork =
   .project-badge span { display: grid; place-items: center; width: 100%; height: 100%; }
   .project-badge :global(.px) { width: 56px; height: 56px; }
   .project-shows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; list-style: none; margin: 26px 0 0; padding: 0; }
-  .project-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; margin: 20px 0 0; }
+  /* D-C213（委託人 2026-12-11「空間充足則不要在奇怪的地方換行」）：欄寬依內容分配（auto），不再三等分；只有一兩項時只開那幾欄、靠左排，
+     空間夠就整句一行，不夠才折行。手機仍是一欄（下面 767px 以下） */
+  .project-facts { display: grid; grid-template-columns: repeat(var(--pf-n, 3), auto); justify-content: start; gap: 10px 16px; margin: 20px 0 0; }
   .project-facts > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   .project-facts dt { flex: none; }
   .project-facts dd { margin: 0; min-width: 0; }

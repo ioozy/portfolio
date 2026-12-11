@@ -26,8 +26,8 @@ plate:
   type: stakeholder-dots
   # 圖說寫出件數與出處（spec 8.4）。委託人 2026-10-19：攤位 74 是「市集」、店家 29 是「一番賞」，是兩場各自獨立的活動，件數不加總
   caption:
-    zh: 前導市集的攤位與一番賞店家是兩場各自獨立的活動，件數不加總；皆為雨山祭活動組的團隊成果。來源：雨山祭 Instagram 公開貼文（見證據）。
-    en: "The pre-festival market and the Ichiban Kuji prize draw were two separate events, so the counts are not added together. Both are team results of the NCCU Music Festival events team. Source: public NCCU Music Festival Instagram posts (see Evidence)."
+    zh: 第二屆的前導市集攤位與一番賞店家是兩場各自獨立的活動，件數不加總；皆為雨山祭活動組的團隊成果。來源：雨山祭 Instagram 公開貼文（見證據）。
+    en: "In year two, the pre-festival market and the Ichiban Kuji prize draw were two separate events, so the counts are not added together. Both are team results of the NCCU Music Festival events team. Source: public NCCU Music Festival Instagram posts (see Evidence)."
 stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數，不加總（D-T16）。志工 21 刪掉（只有活動當天，委託人 2026-10-19）
   # 組員 9：她與另一位組長帶領的人數（委託人 2026-10-19）。團隊的數字，所以 scope: team；D-A46：組員人數放封面導讀與團隊列，不進點陣
   - { type: crew, count: 9, scope: team, verified: true, source: "委託人 2026-10-19 回覆（個人紀錄）：雨山祭活動組帶的組員人數" }
@@ -42,10 +42,16 @@ case:
   template: practice
   # 動作 1 是委託人 2026-10-16 給的事實（18／18 字寬）。動作 2、3 要她自己寫；寫了之後 role 也要含這兩個動作（同詞），
   # 但 role 上限 24 字寬、目前已用 23：到時要把動作 1 縮短，或請 AD 重新分配 role 與動作的字數。
-  myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 負責現場動線, en: Managed on-site visitor flow }, { zh: 負責周邊商圈合作與跨組協調, en: Coordinated nearby-business partnerships and cross-team work }] # 動作 2、3 取自她的成果報告（「負責現場動線、周邊商圈合作與跨組協調」），委託人 2026-10-20 同意（D-C44）；動作 2 照原文用「負責」（委託人 2026-11-10，D-C127）；英文團隊翻譯，上線前簽核
+  myPart: [{ zh: 與另一位組長共同擔任活動組 PM 與企劃, en: Co-PM and co-planner of the events team with another lead }, { zh: 負責企劃發想、預算編列與現場動線, en: "Owned concept planning, the budget and on-site visitor flow" }, { zh: 負責跨組協調與對外公關, en: Handled cross-team coordination and external relations }] # D-C211（委託人 2026-12-11「『我做的部分』這一塊請更新」）：動作 2、3 改用她計畫申請書 1.6 自己的話（「從前期的企劃發想、預算編列，到跨組協調與對外公關洽談」），現場動線留著（成果報告，D-C44）；周邊商圈合作併進對外公關。「洽談」的「洽」不在中文字型裡，所以寫「對外公關」（D-C209 ⑦）。英文團隊翻譯
   # 成果（D-C57）：音樂節當天的市集由活動組談成大兵市集（委託人 2026-10-21；計畫申請書 1.6.2）。公開的只有 IG 貼文的「市集統籌：大兵市集」：報價與合作條件是私下談判，不寫（CLAUDE.md）。大兵市集沒有官方英文名：英文寫拼音並附中文 Dabing Market (大兵市集)（委託人 2026-11-03，D-C104；原本寫 A market brand from Taichung，中文沒有「台中」這個事實）
+  # 成果（D-C211，委託人 2026-12-11「專案首頁的『成果』寫得太簡陋了」）：上限 3 條（schema），兩屆各寫最有份量的公開成果，都是團隊成果；屆別寫在 basis。
+  # 第二屆：北流（計畫申請書 1.6.1；報名人數委託人 2026-12-11 回覆）、大兵（1.6.2；IG「市集統籌：大兵市集」，不寫報價與條件）；第一屆：Canva 作品集 p.19（全團 36 人）。
+  # 一番賞 29 家、前導市集 74 攤已在點陣圖，不重複；大歌廳等其他數字在專案頁
+  outcomesNote: { zh: 都是團隊成果：第二屆是活動組，第一屆是全團, en: "All team results: the events team in year two, the whole festival crew in year one" }
   outcomes:
-    - { text: { zh: 談成音樂節當天的合作市集, en: Secured a festival-day market partner }, mark: { zh: 談成音樂節當天的合作市集, en: Secured a festival-day market partner }, basis: { zh: 大兵市集（市集統籌）, en: "Market organizer: Dabing Market (大兵市集)" }, scope: team, verified: true, source: "委託人 2026-10-21；https://www.instagram.com/p/DGHpeqXpGEp/（市集統籌：大兵市集）" }
+    - { text: { zh: 第一組和北流合作的學生組織，工作坊報名超過 80 人, en: "First student group to partner with Taipei Music Center's team; over 80 workshop sign-ups" }, mark: { zh: 報名超過 80 人, en: over 80 workshop sign-ups }, basis: { zh: 第二屆｜北流產學合作, en: "Year two, industry workshop" }, scope: team, verified: true, source: 她的計畫申請書 1.6.1（委託人 2026-12-11 提供）；報名約 80+（委託人 2026-12-11 回覆） }
+    - { text: { zh: 談成音樂節當天的合作市集，並共創互動打卡裝置, en: Secured a festival-day market partner and co-created a photo installation }, basis: { zh: 第二屆｜大兵市集, en: "Year two, Dabing Market (大兵市集)" }, scope: team, verified: true, source: "委託人 2026-10-21；她的計畫申請書 1.6.2；https://www.instagram.com/p/DGHpeqXpGEp/（市集統籌：大兵市集）" }
+    - { text: { zh: "門票在開演前一個月全數售完，活動累計近 5,000 人次", en: "Tickets sold out a month before the show; close to 5,000 visits in total" }, mark: { zh: 開演前一個月全數售完, en: sold out a month before the show }, basis: { zh: 第一屆｜全團 36 人, en: "Year one, crew of 36" }, scope: team, verified: true, source: 她的 Canva「個人作品集（陳竹筠）」p.19（委託人 2026-12-11 指定） }
   evidence: # 攤位與店家件數的出處（委託人 2026-10-19；網址已去掉追蹤參數）
     - { label: { zh: 前導市集貼文（Instagram）, en: Pre-festival market post (Instagram) }, href: "https://www.instagram.com/p/DF1n6ixIM_k/", kind: post }
     - { label: { zh: 一番賞貼文（Instagram）, en: Ichiban Kuji post (Instagram) }, href: "https://www.instagram.com/p/DGHpeqXpGEp/", kind: post }
