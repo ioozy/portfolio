@@ -12,7 +12,7 @@ role: { zh: 活動組長, en: Events Team Co-Lead }
 scope: team
 lede: { zh: 參考日本商店街的抽獎活動，活動組走訪文山區店家，邀請他們加入集點抽獎。店家幾乎都答應，還熱情提供抽獎商品。, en: "Borrowing the shopping-street lucky draw from Japan, the events team visited shops in Wenshan District and invited them into a stamp-card prize draw. Almost all said yes, and many donated prizes." }
 facts:
-  - { k: { zh: 店家, en: Shops }, v: { zh: 29 家文山區店家（團隊）, en: "29 shops in Wenshan District (team)" } }
+  - { k: { zh: 店家, en: Shops }, v: { zh: 29 家文山區店家, en: "29 shops in Wenshan District" } }
   - { k: { zh: 怎麼參加, en: How it worked }, v: { zh: 在合作店家結帳領小卡，集滿三份抽獎一次, en: "Buy at a partner shop for a card; three cards earn one draw" } }
 sections:
   - heading: { zh: 為什麼走進街道, en: Why the neighborhood }

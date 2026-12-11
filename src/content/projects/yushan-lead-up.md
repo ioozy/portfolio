@@ -19,8 +19,8 @@ sections:
     display: cards
     rows:
       - { k: { zh: 給我一首歌的時間, en: Give me one song }, v: { zh: 交換歌單：寫下一首歌，換走別人的一首, en: "A song swap: leave a song, take someone else's" } }
-      - { k: { zh: 雨山大歌廳, en: Karaoke hall }, v: { zh: 金曲 DJ 晚會，含跨組共同開發的金曲問答網頁；到場超過 150 人（團隊）, en: "A hit-songs DJ night with a song-quiz web page built across teams; more than 150 attended (team)" }, mark: { zh: 超過 150 人, en: more than 150 } }
-      - { k: { zh: 前導市集, en: Pre-festival market }, v: { zh: 前導宣傳市集，74 攤參與（團隊）, en: "A pre-festival market with 74 stalls (team)" } }
+      - { k: { zh: 雨山大歌廳, en: Karaoke hall }, v: { zh: 金曲 DJ 晚會，含跨組共同開發的金曲問答網頁；到場超過 150 人, en: "A hit-songs DJ night with a song-quiz web page built across teams; more than 150 attended" }, mark: { zh: 超過 150 人, en: more than 150 } }
+      - { k: { zh: 前導市集, en: Pre-festival market }, v: { zh: 前導宣傳市集，74 攤參與, en: "A pre-festival market with 74 stalls" } }
       - { k: { zh: 現場串場, en: On-site games }, v: { zh: 主活動當天的串場互動，帶動現場, en: "On-site games between sets on festival day" } }
 photos: []
 verified: true

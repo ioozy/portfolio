@@ -16,16 +16,16 @@ lede: { zh: 第一屆雨山祭，活動組 7 人籌劃、辦理前導活動與�
 facts:
   - { k: { zh: 期間, en: Period }, v: { zh: 2023.02–2023.09, en: Feb–Sep 2023 } }
   - { k: { zh: 團隊, en: Team }, v: { zh: 全團 36 人，活動組 7 人, en: "36 in all; 7 on the events team" } }
-  - { k: { zh: 粉絲, en: Followers }, v: { zh: "IG 6 個月內從 3,000 多人成長到近 6,400 人（團隊）", en: "Instagram grew from over 3,000 to almost 6,400 in six months (team)" } }
-  - { k: { zh: 門票, en: Tickets }, v: { zh: 全票種在開演前一個月售完（團隊）, en: "All tickets sold out a month before the show (team)" } }
-  - { k: { zh: 人次, en: Visits }, v: { zh: "活動累計近 5,000 人次（團隊）", en: "Close to 5,000 visits across events (team)" } }
+  - { k: { zh: 粉絲, en: Followers }, v: { zh: "IG 6 個月內從 3,000 多人成長到近 6,400 人", en: "Instagram grew from over 3,000 to almost 6,400 in six months" } }
+  - { k: { zh: 門票, en: Tickets }, v: { zh: 全票種在開演前一個月售完, en: "All tickets sold out a month before the show" } }
+  - { k: { zh: 人次, en: Visits }, v: { zh: "活動累計近 5,000 人次", en: "Close to 5,000 visits across events" } }
 sections:
   - heading: { zh: 四個活動, en: Four events }
     display: cards
     rows:
-      - { k: { zh: 華語金曲期末考, en: Mandopop finals }, v: { zh: 四維堂前的 DJ 台，邀請 DJ 帶動；流動人次逾 100（團隊）, en: "A DJ booth on the main campus path, with guest DJs; over 100 passers-by joined (team)" } }
-      - { k: { zh: 前任禮物交換, en: Exes' gift swap }, v: { zh: "交換前任送的禮物，加上愛情二選一問答；三天互動近 1,000 人次（團隊）", en: "Swap a gift from an ex, plus a ball-drop poll on love dilemmas; nearly 1,000 interactions over three days (team)" } }
-      - { k: { zh: 前導市集, en: Pre-festival market }, v: { zh: 前導市集 41 攤，分四區，搭配集點抽獎；多家美食攤提早售完（團隊）, en: "41 stalls in four zones, with a stamp-card draw; several food stalls sold out early (team)" } }
+      - { k: { zh: 華語金曲期末考, en: Mandopop finals }, v: { zh: 四維堂前的 DJ 台，邀請 DJ 帶動；流動人次逾 100, en: "A DJ booth on the main campus path, with guest DJs; over 100 passers-by joined" } }
+      - { k: { zh: 前任禮物交換, en: Exes' gift swap }, v: { zh: "交換前任送的禮物，加上愛情二選一問答；三天互動近 1,000 人次", en: "Swap a gift from an ex, plus a ball-drop poll on love dilemmas; nearly 1,000 interactions over three days" } }
+      - { k: { zh: 前導市集, en: Pre-festival market }, v: { zh: 前導市集 41 攤，分四區，搭配集點抽獎；多家美食攤提早售完, en: "41 stalls in four zones, with a stamp-card draw; several food stalls sold out early" } }
       - { k: { zh: 中場互動, en: Intermission game }, v: { zh: 音樂祭上下兩場之間的互動：兩人一組，一人說話帶路、一人在看不見的狀態下打破紙做的道具；我擔任主持人, en: "A game between the two halves: one partner guides by voice while the other, blindfolded, breaks a piñata. I hosted it" }, mine: true }
 photos: []
 verified: true

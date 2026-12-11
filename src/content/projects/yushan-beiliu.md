@@ -15,7 +15,7 @@ lede: { zh: 活動組看到臺北流行音樂中心（北流）旗下的團隊�
 facts:
   - { k: { zh: 合作對象, en: Partner }, v: { zh: 臺北流行音樂中心旗下團隊, en: A team at Taipei Music Center } }
   - { k: { zh: 怎麼開始, en: How it began }, v: { zh: 沒有人脈，用一份企劃書陌生開發, en: "No contacts; a cold proposal" } }
-  - { k: { zh: 報名, en: Sign-ups }, v: { zh: 超過 80 人（團隊）, en: "More than 80 (team)" } }
+  - { k: { zh: 報名, en: Sign-ups }, v: { zh: 超過 80 人, en: More than 80 } }
 sections:
   - heading: { zh: 怎麼談成的, en: How it happened }
     quote: { zh: 產業的門不是等別人開的，是自己去敲的。, en: "Industry doors don't open on their own; you knock." }

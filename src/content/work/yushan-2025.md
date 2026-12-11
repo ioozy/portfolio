@@ -22,13 +22,8 @@ tools: [google-sheets, google-docs, google-slides, canva, google-meet] # 委託�
 featured: 5 # D-C122（委託人 2026-11-06）：首頁導讀第 3 列換成加拿大，雨山祭由 No. 03 移到 No. 05
 group: communication # D-C29（委託人 2026-10-20）：溝通與企劃
 page: true
-plate:
-  type: stakeholder-dots
-  # 圖說寫出件數與出處（spec 8.4）。委託人 2026-10-19：攤位 74 是「市集」、店家 29 是「一番賞」，是兩場各自獨立的活動，件數不加總
-  caption:
-    zh: 第二屆的前導市集攤位與一番賞店家是兩場各自獨立的活動，件數不加總；皆為雨山祭活動組的團隊成果。來源：雨山祭 Instagram 公開貼文（見證據）。
-    en: "In year two, the pre-festival market and the Ichiban Kuji prize draw were two separate events, so the counts are not added together. Both are team results of the NCCU Music Festival events team. Source: public NCCU Music Festival Instagram posts (see Evidence)."
-stakeholders: # 計數點陣的資料（P-10）；各類各自標單位與件數，不加總（D-T16）。志工 21 刪掉（只有活動當天，委託人 2026-10-19）
+plate: { type: type-only } # D-C216（委託人 2026-12-11「我其實覺得點陣圖很不必要」）：拿掉計數點陣（原本 stakeholder-dots，P-10）。攤位 74、店家 29 留在 stakeholders[] 當紀錄，畫面上寫在專案頁（前導活動 74 攤、一番賞 29 家）
+stakeholders: # 原本是計數點陣的資料（P-10）；D-C216 起不畫點陣，只留紀錄與出處；各類各自標單位與件數，不加總（D-T16）。志工 21 刪掉（只有活動當天，委託人 2026-10-19）
   # 組員 9：她與另一位組長帶領的人數（委託人 2026-10-19）。團隊的數字，所以 scope: team；D-A46：組員人數放封面導讀與團隊列，不進點陣
   - { type: crew, count: 9, scope: team, verified: true, source: "委託人 2026-10-19 回覆（個人紀錄）：雨山祭活動組帶的組員人數" }
   # 攤位、店家（委託人 2026-10-16 歸屬、2026-10-19 出處）：她帶的活動組一起完成的團隊成果，不是全雨山祭，所以 scope: team（畫面標「（團隊）」）。
