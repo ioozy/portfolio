@@ -2,10 +2,12 @@
 /**
  * 首頁的「其他經歷」表（D-C91，委託人 2026-11-03；原本是「課外活動與社團」小區塊，D-C17）：經歷區拿掉後，作品沒涵蓋的經歷列在這裡，接在「其他作品」下面（#work 內）。
  * 資料讀 roles.yaml 裡 other: true 的角色（由新到舊）：組織、角色、期間；進行中的寫「2026.07–現在」。照 Index 表的三線表風格（AD 5.7）：表頂、表底 1.5px 墨線，欄名下 0.75px 墨線。
- * 手機（<768）沒有欄：每筆兩行＝組織（黑體 600）／角色與期間。角色還待補時角色格留空，不印「待補」（審查 HR#3）。只列期間已查證的社團與活動；地政之夜、經濟營、地政宿營、ITlab 已加（D-C206）；包種茶節不放（D-C207）。
+ * 類型欄（D-C208，委託人 2026-12-11：「同『其他作品』一樣加一欄類型」）：欄序 組織｜類型｜角色｜期間，同其他作品的 作品｜類型｜我的角色。
+ * 手機（<768）沒有欄：每筆三行＝期間、類型（同其他作品的年份、類型）／組織（黑體 600）／角色。角色還待補時角色格留空，不印「待補」（審查 HR#3）。只列期間已查證的社團與活動；地政之夜、經濟營、地政宿營、ITlab 已加（D-C206）；包種茶節不放（D-C207）。
  */
 import Sparkle from '~/components/Sparkle.astro';
 import Pixel from '~/components/Pixel.astro';
+import TypeSwatch from './TypeSwatch.astro';
 import { graph } from '~/lib/graph';
 import type { Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -19,6 +21,8 @@ const { locale } = Astro.props;
 const g = await graph();
 const u = ui[locale];
 const c = u.campus.cols;
+// 類型欄（D-C208）：同其他作品，圖樣＋類型名稱；只畫 4 個顯示類型（education、exchange 不進這張表）
+const shown = (t: string): t is 'internship' | 'research' | 'coursework' | 'extracurricular' => t in u.context;
 const rows = g.roles
   .filter((r) => r.data.other)
   .filter((r) => pick(r.data.org, locale) && r.data.period.verified)
@@ -30,12 +34,13 @@ const rows = g.roles
     <h2 id="campus-h" class="z-m">{u.campus.heading}</h2>
     <table class="z-main">
       <thead class="ff-ui">
-        <tr><th scope="col">{c.org}</th><th scope="col">{c.role}</th><th scope="col">{c.period}</th></tr>
+        <tr><th scope="col">{c.org}</th><th scope="col">{c.type}</th><th scope="col">{c.role}</th><th scope="col">{c.period}</th></tr>
       </thead>
       <tbody>
         {rows.map((r) => (
           <tr>
             <th scope="row"><Pixel kind="star" tone="ui" class="row-mark" />{pick(r.data.org, locale)}</th>
+            <td class="type">{shown(r.data.type) && <Fragment><TypeSwatch type={r.data.type} />{' '}{u.context[r.data.type]}</Fragment>}</td>
             <td class="role">{pick(r.data.title, locale)}</td>
             <td class="period ff-ui"><span class="nb">{r.data.period.end === 'present' ? `${month(r.data.period.start, locale)}–${u.campus.present}` : monthRange(r.data.period.start, r.data.period.end, locale)}</span></td>
           </tr>
@@ -59,18 +64,19 @@ const rows = g.roles
   .period { color: var(--ink-2); }
   th :global(.row-mark) { display: none; } /* 列首星星只在手機畫 */
 
-  /* 手機：每筆兩行，組織（黑體 600）／角色　期間 */
+  /* 手機：每筆三行（D-C208，同其他作品）：期間　類型／組織（黑體 600）／角色 */
   @media (max-width: 767px) {
     table, tbody, tr, td, th { display: block; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     tbody { border-top: var(--rule-heavy) solid var(--ink); }
     tr { display: grid; grid-template-columns: auto 1fr; column-gap: var(--gap-text); padding-block: calc(var(--gap-tight) / 2); padding-inline-start: 14px; }
     td, th { padding: 0; }
-    tbody th { grid-column: 1 / -1; position: relative; }
+    .period { grid-row: 1; grid-column: 1; }
+    .type { grid-row: 1; grid-column: 2; }
+    .type:empty { display: none; }
+    tbody th { grid-row: 2; grid-column: 1 / -1; position: relative; }
     tbody th :global(.row-mark) { display: block; position: absolute; left: -14px; top: calc(.5lh - 4px); width: 7px; height: 7px; } /* 組織名前的鈷藍像素星星（同其他作品） */
-    .role { grid-row: 2; grid-column: 1; }
+    .role { grid-row: 3; grid-column: 1 / -1; }
     .role:empty { display: none; }
-    .role:empty + .period { grid-column: 1 / -1; }
-    .period { grid-row: 2; grid-column: 2; }
   }
 </style>
