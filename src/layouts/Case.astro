@@ -32,7 +32,6 @@ import Plate from '~/components/Plate.astro';
 import WorkNo from '~/components/WorkNo.astro';
 import ProjectFolders from '~/components/ProjectFolders.astro';
 import Pixel from '~/components/Pixel.astro';
-import NavOptions from '~/components/NavOptions.astro'; // 暫時：專案導覽的三個方案，只在預覽輸出（委託人選定後刪掉）
 import DomeDots from '~/components/figures/DomeDots.astro';
 import PeriodEffects from '~/components/figures/PeriodEffects.astro';
 import { graph, neighbours, type Work, type Project } from '~/lib/graph';
@@ -127,7 +126,6 @@ const shortName = (x: Project) => pick(x.data.folder, locale) ?? pick(x.data.tit
 const pPos = project ? posOf(project) : undefined;
 const pPrev = project && siblings.length > 1 ? siblings[(pi - 1 + siblings.length) % siblings.length] : undefined;
 const pCycleNext = project && siblings.length > 1 ? siblings[(pi + 1) % siblings.length] : undefined;
-const showNavOptions = process.env.VERCEL_ENV !== 'production' && process.env.STRICT !== '1'; // 暫時：導覽方案比較只在預覽 build 輸出（委託人 2026-12-11）
 const meta = project && pTitle && pLede ? projectMeta(locale, { work: work.id, id: project.id, name: pick(g.profile.name, locale)!, workTitle: title, title: pTitle, lede: pLede, no: d.featured }) : caseMetaOf();
 
 const tools = d.tools.flatMap((ref) => {
@@ -316,11 +314,10 @@ const ldWork =
     {project && pd && (
       <header class="case-head z-all">
         <nav class="project-nav" aria-label={u.project.projectNav}>
-          <a class="pn-back" href={workHref(work)}>← {u.project.backToWork(pick(d.short, locale) ?? title)}</a>
+          <a class="pn-back" href={workHref(work)}><Pixel kind="arrow" tone="current" class="pn-arrow l" />{u.project.backToWork(pick(d.short, locale) ?? title)}</a>
           {pPos && <span class="pn-where">{pPos.stage && <span class="pn-stage">{pPos.stage}</span>}<span>{u.project.no(pPos.i, pPos.n)}</span></span>}
-          <span class="project-nav-cycle">{pPrev && <a class="sticker" href={projectHref(pPrev)} rel="prev">← {u.project.prev}{locale === 'zh' ? '：' : ': '}{shortName(pPrev)}</a>}{pCycleNext && <a class="sticker" href={projectHref(pCycleNext)} rel="next">{u.project.next}{locale === 'zh' ? '：' : ': '}{shortName(pCycleNext)} →</a>}</span>
+          <span class="project-nav-cycle">{pPrev && <a class="sticker" href={projectHref(pPrev)} rel="prev"><Pixel kind="arrow" tone="current" class="pn-arrow l" />{u.project.prev}{locale === 'zh' ? '：' : ': '}{shortName(pPrev)}</a>}{pCycleNext && <a class="sticker" href={projectHref(pCycleNext)} rel="next">{u.project.next}{locale === 'zh' ? '：' : ': '}{shortName(pCycleNext)}<Pixel kind="arrow" tone="current" class="pn-arrow" /></a>}</span>
         </nav>
-        {showNavOptions && <NavOptions back={{ href: workHref(work), label: u.project.backToWork(pick(d.short, locale) ?? title) }} stage={pPos?.stage} pos={pPos ? u.project.no(pPos.i, pPos.n) : undefined} i={pPos?.i} n={pPos?.n} prev={pPrev && { href: projectHref(pPrev), name: shortName(pPrev) ?? '' }} next={pCycleNext && { href: projectHref(pCycleNext), name: shortName(pCycleNext) ?? '' }} prevLabel={u.project.prev} nextLabel={u.project.next} sep={locale === 'zh' ? '：' : ': '} />}
         <div class="case-main">
           <div class="project-hero">
             <div class="sticker project-title-sticker">
@@ -1095,10 +1092,13 @@ const ldWork =
   .is-project > .case-head { display: block; }
   .project-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 22px; }
   /* D-C215：返回連結是文字連結（深藍、底線），不再是紙膠帶；位置是一般文字（階段名＋專案 i / n），不再是看起來能按的貼紙 */
-  .pn-back { font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-label); color: var(--ui-deep); text-decoration: underline; text-underline-offset: 3px; }
-  .pn-where { display: inline-flex; flex-wrap: wrap; gap: 0 10px; font-family: var(--font-ui); font-size: var(--fs-label); color: var(--ink-2); }
+  .pn-back { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-small); color: var(--ui-deep); text-decoration: underline; text-underline-offset: 3px; }
+  .pn-where { display: inline-flex; flex-wrap: wrap; gap: 0 10px; font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-2); }
   .pn-stage { font-weight: 700; color: var(--ink); }
-  .project-nav .sticker { padding: 4px 10px; font-size: var(--fs-label); text-decoration: none; color: var(--ink); }
+  .project-nav .sticker { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: var(--fs-small); text-decoration: none; color: var(--ink); }
+  /* D-C218（委託人 2026-12-11「維持原版，然後把箭頭改成像素箭頭，再加大一個字級」）：字 13 → 14px；箭頭換成 5×5 像素箭頭（一格 2px，跟著字色），朝左的翻面 */
+  .project-nav :global(.pn-arrow) { width: 10px; height: 10px; flex: none; }
+  .project-nav :global(.pn-arrow.l) { transform: scaleX(-1); }
   .project-nav-cycle { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
   .project-hero { display: grid; grid-template-columns: minmax(0, 1fr) 94px; gap: 22px; align-items: center; }
   .project-title-sticker { position: relative; padding: 26px 24px 20px; rotate: -1.5deg; }
