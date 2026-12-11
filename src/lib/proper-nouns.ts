@@ -11,6 +11,7 @@ export const PROPER_NOUNS = new Set([
   'Threads', // D-C106：社群平台
   'Hakka', 'House', 'Chinatown', // D-C172：Pancouver 原文標題（Hakka House 是溫哥華唐人街的地點）
   'GitHub', // D-C175：程式專案的程式碼連結
+  'Music', 'Festival', // D-C205：雨山祭的英文名 NCCU Music Festival
 ]);
 
 /** 中段大寫、又不在 PROPER_NOUNS 的詞（疑似 Title Case）。句首（含冒號、句號之後）和全大寫縮寫不算 */

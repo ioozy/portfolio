@@ -520,9 +520,9 @@ case:
 ```yaml
 - { id: nccu,     kind: bedrock, label: { zh: 政大地政系, en: "Land Economics, NCCU" } }
 - { id: campus,   kind: layer,   label: { zh: 校內社團與活動, en: Campus clubs & events } }  # AIESEC、包種茶節、地政之夜、經濟營、宿營、ITlab、GDSC 合併
-- { id: yushan1,  kind: layer,   label: { zh: 雨山祭 #1 活動組, en: "Yushan Fest #1, events" } }
+- { id: yushan1,  kind: layer,   label: { zh: 雨山祭 #1 活動組, en: "NCCU Music Festival #1, events" } }
 - { id: job104,   kind: layer,   label: { zh: 104 校園大使, en: 104 Campus Ambassador } }
-- { id: yushan2,  kind: layer,   label: { zh: 雨山祭 #2 活動組長, en: "Yushan Fest #2, events lead" }, link: yushan-2025 }
+- { id: yushan2,  kind: layer,   label: { zh: 雨山祭 #2 活動組長, en: "NCCU Music Festival #2, events lead" }, link: yushan-2025 }
 - { id: dome,     kind: layer,   highlight: true, label: { zh: 大巨蛋房價研究, en: Taipei Dome study }, link: taipei-dome }
 - { id: kpmg,     kind: layer,   highlight: true, label: { zh: KPMG 不動產顧問, en: KPMG Real Estate Advisory }, link: kpmg-advisory }
 - { id: acsea,    kind: layer,   label: { zh: ACSEA 臺灣節策展見習, en: "ACSEA / TAIWANfest" }, link: curating-taiwan-canada }

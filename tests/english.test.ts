@@ -95,10 +95,10 @@ test('術語統一：實價登錄＝Taiwan\'s actual-price registration (實價�
   assert.match(read('scripts/check-head.ts'), /E-INT-37/);
 });
 
-test('術語統一：104 領頭羊＝Ambassador Lead、雨山祭組長＝Events Lead（作品的角色欄）', () => {
+test('術語統一：104 領頭羊＝Ambassador Lead、雨山祭組長＝Events Team Co-Lead（D-C205）（作品的角色欄）', () => {
   assert.match(frontmatter('teen-audience-104'), /en: "Campus Ambassador, then Ambassador Lead"/);
-  assert.match(frontmatter('yushan-2025'), /en: "Events Lead: /);
-  assert.match(frontmatter('yushan-2025'), /^role: \{ zh: 活動組長[^}]*, en: "Events Lead: /m); // 首頁導讀已換成加拿大（D-C122），改看角色欄
+  assert.match(frontmatter('yushan-2025'), /en: "Events Team Co-Lead: /);
+  assert.match(frontmatter('yushan-2025'), /^role: \{ zh: 活動組長[^}]*, en: "Events Team Co-Lead: /m); // 首頁導讀已換成加拿大（D-C122），改看角色欄
 });
 
 test('數字同精度：349.5 萬＝3.495M（卡片與案例頁成果）；約一成＝about a tenth lower，不寫 10%', () => {
@@ -116,7 +116,7 @@ test('團隊數字標示（審查 IA#8）：導讀 No. 03「9 人（團隊）」
   const y = frontmatter('yushan-2025');
   assert.doesNotMatch(y, /^cover:/m, 'D-C122：導讀第 3 列換成加拿大');
   assert.match(frontmatter('curating-taiwan-canada'), /^  role: \{ zh: 加拿大臺灣節策展見習, en: Canada TAIWANfest curatorial intern \}/m);
-  assert.match(y, /detail: \{ zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with another Events Lead" \}/);
+  assert.match(y, /detail: \{ zh: 組員 9 人，與另一位活動組長共同帶領, en: "9 team members, co-led with the other lead" \}/);
   assert.match(read('src/layouts/Case.astro'), /teamText\(d\.team, locale, u\.meta\.teamWithheld, true\)/, '案例頁的團隊列帶 detail');
 });
 

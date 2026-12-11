@@ -18,7 +18,7 @@ Team projects are marked as team work, with my own part stated.
 
 The Dome map in this repo uses only the date, period, distance and bearing of each sale. No addresses, prices or floor areas are stored here.
 
-Also on the site: a course team project on land-use control in Chiayi, two exhibitions at Canada TAIWANfest (I was sole curator of one), and leading the events team for Yushan Fest 2025 with another lead.
+Also on the site: a course team project on land-use control in Chiayi, two exhibitions at Canada TAIWANfest (I was sole curator of one), and leading the events team for NCCU Music Festival 2025 with another lead.
 
 ![Home page](public/og/en/home.png)
 

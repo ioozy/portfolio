@@ -72,7 +72,7 @@ const zh = {
   /** 首頁的「其他經歷」表（Campus.astro；原本是委託人 2026-10-19 建議的「課外活動與社團」小區塊） */
   campus: {
     heading: '其他經歷', // D-C91：原本「課外活動與社團」；經歷區拿掉後，作品沒涵蓋的經歷都列在這裡
-    cols: { org: '組織', role: '角色', period: '期間' },
+    cols: { org: '組織', type: '類型', role: '角色', period: '期間' },
     present: '現在', // 進行中的角色：「2026.07–現在」
   },
   /**
@@ -348,7 +348,7 @@ const en: typeof zh = {
   context: { internship: 'Internship', research: 'Research', coursework: 'Coursework', extracurricular: 'Extracurricular' }, // spec 6.6
   campus: {
     heading: 'Other experience',
-    cols: { org: 'Organization', role: 'Role', period: 'Period' },
+    cols: { org: 'Organization', type: 'Type', role: 'Role', period: 'Period' },
     present: 'present',
   },
   welcome: {

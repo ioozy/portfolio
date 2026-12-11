@@ -9,14 +9,14 @@
   period: { start: 2025-07, end: 2026-06, verified: true } # CLAUDE.md、spec §1
 # 雨山祭（委託人 2026-10-16）：第一屆活動組員 2023.02–2023.09；第二屆活動組長 2024.06–2025.06。
 - id: yushan-member
-  org: { zh: 雨山祭, en: Yushan Fest }
+  org: { zh: 雨山祭, en: NCCU Music Festival }
   title: { zh: 活動組員, en: Events team member } # LinkedIn 的寫法待委託人確認（A13）
   type: extracurricular
   period: { start: 2023-02, end: 2023-09, verified: true } # 委託人 2026-10-16：第一屆
   other: true # D-C91：首頁「其他經歷」表
 - id: yushan-lead
-  org: { zh: 雨山祭, en: Yushan Fest }
-  title: { zh: 活動組長, en: Events lead } # LinkedIn 的寫法待委託人確認（A13）；英文 sentence case（D-R39）
+  org: { zh: 雨山祭, en: NCCU Music Festival }
+  title: { zh: 活動組長, en: Events team co-lead } # LinkedIn 的寫法待委託人確認（A13）；英文 sentence case（D-R39）
   type: extracurricular
   period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆；和另一位組長共同擔任活動組 PM 與企劃
 # 大巨蛋研究（委託人 2026-10-19）：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10
@@ -49,11 +49,35 @@
   type: internship # D-C07（取代 D-C02 的 ACSEA 部分）
   period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07.01–2026.09.15，共 77 天（委託人 2026-10-19）
 # 校內社團與活動（委託人 2026-10-19）：GDSC 2023.09–2024.06，期間已查證。AIESEC（2022.09–2023.01）拿掉（委託人 2026-10-20，D-C40：只是社員，原本要辦的營隊取消，沒有可以呈現的產出）。
-# 其他社團與活動（包種茶節、地政之夜、經濟營、宿營、ITlab）還沒有期間，先不放。
+# D-C206（委託人 2026-12-10 提供時間軸截圖）：地政之夜、經濟營、地政宿營、ITlab 加進「其他經歷」；英文名稱是團隊翻譯，待委託人確認。包種茶節委託人決定不放（D-C207）。
 # 首頁的「其他經歷」表（Campus.astro，D-C91）列出 other: true 的角色。
+- id: campus-landnight
+  org: { zh: 地政之夜, en: Land Economics Night } # 英文是團隊翻譯
+  title: { zh: 公關, en: Public relations }
+  type: extracurricular
+  period: { start: 2023-02, end: 2023-05, verified: true } # 委託人 2026-12-10 時間軸：Feb–May 2023
+  other: true
+- id: campus-econcamp
+  org: { zh: 政大經濟營, en: NCCU Economics Camp } # 英文是團隊翻譯
+  title: { zh: 隊輔、公關組, en: Counselor; PR team }
+  type: extracurricular
+  period: { start: 2023-03, end: 2023-08, verified: true } # 委託人 2026-12-10 時間軸：Mar–Aug 2023
+  other: true
+- id: campus-landcamp
+  org: { zh: 政大地政宿營, en: NCCU Land Economics Camp } # 英文是團隊翻譯
+  title: { zh: 隊輔、活動組長, en: Counselor; events team lead } # 她的簡報寫「活動組頭」：排程、主導會議、統整企劃書、現場控時
+  type: extracurricular
+  period: { start: 2023-06, end: 2023-10, verified: true } # 委託人 2026-12-10 時間軸：Jun–Oct 2023
+  other: true
+- id: campus-itlab
+  org: { zh: 政大數位平台, en: NCCU ITlab } # 簡報副標「NCCU ITlab」
+  title: { zh: 期末大展故事文稿, en: Final show story writing } # 小組作品《Change! 轉轉扭蛋機》：扭蛋故事收集、統整、潤飾，書籤文稿撰寫
+  type: extracurricular
+  period: { start: 2023-09, end: 2023-12, verified: true } # 委託人 2026-12-10 時間軸：Sep–Dec 2023
+  other: true
 - id: campus-gdsc
   org: { zh: GDSC, en: GDSC }
-  title: { zh: 行銷, en: Marketing } # 取自 AD 的草稿「GDSC NCCU 行銷」，委託人說角色正確；LinkedIn 的寫法待確認（A13）
+  title: { zh: 行銷幹部, en: Marketing officer } # D-C207（委託人 2026-12-10）：時間軸寫「行銷幹部」，網站照改；原本取自 AD 的草稿「GDSC NCCU 行銷」；LinkedIn 的寫法待確認（A13）
   type: extracurricular
   period: { start: 2023-09, end: 2024-06, verified: true }
   other: true # D-C91：首頁「其他經歷」表
