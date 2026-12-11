@@ -1,15 +1,16 @@
 ---
 # 雨山祭：團隊作品，標「團隊作品＋我的角色」（CLAUDE.md）。
+# D-C209（委託人 2026-12-11）：作品頁涵蓋兩屆，底下五個專案頁分兩階段（組長在前）：src/content/projects/yushan-*.md。規格列的角色、團隊、我的部分仍是第二屆（組長）。
 # 委託人 2026-10-16 補的事實：
 #   第一屆 2023.02–2023.09 她是活動組員（地層的一段，roles.yaml yushan-member；本頁寫的是第二屆）；
 #   第二屆 2024.06–2025.06 她是活動組長，和另一位活動組長一起擔任活動組所有活動的 PM 與企劃；
 #   前期的活動規劃與架構由兩位組長共同完成，組員負責後續的活動執行（寫情境、我做的部分時照這個分工，不要把組員的執行寫成她做的）。
 kind: project
 short: { zh: 雨山祭, en: NCCU Music Festival } # 首頁作品區資料夾下的短名（ab2）。短名只能是 title 的截短（審查 IA#4）
-title: { zh: 雨山祭 2025 活動企劃, en: NCCU Music Festival 2025 event planning } # 暫用 AD 4.4 草稿，待確認
+title: { zh: 雨山祭, en: NCCU Music Festival } # D-C209（委託人 2026-12-11 同意架構）：一頁涵蓋兩屆，標題改成活動名（同 104 改成「104人力銀行」，D-C188）；原本「雨山祭 2025 活動企劃」
 headline: { zh: 前導活動的一番賞串起政大周邊店家，讓音樂節從校園走進街道。, en: A pre-festival prize draw with shops near campus took the festival into the neighborhood. } # D-C61（原本是大標「讓音樂節走出校園｜走進街道」，D-C57）：她計畫申請書 1.6.3 的小標「讓音樂節走出校園，走進街道」，加上是什麼活動做到的
-dek: { zh: 擔任第二屆雨山祭活動組長，和另一位組長規劃交換歌單、金曲 DJ 晚會、前導市集與一番賞等前導活動。, en: "Co-led the events team for the second NCCU Music Festival and planned its pre-festival song swap, DJ night, market and prize draw." } # D-C57：前導活動取自她的計畫申請書（1.6.4）與雨山祭 IG
-period: { start: 2024-06, end: 2025-06, verified: true } # 委託人 2026-10-16：第二屆活動組長的任期（roles.yaml yushan-lead 同）
+dek: { zh: 第一屆擔任活動組員；第二屆和另一位組長共同帶領活動組，規劃北流產學合作、大兵市集、一番賞等前導活動。, en: "Events team member in year one; in year two, co-led the events team and planned an industry workshop, a market partnership and a prize draw." } # D-C209：兩屆都寫；前導活動取自她的計畫申請書 1.6.1–1.6.4（委託人 2026-12-11 提供）
+period: { start: 2023-02, end: 2025-06, verified: true } # D-C209：涵蓋兩屆＝第一屆活動組員 2023.02–09（roles.yaml yushan-member）到第二屆活動組長 2024.06–2025.06（yushan-lead）；委託人 2026-10-16 給的期間
 context: extracurricular
 lenses: [story, place] # TS 10.2：先用 v1 的指派
 role: { zh: 活動組長：與另一位組長共同擔任活動組 PM 與企劃, en: "Events Team Co-Lead: co-PM and co-planner" } # 委託人 2026-10-16。英文 Events Lead（審查 IA#15：雨山祭組長）。規格列寫完整 role（身分＋動作），動作和「我做的部分」同詞（N-1；實務頁 integrity 不比，tests/facts.test.ts 比）；23／24 字寬

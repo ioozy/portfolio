@@ -175,7 +175,8 @@ const roles = defineCollection({
     type: z.enum(['internship', 'research', 'coursework', 'extracurricular', 'education', 'exchange']),
     term: bi({ zh: 8, en: 20 }).optional(), // 交換的學期寫法，例：2027 春（spec 6.2）
     period: Period,
-    other: z.boolean().optional(), // D-C91：列在首頁「其他經歷」表（作品沒涵蓋的經歷：104 社群合作夥伴、GDSC、雨山祭第一屆組員）
+    other: z.boolean().optional(), // D-C91：列在首頁「其他經歷」表（作品沒涵蓋的經歷：104 社群合作夥伴、GDSC、校內活動）。雨山祭第一屆組員 D-C209 移進雨山祭作品頁
+    typeLabel: bi(L.typeLabel).optional(), // D-C210：「其他經歷」類型欄改寫的字，不畫類型圖樣（同作品的 typeLabel，D-C31）。104 社群合作夥伴寫「接案」（委託人 2026-12-11）
     location: Place.optional(),
   }),
 });

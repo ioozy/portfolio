@@ -164,8 +164,11 @@ const mpCards = (mpFromParts ? c.myPart.map((a) => (a.project ? siblings.find((x
   // 英文頁只放英文名：加上中文名會讓英文頁的中文字型子集超過 40 KB 預算（E-FONT-01）
   const names = p.data.folder ?? p.data.title;
   const name = pick(names, locale), alt = locale === 'zh' && names.en !== names.zh ? names.en : undefined, role = pick(p.data.role, locale), brief = pick(p.data.brief, locale);
-  return name && role && brief ? [{ name, alt, role, brief, icon: p.data.icon, team: p.data.scope === 'team', href: projectHref(p) }] : [];
+  return name && role && brief ? [{ name, alt, role, brief, icon: p.data.icon, team: p.data.scope === 'team', href: projectHref(p), stage: pick(p.data.stage, locale) }] : [];
 });
+// D-C209：專案寫了階段（stage）時，相鄰同階段的貼紙排成一組，組上面印階段名（雨山祭：組長在前、組員在後）；都沒寫就是一組、不印階段名（104、加拿大照舊）
+const mpGroups = mpCards.reduce<{ stage?: string; cards: typeof mpCards }[]>((gs, m) => { const last = gs.at(-1); if (last && last.stage === m.stage) last.cards.push(m); else gs.push({ stage: m.stage, cards: [m] }); return gs; }, []);
+const mpStaged = mpGroups.length > 1 && mpGroups.every((x) => x.stage);
 const decisions = research ? list(research.decisions) : [];
 const findings = research ? list(research.findings) : [];
 const limitation = research && pick(research.limitation, locale);
@@ -463,6 +466,31 @@ const ldWork =
             「我做的部分」三條都連到專案頁時（加拿大）畫成三張專案貼紙（D-C111），其他作品畫成資料夾 */}
         {mpCards.length >= 3 && mpCards.length <= 5 ? (
           <section class="part"><h2 class="label">{s.projects}</h2>
+              {mpStaged ? (
+                <div class="mp-block grid-paper mp-staged">
+                  {mpGroups.map((grp, gi) => (
+                    <div class="mp-stage">
+                      <h3 class:list={['tape mp-stage-h', ['', 'v', 'm'][gi % 3]]}>{grp.stage}</h3>
+                      <ul class:list={['mp-stickers', grp.cards.length === 4 && 'mp-four', grp.cards.length < 3 && 'mp-few']} role="list">
+                        {grp.cards.map((m, i) => (
+                        <li>
+                          <a class="sticker mp-st" href={m.href}>
+                            <span class:list={['tape', ['', 'v', 'm'][i % 3], 'mp-tape']}>{m.role}{m.team && `｜${u.work.teamTagShort}`}</span>
+                            <span class="mp-head">
+                              <span class="mp-ico" aria-hidden="true">{m.icon && <Pixel kind={m.icon} tone="white" />}</span>
+                              <span class="mp-names"><span class="mp-name">{m.name}</span>{m.alt && <span class="mp-alt" lang="en">{m.alt}</span>}</span>
+                            </span>
+                            <span class="mp-brief">{m.brief}</span>
+                            <span class="mp-open">{u.project.open} →</span>
+                            <Pixel kind="star" tone={i % 2 ? 'neon' : 'holo'} class="mp-star" />
+                          </a>
+                        </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
               <ul class:list={['mp-block grid-paper mp-stickers', mpCards.length === 4 && 'mp-four', mpCards.length === 5 && 'mp-five']} role="list">
                 {mpCards.map((m, i) => (
                   <li>
@@ -479,6 +507,7 @@ const ldWork =
                   </li>
                 ))}
               </ul>
+              )}
           </section>
         ) : siblings.length > 0 && (
           <section class="part"><h2 class="label">{s.projects}</h2>
@@ -1005,6 +1034,16 @@ const ldWork =
     .mp-stickers.mp-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* D-C190：四張排成 2 × 2，卡片不會窄到一行只剩幾個字 */
   }
   @media (min-width: 1200px) { .part > .mp-block { grid-column: 3 / -1; } }
+  /* D-C209：分階段的貼紙（雨山祭）：一組一個階段名（紙膠帶，同專案頁規格列的 dt），組與組之間空一段；貼紙本身照舊 */
+  .mp-staged { padding: 22px 14px 4px; }
+  .mp-stage + .mp-stage { margin-top: 18px; }
+  .mp-stage-h { margin: 0; white-space: normal; }
+  .mp-staged .mp-stickers { padding: 26px 0 18px; }
+  @media (max-width: 767px) {
+    .mp-staged { padding: 22px var(--win-pad) 4px; margin-inline: calc(var(--win-pad) * -1); }
+    .mp-staged .mp-stickers { padding: 28px var(--win-pad) 20px; }
+  }
+  @media (min-width: 768px) { .mp-stickers.mp-few { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 只有一、兩張的組：寬度同上面 2 × 2 的一張 */
 
   /* 左右對齊只用在案例頁 T 欄的中文段落（spec §4）；手機靠左（AD 2.7 第 7 點）。提問句不對齊（大字 2–3 行，左右對齊會拉開字距） */
   @media (min-width: 768px) {

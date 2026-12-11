@@ -12,8 +12,7 @@
   org: { zh: 雨山祭, en: NCCU Music Festival }
   title: { zh: 活動組員, en: Events team member } # LinkedIn 的寫法待委託人確認（A13）
   type: extracurricular
-  period: { start: 2023-02, end: 2023-09, verified: true } # 委託人 2026-10-16：第一屆
-  other: true # D-C91：首頁「其他經歷」表
+  period: { start: 2023-02, end: 2023-09, verified: true } # 委託人 2026-10-16：第一屆。D-C209（委託人 2026-12-11）：移出「其他經歷」，第一屆的活動放進雨山祭作品頁（專案 yushan-first-year）
 - id: yushan-lead
   org: { zh: 雨山祭, en: NCCU Music Festival }
   title: { zh: 活動組長, en: Events team co-lead } # LinkedIn 的寫法待委託人確認（A13）；英文 sentence case（D-R39）
@@ -41,6 +40,7 @@
   org: { zh: 104人力銀行, en: 104 Job Bank }
   title: { zh: 社群合作夥伴, en: Social media partner } # 接案性質，進行中。中文和 LinkedIn 一字不差（委託人 2026-10-21，D-C58）；英文是團隊翻譯，用 sentence case（E-INT-24）
   type: internship
+  typeLabel: { zh: 接案, en: Freelance } # D-C210（委託人 2026-12-11：「請改成接案」）：類型欄寫「接案」，不畫實習圖樣；英文是團隊翻譯
   period: { start: 2026-07, end: present, verified: true }
   other: true # D-C91：首頁「其他經歷」表
 - id: acsea
