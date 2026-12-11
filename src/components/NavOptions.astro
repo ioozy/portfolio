@@ -3,9 +3,10 @@
  * 專案頁頂端導覽的三個設計方案（委託人 2026-12-11：「這些切換按鈕的字級偏小，且能見度不高，請維持 Y2K 元素的前提下，思考不同設計」）。
  * 暫時的比較用元件：只在預覽 build 輸出（Vercel production 與 STRICT=1 不輸出，見 Case.astro 的 showNavOptions），排在現在的導覽下面，
  * 委託人選定一種之後換掉現在的導覽、刪掉這個檔。三種都只用現有的 Y2K 零件（y2k.css 的 .b95、.dlg-bar、.tape、像素三角）與 tokens.css 的值。
- *   A 視窗按鈕列：復古對話框的面與斜面按鈕，「下一個」用鈷藍主按鈕
- *   B 硬陰影貼紙：方角貼紙（同公開履歷下載按鈕的鈷藍框＋硬陰影），上下兩行：小字寫上一個／下一個、大字寫專案名，微微傾斜
- *   C 播放器控制列：鈷藍漸層的面板，左右是斜面鍵＋像素三角，中間像液晶顯示幕寫階段與第幾個
+ * 第一輪 A／B／C（視窗按鈕列、硬陰影貼紙、播放器控制列）委託人 2026-12-11 回「三版都不行，都太大、不符合介面比例」，換成第二輪兩個精簡版：
+ * 維持原本一行的排法與高度，字只大一級（13 → 14px），能見度靠對比：
+ *   1 斜面小按鈕：對話框按鈕（.b95）的縮小版，「下一個」鈷藍底白字，前後加像素三角
+ *   2 鈷藍框小標籤：鈷藍細框＋2px 淡藍硬陰影（公開履歷下載按鈕的縮小版），深藍字，前後加像素三角
  */
 import Pixel from '~/components/Pixel.astro';
 
@@ -27,99 +28,54 @@ const two = (x: number) => String(x).padStart(2, '0');
 ---
 <div class="nav-options">
   <section class="opt">
-    <p class="opt-k" aria-hidden="true">A</p>
-    <div class="nvA">
-      <div class="dlg-bar"><span>{stage ?? ''}</span><span>{pos}</span></div>
-      <div class="nvA-row">
-        <a class="b95" href={back.href}>← {back.label}</a>
-        <span class="nvA-cycle">
-          {prev && <a class="b95" href={prev.href} rel="prev"><Pixel kind="tri" class="tri-l" /><span>{prevLabel}{sep}{prev.name}</span></a>}
-          {next && <a class="b95 main" href={next.href} rel="next"><span>{nextLabel}{sep}{next.name}</span><Pixel kind="tri" tone="white" class="tri-r" /></a>}
-        </span>
-      </div>
+    <p class="opt-k" aria-hidden="true">1</p>
+    <div class="nv nv1">
+      <a class="nv-back" href={back.href}>← {back.label}</a>
+      {(stage || pos) && <span class="nv-where">{stage && <b>{stage}</b>}<span>{pos}</span></span>}
+      <span class="nv-cycle">
+        {prev && <a class="nv-btn" href={prev.href} rel="prev"><Pixel kind="tri" class="tri-l" /><span>{prevLabel}{sep}{prev.name}</span></a>}
+        {next && <a class="nv-btn main" href={next.href} rel="next"><span>{nextLabel}{sep}{next.name}</span><Pixel kind="tri" tone="white" class="tri-r" /></a>}
+      </span>
     </div>
   </section>
 
   <section class="opt">
-    <p class="opt-k" aria-hidden="true">B</p>
-    <div class="nvB">
-      <div class="nvB-top">
-        <a class="nvB-back" href={back.href}>← {back.label}</a>
-        {(stage || pos) && <span class="nvB-where">{stage && <b>{stage}</b>}<span>{pos}</span></span>}
-      </div>
-      <div class="nvB-cycle">
-        {prev && <a class="nvB-btn" href={prev.href} rel="prev"><small>← {prevLabel}</small><b>{prev.name}</b></a>}
-        {next && <a class="nvB-btn main" href={next.href} rel="next"><small>{nextLabel} →</small><b>{next.name}</b></a>}
-      </div>
-    </div>
-  </section>
-
-  <section class="opt">
-    <p class="opt-k" aria-hidden="true">C</p>
-    <div class="nvC">
-      <a class="nvC-back" href={back.href}>← {back.label}</a>
-      <div class="nvC-deck">
-        {prev ? <a class="nvC-key" href={prev.href} rel="prev"><Pixel kind="tri" class="tri-l" /><span><small>{prevLabel}</small><b>{prev.name}</b></span></a> : <span />}
-        <div class="nvC-lcd">
-          {i && n && <span class="nvC-track">{two(i)} / {two(n)}</span>}
-          {stage && <span class="nvC-stage">{stage}</span>}
-        </div>
-        {next ? <a class="nvC-key" href={next.href} rel="next"><span><small>{nextLabel}</small><b>{next.name}</b></span><Pixel kind="tri" class="tri-r" /></a> : <span />}
-      </div>
+    <p class="opt-k" aria-hidden="true">2</p>
+    <div class="nv nv2">
+      <a class="nv-back" href={back.href}>← {back.label}</a>
+      {(stage || pos) && <span class="nv-where">{stage && <b>{stage}</b>}<span>{pos}</span></span>}
+      <span class="nv-cycle">
+        {prev && <a class="nv-btn" href={prev.href} rel="prev"><Pixel kind="tri" class="tri-l" /><span>{prevLabel}{sep}{prev.name}</span></a>}
+        {next && <a class="nv-btn" href={next.href} rel="next"><span>{nextLabel}{sep}{next.name}</span><Pixel kind="tri" class="tri-r" /></a>}
+      </span>
     </div>
   </section>
 </div>
 
 <style>
-  .nav-options { display: grid; gap: 34px; margin: 6px 0 34px; padding: 22px 0; border-block: var(--rule) dashed var(--line); }
-  .opt { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 12px; align-items: start; }
-  .opt-k { margin: 0; font-family: var(--font-tech); font-size: var(--fs-sub); color: var(--ui-deep); line-height: var(--target); }
-  @media (max-width: 767px) { .opt { grid-template-columns: minmax(0, 1fr); gap: 6px; } .opt-k { line-height: 1.4; } }
-  .tri-l, .tri-r { width: 7px; height: 11px; flex: none; }
+  .nav-options { display: grid; gap: 22px; margin: 0 0 28px; padding: 18px 0; border-block: var(--rule) dashed var(--line); }
+  .opt { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: 8px; align-items: center; }
+  .opt-k { margin: 0; font-family: var(--font-tech); font-size: var(--fs-label); color: var(--ink-2); }
+  .nv { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .nv-back { font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-small); color: var(--ui-deep); text-decoration: underline; text-underline-offset: 3px; }
+  .nv-where { display: inline-flex; flex-wrap: wrap; gap: 0 10px; font-family: var(--font-ui); font-size: var(--fs-small); color: var(--ink-2); }
+  .nv-where b { color: var(--ink); }
+  .nv-cycle { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .nv-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-small); line-height: 1.3; text-decoration: none; }
+  .tri-l, .tri-r { width: 5px; height: 8px; flex: none; }
   .tri-l { transform: scaleX(-1); }
 
-  /* A 視窗按鈕列 */
-  .nvA { background: var(--dlg); border: 2px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); box-shadow: 0 0 0 1px var(--ink-2), 6px 6px 0 var(--ui-soft); }
-  .nvA .dlg-bar { font-family: var(--font-ui); font-size: var(--fs-ui); font-weight: 700; padding: 6px 12px; }
-  .nvA-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px; align-items: center; }
-  .nvA-cycle { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
-  .nvA .b95 { gap: 10px; font-size: var(--fs-body); min-width: 0; }
-  @media (max-width: 767px) { .nvA-row, .nvA-cycle { flex-direction: column; align-items: stretch; margin-left: 0; width: 100%; } }
+  /* 1 斜面小按鈕（.b95 縮小） */
+  .nv1 .nv-btn { background: var(--dlg); color: var(--ink); border: 2px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); box-shadow: 0 0 0 1px var(--ink-2); }
+  .nv1 .nv-btn:hover { background: var(--ui-tint); }
+  .nv1 .nv-btn.main { background: var(--ui); color: var(--paper); border-color: var(--ui-soft) var(--ui-deep) var(--ui-deep) var(--ui-soft); }
+  .nv1 .nv-btn.main:hover { background: var(--ui-deep); }
+  .nv1 .nv-btn:active { border-color: var(--bev-lo) var(--bev-hi) var(--bev-hi) var(--bev-lo); }
 
-  /* B 硬陰影貼紙 */
-  .nvB { display: grid; gap: 16px; }
-  .nvB-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-  .nvB-back { display: inline-flex; align-items: center; min-height: var(--target); padding: 0 14px; background: var(--h4); color: var(--ui-deep); font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-ui); text-decoration: none; rotate: -1.5deg; }
-  .nvB-back:hover { background: var(--ui-soft); }
-  .nvB-where { display: inline-flex; flex-wrap: wrap; gap: 0 12px; font-family: var(--font-ui); font-size: var(--fs-ui); color: var(--ink-2); }
-  .nvB-where b { color: var(--ink); }
-  .nvB-cycle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .nvB-btn { display: grid; gap: 2px; padding: 10px 16px; border: 2px solid var(--ui); border-radius: var(--radius-s); background: var(--paper); color: var(--ink); text-decoration: none; box-shadow: 4px 4px 0 var(--h4); rotate: -.6deg; transition: translate var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); }
-  .nvB-btn small { font-family: var(--font-ui); font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); }
-  .nvB-btn b { font-family: var(--font-ui); font-size: var(--fs-sub); }
-  .nvB-btn.main { grid-column: 2; text-align: right; background: var(--ui); border-color: var(--ui-deep); color: var(--paper); box-shadow: 4px 4px 0 var(--ui-deep); rotate: .6deg; }
-  .nvB-btn.main small { color: var(--paper); }
-  .nvB-btn:hover { translate: -1px -1px; box-shadow: 6px 6px 0 var(--h4); }
-  .nvB-btn.main:hover { box-shadow: 6px 6px 0 var(--ui-deep); }
-  @media (max-width: 767px) { .nvB-cycle { grid-template-columns: minmax(0, 1fr); } .nvB-btn.main { grid-column: auto; } }
+  /* 2 鈷藍框小標籤（公開履歷下載按鈕縮小） */
+  .nv2 .nv-btn { background: var(--paper); color: var(--ui-deep); border: 1.5px solid var(--ui); border-radius: var(--radius-s); box-shadow: 2px 2px 0 var(--ui-soft); transition: background-color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out); }
+  .nv2 .nv-btn:hover { background: var(--ui-tint); }
+  .nv2 .nv-btn:active { translate: 0 1px; }
 
-  /* C 播放器控制列 */
-  .nvC { display: grid; gap: 12px; }
-  .nvC-back { justify-self: start; font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-ui); color: var(--ui-deep); text-decoration: underline; text-underline-offset: 3px; min-height: var(--target); display: inline-flex; align-items: center; }
-  .nvC-deck { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: stretch; padding: 10px; border-radius: var(--radius-m); background: linear-gradient(90deg, var(--ui-deep), var(--ui)); box-shadow: 0 1px 2px var(--shadow-1), 0 10px 28px var(--shadow-2); }
-  .nvC-key { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; background: var(--dlg); color: var(--ink); text-decoration: none; border: 2px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); }
-  .nvC-key:last-child { justify-content: flex-end; text-align: right; }
-  .nvC-key:hover { background: var(--ui-tint); }
-  .nvC-key:active { border-color: var(--bev-lo) var(--bev-hi) var(--bev-hi) var(--bev-lo); }
-  .nvC-key span { display: grid; }
-  .nvC-key small { font-family: var(--font-ui); font-size: var(--fs-label); color: var(--ink-2); }
-  .nvC-key b { font-family: var(--font-ui); font-size: var(--fs-body); }
-  .nvC-key .tri-l, .nvC-key .tri-r { width: 9px; height: 14px; }
-  .nvC-lcd { display: grid; align-content: center; justify-items: center; gap: 2px; min-width: 9em; padding: 6px 14px; background: var(--ui-tint); color: var(--ui-deep); border: 2px solid; border-color: var(--bev-lo) var(--bev-hi) var(--bev-hi) var(--bev-lo); }
-  .nvC-track { font-family: var(--font-tech); font-size: var(--fs-sub); }
-  .nvC-stage { font-family: var(--font-ui); font-size: var(--fs-label); font-weight: 700; text-align: center; }
-  @media (max-width: 767px) {
-    .nvC-deck { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .nvC-lcd { grid-column: 1 / -1; grid-row: 1; }
-  }
+  @media (max-width: 767px) { .opt { grid-template-columns: minmax(0, 1fr); gap: 4px; } .nv-cycle { margin-left: 0; } }
 </style>
