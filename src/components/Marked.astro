@@ -22,6 +22,8 @@ const found = [
 ].flatMap(({ term, cls }): Hit[] => { const at = term ? text.indexOf(term) : -1; return at < 0 ? [] : [{ at, len: term.length, cls }]; })
   .sort((a, b) => a.at - b.at);
 const hits = found.filter((h, i) => i === 0 || h.at >= found[i - 1].at + found[i - 1].len);
+// D-C214（委託人 2026-12-11「空間充足則不要在奇怪的地方換行」）：10 字以內的「」引號詞不從中間折行（例：「空間與社區共生」）
+const quoted = (t: string) => t.split(/(「[^」]{1,10}」)/).filter(Boolean).map((seg) => ({ seg, nobr: /^「[^」]{1,10}」$/.test(seg) }));
 const parts: (string | Hit)[] = [];
 let pos = 0;
 for (const h of hits) {
@@ -30,4 +32,4 @@ for (const h of hits) {
 }
 parts.push(text.slice(pos));
 ---
-{parts.map((p) => (typeof p === 'string' ? p : p.cls === 'hl' ? <span class="hl" data-anim>{text.slice(p.at, p.at + p.len)}</span> : p.cls === 'num' ? <b class="num">{text.slice(p.at, p.at + p.len)}</b> : <span class="tl">{text.slice(p.at, p.at + p.len)}</span>))}
+{parts.map((p) => (typeof p === 'string' ? quoted(p).map((q) => (q.nobr ? <span class="nobr">{q.seg}</span> : q.seg)) : p.cls === 'hl' ? <span class="hl" data-anim>{text.slice(p.at, p.at + p.len)}</span> : p.cls === 'num' ? <b class="num">{text.slice(p.at, p.at + p.len)}</b> : <span class="tl">{text.slice(p.at, p.at + p.len)}</span>))}

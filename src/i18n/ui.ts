@@ -144,6 +144,7 @@ const zh = {
     readLess: 'Show less',
     shown: '展出',
     no: (i: number, n: number) => `專案 ${i} / ${n}`,
+    backToWork: (t: string) => `回到作品：${t}`, // D-C215：專案頁頂端的返回連結寫明回到哪裡
     prev: '上一個',
     next: '下一個',
     partOf: '屬於', // 頁首：「屬於：加拿大臺灣節策展見習」，連回作品頁
@@ -409,6 +410,7 @@ const en: typeof zh = {
     readLess: 'Show less',
     shown: 'Shown',
     no: (i, n) => `Project ${i} / ${n}`,
+    backToWork: (t) => `Back to ${t}`,
     prev: 'Previous',
     next: 'Next',
     partOf: 'Part of',

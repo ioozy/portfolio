@@ -3,8 +3,8 @@
  * 用法：node scripts/font-report.ts [資料夾]
  *   不給資料夾：讀 src/fonts（西文，scripts/make-latin-fonts.ts 的輸出）與 dist/fonts（中文字，build 時子集化的輸出；沒有 build 過就沒有這兩檔）。
  * 輸出：一行一個檔案；接著印四種頁面（中文／英文首頁、案例頁）各自載入的字型合計。
- * 失敗：任何一項超過預算就 exit 1（預算與理由見 src/lib/fonts.ts 的 FONT_BUDGET_KB：中文字 zh 檔 ≤480 KB、Instrument Sans 單檔 ≤90 KB、
- *   中文頁合計 ≤640 KB、英文頁合計 ≤260 KB）。中文字 zh 檔 440 KB 起只警告（D-C163）；缺授權檔（fonts-src/licenses/）也只警告。沒有字型檔時印出需要哪些檔案，exit 0。
+ * 失敗：任何一項超過預算就 exit 1（預算與理由見 src/lib/fonts.ts 的 FONT_BUDGET_KB：中文字 zh 檔 ≤490 KB、Instrument Sans 單檔 ≤90 KB、
+ *   中文頁合計 ≤680 KB、英文頁合計 ≤260 KB）。中文字 zh 檔 470 KB 起只警告（D-C163、D-C219）；缺授權檔（fonts-src/licenses/）也只警告。沒有字型檔時印出需要哪些檔案，exit 0。
  * 讀檔用 fontkitten（Astro 的相依套件，package-lock 鎖定版本）；Astro 換掉它時這個腳本要跟著改，tests/fonts.test.ts 會在 import 失敗時報錯。
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';

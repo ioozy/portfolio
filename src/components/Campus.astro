@@ -40,7 +40,7 @@ const rows = g.roles
         {rows.map((r) => (
           <tr>
             <th scope="row"><Pixel kind="star" tone="ui" class="row-mark" />{pick(r.data.org, locale)}</th>
-            <td class="type">{shown(r.data.type) && <Fragment><TypeSwatch type={r.data.type} />{' '}{u.context[r.data.type]}</Fragment>}</td>
+            <td class="type">{r.data.typeLabel ? pick(r.data.typeLabel, locale) : shown(r.data.type) && <Fragment><TypeSwatch type={r.data.type} />{' '}{u.context[r.data.type]}</Fragment>}</td>
             <td class="role">{pick(r.data.title, locale)}</td>
             <td class="period ff-ui"><span class="nb">{r.data.period.end === 'present' ? `${month(r.data.period.start, locale)}–${u.campus.present}` : monthRange(r.data.period.start, r.data.period.end, locale)}</span></td>
           </tr>

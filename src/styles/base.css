@@ -33,6 +33,7 @@ body {
 :lang(en) { hyphens: auto; }     /* AD 2.7 第 7 點：hyphens 只用在 lang="en" */
 p, dd, li { text-wrap: pretty; }   /* AD 2.7 第 6 點；dd、li 同理（定義表、清單折行時不留單字，N7） */
 h1, h2, h3 { text-wrap: balance; }
+.nobr { white-space: nowrap; } /* D-C214：短的引號詞不從中間折行（Marked.astro） */
 
 ::selection { background: var(--selection-bg); color: var(--selection-fg); }
 

@@ -3,7 +3,7 @@
  * 一個字元一個像素：`.` 空、其餘字母是顏色類別（對應 base.css 的 .px 規則）。Pixel.astro 把每一列相連的同色像素合成一個 <rect>，輸出的 SVG 比樣稿小很多。
  * 純函式；tests/pixels.test.ts 核對尺寸與 rect 合併。
  */
-export type PixelKind = 'star' | 'folder' | 'cursor' | 'tri' | 'heart' | 'batt' | 'plane' | 'brick' | 'tartan' | 'paper' | 'screen' | 'gift' | 'mic' | 'carousel' | 'team';
+export type PixelKind = 'star' | 'folder' | 'cursor' | 'tri' | 'heart' | 'batt' | 'plane' | 'brick' | 'tartan' | 'paper' | 'screen' | 'gift' | 'mic' | 'carousel' | 'team' | 'sampler' | 'tent' | 'ticket' | 'cassette' | 'vinyl' | 'bingo' | 'arrow';
 /** star、tri 的 'x' 依 tone 換成顏色類別；folder、cursor 的字母直接是顏色類別（o 墨、w 紙、t 資料夾後片、b 資料夾前片） */
 export type Tone = 'ui' | 'holo' | 'white' | 'ink' | 'neon' | 'current';
 
@@ -41,6 +41,7 @@ export const BITMAPS: Record<PixelKind, string[]> = {
     '......owwo.',
     '.......oo..',
   ],
+  arrow: ['..x..', '...x.', 'xxxxx', '...x.', '..x..'], // 專案導覽的像素箭頭（D-C218，委託人 2026-12-11）：朝右，朝左用 CSS 翻面；'x' 依 tone（current＝跟著連結字色）
   tri: ['u....', 'uu...', 'uuu..', 'uuuu.', 'uuu..', 'uu...', 'u....'],
   // 照片故事 scrap 版型的貼紙（case-open）：粉紅愛心（o 墨、p 粉、w 紙）；rec-frame 取景框的電池（w 白框、W 半透明白）
   heart: ['.oo..oo.', 'opwoppwo', 'oppppppo', 'oppppppo', '.oppppo.', '..oppo..', '...oo...'],
@@ -76,6 +77,14 @@ export const BITMAPS: Record<PixelKind, string[]> = {
   carousel: ['....vvvvvvvvvv', '..sssssssssssv', 'wwwwwwwwwwwssv', 'woooooooowwssv', 'wwwwwwwwwwwssv', 'wmmmmmmmmmwssv', 'wmmmmmmmmmwssv', 'wmmmmmmmmmwssv', 'wmmmmmmmmmwssv', 'wwwwwwwwwwwss.', 'wwwwwwwwwww...', '..............', '...w.s.s......'],
   // 校園大使指導＝三個人，中間較大的是領頭羊（D-C193，委託人 2026-12-03 選甲）
   team: ['......wwww......', '.....wwwwww.....', '.....wwwwww.....', '.ww...wwww...ww.', 'wwww........wwww', 'wwww.ssssss.wwww', '.ww.ssssssss.ww.', 'vvv.ssssssss.mmm', 'vvv.ssssssss.mmm', 'vvv.ssssssss.mmm', 'vvv.ssssssss.mmm'],
+  // 雨山祭的五個專案（D-C209，草稿，委託人還沒選）：北流＝取樣機（打擊墊）、大兵市集＝市集帳篷、一番賞＝集點小卡（三格）、其他前導活動＝卡帶（交換歌單的海報）、第一屆＝黑膠唱片。配色同 D-C189
+  sampler: ['wwwwwwwwwwwwwww', 'w.ooooooooooo.w', 'w.ooooooooooo.w', 'w.............w', 'w.ss.mm.vv.yy.w', 'w.ss.mm.vv.yy.w', 'w.............w', 'w.mm.vv.yy.ss.w', 'w.mm.vv.yy.ss.w', 'w.............w', 'wwwwwwwwwwwwwww'],
+  tent: ['.......ww.......', '......wwww......', '....wwwwwwww....', '..wwwwwwwwwwww..', 'wwwwwwwwwwwwwwww', 'sswwsswwsswwssww', 'sswwsswwsswwssww', '.w............w.', '.w..yy...mm...w.', '.w.yyyy.mmmm..w.', 'wwwwwwwwwwwwwwww', '.w............w.'],
+  ticket: ['wwwwwwwwwwwwwww', 'wwoooooooooowww', 'wwwwwwwwwwwwwww', 'wwyyywmmmwsssww', 'wwyyywmmmwsssww', 'wwyyywmmmwsssww', 'wwwwwwwwwwwwwww', 'w.w.w.w.w.w.w.w', 'wwwwwwwwwwwwwww', 'wwwwwvvvvvwwwww', 'wwwwwwwwwwwwwww'],
+  cassette: ['wwwwwwwwwwwwwwww', 'wwwwvvvvvvvvwwww', 'wssssssssssssssw', 'wsooowwwwwwooosw', 'wsowowwwwwwowosw', 'wsooowwwwwwooosw', 'wssssssssssssssw', 'wwwwwwwwwwwwwwww', 'ww..wwwwwwww..ww', 'wwwwwwwwwwwwwwww'],
+  // D-C220：第一屆前導市集＝集點 Bingo 卡（對角線三格蓋了章，連成一線就能抽獎）。草稿，待委託人選
+  bingo: ['wwwwwwwwwwwww', 'wyyyw...w...w', 'wyyyw...w...w', 'wyyyw...w...w', 'wwwwwwwwwwwww', 'w...wmmmw...w', 'w...wmmmw...w', 'w...wmmmw...w', 'wwwwwwwwwwwww', 'w...w...wsssw', 'w...w...wsssw', 'w...w...wsssw', 'wwwwwwwwwwwww'],
+  vinyl: ['....oooooooo....', '..oooooooooooo..', '.oooowooooooooo.', 'ooowoooooooooooo', 'oooooommmmoooooo', 'ooooommwwmmooooo', 'ooooommwwmmooooo', 'oooooommmmoooooo', 'oooooooooooowooo', '.ooooooooooowoo.', '..oooooooooooo..', '....oooooooo....'],
 };
 
 /** x、u 的顏色類別（tone → 類別字母）；其他字母原樣 */

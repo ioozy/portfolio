@@ -6,7 +6,7 @@
 // 2026-10-19 的回覆（大巨蛋期間與引用、104 三段、GDSC／AIESEC、ACSEA 時間條、語言列、索取履歷…）在 tests/answers.test.ts。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { collectIssues, assertIntegrity, type Issue } from '../src/lib/integrity.ts';
 import { displayWidth, normalizeLead } from '../src/lib/text.ts';
 import { countRows, PLATE_TYPES } from '../src/lib/plate.ts';
@@ -44,9 +44,9 @@ const roleRows = yamlBlocks('src/data/roles.yaml').map((b) => ({
   },
 }));
 /* ───────── 1、2：雨山祭的角色與期間 ───────── */
-test('雨山祭作品檔：期間 2024.06–2025.06 已查證；角色是活動組長，並寫出「與另一位組長共同擔任活動組 PM 與企劃」', () => {
+test('雨山祭作品檔：期間 2023.02–2025.06 已查證（D-C209：第一屆組員＋第二屆組長）；角色是活動組長，並寫出「與另一位組長共同擔任活動組 PM 與企劃」', () => {
   const y = frontmatter('yushan-2025');
-  assert.match(y, /^period: \{ start: 2024-06, end: 2025-06, verified: true \}/m);
+  assert.match(y, /^period: \{ start: 2023-02, end: 2025-06, verified: true \}/m);
   const role = field(y, 'role')!.zh;
   assert.ok(role.startsWith('活動組長'), `角色要以「活動組長」開頭：${role}`);
   assert.ok(role.includes('與另一位組長共同擔任活動組 PM 與企劃'), `角色要寫出共同擔任 PM 與企劃：${role}`);
@@ -104,7 +104,7 @@ test('攤位 74＝市集、店家 29＝一番賞：各自獨立的活動，scope
   const y = frontmatter('yushan-2025');
   for (const url of [stall.source!, shop.source!]) assert.ok(y.includes(`href: "${url}"`), `證據連結要有 ${url}`);
   assert.deepEqual(stakeholders.map((s) => s.type), ['crew', 'stall', 'shop'], '志工 21 刪掉（只有活動當天），不再有 volunteer');
-  assert.match(y, /前導市集的攤位與一番賞店家是兩場各自獨立的活動，件數不加總/);
+  assert.match(y, /^plate: \{ type: type-only \}/m, 'D-C216：委託人覺得點陣圖不必要，雨山祭不畫計數點陣');
 });
 
 test('組員 9：她與另一位組長帶領的人數，團隊的數字、已查證；放封面導讀與團隊列，不進點陣（D-A46）', () => {
@@ -187,4 +187,27 @@ test('KPMG 的角色與 H1 不再被 E-INT-01 當成佔位（其他「待補」�
   const marked = run({ ...w, data: { ...w.data, role: bi('協助複核與資料整理〔未查證〕') } });
   assert.equal(marked.length, 2, '中英各一條');
   assert.match(marked[0].where, /role\./);
+});
+
+test('D-C209、D-C220：雨山祭作品頁分兩個階段（第二屆活動組長 4 個專案在前、第一屆活動組員 3 個在後，加中場互動小卡）；大兵市集不寫報價與合作條件', () => {
+  const lead = '2025雨山祭（第二屆）活動組長';
+  const member = '雨山祭（第一屆）活動組員';
+  const files = ['yushan-beiliu', 'yushan-dabing', 'yushan-ichiban', 'yushan-lead-up', 'yushan-first-market', 'yushan-first-swap', 'yushan-first-dj'];
+  files.forEach((f, i) => {
+    const s = read(`src/content/projects/${f}.md`);
+    assert.match(s, /^parent: yushan-2025$/m, f);
+    assert.match(s, new RegExp(`^order: ${i + 1}$`, 'm'), f);
+    assert.match(s, new RegExp(`^stage: \\{ zh: ${i < 4 ? lead : member},`, 'm'), f);
+    assert.match(s, /^scope: team$/m, `${f}：團隊作品`);
+    assert.doesNotMatch(s.replace(/^#.*$/gm, ''), /待補|〔未查證〕|第一作者/, f);
+  });
+  // D-C220：第一屆不寫 DJ 名字、不寫團隊的籌備困境（皮納塔重做）；中場互動只有小卡、沒有專案頁
+  for (const f of files.slice(4)) assert.doesNotMatch(read(`src/content/projects/${f}.md`).replace(/^#.*$/gm, ''), /緋村|杜宗祐|beedot|范博誠|漏氣|重做/, f);
+  assert.equal(existsSync('src/content/projects/yushan-first-year.md'), false);
+  // D-C221：「團隊作品」每頁只標一次（頁首），成果列與階段名不再重複
+  assert.match(read('src/content/work/yushan-2025.md'), /^teamTagOnce: true/m);
+  assert.match(read('src/content/work/yushan-2025.md'), /^projectNotes:\n  - \{ stage: \{ zh: 雨山祭（第一屆）活動組員,.*name: \{ zh: 中場互動,/m);
+  // 委託人 2026-12-11：「互惠這件事不能寫的這麼直白，不可以讓大兵因此未來還這樣被砍價」
+  const dabing = read('src/content/projects/yushan-dabing.md').replace(/^#.*$/gm, '');
+  assert.doesNotMatch(dabing, /報價|互換|交換|免費|費用|折扣|砍價|quote|exchange|free|fee|discount/i);
 });

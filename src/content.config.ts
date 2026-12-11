@@ -106,7 +106,11 @@ const workFields = (image: () => z.ZodType) => ({
   plate: Plate.default({ type: 'type-only' }),
   photosHeading: bi(L.shortLabel).optional(), // 頁尾照片區的小標，只給這件作品（D-C186：KPMG 不是活動）；沒有就用介面字串「活動照片」
   photos: z.array(Photo(image())).default([]), //      照片故事（案例頁頁首與正文之間）；空陣列＝整區不輸出。欄位見 src/lib/schema.ts 的 Photo
+  // D-C221（委託人 2026-12-11「每頁要有團隊作品標籤，但不是頁面中的每個區塊都要放，這樣太多了」）：true＝「團隊作品」只標在頁首一次，成果列不加「（團隊）」、專案區的階段名不再標
+  teamTagOnce: z.boolean().optional(),
   locations: z.array(Place).min(1),
+  // D-C220（委託人 2026-12-11「中場互動也請一個小卡簡介就好」）：作品頁專案區的小卡，沒有專案頁、不連結；排在同階段（stage）的專案貼紙後面
+  projectNotes: z.array(z.strictObject({ stage: bi({ zh: 16, en: 60 }), name: bi(L.folderLabel), brief: bi({ zh: 30, en: 90 }), icon: z.enum(['mic', 'star', 'heart']), team: z.boolean() })).max(2).default([]),
   stakeholders: z.array(Stakeholder).optional(),
   venue: Venue.optional(),
   case: CaseSchema.optional(), //                      兩種模板：research／practice（R-11）
@@ -175,7 +179,8 @@ const roles = defineCollection({
     type: z.enum(['internship', 'research', 'coursework', 'extracurricular', 'education', 'exchange']),
     term: bi({ zh: 8, en: 20 }).optional(), // 交換的學期寫法，例：2027 春（spec 6.2）
     period: Period,
-    other: z.boolean().optional(), // D-C91：列在首頁「其他經歷」表（作品沒涵蓋的經歷：104 社群合作夥伴、GDSC、雨山祭第一屆組員）
+    other: z.boolean().optional(), // D-C91：列在首頁「其他經歷」表（作品沒涵蓋的經歷：104 社群合作夥伴、GDSC、校內活動）。雨山祭第一屆組員 D-C209 移進雨山祭作品頁
+    typeLabel: bi(L.typeLabel).optional(), // D-C210：「其他經歷」類型欄改寫的字，不畫類型圖樣（同作品的 typeLabel，D-C31）。104 社群合作夥伴寫「接案」（委託人 2026-12-11）
     location: Place.optional(),
   }),
 });
