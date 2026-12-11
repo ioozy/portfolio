@@ -361,7 +361,7 @@ export const ProjectPage = (photo: z.ZodType, thumb: z.ZodType = z.string()) =>
       order: z.number().int().positive(),
       title: bi(L.oneLine),
       folder: bi(L.title).optional(),
-      icon: z.enum(['brick', 'tartan', 'paper', 'screen', 'gift', 'mic', 'carousel', 'team', 'sampler', 'tent', 'ticket', 'cassette', 'vinyl']).optional(), // screen、gift、mic、carousel：104 的講座、懶人包、Podcast、社群貼文（D-C189）；team：校園大使指導（D-C193）；sampler、tent、ticket、cassette、vinyl：雨山祭的五個專案（D-C209，草稿待委託人選）; // 作品頁「我做的部分」貼紙上的像素小圖（D-C111；點陣在 pixels.ts）
+      icon: z.enum(['brick', 'tartan', 'paper', 'screen', 'gift', 'mic', 'carousel', 'team', 'sampler', 'tent', 'ticket', 'cassette', 'vinyl', 'bingo']).optional(), // bingo：雨山祭第一屆前導市集（D-C220，草稿）；screen、gift、mic、carousel：104 的講座、懶人包、Podcast、社群貼文（D-C189）；team：校園大使指導（D-C193）；sampler、tent、ticket、cassette、vinyl：雨山祭的五個專案（D-C209，草稿待委託人選）; // 作品頁「我做的部分」貼紙上的像素小圖（D-C111；點陣在 pixels.ts）
       stage: bi({ zh: 16, en: 60 }).optional(), // D-C209：作品頁專案貼紙分組的階段名（雨山祭：活動組長／活動組員）；相鄰同名的專案排成一組，組上面印這個名字。都沒寫就不分組（104、加拿大照舊）
       brief: bi({ zh: 30, en: 90 }).optional(), // 作品頁「我做的部分」貼紙細線下的一句簡介（D-C111，委託人 2026-11-05：最精簡的展覽簡介）
       role: bi(L.shortLabel),

@@ -3,7 +3,7 @@
  * 一個字元一個像素：`.` 空、其餘字母是顏色類別（對應 base.css 的 .px 規則）。Pixel.astro 把每一列相連的同色像素合成一個 <rect>，輸出的 SVG 比樣稿小很多。
  * 純函式；tests/pixels.test.ts 核對尺寸與 rect 合併。
  */
-export type PixelKind = 'star' | 'folder' | 'cursor' | 'tri' | 'heart' | 'batt' | 'plane' | 'brick' | 'tartan' | 'paper' | 'screen' | 'gift' | 'mic' | 'carousel' | 'team' | 'sampler' | 'tent' | 'ticket' | 'cassette' | 'vinyl' | 'arrow';
+export type PixelKind = 'star' | 'folder' | 'cursor' | 'tri' | 'heart' | 'batt' | 'plane' | 'brick' | 'tartan' | 'paper' | 'screen' | 'gift' | 'mic' | 'carousel' | 'team' | 'sampler' | 'tent' | 'ticket' | 'cassette' | 'vinyl' | 'bingo' | 'arrow';
 /** star、tri 的 'x' 依 tone 換成顏色類別；folder、cursor 的字母直接是顏色類別（o 墨、w 紙、t 資料夾後片、b 資料夾前片） */
 export type Tone = 'ui' | 'holo' | 'white' | 'ink' | 'neon' | 'current';
 
@@ -82,6 +82,8 @@ export const BITMAPS: Record<PixelKind, string[]> = {
   tent: ['.......ww.......', '......wwww......', '....wwwwwwww....', '..wwwwwwwwwwww..', 'wwwwwwwwwwwwwwww', 'sswwsswwsswwssww', 'sswwsswwsswwssww', '.w............w.', '.w..yy...mm...w.', '.w.yyyy.mmmm..w.', 'wwwwwwwwwwwwwwww', '.w............w.'],
   ticket: ['wwwwwwwwwwwwwww', 'wwoooooooooowww', 'wwwwwwwwwwwwwww', 'wwyyywmmmwsssww', 'wwyyywmmmwsssww', 'wwyyywmmmwsssww', 'wwwwwwwwwwwwwww', 'w.w.w.w.w.w.w.w', 'wwwwwwwwwwwwwww', 'wwwwwvvvvvwwwww', 'wwwwwwwwwwwwwww'],
   cassette: ['wwwwwwwwwwwwwwww', 'wwwwvvvvvvvvwwww', 'wssssssssssssssw', 'wsooowwwwwwooosw', 'wsowowwwwwwowosw', 'wsooowwwwwwooosw', 'wssssssssssssssw', 'wwwwwwwwwwwwwwww', 'ww..wwwwwwww..ww', 'wwwwwwwwwwwwwwww'],
+  // D-C220：第一屆前導市集＝集點 Bingo 卡（對角線三格蓋了章，連成一線就能抽獎）。草稿，待委託人選
+  bingo: ['wwwwwwwwwwwww', 'wyyyw...w...w', 'wyyyw...w...w', 'wyyyw...w...w', 'wwwwwwwwwwwww', 'w...wmmmw...w', 'w...wmmmw...w', 'w...wmmmw...w', 'wwwwwwwwwwwww', 'w...w...wsssw', 'w...w...wsssw', 'w...w...wsssw', 'wwwwwwwwwwwww'],
   vinyl: ['....oooooooo....', '..oooooooooooo..', '.oooowooooooooo.', 'ooowoooooooooooo', 'oooooommmmoooooo', 'ooooommwwmmooooo', 'ooooommwwmmooooo', 'oooooommmmoooooo', 'oooooooooooowooo', '.ooooooooooowoo.', '..oooooooooooo..', '....oooooooo....'],
 };
 

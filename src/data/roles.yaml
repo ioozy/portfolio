@@ -12,7 +12,7 @@
   org: { zh: 雨山祭, en: NCCU Music Festival }
   title: { zh: 活動組員, en: Events team member } # LinkedIn 的寫法待委託人確認（A13）
   type: extracurricular
-  period: { start: 2023-02, end: 2023-09, verified: true } # 委託人 2026-10-16：第一屆。D-C209（委託人 2026-12-11）：移出「其他經歷」，第一屆的活動放進雨山祭作品頁（專案 yushan-first-year）
+  period: { start: 2023-02, end: 2023-09, verified: true } # 委託人 2026-10-16：第一屆。D-C209（委託人 2026-12-11）：移出「其他經歷」，第一屆的活動放進雨山祭作品頁（D-C220 起拆成三個專案 yushan-first-market／-swap／-dj，加上中場互動小卡）
 - id: yushan-lead
   org: { zh: 雨山祭, en: NCCU Music Festival }
   title: { zh: 活動組長, en: Events team co-lead } # LinkedIn 的寫法待委託人確認（A13）；英文 sentence case（D-R39）

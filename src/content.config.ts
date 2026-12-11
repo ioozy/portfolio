@@ -107,6 +107,8 @@ const workFields = (image: () => z.ZodType) => ({
   photosHeading: bi(L.shortLabel).optional(), // 頁尾照片區的小標，只給這件作品（D-C186：KPMG 不是活動）；沒有就用介面字串「活動照片」
   photos: z.array(Photo(image())).default([]), //      照片故事（案例頁頁首與正文之間）；空陣列＝整區不輸出。欄位見 src/lib/schema.ts 的 Photo
   locations: z.array(Place).min(1),
+  // D-C220（委託人 2026-12-11「中場互動也請一個小卡簡介就好」）：作品頁專案區的小卡，沒有專案頁、不連結；排在同階段（stage）的專案貼紙後面
+  projectNotes: z.array(z.strictObject({ stage: bi({ zh: 16, en: 60 }), name: bi(L.folderLabel), brief: bi({ zh: 30, en: 90 }), icon: z.enum(['mic', 'star', 'heart']), team: z.boolean() })).max(2).default([]),
   stakeholders: z.array(Stakeholder).optional(),
   venue: Venue.optional(),
   case: CaseSchema.optional(), //                      兩種模板：research／practice（R-11）

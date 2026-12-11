@@ -43,7 +43,7 @@
 **視覺方向定案後新增的部分**（2026-10-19，D-C18–D-C26；都在 `src/` 裡，沒有新套件）：
 | 部分 | 檔案 | 什麼時候要碰 | 怎麼壞、怎麼處理 |
 |---|---|---|---|
-| 字體 | `fonts-src/`（Chiron 完整檔 51 MB、西文來源檔、`sources.json`、`licenses/`）、`scripts/make-latin-fonts.ts`、`integrations/cjk-subset.ts` | 換字型、改字集時跑 `npm run fonts:latin`；文字大量增加時看 `E-FONT-01` | zh 檔超過 480 KB、en 檔超過 40 KB 會擋下：把太長的文字改短，或 `site.config.ts` 的 `fonts.cjkSubset: false`（中文改用系統黑體，版面不變） |
+| 字體 | `fonts-src/`（Chiron 完整檔 51 MB、西文來源檔、`sources.json`、`licenses/`）、`scripts/make-latin-fonts.ts`、`integrations/cjk-subset.ts` | 換字型、改字集時跑 `npm run fonts:latin`；文字大量增加時看 `E-FONT-01` | zh 檔超過 490 KB（中文頁合計超過 680 KB，D-C219）、en 檔超過 40 KB 會擋下：把太長的文字改短，或 `site.config.ts` 的 `fonts.cjkSubset: false`（中文改用系統黑體，版面不變） |
 | 資料夾圖示與打開轉場 | `components/FolderIcon.astro`（外觀只在這一個檔）、`Head.astro` 的 inline script、`styles/motion.css` | 換圖示：只改 `FolderIcon.astro`；用到它的地方（導讀、作品區、案例視窗標題列）不動 | 不支援跨頁 View Transitions 的瀏覽器就是一般換頁；轉場出問題時把 `motion.css` 的 `@view-transition` 改成 `navigation: none` 即可（資料不受影響） |
 | 照片故事 | `components/PhotoStory.astro`、`StoryShot.astro`、`lib/photos.ts`、`lib/images.ts`、`lib/schema.ts` 的 `Photo` | 每次新增照片：放進 `src/assets/photos/`（先去 EXIF、寬 ≤2000px），在作品檔寫 `photos`（docs/handbook.md「照片」有欄位表） | `E-IMG-01`（dist 的圖帶 EXIF／太寬／不是 webp）、`E-INT-35`（缺圖說）、schema 錯誤（版型的張數與欄位）；`photos` 是空陣列時整區不輸出 |
 | 版型展示頁 | `pages/dev/[page].astro`、`lib/photos-demo.ts` | 想看五種版型長什麼樣：`npm run dev` 開 `/dev/photo-layouts` | 只在 dev 輸出；`E-DEV-01` 保證不進正式版（不要在 Vercel 設 `SHOW_DEV_PAGES`） |

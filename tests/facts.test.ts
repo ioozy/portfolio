@@ -6,7 +6,7 @@
 // 2026-10-19 的回覆（大巨蛋期間與引用、104 三段、GDSC／AIESEC、ACSEA 時間條、語言列、索取履歷…）在 tests/answers.test.ts。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { collectIssues, assertIntegrity, type Issue } from '../src/lib/integrity.ts';
 import { displayWidth, normalizeLead } from '../src/lib/text.ts';
 import { countRows, PLATE_TYPES } from '../src/lib/plate.ts';
@@ -189,10 +189,10 @@ test('KPMG 的角色與 H1 不再被 E-INT-01 當成佔位（其他「待補」�
   assert.match(marked[0].where, /role\./);
 });
 
-test('D-C209：雨山祭作品頁分兩個階段（第二屆活動組長 4 個專案在前、第一屆活動組員 1 個在後）；大兵市集不寫報價與合作條件', () => {
+test('D-C209、D-C220：雨山祭作品頁分兩個階段（第二屆活動組長 4 個專案在前、第一屆活動組員 3 個在後，加中場互動小卡）；大兵市集不寫報價與合作條件', () => {
   const lead = '2025雨山祭（第二屆）活動組長';
   const member = '雨山祭（第一屆）活動組員';
-  const files = ['yushan-beiliu', 'yushan-dabing', 'yushan-ichiban', 'yushan-lead-up', 'yushan-first-year'];
+  const files = ['yushan-beiliu', 'yushan-dabing', 'yushan-ichiban', 'yushan-lead-up', 'yushan-first-market', 'yushan-first-swap', 'yushan-first-dj'];
   files.forEach((f, i) => {
     const s = read(`src/content/projects/${f}.md`);
     assert.match(s, /^parent: yushan-2025$/m, f);
@@ -201,6 +201,10 @@ test('D-C209：雨山祭作品頁分兩個階段（第二屆活動組長 4 個�
     assert.match(s, /^scope: team$/m, `${f}：團隊作品`);
     assert.doesNotMatch(s.replace(/^#.*$/gm, ''), /待補|〔未查證〕|第一作者/, f);
   });
+  // D-C220：第一屆不寫 DJ 名字、不寫團隊的籌備困境（皮納塔重做）；中場互動只有小卡、沒有專案頁
+  for (const f of files.slice(4)) assert.doesNotMatch(read(`src/content/projects/${f}.md`).replace(/^#.*$/gm, ''), /緋村|杜宗祐|beedot|范博誠|漏氣|重做/, f);
+  assert.equal(existsSync('src/content/projects/yushan-first-year.md'), false);
+  assert.match(read('src/content/work/yushan-2025.md'), /^projectNotes:\n  - \{ stage: \{ zh: 雨山祭（第一屆）活動組員,.*name: \{ zh: 中場互動,/m);
   // 委託人 2026-12-11：「互惠這件事不能寫的這麼直白，不可以讓大兵因此未來還這樣被砍價」
   const dabing = read('src/content/projects/yushan-dabing.md').replace(/^#.*$/gm, '');
   assert.doesNotMatch(dabing, /報價|互換|交換|免費|費用|折扣|砍價|quote|exchange|free|fee|discount/i);

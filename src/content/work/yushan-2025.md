@@ -30,6 +30,9 @@ stakeholders: # 原本是計數點陣的資料（P-10）；D-C216 起不畫點�
   # 攤位 74＝市集、店家 29＝一番賞，各自獨立的活動，不加總（也沒有重疊的問題）。出處是雨山祭的 Instagram 公開貼文（網址已去掉追蹤參數），同時放在證據
   - { type: stall, count: 74, scope: team, verified: true, source: "https://www.instagram.com/p/DF1n6ixIM_k/" }
   - { type: shop, count: 29, scope: team, verified: true, source: "https://www.instagram.com/p/DGHpeqXpGEp/" }
+# D-C220（委託人 2026-12-11「中場互動也請一個小卡簡介就好」）：第一屆的中場互動（正式名稱「雨山驅雨儀式」）不做專案頁，在專案區第一屆那組最後放一張小卡。她擔任主持人、走動宣傳（Canva p.23）
+projectNotes:
+  - { stage: { zh: 雨山祭（第一屆）活動組員, en: "NCCU Music Festival (1st): Events team member" }, name: { zh: 中場互動, en: Intermission game }, brief: { zh: 上下半場之間的蒙眼打擊遊戲，我擔任主持人。, en: "A blindfolded piñata game between the two halves; I hosted it." }, icon: mic, team: true }
 locations:
   - { name: { zh: 臺北市文山區, en: "Wenshan District, Taipei" }, city: Taipei, country: TW, precision: district } # AD 4.4「文山區店家」；待確認
 case:

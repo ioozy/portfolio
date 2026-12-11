@@ -32,6 +32,7 @@ import Plate from '~/components/Plate.astro';
 import WorkNo from '~/components/WorkNo.astro';
 import ProjectFolders from '~/components/ProjectFolders.astro';
 import Pixel from '~/components/Pixel.astro';
+import type { PixelKind } from '~/lib/pixels';
 import DomeDots from '~/components/figures/DomeDots.astro';
 import PeriodEffects from '~/components/figures/PeriodEffects.astro';
 import { graph, neighbours, type Work, type Project } from '~/lib/graph';
@@ -170,8 +171,16 @@ const mpCards = (mpFromParts ? c.myPart.map((a) => (a.project ? siblings.find((x
   // 英文頁只放英文名：加上中文名會讓英文頁的中文字型子集超過 40 KB 預算（E-FONT-01）
   const names = p.data.folder ?? p.data.title;
   const name = pick(names, locale), alt = locale === 'zh' && names.en !== names.zh ? names.en : undefined, role = pick(p.data.role, locale), brief = pick(p.data.brief, locale);
-  return name && role && brief ? [{ name, alt, role, brief, icon: p.data.icon, team: p.data.scope === 'team', href: projectHref(p), stage: pick(p.data.stage, locale) }] : [];
+  return name && role && brief ? [{ name, alt, role, brief, icon: p.data.icon as PixelKind | undefined, team: p.data.scope === 'team', href: projectHref(p) as string | undefined, stage: pick(p.data.stage, locale) }] : [];
 });
+// D-C220：沒有專案頁的小卡（雨山祭第一屆的中場互動）：插在同階段最後一張貼紙後面，不連結
+for (const n of work.data.projectNotes) {
+  const stage = pick(n.stage, locale), name = pick(n.name, locale), brief = pick(n.brief, locale);
+  if (!name || !brief) continue;
+  const card = { name, alt: locale === 'zh' && n.name.en !== n.name.zh ? n.name.en : undefined, role: '', brief, icon: n.icon as PixelKind | undefined, team: n.team, href: undefined, stage };
+  const at = mpCards.findLastIndex((m) => m.stage === stage);
+  if (at >= 0) mpCards.splice(at + 1, 0, card);
+}
 // D-C209：專案寫了階段（stage）時，相鄰同階段的貼紙排成一組，組上面印階段名（雨山祭：組長在前、組員在後）；都沒寫就是一組、不印階段名（104、加拿大照舊）
 const mpGroups = mpCards.reduce<{ stage?: string; cards: typeof mpCards }[]>((gs, m) => { const last = gs.at(-1); if (last && last.stage === m.stage) last.cards.push(m); else gs.push({ stage: m.stage, cards: [m] }); return gs; }, []);
 const mpStaged = mpGroups.length > 1 && mpGroups.every((x) => x.stage);
@@ -470,7 +479,7 @@ const ldWork =
         ))}
         {/* 6c' 專案（D-C107、D-C114）：作品底下有專案頁時，專案區連到各專案頁。
             「我做的部分」三條都連到專案頁時（加拿大）畫成三張專案貼紙（D-C111），其他作品畫成資料夾 */}
-        {mpCards.length >= 3 && mpCards.length <= 5 ? (
+        {mpCards.length >= 3 && (mpStaged ? mpCards.length <= 8 : mpCards.length <= 5) ? (
           <section class="part"><h2 class="label">{s.projects}</h2>
               {mpStaged ? (
                 <div class="mp-block grid-paper mp-staged">
@@ -480,16 +489,18 @@ const ldWork =
                       <ul class:list={['mp-stickers', grp.cards.length === 4 && 'mp-four', grp.cards.length < 3 && 'mp-few']} role="list">
                         {grp.cards.map((m, i) => (
                         <li>
-                          <a class="sticker mp-st" href={m.href}>
+                          {((Tag: 'a') => (
+                          <Tag class:list={['sticker mp-st', !m.href && 'mp-note']} href={m.href}>
                             {m.team && !grp.cards.every((x) => x.team) && <span class:list={['tape', ['', 'v', 'm'][i % 3], 'mp-tape']}>{u.work.teamTagShort}</span>}
                             <span class="mp-head">
                               <span class="mp-ico" aria-hidden="true">{m.icon && <Pixel kind={m.icon} tone="white" />}</span>
                               <span class="mp-names"><span class="mp-name">{m.name}</span>{m.alt && <span class="mp-alt" lang="en">{m.alt}</span>}</span>
                             </span>
                             <span class="mp-brief">{dropFinalStop(m.brief, locale)}</span>
-                            <span class="mp-open">{u.project.open} →</span>
+                            {m.href && <span class="mp-open">{u.project.open} →</span>}
                             <Pixel kind="star" tone={i % 2 ? 'neon' : 'holo'} class="mp-star" />
-                          </a>
+                          </Tag>
+                          ))((m.href ? 'a' : 'div') as 'a')}{/* D-C220：沒有專案頁的小卡用 div；型別借 a 的（href 是 undefined 時不輸出） */}
                         </li>
                         ))}
                       </ul>
@@ -1014,6 +1025,9 @@ const ldWork =
   .mp-stickers > li:nth-child(5) { rotate: -.9deg; } /* D-C193：第五張（校園大使指導）；桌面照三欄排成三張＋兩張（委託人選排法一） */
   .mp-st { position: relative; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 16px 14px; color: var(--ink); text-decoration: none; transition: translate var(--dur-fold) var(--ease-out); }
   .mp-st:hover, .mp-st:focus-visible { translate: 0 -2px; }
+  .mp-note:hover { translate: none; } /* D-C220：沒有專案頁的小卡（中場互動）不是連結：不浮起、沒有「看專案」 */
+  .mp-note.mp-st:hover .mp-name { text-decoration: none; }
+  .mp-note { grid-template-rows: auto 1fr; }
   .mp-tape { position: absolute; top: -12px; left: 50%; translate: -50% 0; rotate: -3deg; }
   .mp-stickers > li:nth-child(2) .mp-tape { rotate: 2deg; }
   /* 上排：圖示的高度＝兩行名稱（中文一行 --fs-ui×1.45、英文一行 --fs-label×1.4，約 40px）；名稱較長時往下折，圖示仍對齊第一行 */

@@ -18,20 +18,20 @@ test('字型檔依檔名歸類：中文 zh／en 檔、Instrument Sans（含斜�
   assert.equal(roleOf('GenRyuMin2TW-B.woff2'), undefined); // 已移除的舊字型不再歸類
 });
 
-test('預算：中文字（zh 檔）超過 480 KB 是錯、440 KB 起警告（D-C163）；英文檔、Instrument、Allura、Departure 各有上限', () => {
+test('預算：中文字（zh 檔）超過 490 KB 是錯、470 KB 起警告（D-C163、D-C219）；英文檔、Instrument、Allura、Departure 各有上限', () => {
   assert.deepEqual(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 206 }, { file: 'InstrumentSans.woff2', kb: 76 }]), []);
-  assert.deepEqual(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 420 }]), [], 'D-C163：440 KB 以下不警告');
-  assert.equal(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 445 }])[0].level, 'warn');
-  assert.equal(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 481 }])[0].level, 'error');
+  assert.deepEqual(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 460 }]), [], 'D-C219：470 KB 以下不警告');
+  assert.equal(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 475 }])[0].level, 'warn');
+  assert.equal(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 491 }])[0].level, 'error');
   assert.equal(checkFileBudgets([{ file: 'ChironGoRoundTC-en.woff2', kb: 41 }])[0].level, 'error');
   assert.equal(checkFileBudgets([{ file: 'InstrumentSans.woff2', kb: 91 }])[0].level, 'error');
   assert.equal(checkFileBudgets([{ file: 'Allura.woff2', kb: 41 }])[0].level, 'error');
   assert.equal(checkFileBudgets([{ file: 'DepartureMono.woff2', kb: 10.5 }])[0].level, 'error');
   assert.deepEqual(checkFileBudgets([{ file: 'ChironGoRoundTC-en.woff2', kb: 31.1 }, { file: 'Allura.woff2', kb: 14.6 }, { file: 'DepartureMono.woff2', kb: 4.4 }]), []);
-  const total = checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 480 }, { file: 'InstrumentSans.woff2', kb: 90 }, { file: 'Allura.woff2', kb: 40 }]); // 合計 610 KB 在 640 KB 內；只有 zh 檔接近上限的警告
+  const total = checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 480 }, { file: 'InstrumentSans.woff2', kb: 90 }, { file: 'Allura.woff2', kb: 40 }]); // 合計 610 KB 在 680 KB 內；只有 zh 檔接近上限的警告
   assert.deepEqual(total.map((x) => x.level), ['warn']);
-  assert.ok(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 480 }, { file: 'InstrumentSans.woff2', kb: 90 }, { file: 'Allura.woff2', kb: 40 }, { file: 'DepartureMono.woff2', kb: 10 }, { file: 'x.woff2', kb: 30 }]).some((x) => x.level === 'error' && /640 KB/.test(x.message))); // 合計 650 KB
-  assert.deepEqual(FONT_BUDGET_KB, { cjkZh: 480, cjkZhWarn: 440, cjkEn: 40, instrument: 90, allura: 40, departure: 10, pageZh: 640, pageEn: 260 });
+  assert.ok(checkBudget([{ file: 'ChironGoRoundTC-zh.woff2', kb: 480 }, { file: 'InstrumentSans.woff2', kb: 90 }, { file: 'Allura.woff2', kb: 40 }, { file: 'DepartureMono.woff2', kb: 10 }, { file: 'x.woff2', kb: 70 }]).some((x) => x.level === 'error' && /680 KB/.test(x.message))); // 合計 690 KB
+  assert.deepEqual(FONT_BUDGET_KB, { cjkZh: 490, cjkZhWarn: 470, cjkEn: 40, instrument: 90, allura: 40, departure: 10, pageZh: 680, pageEn: 260 });
 });
 
 test('腳本讀字型用的 fontkitten 還在（Astro 換掉它時這裡先報錯）', async () => {
@@ -78,7 +78,7 @@ test('備用字型的度量覆寫：capsize 算式（size-adjust＝字寬比；�
   assert.deepEqual(same, { sizeAdjust: '100%', ascent: '100%', descent: '25%', lineGap: '10%' });
 });
 
-test('各頁載入的字型：中文頁載入全部、英文頁不載入 zh 檔；中文頁合計 ≤640 KB、英文頁 ≤260 KB', () => {
+test('各頁載入的字型：中文頁載入全部、英文頁不載入 zh 檔；中文頁合計 ≤680 KB、英文頁 ≤260 KB', () => {
   const files = [
     { file: 'ChironGoRoundTC-zh.abcd1234.woff2', kb: 206 },
     { file: 'ChironGoRoundTC-en.abcd1234.woff2', kb: 31 },
@@ -96,10 +96,10 @@ test('各頁載入的字型：中文頁載入全部、英文頁不載入 zh 檔�
   const { totals, problems } = checkPageTotals(files);
   assert.deepEqual(totals, { homeZh: 406, homeEn: 200, caseZh: 406, caseEn: 200 });
   assert.deepEqual(problems, []);
-  // 中文字 480 KB（上限）時：中文頁 680 KB 超過 640；英文頁不受影響
-  const big = checkPageTotals(files.map((f) => (f.file.includes('-zh') ? { ...f, kb: 480 } : f)));
+  // 中文字 490 KB（上限）時：中文頁 690 KB 超過 680（D-C219）；英文頁不受影響
+  const big = checkPageTotals(files.map((f) => (f.file.includes('-zh') ? { ...f, kb: 490 } : f)));
   assert.equal(big.problems.length, 2);
-  assert.match(big.problems[0].message, /^中文首頁合計 680 KB，超過預算 640 KB$/);
+  assert.match(big.problems[0].message, /^中文首頁合計 690 KB，超過預算 680 KB$/);
   // 英文頁超過 260 KB：英文檔漲到 100 KB 時抓到
   const wide = checkPageTotals(files.map((f) => (f.file.includes('-en') ? { ...f, kb: 100 } : f)));
   assert.deepEqual(wide.problems.map((p) => p.message), ['英文首頁合計 269 KB，超過預算 260 KB', '英文案例頁合計 269 KB，超過預算 260 KB']);

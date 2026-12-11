@@ -13,10 +13,12 @@
  * 預算（CDev 提案，待 PM、AD 確認；視覺方向定案前是「標題字 ≤80 KB、首頁字型合計 ≤140 KB」，內文改用 Chiron 後不可能維持）：
  *   中文字 "zh" 檔：AD 的 ab2 樣稿用 3 頁的 626 字就是 337 KB，全站用字更多；上限 480 KB、440 KB 起警告（可變字重軸已限縮到實際用的 400–900）。
  *     D-C163（委託人 2026-11-30）：警告線 400 → 440 KB（KPMG 頁「學到的」加了 15 個新字，zh 檔 404.6 KB）；上限 480 不變。
+ *     D-C219（委託人 2026-12-11「調高」，雨山祭第一屆拆成三個活動頁，要放回活動的正式名稱）：中文頁合計 640 → 680 KB；zh 檔上限 480 → 490、警告線 440 → 470 KB
+ *     （其他字型合計約 194 KB，所以中文頁 680 KB 時 zh 檔最多約 486 KB，上限 490 只是單檔的保險）。
  *   其餘：Instrument Sans 單檔 ≤90 KB（含寬度與字重兩軸）、Allura ≤40 KB、Departure Mono ≤10 KB。
- *   頁面合計：中文頁 ≤640 KB、英文頁 ≤260 KB。
+ *   頁面合計：中文頁 ≤680 KB（D-C219）、英文頁 ≤260 KB。
  */
-export const FONT_BUDGET_KB = { cjkZh: 480, cjkZhWarn: 440, cjkEn: 40, instrument: 90, allura: 40, departure: 10, pageZh: 640, pageEn: 260 } as const;
+export const FONT_BUDGET_KB = { cjkZh: 490, cjkZhWarn: 470, cjkEn: 40, instrument: 90, allura: 40, departure: 10, pageZh: 680, pageEn: 260 } as const;
 
 export interface FontFileInfo {
   file: string;
