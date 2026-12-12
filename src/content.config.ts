@@ -265,7 +265,7 @@ const domeStudy = defineCollection({
     effects: z.array(
       z.object({
         period: z.enum(PERIODS),
-        reported: z.number(), //                 論文報告值
+        reported: z.number().optional(), //      論文報告值。D-C223（委託人 2026-12-12）：不放在 repo，study.yaml 不填
         sig: z.enum(['***', '**', '*', 'ns', 'ref', 'tbc', 'none']), // 正式版出現 tbc 就 build 失敗（spec 9.2）。none＝網站不放顯著性（D-C11，委託人 2026-10-19）
         approx: bi({ zh: 8, en: 20 }).optional(), // 圖上標在線段旁的文字（只寫「約一成」，D-C11）；參照期不寫
         se: z.number().positive().optional(), //  標準誤；沒有就不畫信賴區間（研究方法審查，spec 8.3）

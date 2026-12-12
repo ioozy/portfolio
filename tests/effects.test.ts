@@ -13,8 +13,8 @@ const input = (over: Partial<Fig2Input> = {}): Fig2Input => ({
     { id: 'operate', label: '復工至營運期', reference: true, n: 72, firstMonth: '2020-08', lastMonth: '2025-03' },
   ],
   effects: [
-    { period: 'plan', reported: -10.23, sig: 'tbc' },
-    { period: 'halt', reported: -11.43, sig: 'tbc' },
+    { period: 'plan', reported: -9.87, sig: 'tbc' },
+    { period: 'halt', reported: -12.34, sig: 'tbc' },
     { period: 'operate', reported: 0, sig: 'ref' },
   ],
   ...over,
@@ -44,8 +44,8 @@ test('0 的位置是零線；參照期的值定義為 0，畫在零線上；計�
   assert.equal(f.zeroY, FIG2.top);
   assert.equal(seg(f, 'operate').y, f.zeroY);
   assert.equal(seg(f, 'operate').value, 0);
-  assert.ok(Math.abs(seg(f, 'plan').y - (f.zeroY + 10.23 * FIG2.perUnit)) < 1e-9);
-  assert.ok(Math.abs(seg(f, 'halt').y - (f.zeroY + 11.43 * FIG2.perUnit)) < 1e-9);
+  assert.ok(Math.abs(seg(f, 'plan').y - (f.zeroY + 9.87 * FIG2.perUnit)) < 1e-9);
+  assert.ok(Math.abs(seg(f, 'halt').y - (f.zeroY + 12.34 * FIG2.perUnit)) < 1e-9);
   // 參照期的報告值不是 0（資料寫錯）也畫在零線上
   const f2 = fig2Layout(input({ effects: input().effects.map((e) => (e.period === 'operate' ? { ...e, reported: 3 } : e)) }));
   assert.equal(seg(f2, 'operate').y, f2.zeroY);
@@ -83,7 +83,7 @@ test('沒有標準誤就不畫信賴區間：effects 沒有 se → 每段都沒�
   assert.ok(fig2Layout(input()).segs.every((s) => s.ci === undefined));
   const f = fig2Layout(input({ effects: input().effects.map((e) => (e.period === 'halt' ? { ...e, se: 2 } : e)) }));
   assert.ok(seg(f, 'halt').ci);
-  assert.ok(Math.abs(seg(f, 'halt').ci!.lo - (f.zeroY - (-11.43 + 1.96 * 2) * FIG2.perUnit)) < 1e-9);
+  assert.ok(Math.abs(seg(f, 'halt').ci!.lo - (f.zeroY - (-12.34 + 1.96 * 2) * FIG2.perUnit)) < 1e-9);
   assert.equal(seg(f, 'plan').ci, undefined, '沒有 se 的那一期仍然不畫');
   assert.equal(seg(f, 'operate').ci, undefined, '參照期沒有區間');
   // 元件只在 ci 存在時才畫

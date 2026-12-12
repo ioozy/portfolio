@@ -176,7 +176,7 @@ function scanContent(where: string, data: unknown, out: Issue[]) {
 
 /** D-C11：全站不寫論文的精確係數。掃所有作品檔與 study.yaml 的文字（完整引用不掃）；build 產物另由 check-head 掃 */
 function scanCoefficients(works: IntegrityInput['works'], study: IntegrityInput['study'], out: Issue[]) {
-  const re = coefficientPattern(study.effects.map((e) => e.reported));
+  const re = coefficientPattern(study.effects.flatMap((e) => (typeof e.reported === 'number' ? [e.reported] : [])));
   if (!re) return;
   const scan = (where: string, data: unknown) => {
     for (const [path, s] of texts(data)) {
