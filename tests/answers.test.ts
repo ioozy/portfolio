@@ -38,7 +38,7 @@ const base = (over: Record<string, unknown> = {}) => ({
 const profile = (over: Record<string, unknown> = {}) => ({ reviewedAt: '2026-10-15', greeting: bi('歡迎'), email: 'a@b.co', linkedin: 'https://l.in/x', ...over });
 const study = (over: Record<string, unknown> = {}) => ({
   samplingRadius_m: 2500, sampling: bi('s'), periods: [], reportedAs: 'hidden',
-  effects: [{ period: 'plan', reported: -10.23, sig: 'none' }, { period: 'halt', reported: -11.43, sig: 'none' }, { period: 'operate', reported: 0, sig: 'ref' }], ...over,
+  effects: [{ period: 'plan', reported: -9.87, sig: 'none' }, { period: 'halt', reported: -12.34, sig: 'none' }, { period: 'operate', reported: 0, sig: 'ref' }], ...over,
 });
 const run = (works: ReturnType<typeof base>[], extra: Record<string, unknown> = {}): Issue[] =>
   collectIssues({ works, roles: [], profile: profile(), study: study(), uiPending: [], today: '2026-10-19', ...extra } as never);
@@ -85,14 +85,14 @@ test('D-C11：study.yaml 沒有標準誤、沒有顯著記號；效果值只留�
   assert.equal([...y.matchAll(/sig: (\w+)[ ,}]/g)].map((m) => m[1]).join(), 'none,none,ref');
   assert.match(y, /reportedAs: hidden/);
   assert.equal([...y.matchAll(/approx: \{ zh: (\S+), en: (about a tenth lower) \}/g)].length, 2, '英文也只寫「約一成」，不寫成 10%（審查 IA#15）');
-  // 圖 2 的版面：兩個有效果的時期帶 approx 文字，沒有信賴區間；位置還是照資料（−10.23、−11.43 → 零線下方）
+  // 圖 2 的版面：兩個有效果的時期帶 approx 文字，沒有信賴區間；位置還是照資料（−9.87、−12.34 → 零線下方）
   const f = fig2Layout({
     periods: [
       { id: 'plan', label: 'p', reference: false, n: 45, firstMonth: '2012-08', lastMonth: '2014-09' },
       { id: 'halt', label: 'h', reference: false, n: 63, firstMonth: '2015-07', lastMonth: '2020-07' },
       { id: 'operate', label: 'o', reference: true, n: 72, firstMonth: '2020-08', lastMonth: '2025-03' },
     ],
-    effects: [{ period: 'plan', reported: -10.23, sig: 'none', approx: '低約一成' }, { period: 'halt', reported: -11.43, sig: 'none', approx: '低約一成' }, { period: 'operate', reported: 0, sig: 'ref', approx: '不該出現' }],
+    effects: [{ period: 'plan', reported: -9.87, sig: 'none', approx: '低約一成' }, { period: 'halt', reported: -12.34, sig: 'none', approx: '低約一成' }, { period: 'operate', reported: 0, sig: 'ref', approx: '不該出現' }],
   });
   assert.deepEqual(f.segs.map((s) => s.approx), ['低約一成', '低約一成', undefined], '參照期不標');
   assert.ok(f.segs.every((s) => !s.ci), '沒有標準誤就沒有信賴區間');
@@ -102,18 +102,18 @@ test('D-C11：study.yaml 沒有標準誤、沒有顯著記號；效果值只留�
 });
 
 test('D-C11：精確係數（報告值）出現在作品檔文字或 study 的文字就是 E-INT-33（任何模式擋下）；完整引用不掃；「約一成」放行', () => {
-  const re = coefficientPattern([-10.23, -11.43, 0])!;
-  for (const s of ['−11.43%', '低 11.43%', '-10.23', '11.4%', '10.2％']) assert.ok(re.test(s), s);
-  for (const s of ['約一成', '2.5 km', '2026.10.19', '252 m–1.9 km', '110.23', '12.43']) assert.ok(!re.test(s), s);
+  const re = coefficientPattern([-9.87, -12.34, 0])!;
+  for (const s of ['−12.34%', '低 12.34%', '-9.87', '12.3%', '9.9％']) assert.ok(re.test(s), s);
+  for (const s of ['約一成', '2.5 km', '2026.10.19', '252 m–1.9 km', '19.87', '12.43']) assert.ok(!re.test(s), s);
   assert.equal(coefficientPattern([0]), undefined);
-  const dirty = run([base({ headline: bi('停工期低 11.43%', 'about 11.43% lower') })]);
+  const dirty = run([base({ headline: bi('停工期低 12.34%', 'about 12.34% lower') })]);
   const hits = codes(dirty, 'E-INT-33');
   assert.ok(hits.length >= 2);
   assert.ok(hits.every((i) => i.severity === 'always'));
   assert.throws(() => assertIntegrity(hits, false), /E-INT-33/, '預覽版也擋');
   assert.deepEqual(codes(run([base({ headline: bi('停工期低約一成', 'about 10% lower') })]), 'E-INT-33'), []);
   // 標準誤、顯著記號：寫進 study.yaml 就擋
-  const withSe = run([], { study: study({ effects: [{ period: 'plan', reported: -10.23, sig: '**', se: 2.1 }, { period: 'operate', reported: 0, sig: 'ref' }] }) });
+  const withSe = run([], { study: study({ effects: [{ period: 'plan', reported: -9.87, sig: '**', se: 2.1 }, { period: 'operate', reported: 0, sig: 'ref' }] }) });
   assert.equal(codes(withSe, 'E-INT-33').length, 2, 'se 與顯著記號各一條');
   // 真實的作品檔與資料檔沒有精確係數
   assert.deepEqual(codes(run([base()]), 'E-INT-33'), []);
@@ -484,13 +484,9 @@ test('check-head：只放行四份指定履歷 PDF，其他 PDF 仍由 E-RESUME-
   assert.equal(bad.code, 1);
 });
 
-test('check-head：畫面文字出現精確係數 → E-INT-33（任何模式）；「約一成」與一般小數放行', () => {
+test('check-head：study.yaml 不再有論文報告值（D-C223，委託人 2026-12-12「請刪除」），build 產物的係數掃描沒有可比的值；「約一成」與一般小數放行', () => {
+  assert.doesNotMatch(readFileSync('src/data/dome/study.yaml', 'utf8'), /\breported:\s*-?[\d.]+/, '論文估計值不放在公開 repo');
   assert.doesNotMatch(checkDist('<p>停工期低約一成；抽樣範圍 2.5 km；更新日期 2026.10.19</p>').out, /E-INT-33/);
-  for (const t of ['<p>停工期 −11.43%</p>', '<p>計畫期 -10.2%</p>', '<svg><text>−10.23</text></svg>']) {
-    const r = checkDist(t);
-    assert.match(r.out, /E-INT-33/, t);
-    assert.equal(r.code, 1);
-  }
 });
 
 test('check-head：索取履歷表單的結構 → E-FORM-02：action 只能是 docs.google.com 的 formResponse、POST、entry.數字、隱藏 iframe、每個欄位有 label', () => {

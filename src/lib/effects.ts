@@ -35,7 +35,7 @@ export type Sig = '***' | '**' | '*' | 'ns' | 'ref' | 'tbc' | 'none';
 export interface Fig2Input {
   periods: { id: PeriodId; label: string; reference: boolean; defined?: { start: string; end: string }; n: number; firstMonth: string; lastMonth: string }[];
   /** reported＝繪圖用的位置（論文估計值），不輸出成文字（D-C11）；approx＝標在線段旁、念在摘要裡的文字（只寫「約一成」） */
-  effects: { period: PeriodId; reported: number; sig: Sig; se?: number; approx?: string }[];
+  effects: { period: PeriodId; reported?: number; sig: Sig; se?: number; approx?: string }[];
 }
 
 export interface Fig2Seg {
@@ -98,7 +98,7 @@ export function fig2Layout(x: Fig2Input): Fig2 {
       const a = p.defined?.start ?? p.firstMonth;
       const b = p.defined?.end ?? p.lastMonth;
       // 參照期的值定義為 0（spec 8.3）：不管報告值寫什麼，畫在零線上
-      const value = p.reference ? 0 : e.reported;
+      const value = p.reference ? 0 : (e.reported ?? 0); // D-C223：study.yaml 不再有報告值；這張圖案例頁已不用（D-C222）
       const seg: Fig2Seg = {
         id: p.id, label: p.label, reference: p.reference, i0: idx(a, startNo), i1: idx(b, startNo), first: a, last: b, defined: Boolean(p.defined),
         n: p.n, value, sig: e.sig, y: yOf(value), ...(!p.reference && e.approx ? { approx: e.approx } : {}),
