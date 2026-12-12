@@ -24,8 +24,8 @@ const a = (href: string, text: string) => `<a href="${href}">${text}</a>`;
 const zh = {
   title: { edu: '學歷', exp: '經歷', research: '研究', projects: '專案', lead: '領導經驗', other: '其他經歷', skills: '技能' },
   nccu: (li: string[]): Entry => ({ h: '<b>國立政治大學</b> 地政學系土地管理組 學士', date: '2027.07 預計畢業', li }),
-  uu: { h: '<b>烏特勒支大學（荷蘭）</b> 交換學生（預定）', date: '2027.02–2027.07' } as Entry,
-  eduAppraisal: '修畢不動產估價師學分學程；於「不動產估價理論與實務」課程獨立撰寫完整估價報告書（比較法、收益法、成本法）',
+  uu: { h: '<b>烏特勒支大學（荷蘭）</b> 交換學生', date: '2027.02–2027.07' } as Entry,
+  eduAppraisal: '修畢不動產估價師學分學程；於「不動產估價理論與實務」課程獨立撰寫完整估價報告書',
   eduShort: '修畢不動產估價師學分學程、人工智慧跨域微學程；於「不動產估價理論與實務」課程獨立撰寫完整估價報告書',
   eduAi: '修畢人工智慧跨域微學程',
   kpmgH: '<b>KPMG</b> 不動產顧問實習（臺北）',
@@ -82,7 +82,7 @@ const zhYushan = (li: string[]): Entry => ({ h: zh.yushanH, date: zh.yushanDate,
 
 export const resumesZh: Resume[] = [
   {
-    file: 'Valuation', lang: 'zh', seeking: '求職方向：不動產估價／顧問 Analyst · 2027.09 起可全職',
+    file: 'Valuation', lang: 'zh', seeking: '不動產估價／顧問 Analyst · 2027.09 起可全職',
     sections: [
       { title: zh.title.edu, entries: [zh.nccu([zh.eduAppraisal, zh.eduAi]), zh.uu] },
       { title: zh.title.exp, entries: [
@@ -98,7 +98,7 @@ export const resumesZh: Resume[] = [
     foot: zh.foot('不動產估價與顧問版'),
   },
   {
-    file: 'Research', lang: 'zh', seeking: '求職方向：不動產研究／資本市場／投資 Analyst · 2027.09 起可全職',
+    file: 'Research', lang: 'zh', seeking: '不動產研究／資本市場／投資 Analyst · 2027.09 起可全職',
     sections: [
       { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
       { title: zh.title.research, entries: [zh.dome([zh.domeScope, zh.domeData]), zh.chiayi] },
@@ -114,7 +114,7 @@ export const resumesZh: Resume[] = [
     foot: zh.foot('不動產研究與投資版'),
   },
   {
-    file: 'Business', lang: 'zh', seeking: '求職方向：商業分析／營運分析／市場研究 Analyst · 2027.09 起可全職',
+    file: 'Business', lang: 'zh', seeking: '商業分析／營運分析／市場研究 Analyst · 2027.09 起可全職',
     sections: [
       { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
       { title: zh.title.exp, entries: [
@@ -130,7 +130,7 @@ export const resumesZh: Resume[] = [
     foot: zh.foot('商業分析版'),
   },
   {
-    file: 'BD', lang: 'zh', seeking: '求職方向：商務開發（BD）／合作夥伴／行銷 · 2027.09 起可全職',
+    file: 'BD', lang: 'zh', seeking: '商務開發（BD）／合作夥伴／行銷 · 2027.09 起可全職',
     sections: [
       { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
       { title: zh.title.exp, entries: [
@@ -151,8 +151,8 @@ export const resumesZh: Resume[] = [
 const en = {
   title: { edu: 'Education', exp: 'Experience', research: 'Research', projects: 'Projects', lead: 'Leadership', other: 'Other experience', skills: 'Skills' },
   nccu: (li: string[]): Entry => ({ h: '<b>National Chengchi University</b>, Taipei — BA, Department of Land Economics (Land Management Program)', date: 'Expected Jul 2027', li }),
-  uu: { h: '<b>Utrecht University</b>, the Netherlands — Exchange student (planned)', date: 'Feb–Jul 2027' } as Entry,
-  eduAppraisal: 'Completed the Real Estate Appraiser Program; wrote a full appraisal report alone (sales comparison, income and cost approaches)',
+  uu: { h: '<b>Utrecht University</b>, the Netherlands — Exchange student', date: 'Feb–Jul 2027' } as Entry,
+  eduAppraisal: 'Completed the Real Estate Appraiser Program; wrote a full appraisal report alone',
   eduShort: 'Completed the Real Estate Appraiser Program and the Interdisciplinary AI Micro-Program; wrote a full appraisal report alone',
   eduAi: 'Completed the Interdisciplinary AI Micro-Program',
   kpmgH: '<b>KPMG</b>, Taipei — Real estate advisory intern',
