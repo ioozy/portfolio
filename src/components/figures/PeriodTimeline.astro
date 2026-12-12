@@ -1,0 +1,115 @@
+---
+/**
+ * 大巨蛋案例頁 圖 2：期別時間軸（D-C222，委託人 2026-12-12 選「流程圖＋期別時間軸」，同日選收斂揭露程度）。
+ * 只畫三個期別的界線與公開事件（study.yaml 的 events，每個都有公開出處），不畫價格、不照論文的估計值畫高低、不放各期的樣本日期與筆數。
+ * 期別：前一個事件到下一個事件；最後一期畫到樣本的最後一個月（方法段已寫 2012.08–2025.03）。
+ * 事件畫成尺規上的編號圓點，文字在圖下方的清單（也是替代文字）。build 時輸出的靜態 SVG，0 行 JS。
+ */
+import { graph } from '~/lib/graph';
+import { pick } from '~/lib/pending';
+import type { Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+import { month } from '~/i18n/format';
+
+interface Props {
+  locale: Locale;
+  figNo: number;
+}
+const { locale, figNo } = Astro.props;
+const { dome } = await graph();
+const u = ui[locale];
+const e = u.effects;
+const t = u.dome.timeline;
+const study = dome.study;
+const events = [...study.events].sort((a, b) => a.month.localeCompare(b.month));
+if (events.length < 3) throw new Error('[timeline] study.yaml 的 events 至少要有三期的三個起點');
+const lastSample = dome.stats.periods.map((p) => p.lastMonth).sort().at(-1)!;
+
+const no = (ym: string) => { const [y, m] = ym.split('-').map(Number); return y * 12 + m - 1; };
+const y0 = Number(events[0].month.slice(0, 4));
+const y1 = Math.max(Number(lastSample.slice(0, 4)), Number(events.at(-1)!.month.slice(0, 4)));
+const start = y0 * 12;
+const N = (y1 - y0 + 1) * 12;
+const pct = (i: number) => `${+((i / N) * 100).toFixed(3)}%`;
+const at = (ym: string) => no(ym) - start;
+
+// 三期：第 k 期從第 k 個事件開始，到下一個事件；最後一期到最後一個樣本月（含）
+const order = ['plan', 'halt', 'operate'] as const;
+const periods = order.map((id, k) => {
+  const p = study.periods.find((x) => x.id === id)!;
+  const a = at(events[k].month);
+  const b = k < 2 ? at(events[k + 1].month) : at(lastSample) + 1;
+  return { id, label: pick(p.label, locale) ?? p.label.zh, a, b };
+});
+const marks = events.map((ev, k) => ({ no: k + 1, i: at(ev.month), month: ev.month, label: pick(ev.label, locale) ?? ev.label.zh, source: ev.source }));
+const years = Array.from({ length: y1 - y0 + 1 }, (_, k) => ({ year: y0 + k, i: k * 12 }));
+const notes = study.periods.flatMap((p) => { const n = pick(p.note, locale); return n ? [`${pick(p.label, locale)}${locale === 'zh' ? '：' : ': '}${n}`] : []; });
+const BAR_Y = 30, BAR_H = 12, AXIS_Y = 70;
+const listId = 'timeline-events';
+---
+<figure class="timeline" data-fig="period-timeline">
+  <div class="plot">
+    <svg width="100%" height={AXIS_Y + 30} role="img" aria-labelledby={listId} focusable="false">
+      <g class="periods">
+        {periods.map((p) => (
+          <Fragment>
+            <rect class:list={['bar', p.id]} x={pct(p.a)} y={BAR_Y} width={pct(p.b - p.a)} height={BAR_H} />
+            <text class="name" x={pct((p.a + p.b) / 2)} y={BAR_Y - 8} text-anchor="middle">{p.label}</text>
+          </Fragment>
+        ))}
+      </g>
+      <g class="xaxis">
+        <line class="axis-line" x1="0" x2="100%" y1={AXIS_Y + 0.5} y2={AXIS_Y + 0.5} />
+        {years.map((k) => <line class="tick" x1={pct(k.i)} x2={pct(k.i)} y1={AXIS_Y + 1} y2={AXIS_Y + 6} />)}
+        {years.filter((k) => k.year % 2 === 0).map((k) => <text x={pct(k.i)} y={AXIS_Y + 24} text-anchor="middle">{k.year}</text>)}
+      </g>
+      <g class="events" aria-hidden="true">
+        {marks.map((m) => (
+          <Fragment>
+            <circle class="ev" cx={pct(m.i + 0.5)} cy={AXIS_Y + 0.5} r="9" />
+            <text class="ev-no" x={pct(m.i + 0.5)} y={AXIS_Y + 5} text-anchor="middle">{m.no}</text>
+          </Fragment>
+        ))}
+      </g>
+    </svg>
+  </div>
+  <figcaption class="caption">
+    <span class="fno">{u.fig(figNo)}</span>{'　'}{t.title}{locale === 'zh' ? '：' : ': '}{t.caption}{locale === 'zh' ? '。' : '.'}
+  </figcaption>
+  <div class="events-list">
+    <p class="events-title" id={listId}>{e.eventsTitle}</p>
+    <ol role="list">
+      {marks.map((m) => (
+        <li><svg class="ev-key" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8.5" /><text x="9" y="13" text-anchor="middle">{m.no}</text></svg><span><span class="nb">{month(m.month, locale)}</span>{'　'}{m.label}{' '}<a class="ext" href={m.source} target="_blank" rel="noopener noreferrer">{e.source}<span class="vh">{u.external}</span></a></span></li>
+      ))}
+    </ol>
+  </div>
+  {notes.length > 0 && <ul class="notes">{notes.map((n) => <li>{n}</li>)}</ul>}
+</figure>
+
+<style>
+  .timeline { max-width: 46rem; margin: var(--gap-tight) 0 0; }
+  .plot { padding-inline: 10px; } /* 圓點半徑：頭尾的圓點不被切掉 */
+  svg { display: block; overflow: visible; }
+  text { font-family: var(--font-ui); font-size: var(--fs-label); fill: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
+  .name { fill: var(--ink); font-weight: 600; }
+  .bar { fill: var(--ui-tint); stroke: var(--ui); stroke-width: var(--rule); }
+  .bar.halt { fill: var(--ui); } /* 研究關心的是停工期 */
+  .axis-line, .tick { stroke: var(--fold-edge); stroke-width: var(--rule); }
+  .ev { fill: var(--paper); stroke: var(--ui); stroke-width: var(--rule); }
+  .ev-no { fill: var(--ui-deep); font-weight: 600; }
+  .caption { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); }
+  .fno { font-weight: 600; color: var(--ink); }
+  .events-list { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); }
+  .events-title { margin: 0; font-weight: 600; color: var(--ink); }
+  .events-list ol { margin: calc(var(--gap-tight) / 2) 0 0; padding: 0; list-style: none; }
+  .events-list li { display: flex; align-items: baseline; gap: var(--gap-icon); }
+  .ev-key { flex: none; width: 18px; height: 18px; overflow: visible; align-self: center; }
+  .ev-key circle { fill: var(--paper); stroke: var(--ui); stroke-width: var(--rule); }
+  .ev-key text { fill: var(--ui-deep); font-weight: 600; }
+  .notes { margin: var(--gap-tight) 0 0; padding: 0; list-style: none; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); }
+  @media (forced-colors: active) {
+    .bar, .axis-line, .tick, .ev { stroke: CanvasText; } .bar.halt { fill: CanvasText; } .bar, .ev { fill: Canvas; }
+    text { fill: CanvasText; } .ev-key circle { stroke: CanvasText; }
+  }
+</style>

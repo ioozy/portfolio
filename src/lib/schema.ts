@@ -161,7 +161,9 @@ export const ResearchCase = z.object({
   implication: bi(L.implication).optional(), //          大巨蛋：對投資與開發的意涵
   limitation: bi(L.oneLine),
   next: bi(L.oneLine),
-  figures: z.array(z.enum(['dome-dots', 'period-effects'])).default([]), // 刪除 dome-polar、los-effects（spec 9.2）
+  figures: z.array(z.enum(['dome-dots', 'dome-process', 'period-timeline', 'period-effects'])).default([]), // 刪除 dome-polar、los-effects（spec 9.2）；dome-process＝研究流程圖、period-timeline＝期別時間軸（D-C222）
+  // 研究流程圖的步驟（D-C222，委託人 2026-12-12 選「流程圖＋期別時間軸」取代點圖）：由前到後；mine＝她負責的步驟，名稱要和 myPart 同詞（E-INT-20 的精神）
+  process: z.array(z.object({ step: bi({ zh: 12, en: 32 }), detail: bi({ zh: 48, en: 110 }).optional(), mine: z.boolean().default(false) })).min(3).max(6).optional(),
   published: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, '格式：YYYY-MM').optional(), // 論文刊登月份：規格列的「參與期間」旁寫「論文刊登 2025.12」（審查 HR#8）
   footnotes: z.array(bi(L.footnote)).default([]),
   citation: z.object({ text: z.string(), titleEn: z.string().optional(), doi: z.string().optional(), url: z.url().optional() }).optional(), // A15；titleEn＝論文題名的英文譯名（不是期刊官方英文題名；英文頁的引用後面用方括號附上，D-C23）

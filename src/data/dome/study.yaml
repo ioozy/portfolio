@@ -8,6 +8,12 @@
     - { id: plan, label: { zh: 計畫期, en: Planning }, expectedN: 45, note: { zh: 「計畫期」沿用論文用語：2012.08 實價登錄上路到 2015.05 停工令之前。, en: "“Planning” is the paper's term: from Aug 2012, when actual-price registration began, to the May 2015 halt order." } } # D-C46：期別界線取自論文
     - { id: halt, label: { zh: 停工期, en: Construction halt }, expectedN: 63 }
     - { id: operate, label: { zh: 復工至營運期, en: Post-restart }, reference: true, expectedN: 72 }
+  # 圖 2 時間軸上的事件（D-C222，委託人 2026-12-12 選「流程圖＋期別時間軸」）：前三個是論文切分三期的界線（決策一節），第四個是場館開始辦活動（「營運」從這裡開始）。日期只放查得到公開出處的
+  events:
+    - { month: 2012-08, label: { zh: 實價登錄上路, en: Actual-price registration begins }, source: "https://lvr.land.moi.gov.tw/" }
+    - { month: 2015-05, label: { zh: 臺北市政府下令停工, en: City orders construction halt }, source: "https://www.cna.com.tw/news/aspt/202311180025.aspx" } # 中央社大事記：104 年 5 月 20 日勒令停工
+    - { month: 2020-07, label: { zh: 核發新建照, en: New building permit issued }, source: "https://news.pts.org.tw/article/487486" } # 公視 2020-07-17；北市 2020-08-07 同意復工（中央社大事記）
+    - { month: 2023-11, label: { zh: 首場開放觀眾的賽事, en: First game open to spectators }, source: "https://www.cna.com.tw/news/aspt/202311180025.aspx" } # 中央社 2023-11-18
   # 線段的位置（TS 2.2）：只用來決定圖 2 裡線段的高低，不輸出成文字（委託人 2026-10-19，D-C11：網站不寫論文的精確係數，
   # 正文、圖說、註腳、圖上一律只寫「約一成」；標準誤與顯著水準不放，圖 2 不畫顯著性記號，也不畫信賴區間）。
   # approx＝標在線段旁、念在文字摘要裡的字；sig: none＝不標顯著性（參照期 ref）。

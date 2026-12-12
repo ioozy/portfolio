@@ -222,6 +222,17 @@ const zh = {
     summary: (parts: string[]) => `${parts.join('、')}。`, // D-C152：不放日期範圍與最近／最遠距離
     summaryPart: (label: string, n: number) => `${label} ${n} 筆`,
     tableTitle: '各距離帶、各期的成交筆數', // 表 1 表題（審查 HM#6）
+    /** 圖 1 研究流程圖（D-C222） */
+    process: {
+      title: '研究流程', // 圖號後面的短標題
+      caption: '編號是資料從取得到結果的順序；藍色粗線是我負責的步驟，其他步驟由研究團隊分工完成',
+      mine: '我負責',
+    },
+    /** 圖 2 期別時間軸（D-C222） */
+    timeline: {
+      title: '研究期別',
+      caption: '三個期別以公開事件為界；條的長度＝期別的時間長度，不代表價格。各期的價格差異與精確數值見期刊原文',
+    },
     tableNote: '距離帶含下限、不含上限；最後一帶含 2.5 km。', // 圖 1 的距離環計數用同一條規則（dome.ts 的 inRing）
     /** 點圖視窗的距離環篩選（視覺方向定案）：按鈕、狀態列、圖例 */
     rings: {
@@ -257,6 +268,8 @@ const zh = {
     summaryPart: (label: string, dates: string, n: number, approx: string) => `${label} ${dates}，${n} 筆，比參照期${approx}`,
     summaryRef: (label: string, dates: string, n: number) => `${label}（參照期，定義為 0） ${dates}，${n} 筆`,
     summary: (parts: string[]) => `${parts.join('；')}。`,
+    eventsTitle: '時間軸上的事件', // D-C222：尺規上的編號圓點對應這張清單
+    source: '出處', // 每個事件後面的外部連結
   },
   stakeholder: { crew: '組員', stall: '前導市集攤位', shop: '一番賞店家' }, // spec 6.2、9.2；委託人 2026-10-19：攤位 74 是「市集」、店家 29 是「一番賞」，兩個是各自獨立的活動；志工不寫
   plate: {
@@ -485,6 +498,15 @@ const en: typeof zh = {
     summary: (parts) => `${parts.join('; ')}.`, // D-C152
     summaryPart: (label, n) => `${label}: ${n} sales`,
     tableTitle: 'Number of sales by distance band and period',
+    process: {
+      title: 'Research workflow',
+      caption: 'steps are numbered from raw data to results; the thick blue rule marks the steps I handled, the rest were shared across the research team',
+      mine: 'My part',
+    },
+    timeline: {
+      title: 'Study periods',
+      caption: 'The three periods are bounded by public events; bar length is the length of each period, not price. Price differences and exact values are in the journal article',
+    },
     tableNote: 'Each distance band includes its lower bound and excludes its upper bound; the last band includes 2.5 km.',
     rings: {
       label: 'Distance rings',
@@ -515,6 +537,8 @@ const en: typeof zh = {
     summaryPart: (label, dates, n, approx) => `${label} ${dates}, n = ${n}, ${approx} than the reference period`,
     summaryRef: (label, dates, n) => `${label} (reference = 0) ${dates}, n = ${n}`,
     summary: (parts) => `${parts.join('; ')}.`,
+    eventsTitle: 'Events on the timeline',
+    source: 'Source',
   },
   stakeholder: { crew: 'Team members', stall: 'Pre-festival stalls', shop: 'Ichiban Kuji shops' },
   plate: { workTypes: 'Work types', assetTypes: 'Asset types' },

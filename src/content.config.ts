@@ -271,6 +271,8 @@ const domeStudy = defineCollection({
         se: z.number().positive().optional(), //  標準誤；沒有就不畫信賴區間（研究方法審查，spec 8.3）
       }),
     ),
+    // 圖 2 時間軸上標的事件（D-C222）：只放有公開出處的日期，source＝出處網址（新聞或法規），不寫就 build 失敗
+    events: z.array(z.object({ month: Month, label: bi({ zh: 14, en: 44 }), source: z.url() })).max(5).default([]),
     sigNote: bi().optional(), //                顯著性符號的註腳：哪個符號對應哪個顯著水準（論文的寫法，不自己發明）
     reportedAs: z.enum(['hidden', 'tbc']), // 決定註腳怎麼寫；hidden＝網站不寫精確數字（D-C11）
   }),
