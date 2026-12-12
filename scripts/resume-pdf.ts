@@ -67,7 +67,7 @@ function html(r: Resume): string {
 ${FONTS.map((f) => `@font-face { font-family: "${f.family}"; src: url("file://${f.path}"); font-weight: ${f.weight}; }`).join('\n')}
 @page { size: A4; margin: 13mm 15mm 11mm; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: "Resume Latin", "Resume CJK", sans-serif; font-size: ${zh ? '9.8pt' : '8.8pt'}; line-height: ${zh ? 1.5 : 1.38}; color: #1d1d1f; font-kerning: normal; }
+body { font-family: "Resume Latin", "Resume CJK", sans-serif; font-size: ${zh ? '9.8pt' : '8.8pt'}; line-height: ${zh ? 1.5 : 1.38}; color: #1d1d1f; font-kerning: normal; text-spacing-trim: space-all; }
 a { color: #274482; text-decoration: none; }
 a.plain { color: inherit; }
 h1 { font-size: 21pt; font-weight: 700; line-height: 1.15; letter-spacing: 0; }
