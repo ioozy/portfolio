@@ -74,7 +74,8 @@ const zh = {
     ai: ['AI 工具', 'Claude Code、Codex、Gemini、NotebookLM'] as [string, string],
     lang: ['語言', '中文（母語）；英文（曾於加拿大以中英雙語工作 77 天）'] as [string, string],
   },
-  foot: (v: string) => `更新於 2026.12 · ${v} · 若您需要依貴公司職缺調整的版本，敬請至 <a href="https://ritachen.vercel.app/">ritachen.vercel.app</a> 填寫表單，謝謝您。`,
+  // 委託人 2026-12-12：頁尾只留更新日期（版本名與「可依職缺調整」會讓人資覺得是通用版）
+  foot: (_v: string) => '更新於 2026.12',
 };
 
 const zhAcsea = (li: string[]): Entry => ({ h: zh.acseaH, date: zh.acseaDate, li });
@@ -197,7 +198,7 @@ const en = {
     ai: ['AI tools', 'Claude Code, Codex, Gemini, NotebookLM'] as [string, string],
     lang: ['Languages', 'Mandarin (native); English (77 days working bilingually in Canada)'] as [string, string],
   },
-  foot: (v: string) => `Updated Dec 2026 · ${v} · I’d be glad to tailor this résumé to your role; feel free to ask via <a href="https://ritachen.vercel.app/en/">ritachen.vercel.app</a>.`,
+  foot: (_v: string) => 'Updated Dec 2026',
 };
 
 const enAcsea = (li: string[]): Entry => ({ h: en.acseaH, date: en.acseaDate, li });
