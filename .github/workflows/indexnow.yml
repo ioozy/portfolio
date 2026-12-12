@@ -1,0 +1,26 @@
+# IndexNow（D-C224）：正式版部署成功後，把 sitemap 裡的網址通知 Bing（ChatGPT 搜尋與 Copilot 多半用 Bing 的資料），以及其他採用 IndexNow 的搜尋引擎。
+# 觸發：Vercel 在 main 的 commit 上回報狀態「Vercel」＝success（Vercel 用 commit status 回報，不建立 GitHub deployment）。
+# 金鑰本來就要公開：搜尋引擎到 https://ritachen.vercel.app/<金鑰>.txt 讀同一串字確認網站是她的（public/ 底下那個檔）。不是密碼。
+# 只送 sitemap 的網址，不送其他資料；送失敗只會讓這個 job 失敗，不影響網站。
+name: IndexNow
+on: status
+permissions: {}
+jobs:
+  ping:
+    if: github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HOST: ritachen.vercel.app
+      KEY: abcf87055d49fd45acd593382f1006ab
+    steps:
+      - name: Submit sitemap URLs
+        run: |
+          set -euo pipefail
+          curl -fsS "https://$HOST/$KEY.txt" | grep -qx "$KEY"
+          urls=$(curl -fsS "https://$HOST/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -e 's/<loc>//' -e 's/<\/loc>//' | jq -R . | jq -s .)
+          echo "$urls" | jq length
+          body=$(jq -n --arg host "$HOST" --arg key "$KEY" --argjson urls "$urls" '{host: $host, key: $key, keyLocation: "https://\($host)/\($key).txt", urlList: $urls}')
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$body")
+          echo "IndexNow HTTP $code"
+          [ "$code" = 200 ] || [ "$code" = 202 ]
