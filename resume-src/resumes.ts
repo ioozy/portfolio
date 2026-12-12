@@ -26,7 +26,7 @@ const es = (path: string, text: string) => a(site('en', path), text);
 
 // ───────── 中文 ─────────
 const zh = {
-  title: { edu: '學歷', exp: '經歷', research: '研究', projects: '專案', lead: '領導經驗', other: '其他經歷', skills: '技能' },
+  title: { sum: '摘要', edu: '學歷', exp: '經歷', research: '研究', projects: '專案', lead: '領導經驗', other: '其他經歷', skills: '技能' },
   nccu: (li: string[]): Entry => ({ h: '<b>國立政治大學</b> 地政學系土地管理組 學士', date: '2027.07 預計畢業', li }),
   uu: { h: '<b>烏特勒支大學（荷蘭）</b> 交換學生', date: '2027.02–2027.07' } as Entry,
   eduShort: '修畢不動產估價師學分學程、人工智慧跨域微學程',
@@ -87,6 +87,7 @@ export const resumesZh: Resume[] = [
   {
     file: 'Valuation', lang: 'zh', seeking: '不動產估價／顧問 Analyst · 2027.09 起可全職',
     sections: [
+      { title: zh.title.sum, inline: '政大地政系土地管理組，修畢不動產估價師學分學程。於 KPMG 不動產顧問實習一年，協助複核商辦、廠房、住宅、土地估價報告書，並為臺北大巨蛋周邊房價研究的共同作者。' }, // 委託人 2026-12-12 同意加摘要（參考她 LinkedIn 儲存的 Google 招募官履歷結構）
       { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
       { title: zh.title.exp, entries: [
         zhKpmg([zh.kpmgReview, zh.kpmgDb, zh.kpmgResearch]),
@@ -103,6 +104,7 @@ export const resumesZh: Resume[] = [
   {
     file: 'Research', lang: 'zh', seeking: '不動產研究／資本市場／投資 Analyst · 2027.09 起可全職',
     sections: [
+      { title: zh.title.sum, inline: '擅長以實價登錄等公開資料做量化分析。共同發表大巨蛋周邊房價研究（180 筆交易、特徵價格迴歸），並在 KPMG 每月追蹤上市櫃公司的不動產重大交易。' }, // 委託人 2026-12-12 同意加摘要（參考她 LinkedIn 儲存的 Google 招募官履歷結構）
       { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
       { title: zh.title.research, entries: [zh.dome([zh.domeScope, zh.domeFinding, zh.domeData]), zh.appraisal] },
       { title: zh.title.exp, entries: [
@@ -119,6 +121,7 @@ export const resumesZh: Resume[] = [
   {
     file: 'Business', lang: 'zh', seeking: '商業分析／營運分析／市場研究 Analyst · 2027.09 起可全職',
     sections: [
+      { title: zh.title.sum, inline: '能把零散的資料整理成資料庫與定期報表。在 KPMG 維護不動產交易資料庫，在 104 以 Excel 追蹤 Instagram 成效，也具備 Python、Power BI 基礎。' }, // 委託人 2026-12-12 同意加摘要（參考她 LinkedIn 儲存的 Google 招募官履歷結構）
       { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
       { title: zh.title.exp, entries: [
         ...zh104([zh.j104Excel, zh.j104Ig, zh.j104Lead, zh.j104Creators, zh.j104Team]),
@@ -127,7 +130,6 @@ export const resumesZh: Resume[] = [
       ] },
       { title: zh.title.projects, entries: [zh.dome([zh.domeScope, zh.domeData]), zh.scam] },
       { title: zh.title.lead, entries: [zhYushan([zh.yushanPm, zh.yushanTeam])] },
-      { title: zh.title.other, inline: zh.other },
       { title: zh.title.skills, skills: [zh.sk.data, zh.sk.ai, zh.sk.re, zh.sk.design, zh.sk.lang] },
     ],
     foot: zh.foot('商業分析版'),
@@ -135,6 +137,7 @@ export const resumesZh: Resume[] = [
   {
     file: 'BD', lang: 'zh', seeking: '商務開發（BD）／策略合作／行銷 · 2027.09 起可全職',
     sections: [
+      { title: zh.title.sum, inline: '擅長跨文化溝通與對外合作。曾赴加拿大以中英雙語策劃兩檔臺灣節展覽，在 104 與 50 餘位創作者合作，也擔任雨山祭對外的主要洽談窗口。' }, // 委託人 2026-12-12 同意加摘要（參考她 LinkedIn 儲存的 Google 招募官履歷結構）
       { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
       { title: zh.title.exp, entries: [
         zhAcsea([zh.acseaFund, zh.acseaRedBrick, zh.acseaTartan, zh.acseaPancouver]),
@@ -144,7 +147,7 @@ export const resumesZh: Resume[] = [
       { title: zh.title.lead, entries: [zhYushan([zh.yushanPmBd, zh.yushanTeamBd])] },
       { title: zh.title.research, entries: [zh.dome([zh.domeData])] },
       { title: zh.title.other, inline: zh.otherBd },
-      { title: zh.title.skills, skills: [zh.sk.lang, zh.sk.design, zh.sk.data, zh.sk.ai, zh.sk.re] },
+      { title: zh.title.skills, skills: [zh.sk.lang, zh.sk.design, zh.sk.data, zh.sk.ai] },
     ],
     foot: zh.foot('商務開發與行銷版'),
   },
@@ -152,8 +155,8 @@ export const resumesZh: Resume[] = [
 
 // ───────── English ─────────
 const en = {
-  title: { edu: 'Education', exp: 'Experience', research: 'Research', projects: 'Projects', lead: 'Leadership', other: 'Other experience', skills: 'Skills' },
-  nccu: (li: string[]): Entry => ({ h: '<b>National Chengchi University</b>, Taipei — BA, Department of Land Economics (Land Management Program)', date: 'Expected Jul 2027', li }),
+  title: { sum: 'Summary', edu: 'Education', exp: 'Experience', research: 'Research', projects: 'Projects', lead: 'Leadership', other: 'Other experience', skills: 'Skills' },
+  nccu: (li: string[]): Entry => ({ h: '<b>National Chengchi University</b>, Taipei — BA, Land Economics (Land Management Program)', date: 'Expected Jul 2027', li }),
   uu: { h: '<b>Utrecht University</b>, the Netherlands — Exchange student', date: 'Feb–Jul 2027' } as Entry,
   eduShort: 'Completed the Real Estate Appraiser Program and the Interdisciplinary AI Micro-Program',
   kpmgH: `<b>KPMG</b>, Taipei — ${es('kpmg-advisory', 'Real estate advisory intern')}`,
@@ -210,6 +213,7 @@ export const resumesEn: Resume[] = [
   {
     file: 'Valuation', lang: 'en', seeking: 'Seeking real estate valuation or advisory analyst roles · Available full-time from Sep 2027',
     sections: [
+      { title: en.title.sum, inline: 'Land Economics student at NCCU who completed the Real Estate Appraiser Program. A year as a KPMG real estate advisory intern, assisting with valuation report reviews for office, industrial, residential and land assets; co-author of a Taipei Dome housing price study.' }, // 委託人 2026-12-12 同意加摘要（參考她 LinkedIn 儲存的 Google 招募官履歷結構）
       { title: en.title.edu, entries: [en.nccu([en.eduShort]), en.uu] },
       { title: en.title.exp, entries: [
         enKpmg([en.kpmgReview, en.kpmgDb, en.kpmgResearch]),
@@ -226,6 +230,7 @@ export const resumesEn: Resume[] = [
   {
     file: 'Research', lang: 'en', seeking: 'Seeking real estate research, capital markets or investment analyst roles · Available full-time from Sep 2027',
     sections: [
+      { title: en.title.sum, inline: 'Analyses property markets with public data such as Taiwan’s actual-price registration records. Co-authored a Taipei Dome housing price study (180 transactions, hedonic regression) and tracked listed companies’ major property transactions monthly at KPMG.' }, // 委託人 2026-12-12 同意加摘要（參考她 LinkedIn 儲存的 Google 招募官履歷結構）
       { title: en.title.edu, entries: [en.nccu([en.eduShort]), en.uu] },
       { title: en.title.research, entries: [en.dome([en.domeScope, en.domeFinding, en.domeData]), en.appraisal] },
       { title: en.title.exp, entries: [
@@ -242,6 +247,7 @@ export const resumesEn: Resume[] = [
   {
     file: 'Business', lang: 'en', seeking: 'Seeking business analyst, operations analyst or market research roles · Available full-time from Sep 2027',
     sections: [
+      { title: en.title.sum, inline: 'Turns scattered data into usable databases and regular reports: maintained a property transaction database at KPMG and tracked Instagram performance in Excel at 104 Job Bank; basic Python and Power BI.' }, // 委託人 2026-12-12 同意加摘要（參考她 LinkedIn 儲存的 Google 招募官履歷結構）
       { title: en.title.edu, entries: [en.nccu([en.eduShort]), en.uu] },
       { title: en.title.exp, entries: [
         ...en104([en.j104Excel, en.j104Ig, en.j104Lead, en.j104Creators, en.j104Team]),
@@ -250,7 +256,6 @@ export const resumesEn: Resume[] = [
       ] },
       { title: en.title.projects, entries: [en.dome([en.domeScope, en.domeData]), en.scam] },
       { title: en.title.lead, entries: [enYushan([en.yushanPm, en.yushanTeam])] },
-      { title: en.title.other, inline: en.other },
       { title: en.title.skills, skills: [en.sk.data, en.sk.ai, en.sk.re, en.sk.design, en.sk.lang] },
     ],
     foot: en.foot('Business analysis version'),
@@ -258,6 +263,7 @@ export const resumesEn: Resume[] = [
   {
     file: 'BD', lang: 'en', seeking: 'Seeking business development, strategic partnerships or marketing roles · Available full-time from Sep 2027',
     sections: [
+      { title: en.title.sum, inline: 'Cross-cultural communicator: curated two TAIWANfest exhibitions in Canada in Mandarin and English, partnered with 50+ creators at 104 Job Bank, and was the main external contact for the NCCU Music Festival events team.' }, // 委託人 2026-12-12 同意加摘要（參考她 LinkedIn 儲存的 Google 招募官履歷結構）
       { title: en.title.edu, entries: [en.nccu([en.eduShort]), en.uu] },
       { title: en.title.exp, entries: [
         enAcsea([en.acseaFund, en.acseaRedBrick, en.acseaTartan, en.acseaPancouver]),
@@ -267,7 +273,7 @@ export const resumesEn: Resume[] = [
       { title: en.title.lead, entries: [enYushan([en.yushanPmBd, en.yushanTeamBd])] },
       { title: en.title.research, entries: [en.dome([en.domeData])] },
       { title: en.title.other, inline: en.otherBd },
-      { title: en.title.skills, skills: [en.sk.lang, en.sk.design, en.sk.data, en.sk.ai, en.sk.re] },
+      { title: en.title.skills, skills: [en.sk.lang, en.sk.design, en.sk.data, en.sk.ai] },
     ],
     foot: en.foot('Business development version'),
   },
