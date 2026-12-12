@@ -1,0 +1,63 @@
+---
+/**
+ * 大巨蛋案例頁 圖 1：研究流程（D-C222，委託人 2026-12-12 選「流程圖＋期別時間軸」取代 180 點的距離方位圖）。
+ * 是她自己設計的流程示意，不是論文的圖（論文仍在期刊版權期間，著作財產權已讓與出版者：不重畫論文的圖表）。
+ * 步驟寫在作品檔 case.process；mine＝她負責的步驟（藍色粗線＋「我負責」），名稱和「我做的部分」同詞。
+ * 0 行 JS；HTML 有序清單，桌面橫排、手機直排，文字就是替代文字。
+ */
+import { pick } from '~/lib/pending';
+import type { Locale } from '~/i18n/locale';
+import { ui } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  figNo: number;
+  steps: { step: { zh: string; en?: string }; detail?: { zh: string; en?: string }; mine: boolean }[];
+}
+const { locale, figNo, steps } = Astro.props;
+const u = ui[locale];
+const p = u.dome.process;
+const rows = steps.flatMap((s) => {
+  const step = pick(s.step, locale);
+  return step ? [{ step, detail: s.detail ? pick(s.detail, locale) : undefined, mine: s.mine }] : [];
+});
+---
+<figure class="process" data-fig="dome-process">
+  <ol class="steps ff-ui" role="list" style={`--n: ${rows.length}`}>
+    {rows.map((r, i) => (
+      <li class:list={['step', { mine: r.mine }]}>
+        <span class="no">{String(i + 1).padStart(2, '0')}</span>
+        <span class="name">{r.step}</span>
+        {r.mine && <span class="tag">{p.mine}</span>}
+        {r.detail && <span class="detail">{r.detail}</span>}
+      </li>
+    ))}
+  </ol>
+  <figcaption class="caption">
+    <span class="fno">{u.fig(figNo)}</span>{'　'}{p.title}{locale === 'zh' ? '：' : ': '}{p.caption}{locale === 'zh' ? '。' : '.'}
+  </figcaption>
+</figure>
+
+<style>
+  .process { margin: var(--gap-tight) 0 0; }
+  .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--gap-tight); }
+  /* 每一步上緣一條線：一般步驟 1px 墨線，我負責的步驟 --ui 粗線（和「選取」同一個藍） */
+  .step { display: flex; flex-direction: column; gap: 2px; padding-top: calc(var(--gap-tight) / 2); border-top: var(--rule) solid var(--ink-2); }
+  .step.mine { border-top: calc(var(--stroke-key) * 2) solid var(--ui); }
+  .no { font-size: var(--fs-label); color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums; }
+  .name { font-weight: 700; font-size: var(--fs-ui); color: var(--ink); }
+  .tag { align-self: flex-start; font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ui-deep); font-weight: 600; }
+  .detail { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); }
+  .caption { margin: var(--gap-tight) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: var(--ls-small); color: var(--ink-2); }
+  .fno { font-weight: 700; color: var(--ink); }
+  /* 手機：直排，左邊一條線代替上緣 */
+  @media (max-width: 767px) {
+    .step { border-top: 0; padding-top: 0; padding-inline-start: var(--gap-tight); border-inline-start: var(--rule) solid var(--ink-2); }
+    .step.mine { border-top: 0; border-inline-start: calc(var(--stroke-key) * 2) solid var(--ui); }
+  }
+  @media (min-width: 768px) {
+    .steps { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+  }
+  @media (min-width: 1200px) { .process { grid-column: 3 / -1; } }
+  @media (forced-colors: active) { .step, .step.mine { border-color: CanvasText; } }
+</style>

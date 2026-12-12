@@ -82,7 +82,7 @@ test('N-7：提問句的 token 與位置：--fs-question 17–20px、--lh-questi
 
 test('N-7：提問句是 PM 定稿（AD 105，委託人 2026-10-16 授權團隊代寫）：五頁照定稿放進內容檔；KPMG 是陳述句；不是 AD 的舊示範句；中英都放', () => {
   const FINAL: Record<string, { zh: RegExp; en: RegExp }> = {
-    'taipei-dome.md': { zh: /^大巨蛋周邊的停工期成交價，和復工至營運期差多少？控制物件條件後，停工期低約一成，計畫期也低約一成。$/, en: /^How did construction-halt prices near the Taipei Dome compare with post-restart levels\? After controlling for property characteristics, construction-halt prices ran about a tenth lower, and planning-period prices did too\.$/ },
+    'taipei-dome.md': { zh: /^大巨蛋周邊的停工期成交價，和復工至營運期差多少？$/, en: /^How did construction-halt prices near the Taipei Dome compare with post-restart levels\?$/ }, // D-C222（委託人 2026-12-12 選收斂版）：只留問句，結果只在「發現」寫一句
     // KPMG：D-C144（委託人 2026-11-24）照職缺說明的寫法敘述，只比開頭（期間與團隊）
     'kpmg-advisory.md': { zh: /^於 KPMG 不動產顧問實習一年，協助正職同仁複核估價報告書，/, en: /^As a one-year KPMG real estate advisory intern, I helped full-time colleagues review valuation reports/ },
     // 雨山祭：提問句之後接情境句（D-C54，2026-10-21），所以只比提問句那一句

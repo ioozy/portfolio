@@ -35,6 +35,8 @@ import Pixel from '~/components/Pixel.astro';
 import type { PixelKind } from '~/lib/pixels';
 import DomeDots from '~/components/figures/DomeDots.astro';
 import PeriodEffects from '~/components/figures/PeriodEffects.astro';
+import DomeProcess from '~/components/figures/DomeProcess.astro';
+import PeriodTimeline from '~/components/figures/PeriodTimeline.astro';
 import { graph, neighbours, type Work, type Project } from '~/lib/graph';
 import { localePath, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -150,6 +152,8 @@ const subParts = sub && subMark && sub.includes(subMark) ? sub.split(subMark) : 
 const fig = figureNumbers(research?.figures ?? []);
 const hasDots = research?.figures.includes('dome-dots') ?? false;
 const hasEffects = research?.figures.includes('period-effects') ?? false;
+const hasProcess = (research?.figures.includes('dome-process') && (research.process?.length ?? 0) > 0) ?? false; // D-C222：圖 1 研究流程
+const hasTimeline = research?.figures.includes('period-timeline') ?? false; // D-C222：圖 2 期別時間軸
 const list = (xs: { zh: string; en?: string }[]) => xs.flatMap((x) => pick(x, locale) ?? []);
 const approach = research && pick(research.approach, locale);
 const myPart = list(c.myPart);
@@ -363,11 +367,12 @@ const ldWork =
         )}
 
         {/* 6 方法：方法段主詞是團隊（N-6）。圖 1（樣本位置，不代表價格）與表 1 放在這裡，不放在發現（它們不是結果）。文字待補時圖仍然輸出 */}
-        {(approach || hasDots) && (
+        {(approach || hasDots || hasProcess) && (
           <section class="part">
             <h2 class="label">{s.approach}</h2>
             {approach && <p class="body z-t"><Marked text={approach} lines={research!.approachTerms?.[locale]} /></p>}
             {hasDots && <DomeDots {locale} figNo={fig.fig['dome-dots']!} tableNo={fig.tab['dome-dots']!} />}
+            {hasProcess && <DomeProcess {locale} figNo={fig.fig['dome-process']!} steps={research!.process!} />}
           </section>
         )}
 
@@ -379,7 +384,7 @@ const ldWork =
         )}
 
         {/* 8 決策 */}
-        {decisions.length > 0 && <section class="part"><h2 class="label">{s.decisions}</h2><ul class="body z-t plain">{decisions.map((x) => <li>{x}</li>)}</ul></section>}
+        {decisions.length > 0 && <section class="part"><h2 class="label">{s.decisions}</h2><ul class="body z-t plain">{decisions.map((x) => <li>{x}</li>)}</ul>{hasTimeline && <PeriodTimeline {locale} figNo={fig.fig['period-timeline']!} />}</section>}
 
         {/* 9 發現：圖 2（時期效果）在這裡 */}
         {(findings.length > 0 || hasEffects) && (
