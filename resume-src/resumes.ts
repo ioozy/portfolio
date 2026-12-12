@@ -25,9 +25,7 @@ const zh = {
   title: { edu: '學歷', exp: '經歷', research: '研究', projects: '專案', lead: '領導經驗', other: '其他經歷', skills: '技能' },
   nccu: (li: string[]): Entry => ({ h: '<b>國立政治大學</b> 地政學系土地管理組 學士', date: '2027.07 預計畢業', li }),
   uu: { h: '<b>烏特勒支大學（荷蘭）</b> 交換學生', date: '2027.02–2027.07' } as Entry,
-  eduAppraisal: '修畢不動產估價師學分學程；於「不動產估價理論與實務」課程獨立撰寫完整估價報告書',
-  eduShort: '修畢不動產估價師學分學程、人工智慧跨域微學程；於「不動產估價理論與實務」課程獨立撰寫完整估價報告書',
-  eduAi: '修畢人工智慧跨域微學程',
+  eduShort: '修畢不動產估價師學分學程、人工智慧跨域微學程',
   kpmgH: '<b>KPMG</b> 不動產顧問實習（臺北）',
   kpmgDate: '2025.07–2026.06',
   kpmgReview: '協助複核商辦、廠房、住宅、土地估價報告書：檢查報告內容與估價過程的適宜性，驗算數據與公式，查核標的資料',
@@ -54,7 +52,8 @@ const zh = {
   dome: (li: string[]): Entry => ({ h: `<b>共同作者</b>，${a(L.journal, '〈臺北大巨蛋對周邊房價的影響〉')}，《土地問題研究季刊》第 96 期，頁 62–76`, date: '2025.12', li }),
   domeData: '負責實價登錄資料清理、地理編碼與距離計算、特徵價格迴歸',
   domeScope: '以 180 筆實價登錄住宅交易，比較大巨蛋三個時期周邊房價的差異',
-  chiayi: { h: '<b>嘉義朴子、民雄土地使用管制分析</b>（課程團隊作品）', date: '2024.09–2025.01', li: ['與組員共同負責實價登錄資料分析'] } as Entry,
+  // 委託人 2026-12-12：估價報告書放進研究段，取代嘉義朴子、民雄的團隊作品；學期待她提供
+  appraisal: { h: '<b>不動產估價報告書</b>（「不動產估價理論與實務」課程，獨立完成）' } as Entry,
   scam: { h: '<b>情感詐騙聊天機器人</b>（人工智慧專題，9 人團隊作品）', date: '2025.02–2025.06', li: ['生成兩版測試用詐騙對話，以 Python 完成階段偵測與關鍵字判斷的初版 demo；於 2025 NCCU INNOFEST 展出'] } as Entry,
   yushanH: '<b>雨山祭（政大學生音樂祭）</b> 活動組長',
   yushanDate: '2024.06–2025.06',
@@ -84,13 +83,13 @@ export const resumesZh: Resume[] = [
   {
     file: 'Valuation', lang: 'zh', seeking: '不動產估價／顧問 Analyst · 2027.09 起可全職',
     sections: [
-      { title: zh.title.edu, entries: [zh.nccu([zh.eduAppraisal, zh.eduAi]), zh.uu] },
+      { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
       { title: zh.title.exp, entries: [
         zhKpmg([zh.kpmgReview, zh.kpmgDb, zh.kpmgResearch]),
         zhAcsea([zh.acseaRedBrick, zh.acseaTartan, zh.acseaPancouver]),
         ...zh104([zh.j104Ig, zh.j104Excel, zh.j104Team]),
       ] },
-      { title: zh.title.research, entries: [zh.dome([zh.domeData]), zh.chiayi] },
+      { title: zh.title.research, entries: [zh.dome([zh.domeData]), zh.appraisal] },
       { title: zh.title.lead, entries: [zhYushan([zh.yushanPm, zh.yushanTeam])] },
       { title: zh.title.other, inline: zh.other },
       { title: zh.title.skills, skills: [zh.sk.val, zh.sk.re, zh.sk.data, zh.sk.ai, zh.sk.design, zh.sk.lang] },
@@ -101,7 +100,7 @@ export const resumesZh: Resume[] = [
     file: 'Research', lang: 'zh', seeking: '不動產研究／資本市場／投資 Analyst · 2027.09 起可全職',
     sections: [
       { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
-      { title: zh.title.research, entries: [zh.dome([zh.domeScope, zh.domeData]), zh.chiayi] },
+      { title: zh.title.research, entries: [zh.dome([zh.domeScope, zh.domeData]), zh.appraisal] },
       { title: zh.title.exp, entries: [
         zhKpmg([zh.kpmgDb, zh.kpmgResearch, zh.kpmgReviewShort]),
         zhAcsea([zh.acseaRedBrick, zh.acseaTartan, zh.acseaPancouver]),
@@ -152,9 +151,7 @@ const en = {
   title: { edu: 'Education', exp: 'Experience', research: 'Research', projects: 'Projects', lead: 'Leadership', other: 'Other experience', skills: 'Skills' },
   nccu: (li: string[]): Entry => ({ h: '<b>National Chengchi University</b>, Taipei — BA, Department of Land Economics (Land Management Program)', date: 'Expected Jul 2027', li }),
   uu: { h: '<b>Utrecht University</b>, the Netherlands — Exchange student', date: 'Feb–Jul 2027' } as Entry,
-  eduAppraisal: 'Completed the Real Estate Appraiser Program; wrote a full appraisal report alone',
-  eduShort: 'Completed the Real Estate Appraiser Program and the Interdisciplinary AI Micro-Program; wrote a full appraisal report alone',
-  eduAi: 'Completed the Interdisciplinary AI Micro-Program',
+  eduShort: 'Completed the Real Estate Appraiser Program and the Interdisciplinary AI Micro-Program',
   kpmgH: '<b>KPMG</b>, Taipei — Real estate advisory intern',
   kpmgDate: 'Jul 2025–Jun 2026',
   kpmgReview: 'Assisted with valuation report reviews for office, industrial, residential and land assets: checked report content and the soundness of the valuation process, recalculated figures and formulas, verified property data',
@@ -181,7 +178,7 @@ const en = {
   dome: (li: string[]): Entry => ({ h: `<b>Co-author</b>, ${a(L.journal, '“The Impact of the Taipei Dome on Surrounding Housing Prices”')}, <i>Land Issues Research Quarterly</i>, No. 96, pp. 62–76 (title and journal translated)`, date: 'Dec 2025', li }),
   domeData: 'Handled transaction data cleaning (actual-price registration), geocoding and distance analysis, and hedonic regression',
   domeScope: 'Compared nearby housing prices across three phases of the Dome project, using 180 registered residential transactions',
-  chiayi: { h: '<b>Land-use control analysis in Puzi and Minxiong, Chiayi</b> (course team project)', date: 'Sep 2024–Jan 2025', li: ['Analyzed actual-price registration data with teammates'] } as Entry,
+  appraisal: { h: '<b>Real estate appraisal report</b> (course: Real Estate Appraisal: Theory and Practice; written alone)' } as Entry,
   scam: { h: '<b>Romance scam detection chatbot</b> (AI project course, team of 9)', date: 'Feb–Jun 2025', li: ['Generated two rounds of test scam dialogues; built a first Python demo of scam-stage detection and keyword rules; shown at NCCU INNOFEST 2025'] } as Entry,
   yushanH: '<b>NCCU Music Festival</b> (student-run) — Events team co-lead',
   yushanDate: 'Jun 2024–Jun 2025',
@@ -211,13 +208,13 @@ export const resumesEn: Resume[] = [
   {
     file: 'Valuation', lang: 'en', seeking: 'Seeking real estate valuation or advisory analyst roles · Available full-time from Sep 2027',
     sections: [
-      { title: en.title.edu, entries: [en.nccu([en.eduAppraisal, en.eduAi]), en.uu] },
+      { title: en.title.edu, entries: [en.nccu([en.eduShort]), en.uu] },
       { title: en.title.exp, entries: [
         enKpmg([en.kpmgReview, en.kpmgDb, en.kpmgResearch]),
         enAcsea([en.acseaRedBrick, en.acseaTartan, en.acseaPancouver]),
         ...en104([en.j104Ig, en.j104Excel, en.j104Team]),
       ] },
-      { title: en.title.research, entries: [en.dome([en.domeData]), en.chiayi] },
+      { title: en.title.research, entries: [en.dome([en.domeData]), en.appraisal] },
       { title: en.title.lead, entries: [enYushan([en.yushanPm, en.yushanTeam])] },
       { title: en.title.other, inline: en.other },
       { title: en.title.skills, skills: [en.sk.val, en.sk.re, en.sk.data, en.sk.ai, en.sk.design, en.sk.lang] },
@@ -228,7 +225,7 @@ export const resumesEn: Resume[] = [
     file: 'Research', lang: 'en', seeking: 'Seeking real estate research, capital markets or investment analyst roles · Available full-time from Sep 2027',
     sections: [
       { title: en.title.edu, entries: [en.nccu([en.eduShort]), en.uu] },
-      { title: en.title.research, entries: [en.dome([en.domeScope, en.domeData]), en.chiayi] },
+      { title: en.title.research, entries: [en.dome([en.domeScope, en.domeData]), en.appraisal] },
       { title: en.title.exp, entries: [
         enKpmg([en.kpmgDb, en.kpmgResearch, en.kpmgReviewShort]),
         enAcsea([en.acseaRedBrick, en.acseaTartan, en.acseaPancouver]),
