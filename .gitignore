@@ -9,3 +9,5 @@ dist/
 /fonts-src/*.download
 .og-build/
 .og-check/
+/fonts-src/NotoSans*.ttf
+.resume-build/

@@ -32,6 +32,7 @@ import { AUTHOR, CAUSAL, coefficientPattern, citationTitlesInText } from '../src
 import { imageProblems } from '../src/lib/images.ts';
 import { GEOMETRY, dotRadii } from '../src/lib/dome.ts';
 import { INTERNAL_WORDING } from '../src/lib/pending.ts';
+import { RESUME_PDFS } from '../src/lib/resume-versions.ts';
 
 const SITE = 'https://ritachen.vercel.app'; // 與 astro.config.ts 的 site 相同（D-C14）
 const STRICT = process.env.VERCEL_ENV === 'production' || process.env.STRICT === '1';
@@ -154,11 +155,11 @@ for (const file of pages) {
     if (gz > 8 * 1024) add('E-JS-01', 'always', where, `瀏覽器端 JS 合計 ${(gz / 1024).toFixed(1)} KB gzip，超過 8 KB（spec 12）`);
   }
 
-  // 只允許四份公開履歷下載；其他 PDF 連結仍由 E-RESUME-01 擋下
-  const allowedResumes = new Set(['/resume/Rita-Chen-Resume-RealEstate-ZH.pdf', '/resume/Rita-Chen-Resume-RealEstate-EN.pdf', '/resume/Rita-Chen-Resume-Business-ZH.pdf', '/resume/Rita-Chen-Resume-Business-EN.pdf']);
+  // 只允許公開履歷下載（四個版本 × 中英，D-C227，清單在 src/lib/resume-versions.ts）；其他 PDF 連結仍由 E-RESUME-01 擋下
+  const allowedResumes = new Set<string>(RESUME_PDFS);
   for (const m of html.matchAll(/\bhref="([^"]*\.pdf(?:[?#][^"]*)?)"/gi)) {
     const href = m[1].split(/[?#]/, 1)[0];
-    if (!allowedResumes.has(href)) add('E-RESUME-01', 'always', where, `有未核准的 PDF 連結 ${m[1]}：只允許四份公開履歷 PDF`);
+    if (!allowedResumes.has(href)) add('E-RESUME-01', 'always', where, `有未核准的 PDF 連結 ${m[1]}：只允許公開履歷 PDF（src/lib/resume-versions.ts）`);
   }
 
   // 索取履歷表單（D-C16）：只送到 docs.google.com 的 formResponse；欄位名稱 entry.數字；有隱藏的接收 iframe；每個輸入欄都有 label

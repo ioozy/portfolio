@@ -17,6 +17,7 @@ import { ui } from '~/i18n/ui';
 import { displayTitle, pick } from '~/lib/pending';
 import { graph, WORK_GROUPS, type Work } from '~/lib/graph';
 import { resumeLink } from '~/lib/resume';
+import { RESUME_VERSIONS, resumePdf } from '~/lib/resume-versions';
 
 interface Props {
   locale: Locale;
@@ -109,10 +110,9 @@ const sections: { id: string; label: string; href: string; current: boolean; col
       <span class="tools-lang"><LangSwitch {locale} {path} /></span>
       <button class="button" type="button" popovertarget="resume-chooser"><span>{resumeBase}<span class="pdf">{resumeTail}</span></span></button>
       <div id="resume-chooser" class="resume-chooser resume-card-shadow" popover>
-        {(['realEstate', 'business'] as const).map((key) => {
+        {RESUME_VERSIONS.map(({ key, file }) => {
           const info = u.resumes;
-          const file = key === 'realEstate' ? 'RealEstate' : 'Business';
-          return <section class="chooser-row" role="group" aria-labelledby={`chooser-${key}`}><div><p class="chooser-name" id={`chooser-${key}`}>{info[key]}</p><p>{key === 'realEstate' ? info.realEstateFit : info.businessFit}</p></div><div class="chooser-links"><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-ZH.pdf`} download><span class="vh">{info[key]}{locale === 'zh' ? ' ' : ', '}</span>{info.chinesePdf}</a><a class="resume-download-button" href={`/resume/Rita-Chen-Resume-${file}-EN.pdf`} download><span class="vh">{info[key]}{locale === 'zh' ? ' ' : ', '}</span>{info.englishPdf}</a></div></section>;
+          return <section class="chooser-row" role="group" aria-labelledby={`chooser-${key}`}><div><p class="chooser-name" id={`chooser-${key}`}>{info.names[key]}</p><p>{info.fits[key]}</p></div><div class="chooser-links"><a class="resume-download-button" href={resumePdf(file, 'ZH')} download><span class="vh">{info.names[key]}{locale === 'zh' ? ' ' : ', '}</span>{info.chinesePdf}</a><a class="resume-download-button" href={resumePdf(file, 'EN')} download><span class="vh">{info.names[key]}{locale === 'zh' ? ' ' : ', '}</span>{info.englishPdf}</a></div></section>;
         })}
         <p class="chooser-form"><a href={`${home}#resume-request`}>{u.resumes.requestForm}</a></p>
       </div>

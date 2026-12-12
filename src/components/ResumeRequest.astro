@@ -1,7 +1,7 @@
 ---
 /**
  * 首頁的公開履歷下載區與客製履歷表單（D-C126、D-C16、D-C67；委託人 2026-11-09／11-10：公開去個資履歷、雙版本、A＋B）。
- * 公開區用兩張縮圖紙張與四個下載連結；客製表單保留在原生 <dialog id="resume-request"> 裡。
+ * 公開區用四張縮圖紙張（四個版本，D-C227）與八個下載連結；客製表單保留在原生 <dialog id="resume-request"> 裡。
  * 視窗大小跟著視窗走：寬 min(34rem, 視窗寬−兩側 gutter)，高最多視窗高−兩側 gutter，置中；表單太長時只有內容區捲動，標題列留在上面。
  * 關閉：標題列的 ×（44px 觸控範圍）、Esc、點視窗外的灰色背景。
  * 沒有 JS：按鈕是連到 #resume-request 的一般連結，視窗用 :target 直接攤開在邀請段下方（和改版前一樣），表單照樣可以送出。
@@ -16,10 +16,15 @@
  */
 import Sparkle from '~/components/Sparkle.astro';
 import { Image } from 'astro:assets';
-import reZh from '~/assets/resume/re-zh.png';
-import reEn from '~/assets/resume/re-en.png';
-import bizZh from '~/assets/resume/biz-zh.png';
-import bizEn from '~/assets/resume/biz-en.png';
+import valuationZh from '~/assets/resume/valuation-zh.png';
+import valuationEn from '~/assets/resume/valuation-en.png';
+import researchZh from '~/assets/resume/research-zh.png';
+import researchEn from '~/assets/resume/research-en.png';
+import businessZh from '~/assets/resume/business-zh.png';
+import businessEn from '~/assets/resume/business-en.png';
+import bdZh from '~/assets/resume/bd-zh.png';
+import bdEn from '~/assets/resume/bd-en.png';
+import { RESUME_VERSIONS } from '~/lib/resume-versions';
 import { graph } from '~/lib/graph';
 import { t, type Locale } from '~/i18n/locale';
 import { ui } from '~/i18n/ui';
@@ -31,10 +36,16 @@ const { locale } = Astro.props;
 const { resumeForm: f } = await graph();
 const u = ui[locale].resumeRequest;
 const r = ui[locale].resumes;
-const docs = [
-  { id: 'realestate', title: r.realEstate, fit: r.realEstateFit, zh: reZh, en: reEn, tint: 'mint', star: 'blue', files: ['RealEstate-ZH', 'RealEstate-EN'] },
-  { id: 'business', title: r.business, fit: r.businessFit, zh: bizZh, en: bizEn, tint: 'lavender', star: 'pink', files: ['Business-ZH', 'Business-EN'] },
-];
+// D-C227：四個版本，順序與顏色在 src/lib/resume-versions.ts
+const thumbs = {
+  valuation: { zh: valuationZh, en: valuationEn },
+  research: { zh: researchZh, en: researchEn },
+  business: { zh: businessZh, en: businessEn },
+  bd: { zh: bdZh, en: bdEn },
+};
+const docs = RESUME_VERSIONS.map((v) => ({
+  id: v.key, title: r.names[v.key], fit: r.fits[v.key], ...thumbs[v.key], tint: v.tint, star: v.star, files: [`${v.file}-ZH`, `${v.file}-EN`],
+}));
 const ready = Boolean(f.formId);
 const action = `https://docs.google.com/forms/d/e/${f.formId}/formResponse`;
 const F = f.fields;
@@ -183,13 +194,15 @@ const SINK = 'resume-sink';
   .preparing { color: var(--ink-2); }
   .resume-main { min-width: 0; }
   .resume-list { display: grid; gap: 40px 48px; }
-  @media (min-width: 768px) { .resume-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 兩份並排（示意稿 B） */
+  @media (min-width: 768px) { .resume-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 兩份並排（示意稿 B）；四版時排成兩列（D-C227） */
   .resume-doc { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: center; gap: 26px; }
   .resume-paper { position: relative; width: 100%; margin: 0; transform: rotate(-2deg); }
-  .lavender .resume-paper { transform: rotate(1.8deg); }
+  .lavender .resume-paper, .sky .resume-paper { transform: rotate(1.8deg); }
   .resume-paper img { display: block; width: 100%; height: auto; }
   .resume-tape { position: absolute; z-index: 1; width: 36%; height: 18px; top: -7px; left: 32%; background: var(--h3); clip-path: polygon(3% 0, 100% 6%, 96% 100%, 0 94%); }
   .lavender .resume-tape { background: var(--h5); }
+  .sky .resume-tape { background: var(--h4); }
+  .yellow .resume-tape { background: var(--h2); }
   .resume-star { position: absolute; right: -12px; bottom: -12px; width: 28px; height: 28px; }
   .resume-download-icon { flex: none; width: 14px; height: 14px; fill: var(--ui); shape-rendering: crispEdges; }
   .pink .resume-star .u { fill: var(--people); }
