@@ -117,7 +117,9 @@ Node 要 22.18 以上（測試與檢查腳本直接執行 `.ts`）。壓力測�
 
 ## 索取履歷表單（給委託人）
 
-四份公開履歷（不動產版、商業分析版 × 中英）放在 `public/resume/`，頂列「下載履歷」可以直接下載；想看依職缺調整的版本，走這裡的索取表單（D-C10 原本不公開 PDF，後來改成公開四份）。頂列與頁尾的「索取履歷」連結連到首頁的「索取履歷」區塊；那是網站自己的表單（不嵌入 iframe），背後送到你的 Google 表單（D-C16）。
+公開履歷有四個版本（不動產估價與顧問、不動產研究與投資、商業分析、商務開發與行銷 × 中英，共八份，D-C227）放在 `public/resume/`，頂列「下載履歷」可以直接下載；想看依職缺調整的版本，走這裡的索取表單（D-C10 原本不公開 PDF，後來改成公開）。
+
+**改履歷內容**：改 `resume-src/resumes.ts`，再跑 `node scripts/resume-pdf.ts`（需要 Playwright 的 Chromium 與 `pip install fonttools`），會重做八份 PDF 和首頁縮圖，並檢查每份都是一頁。版本的順序、檔名與顏色在 `src/lib/resume-versions.ts`；版本名稱與「適合」那句在 `src/i18n/ui.ts` 的 `resumes`。頂列與頁尾的「索取履歷」連結連到首頁的「索取履歷」區塊；那是網站自己的表單（不嵌入 iframe），背後送到你的 Google 表單（D-C16）。
 
 - 目前 `resume-form.yaml` 的 `formId` 是空字串，所以首頁只顯示「填寫索取表單（Google 表單）」按鈕，連到 `fallbackUrl`（你的 Google 表單公開連結）。
 - 要啟用網站自己的表單：在 `src/data/resume-form.yaml` 填 `formId`（表單網址 `https://docs.google.com/forms/d/e/` 後面、`/viewform` 前面那一段），再填每個欄位的 `entry` 編號（Google 表單右上角「⋮ → 取得預先填入的連結」，每一題各填一個值，按「取得連結」，網址裡的 `entry.1234567890` 取後面的數字，加引號）。`formId` 填了、必填欄位的 `entry` 卻是空的，build 會失敗（E-FORM-01）。

@@ -102,13 +102,12 @@ const zh = {
   },
   resumes: {
     heading: '履歷',
-    realEstate: '不動產顧問版',
-    business: '商業分析版',
-    realEstateFit: '適合：估價、顧問、研究 Analyst',
-    businessFit: '適合：商業分析、營運 Analyst',
+    // D-C227：四個版本（鍵名對應 src/lib/resume-versions.ts）
+    names: { valuation: '不動產估價與顧問版', research: '不動產研究與投資版', business: '商業分析版', bd: '商務開發與行銷版' },
+    fits: { valuation: '適合：估價、顧問 Analyst', research: '適合：研究、資本市場、投資 Analyst', business: '適合：商業分析、營運分析、市場研究', bd: '適合：商務開發、合作夥伴、行銷' },
     chinesePdf: '中文 PDF',
     englishPdf: 'English PDF',
-    updated: '公開版 · 更新於 2026.11', // D-C151：拿掉「去個資」（外部健檢：讀者會猜刪了哪些欄位）
+    updated: '公開版 · 更新於 2026.12', // D-C151：拿掉「去個資」（外部健檢：讀者會猜刪了哪些欄位）
     requestForm: '若想看依貴公司職缺調整的版本，歡迎填寫表單 →', // D-C151：語氣放柔和
     thumbAlt: (version: string) => `${version}履歷第一頁的縮圖`,
     thumbAltEn: (version: string) => `First page of the ${version} résumé`,
@@ -388,13 +387,11 @@ const en: typeof zh = {
   },
   resumes: {
     heading: 'Résumé',
-    realEstate: 'Real estate version',
-    business: 'Business version',
-    realEstateFit: 'For valuation, advisory and research analyst roles',
-    businessFit: 'For business and operations analyst roles',
+    names: { valuation: 'Valuation and advisory version', research: 'Research and investment version', business: 'Business analysis version', bd: 'Business development version' },
+    fits: { valuation: 'For valuation and advisory analyst roles', research: 'For research, capital markets and investment analyst roles', business: 'For business, operations and market research analyst roles', bd: 'For business development, partnerships and marketing roles' },
     chinesePdf: 'Chinese PDF',
     englishPdf: 'English PDF',
-    updated: 'Public version · Updated Nov 2026', // D-C151
+    updated: 'Public version · Updated Dec 2026', // D-C151
     requestForm: 'If you would like a version tailored to your role, you are welcome to fill in the request form →', // D-C151
     thumbAlt: (version: string) => `First page of the ${version} résumé`,
     thumbAltEn: (version: string) => `First page of the ${version} résumé`,

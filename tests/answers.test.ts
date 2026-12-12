@@ -12,6 +12,7 @@ import { collectIssues, assertIntegrity, formIssues, type Issue } from '../src/l
 import { coefficientPattern, SCHOOL_MAIL, AUTHOR } from '../src/lib/integrity-patterns.ts';
 import { timelineGeom, dayCount, daysBetween, eventLabel } from '../src/lib/plate.ts';
 import { resumeLink, RESUME_ANCHOR } from '../src/lib/resume.ts';
+import { RESUME_VERSIONS, RESUME_PDFS } from '../src/lib/resume-versions.ts';
 import { displayWidth } from '../src/lib/text.ts';
 import { L } from '../src/lib/limits.ts';
 import { ui } from '../src/i18n/ui.ts';
@@ -279,15 +280,16 @@ test('公開履歷：四份 PDF 只在履歷下載元件與頂列 chooser 提供
   assert.equal(ui.en.resumes.heading, 'Résumé');
   assert.equal(ui.zh.resumeRequest.sent, '已收到，我會在 1–3 個工作天內寄送履歷。');
   assert.ok(!('resumeLang' in ui.zh.footer));
-  for (const f of ['RealEstate-ZH', 'RealEstate-EN', 'Business-ZH', 'Business-EN']) assert.ok(existsSync(`public/resume/Rita-Chen-Resume-${f}.pdf`), f);
+  for (const f of RESUME_PDFS) assert.ok(existsSync(`public${f}`), f); // D-C227：四個版本 × 中英
+  assert.deepEqual(RESUME_VERSIONS.map((v) => v.key), ['valuation', 'research', 'business', 'bd'], 'D-C227：主線兩版在前');
+  for (const f of readdirSync('public/resume')) assert.ok(RESUME_PDFS.includes(`/resume/${f}`), `public/resume/${f} 不在版本清單裡（舊檔要刪）`);
   const c = read('src/components/ResumeRequest.astro');
   assert.match(c, /<section id="resume"/);
   assert.match(c, /<dialog id="resume-request"/);
   assert.match(c, /<Image src=\{thumb\}/);
   assert.match(c, /href=\{`\/resume\/Rita-Chen-Resume-\$\{doc\.files\[0\]\}\.pdf`\} download/);
   assert.ok(c.includes('doc.files[1]'), '每個版本提供第二種語言的 PDF');
-  assert.ok(c.includes("files: ['RealEstate-ZH', 'RealEstate-EN']"));
-  assert.ok(c.includes("files: ['Business-ZH', 'Business-EN']"));
+  assert.ok(c.includes('RESUME_VERSIONS.map'));
   assert.ok(c.includes("locale === 'zh' ? doc.zh : doc.en"));
   assert.match(read('src/pages/[...locale]/index.astro'), /<ResumeRequest \{locale\} \/>/, '中英文首頁都包含這個四份下載區塊');
   assert.match(read('src/components/Masthead.astro'), /popovertarget="resume-chooser"/);
@@ -475,8 +477,9 @@ const GOOD_FORM = `<form class="form" method="POST" action="https://docs.google.
 <fieldset class="field" data-field><legend>身分</legend><label class="opt"><input type="radio" name="entry.222" value="其他" required><span>其他</span></label></fieldset>
 <button type="submit">送出</button></form><iframe name="resume-sink" title="" hidden tabindex="-1"></iframe>`;
 
-test('check-head：只放行四份指定履歷 PDF，其他 PDF 仍由 E-RESUME-01 擋下', () => {
-  const allowed = checkDist('<a href="/resume/Rita-Chen-Resume-RealEstate-ZH.pdf" download>中文 PDF</a>');
+test('check-head：只放行版本清單裡的履歷 PDF，其他 PDF 仍由 E-RESUME-01 擋下', () => {
+  const allowed = checkDist('<a href="/resume/Rita-Chen-Resume-Valuation-ZH.pdf" download>中文 PDF</a>');
+  assert.match(checkDist('<a href="/resume/Rita-Chen-Resume-RealEstate-ZH.pdf" download>中文 PDF</a>').out, /E-RESUME-01/, 'D-C227：舊版檔名不再放行');
   assert.doesNotMatch(allowed.out, /E-RESUME-01/);
   assert.equal(allowed.code, 0);
   const bad = checkDist('<a href="/files/other.pdf">PDF</a>');

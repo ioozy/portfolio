@@ -25,7 +25,7 @@ test('D-C164：sitemap 每頁依內容檔加 lastmod；首頁看全部作品與�
 test('D-C164：頂列履歷選單在 <main> 之前，版本名稱不用 <h2>（AI 摘要把它當成整頁的第一個小標）', () => {
   const m = read('src/components/Masthead.astro');
   assert.doesNotMatch(m, /<h2/);
-  assert.match(m, /<section class="chooser-row" role="group" aria-labelledby=\{`chooser-\$\{key\}`\}><div><p class="chooser-name" id=\{`chooser-\$\{key\}`\}>\{info\[key\]\}<\/p>/, '兩組各自是一個群組，名稱綁在群組上（WCAG 1.3.1；不用 section 的地標）');
+  assert.match(m, /<section class="chooser-row" role="group" aria-labelledby=\{`chooser-\$\{key\}`\}><div><p class="chooser-name" id=\{`chooser-\$\{key\}`\}>\{info\.names\[key\]\}<\/p>/, '每個版本各自是一個群組，名稱綁在群組上（WCAG 1.3.1；不用 section 的地標）');
 });
 
 test('D-C164：淺層 clone 的邊界 commit 不當成修改日期（Vercel 只抓最近幾個 commit），深度內的照常給日期', () => {

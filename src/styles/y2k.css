@@ -136,6 +136,8 @@
 .resume-paper-shadow { box-shadow: 0 2px 4px var(--shadow-1), 0 10px 20px var(--shadow-2); }
 .resume-highlight.mint { background: linear-gradient(transparent 62%, var(--h3) 62%); }
 .resume-highlight.lavender { background: linear-gradient(transparent 62%, var(--h5) 62%); }
+.resume-highlight.sky { background: linear-gradient(transparent 62%, var(--h4) 62%); }
+.resume-highlight.yellow { background: linear-gradient(transparent 62%, var(--h2) 62%); }
 .resume-download-button { display: inline-flex; align-items: center; gap: var(--gap-icon); min-height: var(--target); padding: 0 var(--gap-text); border: 1.5px solid var(--ui); border-radius: var(--radius-s); background: var(--paper); color: var(--ui-deep); font-weight: 700; white-space: nowrap; text-decoration: none; box-shadow: 3px 3px 0 var(--ui-soft); transition: background-color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out); } /* 方角下載貼紙：鈷藍框、淡藍硬陰影（委託人 2026-11-10 選的示意稿） */
 .resume-download-button:hover, .resume-download-button:active { background: var(--ui-tint); }
 .resume-download-button:active { translate: 0 1px; }
