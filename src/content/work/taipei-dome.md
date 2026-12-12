@@ -10,7 +10,7 @@ headline: { zh: 臺北大巨蛋對周邊房價的影響, en: The Impact of the T
 headlineMark: { zh: 周邊房價, en: Surrounding Housing Prices } # 中文頁螢光筆畫在「周邊房價」（ab2）；英文頁用草寫（Ballet）標出對應的詞
 short: { zh: 大巨蛋, en: Taipei Dome } # title 的截短（審查 IA#4）
 folder: { zh: 期刊論文, en: Journal paper } # 首頁資料夾的名字（委託人 2026-11-01，D-C59：「大巨蛋」太抽象）
-dek: { zh: "用 180 筆實價登錄住宅交易，比較大巨蛋計畫期、停工期與復工至營運期的成交價；這是期別差異，未分離整體房市走勢。", en: "Compares 180 home sales near the Dome across planning, halt and post-restart periods; the gaps are not separated from market-wide trends." } # D-C52：切入點取自她們的課堂簡報（「聚焦大巨蛋曾發生過的爭議事件」「2015 年停工爭議」；委託人 2026-10-21 指定參考），簡報的數字與係數是舊的、不用；期別照論文（D-C46）
+dek: { zh: "用 180 筆實價登錄住宅交易比較三個時期：停工期與計畫期的成交價都比復工至營運期低約一成；未分離整體房市走勢。", en: "In 180 Dome-area home sales, halt- and planning-period prices were about a tenth below post-restart levels; market trends are not separated." } # D-C226：發現（約一成）提到導言（委託人 2026-12-12）。D-C52：切入點取自她們的課堂簡報（「聚焦大巨蛋曾發生過的爭議事件」「2015 年停工爭議」；委託人 2026-10-21 指定參考），簡報的數字與係數是舊的、不用；期別照論文（D-C46）
 period: { start: 2025-04, end: 2025-10, verified: true } # 委託人 2026-10-19：實際參與 2025.04–06，後續修改 2025.07–10 → 研究期間 2025.04–2025.10（論文刊登是 2025.12，不是她的參與期間）
 context: research
 lenses: [place]
