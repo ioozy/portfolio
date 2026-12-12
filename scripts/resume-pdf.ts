@@ -42,10 +42,10 @@ for (const v of VARS) {
 
 const NAME = { zh: '陳竹筠 <span class="en-name">Rita Chen</span>', en: 'Rita Chen' };
 // 聯絡資訊分兩行（委託人 2026-12-12：首行資訊太多、人看了會疲乏，但 LinkedIn 網址要留著給只讀文字的 ATS）：
-// 第一行 Email 與作品集，第二行 LinkedIn 完整網址。地點不寫：學歷與經歷已有臺北、荷蘭。
+// 第一行 Email 與作品集，第二行 LinkedIn 完整網址。每項前加小標（委託人 2026-12-12，中文用全形｜，英文用 | ）。地點不寫：學歷與經歷已有臺北、荷蘭。
 const CONTACT = {
-  zh: '<a class="plain" href="mailto:ioozy.yun@gmail.com">ioozy.yun@gmail.com</a><span class="sep"> · </span>作品集 <a class="plain" href="https://ritachen.vercel.app/">ritachen.vercel.app</a><br>LinkedIn <a class="plain" href="https://www.linkedin.com/in/rita-chen-22774725b/">linkedin.com/in/rita-chen-22774725b</a>',
-  en: '<a class="plain" href="mailto:ioozy.yun@gmail.com">ioozy.yun@gmail.com</a><span class="sep"> · </span>Portfolio <a class="plain" href="https://ritachen.vercel.app/en/">ritachen.vercel.app</a><br>LinkedIn <a class="plain" href="https://www.linkedin.com/in/rita-chen-22774725b/">linkedin.com/in/rita-chen-22774725b</a>',
+  zh: 'Email｜<a class="plain" href="mailto:ioozy.yun@gmail.com">ioozy.yun@gmail.com</a><span class="sep"> · </span>作品集｜<a class="plain" href="https://ritachen.vercel.app/">ritachen.vercel.app</a><br>LinkedIn｜<a class="plain" href="https://www.linkedin.com/in/rita-chen-22774725b/">linkedin.com/in/rita-chen-22774725b</a>',
+  en: 'Email | <a class="plain" href="mailto:ioozy.yun@gmail.com">ioozy.yun@gmail.com</a><span class="sep"> · </span>Portfolio | <a class="plain" href="https://ritachen.vercel.app/en/">ritachen.vercel.app</a><br>LinkedIn | <a class="plain" href="https://www.linkedin.com/in/rita-chen-22774725b/">linkedin.com/in/rita-chen-22774725b</a>',
 };
 
 function section(s: Section): string {
