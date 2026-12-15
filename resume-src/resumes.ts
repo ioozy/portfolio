@@ -4,6 +4,8 @@
  *   技能移到學歷後面並只放該版用得到的；經歷由新到舊（估價、研究版把 KPMG 單獨列在「不動產經歷」）；
  *   商業分析版改為「資料／商業分析」主軸（委託人 2026-12-15：主線改資料分析、科技外商）；大巨蛋迴歸是用 Excel 跑的（委託人 2026-12-15）。
  * 輸出：node scripts/resume-pdf.ts → public/resume/Rita-Chen-Resume-{file}-{ZH,EN}.pdf 與 src/assets/resume/{file}-{zh,en}.png
+ * 2026-12-15 第二輪（前 Google 台灣人資長訪談）：最強、最對口的經歷放最上面（資料分析版 KPMG 單獨列「資料分析經歷」）；
+ *   摘要結論先行；KPMG 複核寫出結果（定稿前向估價師指出錯誤，委託人 2026-12-15 說明，無錯誤件數）。
  * 規則（CLAUDE.md）：大巨蛋只寫「共同作者」；團隊成果標明是團隊的；KPMG 不寫客戶；104 月度數據不公開；不放電話、地址。
  * 文字裡可以用 <b>、<a href>；其餘照字面輸出。
  */
@@ -28,16 +30,16 @@ const es = (path: string, text: string) => a(site('en', path), text);
 
 // ───────── 中文 ─────────
 const zh = {
-  title: { sum: '摘要', edu: '學歷', exp: '經歷', reExp: '不動產經歷', otherExp: '其他經歷', research: '研究', projects: '專案', lead: '領導經驗', other: '其他', skills: '技能' },
+  title: { sum: '摘要', edu: '學歷', exp: '經歷', reExp: '不動產經歷', dataExp: '資料分析經歷', otherExp: '其他經歷', research: '研究', projects: '專案', lead: '領導經驗', other: '其他', skills: '技能' },
   nccu: (li: string[]): Entry => ({ h: '<b>國立政治大學</b> 地政學系土地管理組 學士', date: '2027.07 預計畢業', li }),
   uu: { h: '<b>烏特勒支大學（荷蘭）</b> 交換學生', date: '2027.02–2027.07' } as Entry,
   eduShort: '修畢不動產估價師學分學程、人工智慧跨域微學程',
   eduData: '修畢人工智慧跨域微學程、不動產估價師學分學程',
   kpmgH: `<b>KPMG</b> ${zs('kpmg-advisory', '不動產顧問實習生')}（兼職，臺北）`,
   kpmgDate: '2025.07–2026.06',
-  kpmgReview: '複核 100+ 份商辦、廠房、住宅、土地估價報告書，驗算數據公式並查核標的資料',
-  kpmgReviewShort: '複核 100+ 份商辦、廠房、住宅、土地估價報告書，驗算數據與公式並查核標的資料',
-  kpmgReviewData: '逐項驗算 100+ 份估價報告書的數據與公式、查核標的資料，確保數字正確',
+  kpmgReview: '定稿前以第三方身分複核 100+ 份商辦、廠房、住宅、土地估價報告書草稿，向估價師提出錯誤意見',
+  kpmgReviewShort: '在定稿前以第三方身分複核 100+ 份估價報告書草稿，驗算公式並向估價師提出誤植與錯誤意見',
+  kpmgReviewData: '在定稿前逐項驗算 100+ 份估價報告書草稿的數據與公式，向估價師指出誤植與計算錯誤',
   kpmgDb: '逐筆篩選、清理 5,000+ 筆上市櫃公司不動產重大交易（公開資訊觀測站），更新交易資料庫',
   kpmgDbData: '清理 5,000+ 筆上市櫃公司不動產交易：檢核欄位與空值、分類標籤，匯入連動 Power BI 的資料庫',
   kpmgResearch: '蒐集市場趨勢資料，整理數據並製作 5+ 個顧問案的簡報',
@@ -58,6 +60,7 @@ const zh = {
   dome: (li: string[]): Entry => ({ h: `${zs('taipei-dome', '<b>共同作者</b>')}，${a(L.journal, '〈臺北大巨蛋對周邊房價的影響〉')}，《土地問題研究季刊》第 96 期`, date: '2025.12', li }),
   domeData: '清理 180 筆實價登錄住宅交易，以 Google Maps API 地理編碼並計算到大巨蛋的距離',
   domeReg: '以 Excel 建立特徵價格迴歸，比較大巨蛋計畫期、停工期、復工至營運期三個時期的房價',
+  domeRegFind: '以 Excel 建立特徵價格迴歸，發現停工與計畫期房價比復工後低約一成（未排除房市走勢）',
   domeFinding: '發現停工期與計畫期成交價比復工至營運期低約一成（未排除整體房市走勢）',
   appraisal: { h: '<b>不動產估價報告書</b>（「不動產估價理論與實務」課程）', li: ['獨立完成一份完整的不動產估價報告書'] } as Entry,
   scam: { h: `${zs('romance-scam-chatbot', '<b>情感詐騙聊天機器人</b>')}（人工智慧專題，9 人團隊作品）`, date: '2025.02–2025.06', li: ['以 Python 寫出詐騙階段偵測與關鍵字判斷的初版 demo，生成兩版測試對話；於 2025 NCCU INNOFEST 展出'] } as Entry,
@@ -89,11 +92,11 @@ export const resumesZh: Resume[] = [
   {
     file: 'Valuation', lang: 'zh', seeking: '不動產估價／顧問 Analyst · 2027.09 起可全職',
     sections: [
-      { title: zh.title.sum, inline: '地政系土地管理組應屆畢業，修畢不動產估價師學分學程。在 KPMG 一年複核 100+ 份商辦、廠房、住宅、土地估價報告書，並獨立完成估價報告書、共同發表大巨蛋周邊房價研究，能直接投入估價報告撰寫與數據查核。' },
+      { title: zh.title.sum, inline: '在 KPMG 一年以第三方身分複核 100+ 份估價報告書草稿，定稿前向估價師指出誤植與錯誤；修畢不動產估價師學分學程，獨立完成估價報告書，並共同發表大巨蛋周邊房價研究。能直接投入估價報告撰寫與數據查核。' },
       { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
       { title: zh.title.skills, skills: [zh.sk.val, zh.sk.re, zh.sk.office, zh.sk.lang] },
       { title: zh.title.reExp, entries: [zhKpmg([zh.kpmgReview, zh.kpmgDb, zh.kpmgResearch])] },
-      { title: zh.title.research, entries: [zh.appraisal, zh.dome([zh.domeData, zh.domeReg])] },
+      { title: zh.title.research, entries: [zh.appraisal, zh.dome([zh.domeData, zh.domeRegFind])] },
       { title: zh.title.otherExp, entries: [zh104([zh.j104Excel, zh.j104Team]), zhAcsea([zh.acseaFund, zh.acseaRedBrick])] },
       { title: zh.title.lead, entries: [zhYushan([zh.yushanPm, zh.yushanTeam])] },
     ],
@@ -118,12 +121,12 @@ export const resumesZh: Resume[] = [
       { title: zh.title.sum, inline: '擅長把雜亂的資料整理成能回答問題的數字：清理並地理編碼 180 筆交易、以 Excel 跑迴歸並刊登期刊；在 KPMG 清理 5,000+ 筆交易並匯入連動 Power BI 的資料庫，在 104 以 Excel 產出 Instagram 成效週報與月報。具 Python、Power BI 基礎。' },
       { title: zh.title.edu, entries: [zh.nccu([zh.eduData]), zh.uu] },
       { title: zh.title.skills, skills: [zh.sk.data, zh.sk.ai, zh.sk.lang] },
-      { title: zh.title.exp, entries: [
+      { title: zh.title.dataExp, entries: [zhKpmg([zh.kpmgDbData, zh.kpmgReviewData, zh.kpmgResearch])] },
+      { title: zh.title.projects, entries: [zh.dome([zh.domeData, zh.domeReg, zh.domeFinding]), zh.scam] },
+      { title: zh.title.otherExp, entries: [
         zh104([zh.j104Excel, zh.j104Lead, zh.j104Creators, zh.j104Team]),
         zhAcsea([zh.acseaFund, zh.acseaRedBrick]),
-        zhKpmg([zh.kpmgDbData, zh.kpmgReviewData, zh.kpmgResearch]),
       ] },
-      { title: zh.title.projects, entries: [zh.dome([zh.domeData, zh.domeReg, zh.domeFinding]), zh.scam] },
       { title: zh.title.lead, entries: [zhYushan([zh.yushanPm, zh.yushanTeam])] },
     ],
     foot: zh.foot('資料分析版'),
@@ -135,7 +138,7 @@ export const resumesZh: Resume[] = [
       { title: zh.title.edu, entries: [zh.nccu([zh.eduShort]), zh.uu] },
       { title: zh.title.skills, skills: [zh.sk.lang, zh.sk.design, zh.sk.office, zh.sk.ai] },
       { title: zh.title.exp, entries: [
-        zh104([zh.j104Creators, zh.j104Lead, zh.j104Excel, zh.j104Team]),
+        zh104([zh.j104Lead, zh.j104Creators, zh.j104Team, zh.j104Excel]),
         zhAcsea([zh.acseaFund, zh.acseaRedBrick, zh.acseaTartan, zh.acseaPancouver]),
         zhKpmg([zh.kpmgResearch, zh.kpmgDb]),
       ] },
@@ -148,16 +151,16 @@ export const resumesZh: Resume[] = [
 
 // ───────── English ─────────
 const en = {
-  title: { sum: 'Summary', edu: 'Education', exp: 'Experience', reExp: 'Real Estate Experience', otherExp: 'Other Experience', research: 'Research', projects: 'Projects', lead: 'Leadership', other: 'Activities', skills: 'Skills' },
+  title: { sum: 'Summary', edu: 'Education', exp: 'Experience', reExp: 'Real Estate Experience', dataExp: 'Data Experience', otherExp: 'Other Experience', research: 'Research', projects: 'Projects', lead: 'Leadership', other: 'Activities', skills: 'Skills' },
   nccu: (li: string[]): Entry => ({ h: '<b>National Chengchi University</b>, Taipei — BA, Land Economics (Land Management)', date: 'Expected Jul 2027', li }),
   uu: { h: '<b>Utrecht University</b>, the Netherlands — Exchange student', date: 'Feb–Jul 2027' } as Entry,
   eduShort: 'Completed the Real Estate Appraiser Program and the Interdisciplinary AI Micro-Program',
   eduData: 'Completed the Interdisciplinary AI Micro-Program and the Real Estate Appraiser Program',
   kpmgH: `<b>KPMG</b>, Taipei — ${es('kpmg-advisory', 'Real Estate Advisory Intern')} (part-time)`,
   kpmgDate: 'Jul 2025–Jun 2026',
-  kpmgReview: 'Reviewed 100+ valuation reports on office, industrial, residential and land assets, recalculating figures',
-  kpmgReviewShort: 'Reviewed 100+ valuation reports across 4 asset types, recalculating figures and verifying property data',
-  kpmgReviewData: 'Recalculated figures and formulas in 100+ valuation reports and verified property data for accuracy',
+  kpmgReview: 'Reviewed 100+ draft valuation reports across 4 asset types before finalization, flagging errors to appraisers',
+  kpmgReviewShort: 'Reviewed 100+ draft valuation reports as a third-party check before finalization, flagging errors to appraisers',
+  kpmgReviewData: 'Recalculated figures and formulas in 100+ draft valuation reports, flagging data and calculation errors to appraisers',
   kpmgDb: 'Screened and cleaned 5,000+ property deals filed by listed companies on MOPS for the transaction database',
   kpmgDbData: 'Cleaned 5,000+ property deal records from MOPS, checking fields and nulls and tagging them for a Power BI database',
   kpmgResearch: 'Compiled market trend data and built data tables and slides for 5+ advisory projects',
@@ -178,6 +181,7 @@ const en = {
   dome: (li: string[]): Entry => ({ h: `${es('taipei-dome', '<b>Co-author</b>')}, ${a(L.journal, '“The Impact of the Taipei Dome on Surrounding Housing Prices”')}, <i>Land Issues Research Quarterly</i>, No. 96`, date: 'Dec 2025', li }),
   domeData: 'Cleaned 180 registered home sales and geocoded them via Google Maps API to compute distances to the Dome',
   domeReg: 'Ran a hedonic regression in Excel comparing prices across 3 phases of the Taipei Dome project',
+  domeRegFind: 'Ran a hedonic regression in Excel, finding prices ~10% lower before the restart than after (market trend not separated)',
   domeFinding: 'Found prices ~10% lower in the halt and planning phases than after restart (market-wide trend not separated)',
   appraisal: { h: '<b>Real Estate Appraisal Report</b> (course: Real Estate Appraisal: Theory and Practice)', li: ['Wrote a complete real estate appraisal report independently'] } as Entry,
   scam: { h: `${es('romance-scam-chatbot', '<b>Romance Scam Detection Chatbot</b>')} (AI project course, team of 9)`, date: 'Feb–Jun 2025', li: ['Built a first Python demo of scam-stage detection and keyword rules; shown at NCCU INNOFEST 2025'] } as Entry,
@@ -209,11 +213,11 @@ export const resumesEn: Resume[] = [
   {
     file: 'Valuation', lang: 'en', seeking: 'Seeking real estate valuation or advisory analyst roles · Available full-time from Sep 2027',
     sections: [
-      { title: en.title.sum, inline: 'Land Economics student (BA, Jul 2027) who completed the Real Estate Appraiser Program. Spent a year at KPMG reviewing 100+ valuation reports on office, industrial, residential and land assets, wrote a full appraisal report independently, and co-authored a published Taipei Dome housing price study.' },
+      { title: en.title.sum, inline: 'Valuation-focused Land Economics student (BA, Jul 2027): spent a year at KPMG reviewing 100+ draft valuation reports as a third-party check, flagging errors to appraisers before finalization. Completed the Real Estate Appraiser Program, wrote a full appraisal report independently, and co-authored a published Taipei Dome housing price study.' },
       { title: en.title.edu, entries: [en.nccu([en.eduShort]), en.uu] },
       { title: en.title.skills, skills: [en.sk.val, en.sk.re, en.sk.office, en.sk.lang] },
       { title: en.title.reExp, entries: [enKpmg([en.kpmgReview, en.kpmgDb, en.kpmgResearch])] },
-      { title: en.title.research, entries: [en.appraisal, en.dome([en.domeData, en.domeReg])] },
+      { title: en.title.research, entries: [en.appraisal, en.dome([en.domeData, en.domeRegFind])] },
       { title: en.title.otherExp, entries: [en104([en.j104Excel, en.j104Team]), enAcsea([en.acseaFund, en.acseaRedBrick])] },
       { title: en.title.lead, entries: [enYushan([en.yushanPm, en.yushanTeam])] },
     ],
@@ -238,12 +242,12 @@ export const resumesEn: Resume[] = [
       { title: en.title.sum, inline: 'Land Economics student who turns messy public data into answers: cleaned and geocoded 180 sales and ran the Excel regression behind a published housing study, cleaned 5,000+ property deal records for a Power BI database at KPMG, and built weekly Instagram performance reports in Excel at 104 Job Bank. Basic Python and Power BI.' },
       { title: en.title.edu, entries: [en.nccu([en.eduData]), en.uu] },
       { title: en.title.skills, skills: [en.sk.data, en.sk.ai, en.sk.lang] },
-      { title: en.title.exp, entries: [
+      { title: en.title.dataExp, entries: [enKpmg([en.kpmgDbData, en.kpmgReviewData, en.kpmgResearch])] },
+      { title: en.title.projects, entries: [en.dome([en.domeData, en.domeReg, en.domeFinding]), en.scam] },
+      { title: en.title.otherExp, entries: [
         en104([en.j104Excel, en.j104Lead, en.j104Creators, en.j104Team]),
         enAcsea([en.acseaFund, en.acseaRedBrick]),
-        enKpmg([en.kpmgDbData, en.kpmgReviewData, en.kpmgResearch]),
       ] },
-      { title: en.title.projects, entries: [en.dome([en.domeData, en.domeReg, en.domeFinding]), en.scam] },
       { title: en.title.lead, entries: [enYushan([en.yushanPm, en.yushanTeam])] },
     ],
     foot: en.foot('Data analysis version'),
@@ -255,7 +259,7 @@ export const resumesEn: Resume[] = [
       { title: en.title.edu, entries: [en.nccu([en.eduShort]), en.uu] },
       { title: en.title.skills, skills: [en.sk.lang, en.sk.design, en.sk.office, en.sk.ai] },
       { title: en.title.exp, entries: [
-        en104([en.j104Creators, en.j104Lead, en.j104Excel, en.j104Team]),
+        en104([en.j104Lead, en.j104Creators, en.j104Team, en.j104Excel]),
         enAcsea([en.acseaFund, en.acseaRedBrick, en.acseaTartan, en.acseaPancouver]),
         enKpmg([en.kpmgResearch, en.kpmgDb]),
       ] },
