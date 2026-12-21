@@ -116,10 +116,11 @@ test('D-C163：KPMG 頁的學到的是委託人自己寫的兩段（定稿鎖定
   assert.match(read('src/content/work/curating-taiwan-canada.md'), /^  learned: \{ zh: /m, '加拿大頁仍是一段');
 });
 
-test('D-C163：只有 KPMG 頁的桌面內文欄放寬到 c3–11、英文不自動斷字（其他作品頁照 D-C118 的 c3–9）', () => {
-  const flagged = workFiles.filter((f) => /^  wideText: true/m.test(read(`src/content/work/${f}`)));
-  assert.deepEqual(flagged, ['kpmg-advisory.md']);
+test('D-C245：桌面內文欄全部作品頁一致 c3–11（取代 D-C118 的 c3–9 與 D-C163 只有 KPMG 的 wideText），768px 以上英文不自動斷字', () => {
+  const flagged = workFiles.filter((f) => /^  wideText:/m.test(read(`src/content/work/${f}`)));
+  assert.deepEqual(flagged, [], '不再有單頁開關');
   const caseSrc = read('src/layouts/Case.astro');
-  assert.match(caseSrc, /\.wide-text > \.part > \.body \{ grid-column: 3 \/ 12; \}/);
-  assert.match(caseSrc, /\.part > \.body \{ grid-column: 3 \/ 10; \}/, '其他頁不變');
+  assert.match(caseSrc, /\.part > \.body \{ grid-column: 3 \/ 12; \}/);
+  assert.doesNotMatch(caseSrc, /\.part > \.body \{ grid-column: 3 \/ 10; \}/);
+  assert.match(caseSrc, /@media \(min-width: 768px\) \{\n    \.case, \.case :global\(\*\) \{ hyphens: manual; \}/);
 });

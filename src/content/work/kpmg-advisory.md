@@ -64,7 +64,6 @@ case:
   # D-C144（委託人 2026-11-24）：照職缺說明（JD）的寫法敘述這份經歷，取代 D-C141 的兩句。「兼職實習」在這一段改寫「實習」（標題、封面仍寫兼職實習）；
   # 標的多數是商用不動產。沒有提問句，所以這一段用內文字級（Case.astro .situation-text:first-child，委託人選版本 2）。英文受 290 字元上限限制，資產類型照 assetTypes
   situationHeading: { zh: 實習任務, en: Internship duties } # D-C146（委託人 2026-11-24）：KPMG 頁的「情境」改名
-  wideText: true # D-C163（委託人 2026-11-30 選甲）：桌面內文欄放寬到 c3–11、英文不自動斷字
   hideType: true # D-C148（委託人 2026-11-24）：大標下面的類型「實習」不印（大標已寫實習）
   hideFinding: true # D-C146：大標下面的發現句（headline）和情境段重疊，案例頁不印；首頁資料夾的說明仍用 headline
   situation: { zh: 於 KPMG 不動產顧問實習一年，協助正職同仁複核估價報告書，標的多為商用不動產，涵蓋商辦、廠房、住宅與土地；另彙整公開資訊觀測站每月公告的不動產重大交易並維護資料庫，支援顧問案簡報與市場研究的資料整理。, en: "As a one-year KPMG real estate advisory intern, I helped full-time colleagues review valuation reports for offices, factories, housing and land, mostly commercial. I also kept a monthly database of major property deals from Taiwan's MOPS and prepared data for advisory slides and research." }
