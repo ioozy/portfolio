@@ -135,3 +135,14 @@ test('動畫清單的值取自樣稿：螢光筆 0.7 秒、資料夾 0.18 秒、
   assert.doesNotMatch(src, /\binfinite\b|@keyframes (?!swipe)|requestAnimationFrame|setInterval/, '不脈動、不閃爍、不用計時器');
   assert.doesNotMatch(src, /countUp|count-up|data-count/i, '不做數字跳動');
 });
+
+test('D-C237：首頁資料夾的照片位放作品頁的第一張照片（原色、裁成 38:16、176×74 webp）；沒有照片的作品照舊是藍色色塊', () => {
+  const icon = read('src/components/FolderIcon.astro');
+  assert.match(icon, /img \? <image class="fi-img" href=\{img\} x="12" y="9" width="38" height="16" preserveAspectRatio="xMidYMid slice" \/> : <rect class="fi-duo"/);
+  assert.doesNotMatch(icon.split('<style>')[1], /\.fi-img/, '照片保留原色：不套雙色調、不加濾鏡');
+  const wf = read('src/components/WorkFolders.astro');
+  assert.match(wf, /const PEEK_IMG = \{ width: 176, height: 74 \} as const;/, '照片位約 88px 寬，2 倍螢幕（38:16）');
+  assert.match(wf, /peekOf\(w\) === 'duo' \? w\.data\.photos\?\.\[0\]/, '只換照片位，大巨蛋點圖與 KPMG 文件不動');
+  assert.match(wf, /format: PHOTO\.format/);
+  assert.match(wf, /img=\{peekImg\.get\(w\.id\)\}/);
+});

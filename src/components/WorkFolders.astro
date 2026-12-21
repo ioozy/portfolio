@@ -2,7 +2,9 @@
 /**
  * 作品資料夾區（視覺方向定案 ab2 的「作品資料夾視窗」；展示區，有變化的設計集中在這裡，D-C21）。
  * 區塊大標（設計層）：Chiron 900 的「作品」疊在視窗標題列上，旁邊草寫 Work（Allura）、像素星、技術註記；
- * 視窗：標題列（C:\作品　5 個資料夾）＋ 5 個資料夾（FolderIcon lg，露出裡面的東西：大巨蛋是真的點圖、KPMG 是文件、其餘是藍色雙色調照片位）＋ 狀態列。
+ * 視窗：標題列（C:\作品　5 個資料夾）＋ 5 個資料夾（FolderIcon lg，露出裡面的東西：大巨蛋是真的點圖、KPMG 是文件、其餘是照片位）＋ 狀態列。
+ * 照片位（D-C237，委託人 2026-12-21）：作品頁有照片（photos）的，紙上放第一張照片、原色；裁成紙上照片位的比例（38:16），寬 176px（桌面資料夾最寬 148px，照片位約 88px，2 倍螢幕）。
+ *   沒有照片的作品照舊是藍色色塊。
  * 每個資料夾是一個連結，開啟該作品的案例頁（案例頁是「案例視窗」，跨頁轉場從資料夾的位置放大，Head.astro；D-C26）。資料夾區是作品的入口（D-C28）。
  * 分組（D-C29、D-C175）：不動產分析｜溝通與企劃｜程式專案（GitHub 上的專案）。桌面 5 欄：前兩組並排（組 1 佔 2 欄、組 2 佔 3 欄，用 subgrid 讓資料夾同寬），第三組另起一列靠左；手機 3 欄：一組一列。
  *   組名寫在每組的資料夾上方（.grp），每組的 <ul> 用 aria-labelledby 指向組名；組名不是標題（作品卡區的分組標題 h3 才是，免得標題重複）。
@@ -18,6 +20,8 @@
  */
 import Display from './Display.astro';
 import FolderIcon from './FolderIcon.astro';
+import { getImage } from 'astro:assets';
+import { PHOTO } from '~/lib/images';
 import Pixel from './Pixel.astro';
 import { graph, type Work, type WorkGroup } from '~/lib/graph';
 import { localePath, type Locale } from '~/i18n/locale';
@@ -36,6 +40,13 @@ const u = ui[locale];
 const { dome } = await graph();
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const peekOf = (w: Work) => (w.data.plate.type === 'dome-dots' ? 'dots' : w.data.plate.type === 'work-types' ? 'sheet' : 'duo');
+// D-C237：照片位放作品頁的第一張照片。照片位 38×16（viewBox 單位），資料夾最寬 148px → 約 88×37px，2 倍螢幕 176×74
+const PEEK_IMG = { width: 176, height: 74 } as const;
+const peekImg = new Map<string, string>();
+for (const w of works) {
+  const p = peekOf(w) === 'duo' ? w.data.photos?.[0] : undefined;
+  if (p) peekImg.set(w.id, (await getImage({ src: p.src, ...PEEK_IMG, fit: 'cover', position: 'top', format: PHOTO.format, quality: PHOTO.quality })).src);
+}
 const label = (w: Work) => folderName(w.data, locale, u.context)!;
 const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : `#w-${w.id}`);
 // 小卡的第一句：提問句（研究＝question、實務＝situation 的第一句問句）；不是問句時用發現大標，再沒有就不印
@@ -62,7 +73,7 @@ const askOf = (w: Work) => {
             {g.works.map((w) => (
               <li>
                 <a class="fold-link folder-host" href={href(w)} data-folder={w.id} aria-describedby={`peek-${w.id}`}>
-                  <FolderIcon size="lg" peek={peekOf(w)} dots={dome.layout.dots} label={`No.${pad2(w.data.featured!)}`} />
+                  <FolderIcon size="lg" peek={peekOf(w)} img={peekImg.get(w.id)} dots={dome.layout.dots} label={`No.${pad2(w.data.featured!)}`} />
                   {isTeamWork(w.data) && <span class="tag tag-m" aria-hidden="true">{u.work.teamTagShort}</span>}{/* D-C191：手機的團隊標記，在資料夾圖示下方（委託人選乙），只寫「團隊作品」；報讀器已從標題後面的 .tag 念到 */}
                   <span class="fold-lbl">{label(w)}</span>
                 </a>

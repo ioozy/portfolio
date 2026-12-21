@@ -18,8 +18,9 @@
  *            open   前片壓扁（scaleY .8、skewX −9°）、紙往上、角落的星變全息。連結加 class="is-open" 或 aria-current="page" 也是 open。
  *   open     靜態的 open。
  *   轉場 0.18 秒（--dur-fold）；系統設定「減少動態效果」時瞬間切換（tokens 的時長變 0）。
- * peek（lg）：紙上露出的內容 — dots＝大巨蛋 180 點的縮圖（dots 是 0–100 的百分比座標，圓心 50,50）、sheet＝文件、duo＝藍色雙色調照片位（照片未授權前）。
- * 用法：<FolderIcon size="lg" peek="duo" label="No.03" />
+ * peek（lg）：紙上露出的內容 — dots＝大巨蛋 180 點的縮圖（dots 是 0–100 的百分比座標，圓心 50,50）、sheet＝文件、duo＝照片位：
+ *   有 img（作品頁的第一張照片，WorkFolders 用 getImage 裁好、符合顯示大小的 webp 網址）時放照片、保留原色（D-C237）；沒有照片的作品照舊是藍色色塊。
+ * 用法：<FolderIcon size="lg" peek="duo" img={url} label="No.03" />
  */
 import { runs } from '~/lib/pixels';
 
@@ -28,10 +29,12 @@ interface Props {
   state?: 'default' | 'open';
   peek?: 'dots' | 'sheet' | 'duo';
   dots?: { x: number; y: number }[];
+  /** peek="duo" 的照片網址（D-C237） */
+  img?: string;
   label?: string;
   class?: string;
 }
-const { size = 'sm', state = 'default', peek, dots = [], label, class: cls } = Astro.props;
+const { size = 'sm', state = 'default', peek, dots = [], img, label, class: cls } = Astro.props;
 const FRONT = 'M2 19a4 4 0 0 1 4-4h52a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z';
 const BACK = 'M2 8a4 4 0 0 1 4-4h15.5a3 3 0 0 1 2.2 1l3.6 4H58a4 4 0 0 1 4 4v27a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z';
 // 角落的像素星：7×7 的星，每格 1.1 單位，左上角 (51.0, 18.5)
@@ -49,7 +52,7 @@ const dot = (d: { x: number; y: number }) => ({ x: +(31 + (d.x - 50) * SC).toFix
     {size === 'lg' && peek === 'sheet' && (
       <g class="fi-sheet"><rect x="15" y="12" width="30" height="1.2" /><rect x="15" y="15.5" width="26" height=".7" /><rect x="15" y="18.5" width="28" height=".7" /><rect x="15" y="21.5" width="30" height="1.2" /></g>
     )}
-    {size === 'lg' && peek === 'duo' && <rect class="fi-duo" x="12" y="9" width="38" height="16" />}
+    {size === 'lg' && peek === 'duo' && (img ? <image class="fi-img" href={img} x="12" y="9" width="38" height="16" preserveAspectRatio="xMidYMid slice" /> : <rect class="fi-duo" x="12" y="9" width="38" height="16" />)}
   </g>
   <g class="fi-front">
     <path class="fi-fill" d={FRONT} />
