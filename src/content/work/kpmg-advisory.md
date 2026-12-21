@@ -24,6 +24,7 @@ period: { start: 2025-07, end: 2026-06, verified: true }
 context: internship
 lenses: [place] # TS 10.2：先用 v1 的指派
 role: { zh: 協助複核與資料整理, en: Review support and data organization } # D-C103：和其他頁的角色一樣用名詞片語 # 同上（「協助」已確認；N-8）
+skills: { zh: 估價報告複核、數據驗算與資料庫維護, en: "Valuation review, figure checks, database upkeep" } # D-C232：可轉移能力（PM 擬稿，待委託人確認）；取自這一頁的「我做的部分」與角色，不新增事實
 team:
   size: withheld # 人數不公開（D-T17）。委託人 2026-10-19 確認：維持不公開；畫面顯示「人數不公開」，團隊列仍寫她在團隊裡的身分
   note: { zh: 協助正職同事, en: Assisting full-time colleagues } # 審查 IA#8（PM 決定）：不加團隊作品印章（KPMG 是專業工作，她是協助的實習生）；畫面「協助正職同事（人數不公開）」

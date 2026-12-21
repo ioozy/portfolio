@@ -90,6 +90,7 @@ const workFields = (image: () => z.ZodType) => ({
   lenses: z.array(Lens).min(1), //                     視角不再上畫面（D-C29 拿掉視角篩選）；只剩資料圖的主色（Plate.astro）用第一個
   group: z.enum(['realestate', 'communication', 'code']).optional(), // 首頁作品分組（D-C29）：realestate＝不動產分析、communication＝溝通與企劃、code＝程式專案（D-C175：放 GitHub 上的專案）；精選作品必填（E-INT-39）
   role: bi(L.role), //                                 必填，永遠顯示（J9）
+  skills: bi(L.role).optional(), //                    D-C232：這件作品展現的可轉移能力，案例頁規格表「我的角色」下面一列；只寫作品頁上已有的事實
   team: z.object({
     size: z.union([z.number().int().positive(), z.literal('withheld')]).optional(), // M2 必填，正式版缺值由 integrity 擋下；'withheld' 只給 professional（S5，T-17）
     note: bi(L.team),

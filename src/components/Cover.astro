@@ -48,6 +48,7 @@ interface Props {
 }
 const { locale, greeting, name, claim, claimMark, claimNote, now, leads, availableFrom, exchange, email } = Astro.props;
 const u = ui[locale];
+const gSep = locale === 'zh' ? '，' : ', '; // D-C234：導讀三段之間看不見的分隔
 const claimText = t(claim, locale);
 const mark = claimMark ? (locale === 'zh' ? claimMark.zh : claimMark.en) : undefined;
 // 中文頁的第二行英文主張句：把「｜」換成空格，重點詞用草寫
@@ -133,9 +134,9 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
           <FolderIcon size="sm" class="mini" />
           <span class="g-main">
             <span class="g-role">{role}</span>
-            {note && <span class="g-note">{note}</span>}
+            {note && <Fragment><span class="vh">{gSep}</span><span class="g-note">{note}</span></Fragment>}
           </span>
-          {figure && <span class="g-fig nb">{figure}</span>}
+          {figure && <Fragment><span class="vh">{gSep}</span><span class="g-fig nb">{figure}</span></Fragment>}{/* D-C234：三段在畫面上分行或分欄，複製、報讀與搜尋摘要原本會黏成「internValuation」，中間補看不見的分隔 */}
           <span class="g-arrow" aria-hidden="true">→</span>
         </a>
       </li>

@@ -49,6 +49,7 @@ const zh = {
   },
   meta: {
     role: '我的角色', // 「角色」與「我的角色」統一（審查 IA#13）
+    skills: '能力', // D-C232：案例頁規格表，這件作品展現的可轉移能力
     team: '團隊',
     period: '參與期間', // 案例頁規格列：她的參與期間，不是研究或作品的期間（審查 IA#13）
     type: '類型',
@@ -344,6 +345,7 @@ const en: typeof zh = {
   },
   meta: {
     role: 'My role',
+    skills: 'Skills', // D-C232
     team: 'Team',
     period: 'My involvement',
     type: 'Type',

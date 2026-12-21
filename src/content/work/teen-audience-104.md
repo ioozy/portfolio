@@ -13,6 +13,7 @@ context: internship # D-C02（資料上仍歸實習，和 roles 一致，E-INT-1
 typeLabel: { zh: 104人力銀行, en: 104 Job Bank } # D-C31（委託人 2026-10-20）：類型欄不寫「實習」，改寫機構名，不畫實習圖樣
 lenses: [people] # TS 10.2：先用 v1 的指派
 role: { zh: 校園大使、大使領頭羊, en: "Campus Ambassador, then Ambassador Lead" } # 英文暫用，待委託人確認（c-11）
+skills: { zh: 社群內容企劃、數據週報與創作者合作, en: "Content planning, Instagram reporting, creator partnerships" } # D-C232：可轉移能力（PM 擬稿，待委託人確認）；取自這一頁的「我做的部分」與角色，不新增事實
 team: { size: 4, note: { zh: 104 校園大使社群影音組, en: 104 campus ambassador social & video team }, detail: { zh: 校園大使那一年約 3–4 人，遠端協作, en: "About 3–4 people in the ambassador year, remote" } } # 委託人 2026-11-01（D-C62）：校園大使期間（2023.01–2024.01）約 3–4 人，人員變動過幾次，畫面寫「約 3–4 人」；size 只用來判斷是不是團隊作品，填上限 4
 belongsTo: job104-lead
 tools: [canva, excel, google-docs, google-sheets, google-slides, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Google 系列（雲端共編、遠端協作）

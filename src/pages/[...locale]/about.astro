@@ -30,7 +30,7 @@ const home = localePath(locale, '/'); // 和頂列、sitemap 用同一個路徑�
     </header>
     <div class="about-sheet grid-paper z-main">
       <div class="about-note sticker">
-        {content.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        {content.paragraphs.map((paragraph) => { const l = content.links.find((x) => paragraph.includes(x.text)); const i = l ? paragraph.indexOf(l.text) : -1; return <p>{l && i >= 0 ? <Fragment>{paragraph.slice(0, i)}<a href={localePath(locale, l.href)}>{l.text}</a>{paragraph.slice(i + l.text.length)}</Fragment> : paragraph}</p>; })}{/* D-C235：段落裡的作品名連到作品頁 */}
         <Pixel kind="star" tone="ui" class="about-star star-note" />
       </div>
       <div class="about-photo-wrap">

@@ -15,6 +15,7 @@ period: { start: 2025-04, end: 2025-10, verified: true } # 委託人 2026-10-19�
 context: research
 lenses: [place]
 role: { zh: 共同作者：實價登錄清理、地理編碼與距離計算、迴歸, en: "Co-author: data cleaning, geocoding & distance, regression" } # spec 7、9.3
+skills: { zh: 交易資料清理、地理編碼與迴歸分析, en: "Sales data cleaning, geocoding, regression analysis" } # D-C232：可轉移能力（PM 擬稿，待委託人確認）；取自這一頁的「我做的部分」與角色，不新增事實
 team: { size: 5, note: { zh: 5 人研究團隊（含指導教授）, en: 5-person team incl. advisor } } # TS 2.3
 belongsTo: dome-research
 tools: [re-cleaning, hedonic-regression, geocoding, excel]
