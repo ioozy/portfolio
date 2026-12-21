@@ -12,6 +12,7 @@ html.read .cwin { overflow: visible !important; } /* 視窗外框（邊框、陰
 html.read .cwin > .tbar { width: min(100% - 2 * var(--margin), var(--rc)); margin: calc(var(--rf) * 1.2) auto 0; padding: 0; background: none; color: var(--ui-deep); font-size: var(--fs-small); }
 html.read .cwin > .tbar > :not(.back) { display: none !important; }
 html.read .tl::before, html.read .hl::before { display: none !important; }
+html.read .tl { text-decoration: none !important; } /* D-C245：作品頁內文的 .tl 在 768px 以上改用底線畫，閱讀模式同樣不畫 */
 
 /* 文字欄：置中 */
 html.read .case > .case-head, html.read .case > .lede, html.read .case > .part > .body, html.read .case > .part > p { grid-column: 1 / -1 !important; justify-self: center !important; width: min(100%, var(--rc)) !important; max-width: none !important; }

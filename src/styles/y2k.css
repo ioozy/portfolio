@@ -30,6 +30,8 @@
 .tl::before { content: ''; position: absolute; z-index: -1; left: -.02em; right: -.04em; bottom: -.1em; height: .2em; background: var(--hl); transform: skewX(-12deg) rotate(-.6deg); }
 /* 會折行的螢光筆（D-C157：「這個網站怎麼做的」流程裡她做決定的那一步，320 寬與平板會折成兩行）：同一支黃色、同樣粗細與位置（基線上方約 0.36em 到下方 0.06em），用底線畫，每一行都畫得到；.hl 的斜帶是一整塊，折行時只蓋到最後一行，所以這裡沒有斜度、不做 swipe */
 .hl-wrap { text-decoration: underline var(--hl) .42em; text-underline-offset: -.36em; text-decoration-skip-ink: none; }
+/* 作品頁內文裡的工具與方法細線（D-C245）：768px 以上可以在詞中間的空格折行。原本整個詞不折行，放不下時整詞掉到下一行、上一行提早結束（大巨蛋 Approach 的 distance to the Dome）；改用底線畫（同 .hl-wrap），折成兩行時每一行都畫得到。規格列的工具名稱不在 .body 裡，照舊不折行；手機照舊 */
+@media (min-width: 768px) { .case .body .tl { white-space: normal; text-decoration: underline var(--hl) .2em; text-underline-offset: .15em; text-decoration-skip-ink: none; } .case .body .tl::before { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   /* 有 JS 時，進入畫面前先收起，進入畫面後（.play，src/scripts/reveal.ts）畫出來；沒有 JS 的人直接看到畫好的螢光筆 */
   @media (scripting: enabled) { .hl[data-anim]:not(.play)::before { transform: skewX(-12deg) rotate(-1deg) scaleX(0); } }

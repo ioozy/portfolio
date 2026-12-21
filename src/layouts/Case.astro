@@ -287,7 +287,7 @@ const ldWork =
   <section class:list={[project ? 'project-content' : 'win cwin']} aria-label={title} data-case-win>
     {!project && <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a><span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}</Fragment>}<span class="t-name">{d.featured && '｜'}{title}</span></span></div>}
     <div class="wbody">
-  <article class:list={['case grid', { 'is-project': project, 'wide-text': !project && practice?.wideText }]}>
+  <article class:list={['case grid', { 'is-project': project }]}>
     {!project && (
     <header class="case-head z-all">
       <div class="case-main">
@@ -848,6 +848,8 @@ const ldWork =
   .tag { display: inline-block; font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); border: var(--rule) solid var(--ui); border-radius: var(--radius-s); padding: 1px 8px; }
   /* 發現句（D-C61）：大標下面一句完整的話，內文大小、不拆行 */
   .finding-line { margin: 0; font-size: var(--fs-lede); line-height: var(--lh-lede); color: var(--ink); max-width: 34em; text-wrap: pretty; }
+  /* D-C245（委託人 2026-12-21：「右邊還有很多留白空間，不要在奇怪的地方刻意換行」）：768px 以上導言不受 34em 上限、順著可用寬度排；導言是一句話（L.oneLine 40／110），最多兩行，text-wrap: pretty 照舊避免末行落單字。手機不變 */
+  @media (min-width: 768px) { .finding-line { max-width: none; } } /* 不斷字寫在下面的 D-C245（整頁） */
   .headline { margin: 0; font-size: var(--fs-finding-xl); line-height: var(--lh-title); letter-spacing: var(--ls-finding); color: var(--ink); } /* ab2 .case-h */
   .case-en { margin: 0; font-family: var(--font-en-display); font-style: italic; font-weight: 700; font-stretch: 75%; font-size: var(--fs-case-en); line-height: 1.3; color: var(--ink-2); max-width: 24em; }
   .case-en :global(.acc) { color: var(--ink); }
@@ -1093,18 +1095,20 @@ const ldWork =
   }
   /* 平板（委託人 2026-11-12）：標籤在內文上方時，標籤要貼著自己的內文。.part 是 grid，標籤的下外距和段落的上外距不會合併，原本疊成約 29px，比標籤到上方分隔線還遠 */
   @media (min-width: 768px) and (max-width: 1199px) { .part > .label + .body { margin-top: 0; } }
-  /* 桌面：小節標籤放旁注欄（c1–2），內文 T 欄（c3–9；D-C118 委託人 2026-11-05 選「多一欄」，原本 AD 4.6 是 c3–8），圖從 c3 起（AD 4.6） */
+  /* 桌面：小節標籤放旁注欄（c1–2），內文 T 欄 c3–11（D-C245 委託人 2026-12-21：右邊留白太多、提早換行，全部作品頁照 KPMG 頁的 D-C163 放寬，右邊留一欄；原本 D-C118 是 c3–9），圖從 c3 起（AD 4.6） */
   @media (min-width: 1200px) {
     .part > .label { grid-column: 1 / 3; }
-    .part > .body { grid-column: 3 / 10; }
+    .part > .body { grid-column: 3 / 12; }
     .part > :global(figure) { grid-column: 3 / -1; }
     .part > .projects, .part > .proj-folders { grid-column: 3 / -1; } /* 專案小視窗從 c3 到右緣（同主圖），兩個並排才放得下；專案資料夾同（D-C107） */
     .next-work > .body { grid-column: 3 / -1; }
     .part > .p-body.wide { grid-column: 3 / -1; } /* D-C108：動線、摺頁、對話框、小卡佔到右緣 */
-    .p-body.wide > p { max-width: 40em; }
-    /* D-C163（委託人 2026-11-30 選甲，只有 KPMG）：內文欄放寬到 c3–11，右邊留一欄；英文不自動斷字（base.css 的 :lang(en) 套在每個元素上，所以子元素也要設） */
-    .wide-text > .part > .body { grid-column: 3 / 12; }
-    .wide-text > .part > .body, .wide-text > .part > .body :global(*) { hyphens: manual; }
+    .p-body.wide > p { max-width: calc(90% - var(--gutter) / 10); } /* D-C245：寬元素（c3–12）下面的說明文字右緣對齊內文欄 c3–11（10 欄裡的 9 欄＝90% 扣十分之一個欄間）；原本 40em */
+  }
+  /* D-C245（委託人 2026-12-21，截圖有 mar-ket、in-vestment）：768px 以上作品頁與專案頁的英文都不自動斷字（D-C163 原本只有 KPMG）。base.css 的 :lang(en) 套在每個元素上，所以每個元素都要設。手機照舊 */
+  @media (min-width: 768px) {
+    .case, .case :global(*) { hyphens: manual; }
+    /* 內文裡的工具與方法細線（.tl）可以折行：畫法寫在 y2k.css（--hl 只在那裡用），D-C245 */
   }
   /* 專案頁紙張（D-C119，委託人 2026-11-06 選概念 A「策展手帳」） */
   .project-sheet { width: min(calc(100% - 2 * var(--margin) + 2 * var(--win-pad)), calc(var(--measure) + 2 * var(--win-pad))); margin: var(--gap-group) auto 0; padding: var(--win-pad); }
