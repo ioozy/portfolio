@@ -107,9 +107,9 @@ test('N-7：提問句是 PM 定稿（AD 105，委託人 2026-10-16 授權團隊�
   assert.doesNotMatch(read('src/content/work/kpmg-advisory.md').match(/situation: \{ zh: ([^,]*)/)![1], /？/);
 });
 
-test('主張句是 PM 定稿（AD 105）：中「用交易資料｜做不動產分析」、英 “I analyze real estate｜from sales records.”（英文行尾沒有逗號，「｜」只當斷行）', () => {
+test('主張句是 PM 定稿（AD 105）：中「用交易資料｜做不動產分析」、英 “I analyze real estate｜with transaction data.”（D-C233）（英文行尾沒有逗號，「｜」只當斷行）', () => {
   const p = read('src/data/profile.yaml');
-  assert.match(p, /claim: \{ zh: 用交易資料｜做不動產分析, en: I analyze real estate｜from sales records\. \}/);
+  assert.match(p, /claim: \{ zh: 用交易資料｜做不動產分析, en: I analyze real estate｜with transaction data\. \}/);
   const en = p.match(/en: (I analyze[^}]*?) \}/)![1];
   assert.doesNotMatch(en.split('｜')[0], /[,，]\s*$/, '英文第一行行尾沒有逗號');
 });

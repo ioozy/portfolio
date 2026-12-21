@@ -14,6 +14,7 @@ period: { start: 2025-02, end: 2025-06, verified: true } # 113-2 學期課程（
 context: coursework
 lenses: [story]
 role: { zh: 測試對話生成、階段偵測與關鍵字判斷, en: "Test dialogues, stage detection and keyword rules" } # 對應我做的部分的三件事（文案真實性複審 #8）
+skills: { zh: 測試資料設計、規則判斷與 GPT 串接, en: "Test data design, rule-based detection, GPT integration" } # D-C232：可轉移能力（PM 擬稿，待委託人確認）；取自這一頁的「我做的部分」與角色，不新增事實
 team: { size: 9, note: { zh: 人工智慧專題課程，9 人團隊, en: "AI project course, team of 9" } }
 tools: []
 featured: 6

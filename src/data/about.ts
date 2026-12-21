@@ -9,6 +9,8 @@ export const about = {
       '具備不動產專業背景，也熟悉資料分析、AI 工具與內容企劃。目前尋求不動產估價、顧問與研究相關職缺，2027 年 9 月起可全職，臺北或其他城市皆可。',
     ],
     link: '看作品',
+    // D-C235：段落裡這幾個字連到作品頁（核心作品多一個站內入口）；字本身不變
+    links: [{ text: '期刊論文', href: '/work/taipei-dome/' }],
   },
   en: {
     title: 'About',
@@ -18,6 +20,7 @@ export const about = {
       'With a background in real estate, I also work with data analysis, AI tools and content planning. I am looking for roles in real estate valuation, advisory and research, and am available full-time from September 2027, in Taipei or elsewhere.',
     ],
     link: 'See the work',
+    links: [{ text: 'a journal paper', href: '/work/taipei-dome/' }], // D-C235
   },
 } as const;
 

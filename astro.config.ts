@@ -9,6 +9,8 @@ export default defineConfig({
   integrations: [cjkSubset({ enabled: site.fonts.cjkSubset })],
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
+  // D-C236：8 KB 以下的 CSS 直接寫進 HTML（Astro 預設 4 KB），首頁少兩個算繪阻斷的樣式表請求（Base、PhotoSlot 約 7 KB）。其他資產照 Vite 預設
+  vite: { build: { assetsInlineLimit: (file: string, content: Buffer) => (file.endsWith('.css') ? content.length < 8192 : undefined) } },
   prefetch: false, // 使用 Head.astro 的 Speculation Rules（spec §11、TS 4.5）
   markdown: { syntaxHighlight: false }, // 作品檔只有 frontmatter；Shiki 的 inline style 和 CSP 不相容
   security: {

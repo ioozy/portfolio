@@ -17,6 +17,7 @@ period: { start: 2026-07, end: 2026-09, verified: true } # spec 8.4：2026.07.01
 context: internship # D-C07
 lenses: [story, people] # TS 10.2：先用 v1 的指派
 role: { zh: 策展見習：獨立策展兩檔中的一檔, en: "Curatorial intern: sole curator of one of two exhibitions" } # 英文暫用，待委託人確認（c-11）
+skills: { zh: 獨立策展、中英雙語寫作與跨文化溝通, en: "Curation, bilingual writing, cross-cultural communication" } # D-C232：可轉移能力（PM 擬稿，待委託人確認）；取自這一頁的「我做的部分」與角色，不新增事實
 team: { size: 5, note: { zh: 青年百億同梯 5 人（兩梯次）, en: 5 Taiwan Global Pathfinders peers (2 cohorts) } } # 委託人 2026-10-19：同梯錄取的青年百億共 5 人，兩梯次，她那梯 3 人；團隊欄照她給的字。英文的計畫名取自青年發展署官網 twpathfinder.yda.gov.tw 的「Taiwan Global Pathfinders Initiative」（D-C42）
 belongsTo: acsea
 tools: [canva, illustrator, photoshop, google-docs, google-sheets, google-slides, google-meet] # 委託人 2026-11-02（D-C79）：Canva、Illustrator、Photoshop、Google 系列
