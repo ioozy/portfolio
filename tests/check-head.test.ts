@@ -68,8 +68,13 @@ test('E-CSS-01：build 出來的 CSS 只准螢光筆的 swipe（不循環）；�
     assert.ok(codesIn(r.out).has('E-CSS-01'), css);
     assert.equal(r.code, 1);
   }
-  // 螢光筆的 swipe（y2k.css 的寫法，壓縮後）放行；換頁轉場只設 animation-duration，不算動畫宣告
-  const ok = run({}, '@keyframes swipe{0%{transform:skewX(-12deg) rotate(-1deg) scaleX(0)}}.hl.play:before{animation:swipe var(--dur-swipe) var(--ease-swipe) both}::view-transition-group(casewin){animation-duration:var(--dur-open)}');
+  // D-C242：換頁方向的 vt-in／vt-out 只能套在換頁快照上，套在一般元素上照樣擋下
+  for (const css of ['@keyframes vt-in{from{opacity:0}}.card{animation-name:vt-in}', '@keyframes vt-out{to{opacity:0}}::view-transition-new(root){animation:vt-out 1s infinite}']) {
+    const r = run({}, css);
+    assert.ok(codesIn(r.out).has('E-CSS-01'), css);
+  }
+  // 螢光筆的 swipe（y2k.css 的寫法，壓縮後）與換頁方向的 vt-in／vt-out 放行；換頁轉場只設 animation-duration，不算動畫宣告
+  const ok = run({}, '@keyframes swipe{0%{transform:skewX(-12deg) rotate(-1deg) scaleX(0)}}.hl.play:before{animation:swipe var(--dur-swipe) var(--ease-swipe) both}::view-transition-group(casewin){animation-duration:var(--dur-open)}@keyframes vt-in{0%{opacity:0;translate:var(--vt-x) 0}}@keyframes vt-out{to{opacity:0}}:root:active-view-transition-type(fwd,back)::view-transition-old(root){animation-name:vt-out}:root:active-view-transition-type(fwd,back)::view-transition-new(root){animation-name:vt-in}');
   assert.deepEqual([...codesIn(ok.out)], []);
   assert.equal(ok.code, 0, ok.out);
 });

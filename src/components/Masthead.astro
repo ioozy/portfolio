@@ -152,13 +152,26 @@ const sections: { id: string; label: string; href: string; current: boolean; col
       // 焦點移到別處才收起；relatedTarget 是 null（點了下拉層裡的空白、切到別的視窗）時不收，定住的那一層留著
       it.addEventListener('focusout', (e) => { const to = e.relatedTarget as Node | null; if (to && !it.contains(to)) it.classList.remove('is-open', 'is-shut'); sync(); });
     }
+    // Esc：收起所有展開中的下拉層（外部檢查 2026-12-21：作品選單按 Esc 關不掉。原本只收第一個「算是展開」的那一項：
+    //   焦點還停在別的項目（例：剛點過「關於」）、游標停在「作品」時，收起的是看不到的「關於」，畫面上的「作品」留著）。焦點放回游標所在那一項（沒有就第一個）
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      const it = megas.find(isOpen);
-      if (!it) return;
-      top(it).focus(); // 先移焦點再收起：焦點從外面移進來時 focusin 會解除 is-shut
-      it.classList.remove('is-open'); it.classList.add('is-shut'); sync();
+      const open = megas.filter(isOpen);
+      if (!open.length) return;
+      const here = open.find((it) => it.matches(':hover')) ?? open[0];
+      top(here).focus(); // 先移焦點再收起：焦點從外面移進來時 focusin 會解除 is-shut
+      for (const it of open) { it.classList.remove('is-open'); it.classList.add('is-shut'); }
+      sync();
     });
+    // 捲動時收起（外部檢查 2026-12-21：下拉層固定在頂列下方，點一下定住後往下捲還黏在畫面上）。游標移開那一項後，再停上去會照常展開（pointerleave 解除 is-shut）
+    let sy = scrollY;
+    addEventListener('scroll', () => {
+      if (Math.abs(scrollY - sy) < 8) return;
+      sy = scrollY;
+      const open = megas.filter((it) => isOpen(it) && it.matches('.is-open, :hover')); // 鍵盤 Tab 進去的那一層不收（焦點還在裡面）
+      for (const it of open) { it.classList.remove('is-open'); it.classList.add('is-shut'); }
+      if (open.length) sync();
+    }, { passive: true });
     document.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-mega]')) { for (const o of megas) o.classList.remove('is-open'); sync(); } });
     sync();
   }
@@ -230,10 +243,11 @@ const sections: { id: string; label: string; href: string; current: boolean; col
   /* 公開履歷下載按鈕 */
   .button {
     position: relative; display: inline-flex; align-items: center; min-height: var(--target); padding-inline: var(--gap-text); /* 內距一個字（D-A24） */
-    background: var(--ui); color: var(--paper); border-radius: var(--radius-s); font-weight: 700; font-size: var(--fs-ui); text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out);
+    background: var(--ui); color: var(--paper); border-radius: var(--radius-s); font-weight: 700; font-size: var(--fs-ui); text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out), scale var(--dur-spring) var(--ease-spring);
   }
   .button:hover, .button:focus-visible, .button:active { background: var(--ui-deep); }
   .button:active { translate: 0 1px; }
+  @media (prefers-reduced-motion: no-preference) { .button:active { scale: .96; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-out); } } /* 按下微縮、放開彈回（D-C238，同 y2k.css 的復古按鈕） */
   .resume-chooser { position: fixed; inset: auto var(--gutter) auto auto; top: calc(var(--header-h) + var(--gap-icon)); width: min(38rem, calc(100vw - 2 * var(--gutter))); margin: 0; padding: var(--gap-group); border: 1px solid var(--line); background: var(--paper); color: var(--ink); white-space: normal; opacity: 0; translate: 0 8px; transition: opacity var(--dur-state) var(--ease-out), translate var(--dur-state) var(--ease-out), overlay var(--dur-state) var(--ease-out), display var(--dur-state) var(--ease-out); transition-behavior: allow-discrete; }
   .resume-chooser:popover-open { opacity: 1; translate: 0 0; }
   @starting-style { .resume-chooser:popover-open { opacity: 0; translate: 0 8px; } }
@@ -262,8 +276,15 @@ const sections: { id: string; label: string; href: string; current: boolean; col
   /* 手機選單的層級（D-C140）：作品／關於／聯絡是可收合的列（一般字重）；分類名是唯一的粗體；項目一般字重。每列 ≥44px（spec 5.5） */
   .menu-d > summary { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--target) + var(--gap-icon)); font-size: var(--fs-body); border-bottom: var(--rule) solid var(--line); cursor: pointer; list-style: none; }
   .menu-d > summary::-webkit-details-marker { display: none; }
-  .menu-d > summary::after { content: ''; width: .5em; height: .5em; border-right: var(--rule-heavy) solid var(--ui); border-bottom: var(--rule-heavy) solid var(--ui); rotate: 45deg; translate: 0 -25%; transition: rotate var(--dur-micro) var(--ease-out); }
+  .menu-d > summary::after { content: ''; width: .5em; height: .5em; border-right: var(--rule-heavy) solid var(--ui); border-bottom: var(--rule-heavy) solid var(--ui); rotate: 45deg; translate: 0 -25%; transition: rotate var(--dur-icon) var(--ease-out), translate var(--dur-icon) var(--ease-out); } /* 圖示變形 0.3 秒（D-C240） */
   .menu-d[open] > summary::after { rotate: 225deg; translate: 0 25%; }
+  /* 原地展開（D-C241，委託人 2026-12-21：「卡片從它原本的位置長大展開」）：打開時內容從摘要列下方長出來、收起時縮回，0.28 秒（同資料夾打開成視窗的 --dur-open）。
+     支援 ::details-content 與 interpolate-size 的瀏覽器才有（目前 Chrome、Edge）；其他瀏覽器照舊直接攤開。減少動態時不做 */
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-d { interpolate-size: allow-keywords; }
+    .menu-d::details-content { block-size: 0; overflow: clip; overflow-clip-margin: calc(var(--focus-w) + var(--focus-offset)); transition: block-size var(--dur-open) var(--ease-out), content-visibility var(--dur-open) var(--ease-out) allow-discrete; }
+    .menu-d[open]::details-content { block-size: auto; }
+  }
   .menu-col { padding-block-start: var(--gap-icon); }
   .menu-col ul { list-style: none; margin: 0; padding: 0; }
   .menu-d[open] { padding-block-end: var(--gap-icon); border-bottom: var(--rule) solid var(--line); }

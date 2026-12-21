@@ -125,7 +125,7 @@
 .b95, .dlg .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); min-width: 7.5em; padding: 0 16px; background: var(--dlg); color: var(--ink);
   font-family: inherit; font-weight: 700; font-size: var(--fs-ui); text-decoration: none; cursor: pointer; border: 2px solid; border-color: var(--bev-hi) var(--bev-lo) var(--bev-lo) var(--bev-hi); box-shadow: 0 0 0 1px var(--ink-2);
-  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out), scale var(--dur-spring) var(--ease-spring);
 }
 .b95:active, .dlg .btn:active { border-color: var(--bev-lo) var(--bev-hi) var(--bev-hi) var(--bev-lo); translate: 0 1px; }
 .b95.main, .dlg .btn { background: var(--ui); color: var(--paper); border-color: var(--ui-soft) var(--ui-deep) var(--ui-deep) var(--ui-soft); }
@@ -138,9 +138,15 @@
 .resume-highlight.lavender { background: linear-gradient(transparent 62%, var(--h5) 62%); }
 .resume-highlight.sky { background: linear-gradient(transparent 62%, var(--h4) 62%); }
 .resume-highlight.yellow { background: linear-gradient(transparent 62%, var(--h2) 62%); }
-.resume-download-button { display: inline-flex; align-items: center; gap: var(--gap-icon); min-height: var(--target); padding: 0 var(--gap-text); border: 1.5px solid var(--ui); border-radius: var(--radius-s); background: var(--paper); color: var(--ui-deep); font-weight: 700; white-space: nowrap; text-decoration: none; box-shadow: 3px 3px 0 var(--ui-soft); transition: background-color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out); } /* 方角下載貼紙：鈷藍框、淡藍硬陰影（委託人 2026-11-10 選的示意稿） */
+.resume-download-button { display: inline-flex; align-items: center; gap: var(--gap-icon); min-height: var(--target); padding: 0 var(--gap-text); border: 1.5px solid var(--ui); border-radius: var(--radius-s); background: var(--paper); color: var(--ui-deep); font-weight: 700; white-space: nowrap; text-decoration: none; box-shadow: 3px 3px 0 var(--ui-soft); transition: background-color var(--dur-micro) var(--ease-out), translate var(--dur-micro) var(--ease-out), scale var(--dur-spring) var(--ease-spring); } /* 方角下載貼紙：鈷藍框、淡藍硬陰影（委託人 2026-11-10 選的示意稿） */
 .resume-download-button:hover, .resume-download-button:active { background: var(--ui-tint); }
 .resume-download-button:active { translate: 0 1px; }
+/* 按下微縮、放開彈回（D-C238，委託人 2026-12-21）：按住時 0.12 秒縮到 96%，放開後用彈簧曲線 0.45 秒彈回（會衝過頭一點點再停）。
+   只放在「按了會發生事情」的實體按鈕：復古按鈕（索取履歷、表單送出、歡迎視窗的語言鈕）、履歷下載鈕、頂列的履歷鈕（Masthead）、右下角的玻璃球（FloatMenu）。
+   文字連結、資料夾（有自己的掀開動作）、貼紙不放。減少動態時不縮（只剩原本的凹陷 1px） */
+@media (prefers-reduced-motion: no-preference) {
+  .b95:active, .dlg .btn:active, .resume-download-button:active { scale: .96; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-out); }
+}
 .resume-card-shadow { border-radius: var(--radius-m); box-shadow: 0 2px 5px var(--shadow-1), 0 12px 28px var(--shadow-2); }
 /* 懸浮視窗：原生 <dialog> 的 showModal()，瀏覽器負責置中、焦點鎖在視窗裡、Esc 關閉；寬度各視窗自己定 */
 dialog.dlg { max-width: none; max-height: calc(100dvh - 2 * var(--gutter)); margin: auto; padding: 0; color: var(--ink); }

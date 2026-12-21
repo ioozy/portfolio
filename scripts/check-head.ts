@@ -17,7 +17,7 @@
  *                        E-DOME-04 點圖的 r 屬性和 dome.ts 的公式（dotRadii，手機尺寸）不同，或底層、上層的點數不同（A5、D2）
  *   always（任何模式）  E-VENN-05 文氏圖不是 aria-hidden，或裡面有連結、tabindex、role（文氏圖不可點，spec 6.4）；
  *                        E-FIG2-01 圖 2：有垂直連接線，或沒有標準誤卻畫了信賴區間（spec 8.3）；
- *                        E-CSS-01 build 出來的 CSS：@keyframes 只准螢光筆的 swipe、animation 只准 swipe 且不循環（Y2K 定案 D-C22：不脈動、不閃爍；其餘動態只有 transition 與換頁轉場）；
+ *                        E-CSS-01 build 出來的 CSS：@keyframes 只准螢光筆的 swipe 與換頁方向的 vt-in／vt-out（只套在換頁快照上，D-C242）、animation 只准這些且不循環（Y2K 定案 D-C22：不脈動、不閃爍；其餘動態只有 transition 與換頁轉場）；
  *                        E-IMG-01 dist 裡的圖檔（照片）帶 EXIF／GPS／XMP／IPTC、寬度超過 2000px，或 _astro 裡的照片不是 webp（委託人 2026-10-19；規則在 src/lib/images.ts）；
  *                        E-RESUME-01 頁面上有 .pdf 連結（履歷 PDF 不公開放在網頁上，D-C10）；
  *                        E-INT-33 畫面文字、alt、meta 出現論文的精確係數（study.yaml 的報告值，D-C11：只寫「約一成」）；
@@ -239,13 +239,15 @@ for (const file of pages) {
   }
 }
 
-// build 出來的 CSS：@keyframes 只有螢光筆的 swipe、animation 只有 swipe 且不循環（Y2K 定案：不脈動、不閃爍）；瀏覽器端 JS 合計 ≤ 8 KB gzip（spec 12）
+// build 出來的 CSS：@keyframes 只有螢光筆的 swipe 與換頁方向的 vt-in／vt-out（D-C242）、animation 只有這些且不循環（Y2K 定案：不脈動、不閃爍）；瀏覽器端 JS 合計 ≤ 8 KB gzip（spec 12）
 const assets = existsSync(join(DIST, '_astro')) ? walk(join(DIST, '_astro')) : [];
 for (const f of assets.filter((x) => x.endsWith('.css'))) {
   const css = readFileSync(f, 'utf8');
+  // D-C242：換頁方向的 vt-in／vt-out 也放行，但只能套在換頁轉場的快照（::view-transition-old／new）上
   const frames = [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
-  const anims = [...css.matchAll(/animation(?:-name)?\s*:\s*([^;}]*)/g)].map((m) => m[1].trim());
-  if (frames.some((n) => n !== 'swipe') || anims.some((a) => !/^swipe\b/.test(a) || /infinite|\b[2-9]\s*(?:;|$)/.test(a))) add('E-CSS-01', 'always', relative(DIST, f), `CSS 裡有清單外的 @keyframes 或 animation（${[...frames, ...anims].join('；')}）：只准螢光筆的 swipe，不循環`);
+  const anims = [...css.matchAll(/([^{}]*)\{[^{}]*?animation(?:-name)?\s*:\s*([^;}]*)/g)].map((m) => ({ sel: m[1], a: m[2].trim() }));
+  const okAnim = ({ sel, a }: { sel: string; a: string }) => !/infinite|\b[2-9]\s*(?:;|$)/.test(a) && (/^swipe\b/.test(a) || (/^vt-(in|out)$/.test(a) && /::view-transition-(old|new)\(root\)/.test(sel)));
+  if (frames.some((n) => !['swipe', 'vt-in', 'vt-out'].includes(n)) || !anims.every(okAnim)) add('E-CSS-01', 'always', relative(DIST, f), `CSS 裡有清單外的 @keyframes 或 animation（${[...frames, ...anims.map((x) => x.a)].join('；')}）：只准螢光筆的 swipe 與換頁方向的 vt-in／vt-out，不循環`);
   for (const m of css.matchAll(/transition\s*:\s*([^;}]+)/g)) {
     const value = m[1];
     if (/^\s*all\b/i.test(value) || /\b\d+(?:\.\d+)?ms\b/.test(value) || !/var\(--dur-[\w-]+\)/.test(value)) {

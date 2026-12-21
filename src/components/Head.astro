@@ -114,34 +114,39 @@ const jsonLd = pageGraph(Astro.site!, website, personLd, { url: abs(locale), nam
 <meta property="og:locale:alternate" content={ogLocale[other(locale)]} />
 {(!STRICT || noindex) && <meta name="robots" content="noindex" />}
 {/*
-  換頁動態（spec §11；tech-spec 4.5；D-C128）：資料夾打開成案例視窗（case-open.html ②）。跨頁 View Transitions 的共享元素：
-    首頁 → 案例頁：首頁的資料夾圖示（[data-folder] .fi）與案例頁的視窗（[data-case-win]）同一個名稱 casewin，視窗從資料夾的位置放大（0.28 秒）；
-    案例頁 → 首頁：反過來，視窗縮回資料夾（資料夾要在畫面內，否則使用 root 淡入淡出）。名稱只在換頁當下、只給這一個元素。
-  其他站內換頁（別的作品、中英切換）使用 root 的 200ms 淡入淡出；作品彼此之間不共享視窗。減少動態由 CSS 停用轉場。
-  放在 <head>、不打包：pagereveal 在第一次繪製前觸發，打包成 module 的 script 會來不及。不支援 View Transitions 的瀏覽器沒有這兩個事件，照常換頁。
+  換頁動態（spec §11；tech-spec 4.5；D-C128、D-C241、D-C242）：跨頁 View Transitions。放在 <head>、不打包：pagereveal 在第一次繪製前觸發，打包成 module 的 script 會來不及。不支援 View Transitions 的瀏覽器沒有這兩個事件，照常換頁。
+  一、資料夾打開成視窗（case-open.html ②）：上一層的資料夾圖示（[data-folder] .fi）與下一層的視窗（[data-case-win]）同名 casewin，視窗從資料夾的位置放大（0.28 秒）；回上一層時反過來縮回資料夾（資料夾要在畫面內）。
+     兩層：首頁的作品資料夾 → 案例頁的視窗（data-folder＝作品 id）；案例頁的專案資料夾 → 專案頁（data-folder＝作品 id/專案 id，D-C241）。名稱只在換頁當下、只給這一個元素。
+  二、其他站內換頁：前進從右滑入、返回從左滑入（D-C242，委託人 2026-12-21：「方向就是導航邏輯」）。用 View Transition types（fwd／back，motion.css 依 type 套滑動）判斷「返回」：
+     瀏覽器的上一頁（traverse 且歷史位置往前）＝返回、下一頁＝前進；點到「上一件／下一件」（rel=prev／next）照連結方向；其他連結看網址層數，往上一層（例：作品頁 → 首頁、專案頁 → 作品頁）＝返回，同層或往下＝前進。
+     中英切換（同一頁）不滑、照舊淡入淡出；資料夾打開成視窗時不另外滑。轉場被中止時 finished 會 reject：一樣清掉名稱。減少動態由 CSS 停用轉場。
 */}
 <script is:inline>
   (() => {
-    const slug = (u) => (new URL(u, location.href).pathname.match(/\/work\/([^/]+)\//) || [])[1];
     const bare = (u) => new URL(u, location.href).pathname.replace(/^\/en\//, '/');
-    const folder = (s) => document.querySelector('[data-folder="' + s + '"] .fi');
-    const win = () => document.querySelector('[data-case-win]');
+    const key = (u) => { const p = bare(u); return p === '/' ? '' : (p.match(/^\/work\/(.+)\/$/) || [])[1]; };
+    const up = (a, b) => a != null && b != null && b !== a && !(a ? b.slice(a.length + 1) : b).includes('/') && (!a || b.startsWith(a + '/'));
+    const pick = (a, b) => up(a, b) ? document.querySelector('[data-folder="' + b + '"] .fi') : up(b, a) ? document.querySelector('[data-case-win]') : null;
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     addEventListener('pageswap', (e) => {
-      const vt = e.viewTransition, to = e.activation && e.activation.entry && e.activation.entry.url;
-      if (!vt || !to) return;
-      const el = still.matches || bare(to) === bare(location.href) ? null : slug(to) ? (slug(location.href) ? null : folder(slug(to))) : win();
+      const to = e.activation && e.activation.entry && e.activation.entry.url;
+      const el = e.viewTransition && to && !still.matches && pick(key(location.href), key(to));
       if (el) el.style.viewTransitionName = 'casewin';
     });
     addEventListener('pagereveal', (e) => {
-      const vt = e.viewTransition, from = navigation.activation && navigation.activation.from && navigation.activation.from.url;
-      if (!vt || !from) return;
-      const el = still.matches || bare(from) === bare(location.href) ? null : slug(location.href) ? (slug(from) ? null : win()) : folder(slug(from));
+      const vt = e.viewTransition, n = navigation.activation, from = n && n.from && n.from.url;
+      if (!vt || !from || still.matches || bare(from) === bare(location.href)) return;
+      const el = pick(key(location.href), key(from));
       const r = el && el.getBoundingClientRect();
-      if (!r || r.bottom < 0 || r.top > innerHeight) return;
-      el.style.viewTransitionName = 'casewin';
-      const clear = () => (el.style.viewTransitionName = '');
-      vt.finished.then(clear, clear); // 轉場被瀏覽器中止時 finished 會 reject：一樣清掉名稱，不留未處理的錯誤
+      if (r && r.bottom > 0 && r.top < innerHeight) {
+        el.style.viewTransitionName = 'casewin';
+        const clear = () => (el.style.viewTransitionName = '');
+        return vt.finished.then(clear, clear);
+      }
+      const rel = [...document.querySelectorAll('a[rel=prev],a[rel=next]')].find((l) => bare(l.href) === bare(from));
+      const depth = (u) => bare(u).split('/').length;
+      const back = n.navigationType === 'traverse' ? n.entry.index < n.from.index : rel ? rel.rel === 'next' : depth(location.href) < depth(from);
+      if (vt.types) vt.types.add(back ? 'back' : 'fwd');
     });
   })();
 </script>

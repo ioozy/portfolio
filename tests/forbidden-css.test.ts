@@ -44,7 +44,7 @@ const ONLY_IN: [RegExp, string, string[]][] = [
   [/box-shadow\s*:(?!\s*none\s*[;}])/, '陰影', ['src/styles/base.css', 'src/styles/y2k.css', 'src/components/PhotoSlot.astro', 'src/components/PhotoStory.astro']],
   [/(linear|radial|conic)-gradient\(/, '漸層', ['src/styles/y2k.css', 'src/components/PhotoSlot.astro', 'src/components/StoryShot.astro']],
   [/font-style\s*:\s*italic/, '斜體（只用在英文主張句與案例頁英文副標；D-C19）', ['src/components/Cover.astro', 'src/layouts/Case.astro']],
-  [/@keyframes|animation(-name)?\s*:/, '動畫（只有螢光筆的 swipe；spec §11）', ['src/styles/y2k.css']],
+  [/@keyframes|animation(-name)?\s*:/, '動畫（只有螢光筆的 swipe；spec §11）與換頁方向（vt-in／vt-out，D-C242）', ['src/styles/y2k.css', 'src/styles/motion.css']],
 ];
 const posix = (f: string) => f.split('\\').join('/');
 
@@ -81,21 +81,22 @@ test('圓角的值：--radius-s／m／l、0；沒有藥丸形與圓形按鈕。�
   assert.deepEqual(hits, []);
 });
 
-test('動畫：@keyframes 只有螢光筆的 swipe；animation 只用 --dur-swipe（一次，不循環）；減少動態時不畫（motion.css 的 reduced-motion 與 y2k.css 的 no-preference）', () => {
+test('動畫：@keyframes 只有螢光筆的 swipe 與換頁方向的 vt-in／vt-out（D-C242）；swipe 只用 --dur-swipe（一次，不循環）；vt-* 只設 animation-name、套在換頁快照上；減少動態時不畫（motion.css 的 reduced-motion 與 y2k.css 的 no-preference）', () => {
   const css = strip(src.filter((f) => f.endsWith('.css')).map(styleOf).join('\n'));
-  assert.deepEqual([...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]), ['swipe']);
+  assert.deepEqual([...css.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]).sort(), ['swipe', 'vt-in', 'vt-out']);
   const anims = [...css.matchAll(/animation(?:-name)?\s*:([^;}]*)/g)].map((m) => m[1].trim());
-  assert.deepEqual(anims, ['swipe var(--dur-swipe) var(--ease-swipe) both']);
+  assert.deepEqual(anims.sort(), ['swipe var(--dur-swipe) var(--ease-swipe) both', 'vt-in', 'vt-out']);
+  for (const m of css.matchAll(/([^{}]*)\{[^{}]*animation-name\s*:\s*(vt-[\w-]+)/g)) assert.match(m[1], /::view-transition-(old|new)\(root\)\s*$/, `${m[2]} 只能套在換頁快照上`);
   const y2k = strip(readFileSync('src/styles/y2k.css', 'utf8'));
   assert.match(y2k, /@media \(prefers-reduced-motion: no-preference\)\s*\{[\s\S]*?\.hl\.play::before\s*\{\s*animation:\s*swipe/, '螢光筆的動畫只在沒有減少動態偏好時畫');
   assert.equal((y2k.match(/animation\s*:/g) ?? []).length, 1);
 });
 
-test('D-C128：transition 只用既有時長 token（互動 micro、開關 state、資料夾 fold、距離環 ring、區塊進場 rise D-C182）', () => {
+test('D-C128：transition 只用既有時長 token（互動 micro、開關 state、資料夾 fold、距離環 ring、區塊進場 rise D-C182、展開 open D-C241、按鈕回彈 spring D-C238、圖示變形 icon D-C240）', () => {
   const hits: string[] = [];
   for (const f of src) {
     for (const m of strip(styleOf(f)).matchAll(/transition\s*:([^;}]*)/g)) {
-      if (!/var\(--dur-(micro|state|fuse|fold|ring|rise)\)/.test(m[1])) hits.push(`${f}：transition:${m[1]}`);
+      if (!/var\(--dur-(micro|state|fuse|fold|ring|rise|open|spring|icon)\)/.test(m[1])) hits.push(`${f}：transition:${m[1]}`);
     }
   }
   assert.deepEqual(hits, []);
