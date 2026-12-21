@@ -141,7 +141,7 @@ test('D-C228：手機閱讀時懸浮選單收起（往下捲收、往上捲／�
 
 test('D-C230：首頁封面主張句下方有一行 email（mailto），履歷不在封面重複（D-C48）', () => {
   const c = read('components/Cover.astro');
-  assert.match(c, /\{email && <p class="mail"[^>]*><span class="mail-l">Email<\/span><a href=\{`mailto:\$\{email\}`\}>\{email\}<\/a><\/p>\}/);
+  assert.match(c, /\{email && <p class="mail"[^>]*><span class="tape mail-l">Email<\/span><a href=\{`mailto:\$\{email\}`\}>\{email\}<\/a><\/p>\}/);
   assert.match(c, /'en en' 'mail mail' 'rule rule'/, '手機：英文主張句之後、墨線之前');
   assert.doesNotMatch(c, /resume/i, '封面沒有履歷入口');
   assert.match(read('pages/[...locale]/index.astro'), /email=\{p\.email\}/);
