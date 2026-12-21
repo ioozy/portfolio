@@ -848,6 +848,8 @@ const ldWork =
   .tag { display: inline-block; font-size: var(--fs-label); font-weight: 700; color: var(--ui-deep); border: var(--rule) solid var(--ui); border-radius: var(--radius-s); padding: 1px 8px; }
   /* 發現句（D-C61）：大標下面一句完整的話，內文大小、不拆行 */
   .finding-line { margin: 0; font-size: var(--fs-lede); line-height: var(--lh-lede); color: var(--ink); max-width: 34em; text-wrap: pretty; }
+  /* D-C245（委託人 2026-12-21：「右邊還有很多留白空間，不要在奇怪的地方刻意換行」）：768px 以上導言不受 34em 上限、順著可用寬度排，英文不自動斷字（base.css 的 :lang(en) 會切出 help-ing）；導言是一句話（L.oneLine 40／110），最多兩行，text-wrap: pretty 照舊避免末行落單字。手機不變 */
+  @media (min-width: 768px) { .finding-line { max-width: none; } .finding-line, .finding-line :global(*) { hyphens: manual; } }
   .headline { margin: 0; font-size: var(--fs-finding-xl); line-height: var(--lh-title); letter-spacing: var(--ls-finding); color: var(--ink); } /* ab2 .case-h */
   .case-en { margin: 0; font-family: var(--font-en-display); font-style: italic; font-weight: 700; font-stretch: 75%; font-size: var(--fs-case-en); line-height: 1.3; color: var(--ink-2); max-width: 24em; }
   .case-en :global(.acc) { color: var(--ink); }
