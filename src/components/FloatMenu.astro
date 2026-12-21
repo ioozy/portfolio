@@ -6,6 +6,7 @@
  * 弧線（鈷藍虛線，就是這個圓的一段）同時畫出來：「中 / En」換語言、「閱讀模式」（只在有這個功能的頁面）、「回到頂端」。
  * 畫面太矮放不下（手機橫放）時可以轉：上下拖、滑鼠滾輪、Tab 到看不到的選項都會轉；轉動時虛線跟著走。放得下時不轉，樣子同 D-C160。
  * ×、點旁邊、Esc 都會收起。減少動態時直接出現、不播動畫。
+ * 滑過主球（或鍵盤移到主球）時左邊展開「更多」標籤（D-C243）；按下主球微縮再彈回（D-C238）；星星「＋」轉 45° 變「×」0.3 秒（D-C240）。
  * 手機（≤767）往下捲時整顆球收到畫面外，往上捲、回到頁首、捲到頁尾時回來（D-C228，委託人 2026-12-21：375 寬作品頁球壓到內文）。
  * 沒有 JS：主球就是連到另一種語言的一般連結（同 D-C154；報讀名稱是「English／中文」，有 JS 時改成「更多」），選項不出現（inert）。
  * 幾何（平板以上；手機全部 × 0.875，球 56px、選項 40px）：圓心在主球中心往右 245px、往上 140px，半徑 275px；主球在圓上的角度 150.255°，
@@ -65,6 +66,7 @@ const glyphRead = locale === 'zh' ? '讀' : 'Aa';
       </svg>
     </svg>
   </a>
+  <span class="fm-hint glass-tag" aria-hidden="true">{u.floatMenu.label}</span>{/* 滑過主球時從球的左緣展開「更多」（D-C243）；報讀器已從主球的名稱聽到 */}
   <ul class="fm-list" id="fm-list" role="list" inert>
     <li>
       <a class="fm-item" href={localePath(to, path)} hreflang={hreflang[to]} data-lang-switch draggable="false" aria-label={`${u.floatMenu.lang}，${u.floatMenu.langTo}`}>
@@ -102,18 +104,24 @@ const glyphRead = locale === 'zh' ? '讀' : 'Aa';
   .fm-scrim { position: fixed; inset: 0; background: var(--scrim-soft); opacity: 0; pointer-events: none; transition: opacity var(--dur-state) var(--ease-out); }
   .fm.open .fm-scrim { opacity: 1; pointer-events: auto; }
   .fm-main { position: absolute; inset: 0; z-index: 3; display: block; -webkit-tap-highlight-color: transparent; }
-  .fm-main .orb { width: 100%; height: 100%; }
+  .fm-main .orb { width: 100%; height: 100%; transition: scale var(--dur-spring) var(--ease-spring); }
+  @media (prefers-reduced-motion: no-preference) { .fm-main:active .orb { scale: .94; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-out); } } /* 按下微縮、放開彈回（D-C238） */
   .fm-main:focus-visible { outline: none; }
   .o-focus { fill: none; stroke: none; stroke-width: 2.5; }
   .fm-main:focus-visible .o-focus { stroke: var(--focus); }
   /* 星星：平常鈷藍「＋」；打開時轉 45 度，同時淡成漸層的同一顆星（看起來是「×」） */
   .fm-star rect { fill: var(--ui); }
   .fm-x rect { fill: url(#star-pk); }
-  .fm-star, .fm-x { transform-origin: 3.5px 3.5px; transform-box: view-box; transition: transform var(--dur-state) var(--ease-out), opacity var(--dur-state) var(--ease-out); }
+  .fm-star, .fm-x { transform-origin: 3.5px 3.5px; transform-box: view-box; transition: transform var(--dur-icon) var(--ease-out), opacity var(--dur-icon) var(--ease-out); } /* 圖示變形 0.3 秒（D-C240，委託人 2026-12-21） */
   .fm-star { shape-rendering: crispEdges; }
   .fm-x { opacity: 0; }
   .fm.open .fm-star { opacity: 0; transform: rotate(45deg); }
   .fm.open .fm-x { opacity: 1; transform: rotate(45deg); }
+  /* 滑過展開「更多」（D-C243，委託人 2026-12-21 選「照你的建議」）：主球是全站唯一沒有文字的按鈕。滑鼠停在主球上、或鍵盤移到主球時，
+     左邊從球的邊緣往左展開一張玻璃標籤（同選項的標籤），0.2 秒；打開選單後收起（選項本身有標籤）。沒有 JS 時主球是換語言的連結，不出現（.js 由 float-menu.ts 加） */
+  .fm-hint { position: absolute; right: calc(100% + 8px); top: 50%; z-index: 3; translate: 0 -50%; white-space: nowrap; font-family: var(--font-ui); font-size: var(--fs-small); line-height: 1.4; color: var(--ui-deep); pointer-events: none; opacity: 0; clip-path: inset(-20px -20px -20px 100%); transition: clip-path var(--dur-state) var(--ease-out), opacity var(--dur-state) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .fm.js:not(.open):has(.fm-main:hover) .fm-hint { opacity: 1; clip-path: inset(-20px); } }
+  .fm.js:not(.open):has(.fm-main:focus-visible) .fm-hint { opacity: 1; clip-path: inset(-20px); }
   /* 弧線：打開時由球往上畫出（遮罩的筆畫長度 1 → 0） */
   .fm-arc { position: absolute; right: 0; bottom: 0; z-index: 1; overflow: visible; pointer-events: none; }
   .fm-arc-l { display: none; }
@@ -145,11 +153,11 @@ const glyphRead = locale === 'zh' ? '讀' : 'Aa';
   .fm-item { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .fm-item:focus-visible { outline: none; }
   .fm-tag { font-family: var(--font-ui); font-size: var(--fs-small); line-height: 1.4; transition: transform var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), outline-color var(--dur-micro) var(--ease-out); }
-  .fm-icon { flex: none; width: 40px; height: 40px; transition: transform var(--dur-micro) var(--ease-out); }
+  .fm-icon { flex: none; width: 40px; height: 40px; transition: transform var(--dur-spring) var(--ease-spring); } /* 滑過放大、按下縮小，回來時都用彈簧曲線（D-C238） */
   .fm-item:hover .fm-icon, .fm-item:focus-visible .fm-icon { transform: scale(1.1); }
   .fm-item:hover .fm-tag { color: var(--ui-deep); transform: translateX(-4px); outline-color: color-mix(in srgb, var(--ui) 50%, transparent); }
   .fm-item:focus-visible .fm-tag { color: var(--ui-deep); transform: translateX(-4px); outline: var(--focus-w) solid var(--focus); }
-  .fm-item:active .fm-icon { transform: scale(.94); }
+  .fm-item:active .fm-icon { transform: scale(.94); transition-duration: var(--dur-micro); transition-timing-function: var(--ease-out); }
   @media (min-width: 768px) {
     .fm { width: 64px; height: 64px; }
     .fm-arc-s { display: none; }
@@ -157,7 +165,7 @@ const glyphRead = locale === 'zh' ? '讀' : 'Aa';
     .fm-icon { width: 46px; height: 46px; }
     .fm-list > li { --r: 275px; right: -236px; bottom: 149px; transform-origin: calc(100% - 23px) 50%; }
   }
-  @media (prefers-reduced-motion: reduce) { .fm, .fm-scrim, .fm-star, .fm-x, .a-reveal, .a-line, .fm-list > li, .fm-tag, .fm-icon { transition-duration: 0s; transition-delay: 0s; } } /* 減少動態：直接出現、不播動畫 */
+  @media (prefers-reduced-motion: reduce) { .fm, .fm-scrim, .fm-star, .fm-x, .a-reveal, .a-line, .fm-list > li, .fm-tag, .fm-icon, .fm-hint { transition-duration: 0s; transition-delay: 0s; } } /* 減少動態：直接出現、不播動畫 */
   @media print { .fm { display: none; } }
   @media (forced-colors: active) { .fm-star rect, .fm-x rect { fill: CanvasText; } .a-line { stroke: CanvasText; } .fm-main:focus-visible .o-focus { stroke: Highlight; } }
 </style>

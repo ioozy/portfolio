@@ -1,10 +1,10 @@
 /*
  * 換頁動態（spec §11、tech-spec 4.5；D-C128）：原生跨文件 View Transitions，不用 <ClientRouter />，不支援的瀏覽器就是一般換頁。
- * 唯一的共享元素是「資料夾打開成案例視窗」（case-open.html ②）：首頁的資料夾圖示 → 案例頁的視窗（反向亦同），用 --dur-open（0.28 秒）、--ease-out。
- *   - 其餘站內換頁使用 root 的 200ms 淡入淡出；
+ * 唯一的共享元素是「資料夾打開成視窗」（case-open.html ②）：首頁的資料夾圖示 → 案例頁的視窗、案例頁的專案資料夾 → 專案頁（D-C241；反向亦同），用 --dur-open（0.28 秒）、--ease-out。
+ *   - 其餘站內換頁：前進從右、返回從左滑入（D-C242，下方）；中英切換與不支援的瀏覽器使用 root 的 200ms 淡入淡出；
  *   - masthead 在每頁固定同名，讓頂列跨頁穩定；
  *   - 減少動態：navigation: none，完全不做轉場，直接切換到案例頁。
- * 這裡只設時長與曲線（animation-duration、animation-timing-function），沒有 @keyframes，也不用 animation 簡寫（E-CSS-01：build 出來的 CSS 只允許 y2k.css 的螢光筆 swipe）。
+ * 這裡只設時長、曲線與換頁方向的兩個 @keyframes（vt-in、vt-out，只套在 root 快照上），不用 animation 簡寫（E-CSS-01：其他 @keyframes 只允許 y2k.css 的螢光筆 swipe）。
  */
 @view-transition { navigation: auto; }
 ::view-transition-group(root) { animation-duration: var(--dur-state); animation-timing-function: var(--ease-out); }
@@ -12,6 +12,18 @@
 .masthead { view-transition-name: masthead; }
 ::view-transition-group(masthead) { animation-duration: var(--dur-state); animation-timing-function: var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* 換頁方向（D-C242，委託人 2026-12-21：「前進從右滑入、返回從左滑入，方向就是導航邏輯」）：Head.astro 的 script 判斷前進／返回，加 View Transition type（fwd／back）。
+   新頁從右（返回：從左）位移 12px 淡入；舊頁往反方向位移 12px 淡出；0.28 秒（同資料夾打開成視窗）。頂列（masthead）不滑。
+   位移只取 12px（委託人 2026-12-21 轉來的建議：「8–12px 的淡入位移就好，不要整頁滑」）：讀得出方向，又保持網站低刺激的氣質。不支援 type 的瀏覽器照舊 200ms 淡入淡出；減少動態時整個轉場停用（上一條）。
+   這兩個 @keyframes 只用在換頁轉場的 root 快照上，一次、不循環（E-CSS-01 的例外，forbidden-css 白名單） */
+@keyframes vt-in { from { opacity: 0; translate: var(--vt-x) 0; } }
+@keyframes vt-out { to { opacity: 0; translate: calc(-1 * var(--vt-x)) 0; } }
+:root:active-view-transition-type(fwd) { --vt-x: 12px; }
+:root:active-view-transition-type(back) { --vt-x: -12px; }
+:root:active-view-transition-type(fwd, back)::view-transition-group(root) { animation-duration: var(--dur-open); }
+:root:active-view-transition-type(fwd, back)::view-transition-old(root) { animation-name: vt-out; }
+:root:active-view-transition-type(fwd, back)::view-transition-new(root) { animation-name: vt-in; }
 
 /* 區塊進場（D-C182，委託人 2026-12-01：參考 ritachen.design，選「A 上浮淡入」）：捲到畫面時，區塊從下方 18px 上浮、同時淡入，0.6 秒。D-C192：往上捲、區塊從畫面下緣退出時收回，再往下捲時重播。
    .rv、.in 由 src/scripts/reveal.ts 加上：沒有 JS、或系統設定減少動態時不加 .rv，內容一開始就在原位；載入時已在畫面內的區塊也不加（不閃一下）。

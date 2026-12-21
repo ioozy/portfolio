@@ -132,7 +132,7 @@ test('距離環篩選（不用 JS、不露出距離）：radio＋:has()；選項
 test('動畫清單的值取自樣稿：螢光筆 0.7 秒、資料夾 0.18 秒、距離環 0.15 秒、打開成視窗 0.28 秒；沒有脈動、閃爍、數字跳動', () => {
   for (const [k, v] of [['swipe', 700], ['fold', 180], ['ring', 150], ['open', 280]] as const) assert.match(tokens, new RegExp(`--dur-${k}:\\s+${v}ms;`));
   const src = files('src').filter((f) => /\.(css|astro|ts)$/.test(f)).map((f) => strip(read(f))).join('\n');
-  assert.doesNotMatch(src, /\binfinite\b|@keyframes (?!swipe)|requestAnimationFrame|setInterval/, '不脈動、不閃爍、不用計時器');
+  assert.doesNotMatch(src, /\binfinite\b|@keyframes (?!swipe|vt-in|vt-out)|requestAnimationFrame|setInterval/, '不脈動、不閃爍、不用計時器（vt-in／vt-out 是換頁方向的一次性位移，D-C242）');
   assert.doesNotMatch(src, /countUp|count-up|data-count/i, '不做數字跳動');
 });
 

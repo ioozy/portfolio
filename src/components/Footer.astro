@@ -36,7 +36,7 @@ const resume = resumeLink(locale);
 <footer id="contact" class="footer grid">
   {/* 標題只給報讀器：頁尾以 email 開場（AD 4.3；D-A17） */}
   <h2 class="vh">{u.heading}</h2>
-  <p class="email z-main"><Pixel kind="star" tone="ui" class="foot-star" /><a href={`mailto:${p.email}`}>{p.email}</a>{' '}<button type="button" class="copy ff-ui" hidden data-js-only data-copy={p.email} data-copied={u.copied}>{u.copy}</button></p>
+  <p class="email z-main"><Pixel kind="star" tone="ui" class="foot-star" /><a href={`mailto:${p.email}`}>{p.email}</a>{' '}<button type="button" class="copy ff-ui" hidden data-js-only data-copy={p.email}><span class="cp-a">{u.copy}</span><span class="cp-b" aria-hidden="true"><i class="cp-ok"></i>{u.copied}</span></button><span class="vh" aria-live="polite" data-copy-live data-msg={u.copied}></span></p>
   <ul class="links z-main ff-ui">
     <li><a class="ext" href={p.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<span class="vh">{ui[locale].external}</span></a></li>
     <li><a class:list={{ ext: resume.external }} href={resume.href} target={resume.external ? '_blank' : undefined} rel={resume.external ? 'noopener noreferrer' : undefined}>{ui[locale].resume}{resume.external && <span class="vh">{ui[locale].external}</span>}</a></li>
@@ -51,15 +51,19 @@ const resume = resumeLink(locale);
 </footer>
 
 <script>
-  // 「複製」→「已複製」2 秒（spec 6.8）。沒有 JS 時按鈕維持 hidden
+  // 「複製」→「✓ 已複製」2 秒（spec 6.8）。沒有 JS 時按鈕維持 hidden。
+  // D-C240：兩個字樣疊在同一格（按鈕寬度取較寬的那個，不再跳動），切換時淡入淡出、打勾轉 45° 就位；報讀器從旁邊的 aria-live 聽到「已複製」
   for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
-    const label = b.textContent;
+    const live = b.nextElementSibling as HTMLElement | null;
+    let timer = 0;
     b.hidden = false;
     b.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(b.dataset.copy!);
-        b.textContent = b.dataset.copied!;
-        setTimeout(() => (b.textContent = label), 2000);
+        b.classList.add('done');
+        if (live) live.textContent = live.dataset.msg!;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => { b.classList.remove('done'); if (live) live.textContent = ''; }, 2000);
       } catch {
         b.hidden = true; // 瀏覽器不允許寫入剪貼簿時不留一顆按了沒反應的按鈕
       }
@@ -79,7 +83,14 @@ const resume = resumeLink(locale);
   .email a, .links a { transition: color var(--dur-micro) var(--ease-out); }
   .email a:hover, .email a:focus-visible, .email a:active { color: var(--ui); }
   .email :global(.foot-star) { width: 18px; height: 18px; flex: none; align-self: flex-start; margin-top: .5em; }
-  .copy { min-height: var(--target); font: inherit; font-size: var(--fs-ui); font-weight: 400; color: var(--ui-deep); background: none; border: 0; padding: 0; text-decoration: underline var(--underline); text-underline-position: from-font; cursor: pointer; }
+  .copy { display: inline-grid; align-items: center; min-height: var(--target); font: inherit; font-size: var(--fs-ui); font-weight: 400; color: var(--ui-deep); background: none; border: 0; padding: 0; cursor: pointer; transition: scale var(--dur-spring) var(--ease-spring); }
+  @media (prefers-reduced-motion: no-preference) { .copy:active { scale: .96; transition-duration: var(--dur-micro); transition-timing-function: var(--ease-out); } } /* 按下微縮、放開彈回（D-C238） */
+  /* 複製 → 打勾（D-C240）：兩個字樣疊在同一格，按鈕寬度固定；「已複製」前面的勾（左、下兩條邊）從 0° 轉 -45° 就位，0.3 秒 */
+  .copy > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; text-decoration: underline var(--underline); text-underline-position: from-font; transition: opacity var(--dur-icon) var(--ease-out), visibility var(--dur-icon) var(--ease-out); transition-behavior: allow-discrete; }
+  .cp-b, .copy.done .cp-a { opacity: 0; visibility: hidden; }
+  .copy.done .cp-b { opacity: 1; visibility: visible; }
+  .cp-ok { width: .7em; height: .35em; border-left: var(--rule-heavy) solid currentColor; border-bottom: var(--rule-heavy) solid currentColor; translate: 0 -.15em; transition: rotate var(--dur-icon) var(--ease-out); }
+  .copy.done .cp-ok { rotate: -45deg; }
   .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--gap-text); }
   .links a { display: inline-flex; align-items: center; min-height: var(--target); text-decoration: none; color: var(--ink); } /* AD 4.4 手機：觸控目標 ≥44px */
   .links a:hover, .links a:focus-visible, .links a:active { color: var(--ui); }

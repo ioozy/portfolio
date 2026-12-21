@@ -92,8 +92,11 @@
   --dur-fold:  180ms;  /* 〔定案樣稿〕資料夾前片往後掀、裡面的紙往上：滑過或鍵盤選到，0.18 秒（動畫清單第 2 項） */
   --dur-rise:  600ms;  /* 〔功能〕區塊進場：捲到畫面時上浮淡入，一次（D-C182，委託人 2026-12-01 選 A，參考 ritachen.design 的 0.8 秒、收短一點）；同一組依序出現，每個間隔 70ms、最多累積 6 個 */
   --dur-ring:  150ms;  /* 〔定案樣稿〕距離環：環外的點變淡、該環加粗，0.15 秒（動畫清單第 3 項） */
+  --dur-spring: 450ms; /* 〔功能〕按鈕按下微縮、放開彈回（D-C238，委託人 2026-12-21）：放開後的回彈，約兩次來回就停；按下去的那一下用 --dur-micro */
+  --dur-icon:  300ms;  /* 〔功能〕圖示變形（D-C240，委託人 2026-12-21）：旋轉 ±45°、0.3 秒，是委託人給的值 */
   --ease-out: cubic-bezier(.2, .7, .2, 1);  /* 〔功能〕起步快：點擊後第一幀就有變化（P-11）；除了螢光筆，全站唯一一條 */
   --ease-swipe: cubic-bezier(.3, .6, .2, 1);  /* 〔定案樣稿〕螢光筆的曲線（ab2 的 swipe） */
+  --ease-spring: var(--ease-out);  /* 〔功能〕按鈕回彈（D-C238）：不支援 linear() 的瀏覽器退回 --ease-out（只是沒有回彈） */
 
   /* ── 字體（D-C19：組 2）。字族名由 src/styles/fonts.css 與 build 時產生的中文字 CSS 宣告 ── */
   --font-latin: "Instrument Sans ZH", "Instrument Sans ZH fallback";  /* 〔定案樣稿〕英文 Instrument Sans；中文頁用 "ZH" 字面：unicode-range 排除 U+00B7、U+2014、U+2018–201D、U+2026（AD R-02），這些標點落到中文字，維持全形、置中。英文頁在下面覆寫成完整字面 */
@@ -278,7 +281,12 @@
   --ls-label: 0;   /* 〔功能〕同上 */
 }
 
+/* 回彈曲線（D-C238）：阻尼彈簧（阻尼比 0.45、自然週期 0.3 秒）取 19 點；放開後衝過頭約兩成（縮 4% 的按鈕最大到 100.8%）再回穩 */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --ease-spring: linear(0, 0.115, 0.376, 0.672, 0.927, 1.102, 1.189, 1.203, 1.169, 1.111, 1.051, 1.003, 0.972, 0.959, 0.959, 0.968, 0.981, 0.993, 1); }
+}
+
 /* spec 2.7：減少動態時全部 0ms */
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-micro: 0ms; --dur-state: 0ms; --dur-open: 0ms; --dur-swipe: 0ms; --dur-fold: 0ms; --dur-ring: 0ms; --dur-rise: 0ms; }  /* 〔無障礙〕U4：動態改成瞬間切換，資訊不減少；螢光筆直接畫好（base.css 的 swipe 只在 no-preference 時套用） */
+  :root { --dur-micro: 0ms; --dur-state: 0ms; --dur-open: 0ms; --dur-swipe: 0ms; --dur-fold: 0ms; --dur-ring: 0ms; --dur-rise: 0ms; --dur-spring: 0ms; --dur-icon: 0ms; }  /* 〔無障礙〕U4：動態改成瞬間切換，資訊不減少；螢光筆直接畫好（base.css 的 swipe 只在 no-preference 時套用） */
 }

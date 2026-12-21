@@ -284,7 +284,7 @@ const ldWork =
       開啟轉場：首頁的資料夾放大成這個視窗（跨頁 View Transitions，Head.astro；D-C26）。標題列右邊的「← 作品」回到首頁的作品區（審查 IA#12） */}
   <div class:list={['cwin-wrap', { 'project-sheet grid-paper': project }]}>
   {!project && <Fragment><Sparkle side="right" at="top" tone="holo" /><Sparkle side="left" at="mid" size="s" />{/* 背景點綴（D-C76）：放在視窗外，視窗會裁掉超出邊框的東西 */}</Fragment>}
-  <section class:list={[project ? 'project-content' : 'win cwin']} aria-label={title} data-case-win={!project || undefined}>
+  <section class:list={[project ? 'project-content' : 'win cwin']} aria-label={title} data-case-win>
     {!project && <div class="tbar"><span class="ctl" aria-hidden="true"><i></i><i></i><i></i></span><a class="back" href={`${localePath(locale, '/')}#work`}>← {u.nav.work}</a><span class="t"><FolderIcon size="xs" state="open" />{d.featured && <Fragment>No. {pad2(d.featured)} / {pad2(g.featured.length)}</Fragment>}<span class="t-name">{d.featured && '｜'}{title}</span></span></div>}
     <div class="wbody">
   <article class:list={['case grid', { 'is-project': project, 'wide-text': !project && practice?.wideText }]}>
@@ -1178,7 +1178,14 @@ const ldWork =
   .p-excerpt-more > p { margin: var(--gap-tight) 0 0; }
   .p-excerpt-more summary { display: inline-flex; gap: 6px; align-items: baseline; list-style: none; cursor: pointer; font-size: var(--fs-ui); color: var(--ui-deep); text-decoration: underline var(--underline); text-underline-offset: .2em; }
   .p-excerpt-more summary::-webkit-details-marker { display: none; }
-  .p-excerpt-more summary::after { content: '↓'; } .p-excerpt-more[open] summary::after { content: '↑'; }
+  .p-excerpt-more summary::after { content: '↓'; display: inline-block; transition: rotate var(--dur-icon) var(--ease-out); } .p-excerpt-more[open] summary::after { rotate: 180deg; } /* 圖示變形（D-C240）：同一個箭頭轉半圈，不再瞬間換成 ↑ */
+  /* 原地展開（D-C241，委託人 2026-12-21：「卡片從它原本的位置長大展開」）：打開時內容從摘要列下方長出來、收起時縮回，0.28 秒（同資料夾打開成視窗的 --dur-open）。
+     支援 ::details-content 與 interpolate-size 的瀏覽器才有（目前 Chrome、Edge）；其他瀏覽器照舊直接攤開。減少動態時不做 */
+  @media (prefers-reduced-motion: no-preference) {
+    .p-excerpt-more { interpolate-size: allow-keywords; }
+    .p-excerpt-more::details-content { block-size: 0; overflow: clip; overflow-clip-margin: calc(var(--focus-w) + var(--focus-offset)); transition: block-size var(--dur-open) var(--ease-out), content-visibility var(--dur-open) var(--ease-out) allow-discrete; }
+    .p-excerpt-more[open]::details-content { block-size: auto; }
+  }
   .p-excerpt-more .p-less, .p-excerpt-more[open] .p-more { display: none; } .p-excerpt-more[open] .p-less { display: inline; }
   .p-excerpt-more[open] summary { order: 2; }
   .p-excerpt-more[open] { display: flex; flex-direction: column; } /* 展開後 Show less 移到最後 */

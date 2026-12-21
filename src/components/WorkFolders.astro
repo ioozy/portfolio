@@ -45,7 +45,7 @@ const PEEK_IMG = { width: 176, height: 74 } as const;
 const peekImg = new Map<string, string>();
 for (const w of works) {
   const p = peekOf(w) === 'duo' ? w.data.photos?.[0] : undefined;
-  if (p) peekImg.set(w.id, (await getImage({ src: p.src, ...PEEK_IMG, fit: 'cover', position: 'top', format: PHOTO.format, quality: PHOTO.quality })).src);
+  if (p) peekImg.set(w.id, (await getImage({ src: p.src as ImageMetadata, ...PEEK_IMG, fit: 'cover', position: 'top', format: PHOTO.format, quality: PHOTO.quality })).src);
 }
 const label = (w: Work) => folderName(w.data, locale, u.context)!;
 const href = (w: Work) => (w.data.page ? localePath(locale, `/work/${w.id}/`) : `#w-${w.id}`);
@@ -126,17 +126,24 @@ const askOf = (w: Work) => {
   .folders-win > .tbar { border-top-left-radius: var(--radius-m); border-top-right-radius: var(--radius-m); }
   .folders-win > .status { border-bottom-left-radius: var(--radius-m); border-bottom-right-radius: var(--radius-m); }
   .folders li { position: relative; }
-  .peek { display: none; opacity: 0; position: absolute; z-index: 2; top: calc(100% - 4px); left: 50%; translate: -50% 4px; width: min(18rem, calc(100vw - 32px)); padding: 12px 14px; text-align: left; transition: opacity var(--dur-fold) var(--ease-out), translate var(--dur-fold) var(--ease-out), display var(--dur-fold) var(--ease-out); transition-behavior: allow-discrete; }
-  .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *) { opacity: 1; translate: -50% 0; }
+  /* 小卡從資料夾的位置長出來（D-C241，委託人 2026-12-21）：從 92% 放大到 100%、同時淡入，原點在連著資料夾的那一邊（置中的卡＝上緣中間、靠左＝左上、靠右＝右上）；0.18 秒（同資料夾掀開）。
+     收起時反向縮回；是 transition，所以游標中途移開會從當下的大小直接反向（不必播完） */
+  .peek { display: none; opacity: 0; scale: .92; transform-origin: 50% 0; position: absolute; z-index: 2; top: calc(100% - 4px); left: 50%; translate: -50% 0; width: min(18rem, calc(100vw - 32px)); padding: 12px 14px; text-align: left; transition: opacity var(--dur-fold) var(--ease-out), scale var(--dur-fold) var(--ease-out), display var(--dur-fold) var(--ease-out); transition-behavior: allow-discrete; }
+  .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *) { opacity: 1; scale: 1; }
   /* 第一個與最後一個資料夾靠視窗的邊對齊，不置中（不超出視窗） */
   /* D-C175：最後一組只有一個資料夾時（程式專案，自己一列靠左），它在視窗左邊，小卡靠左，不靠右（靠右會往左超出視窗） */
-  .group:first-child li:first-child .peek, .group:last-child[data-n='1'] li .peek { left: 0; translate: 0 4px; }
-  .group:last-child:not([data-n='1']) li:last-child .peek { left: auto; right: 0; translate: 0 4px; }
-  .group:first-child li:first-child .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *), .group:last-child li:last-child .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *) { translate: 0 0; }
+  .group:first-child li:first-child .peek, .group:last-child[data-n='1'] li .peek { left: 0; translate: none; transform-origin: 0 0; }
+  .group:last-child:not([data-n='1']) li:last-child .peek { left: auto; right: 0; translate: none; transform-origin: 100% 0; }
+  /* 桌面：最後一組自己一列時（D-C175），第一個資料夾的正下方就是它；第一個資料夾的小卡改往上長，不蓋住下一列的資料夾（外部檢查 2026-12-21：小卡蓋住 No.06，游標往下移會一直停在小卡上）。
+     往上長時會蓋過區塊大標，所以小卡打開期間資料夾視窗疊到大標上面 */
+  @media (min-width: 768px) {
+    .groups:has(> .group:last-child[data-n='1']) > .group:first-child li:first-child .peek { top: auto; bottom: calc(100% - 4px); transform-origin: 0 100%; }
+    .folders-win:has(.groups > .group:first-child li:first-child > .peek:is(.folders li:hover > *, .folders li:has(> .fold-link:focus-visible) > *)) { z-index: 3; }
+  }
   /* 只有能懸停的指標裝置在懸停時打開；鍵盤移到資料夾時任何裝置都打開。Esc 收起（.peek-off，下面的 script） */
   @media (hover: hover) and (pointer: fine) { .folders li:hover > .peek { display: grid; } }
   .folders li:has(> .fold-link:focus-visible) > .peek { display: grid; }
-  @starting-style { .folders li:hover > .peek, .folders li:has(> .fold-link:focus-visible) > .peek { opacity: 0; translate: -50% 4px; } .group:first-child li:first-child:hover > .peek, .group:first-child li:first-child:has(> .fold-link:focus-visible) > .peek, .group:last-child li:last-child:hover > .peek, .group:last-child li:last-child:has(> .fold-link:focus-visible) > .peek { translate: 0 4px; } }
+  @starting-style { .folders li:hover > .peek, .folders li:has(> .fold-link:focus-visible) > .peek { opacity: 0; scale: .92; } }
   .folders-win .folders li.peek-off > .peek { display: none; } /* 權重要蓋過上面的 :focus-visible 規則 */
   .peek { gap: 8px; }
   .peek-q { margin: 0; font-weight: 700; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink); }
@@ -171,10 +178,17 @@ const askOf = (w: Work) => {
     .grp-s { display: flex; align-items: center; gap: 10px; min-height: calc(var(--target) + 4px); margin: 6px -10px; padding: 0 10px; border-radius: var(--radius-s); cursor: pointer; }
     .grp-s .grp { padding: 0; border: 0; font-size: var(--fs-ui); color: var(--ink); }
     .grp-n { display: inline; font-family: var(--font-tech); font-size: var(--fs-tnote-s); color: var(--ink-2); }
-    .grp-s::after { content: ''; margin-left: auto; width: .5em; height: .5em; border-right: var(--rule-heavy) solid var(--ui); border-bottom: var(--rule-heavy) solid var(--ui); rotate: 45deg; translate: 0 -25%; transition: rotate var(--dur-micro) var(--ease-out); }
+    .grp-s::after { content: ''; margin-left: auto; width: .5em; height: .5em; border-right: var(--rule-heavy) solid var(--ui); border-bottom: var(--rule-heavy) solid var(--ui); rotate: 45deg; translate: 0 -25%; transition: rotate var(--dur-icon) var(--ease-out), translate var(--dur-icon) var(--ease-out); } /* 圖示變形 0.3 秒（D-C240） */
     .group[open] > .grp-s { background: var(--ui-tint); }
     .group[open] > .grp-s .grp { color: var(--ui-deep); }
     .group[open] > .grp-s::after { rotate: 225deg; translate: 0 25%; }
+    /* 原地展開（D-C241，委託人 2026-12-21：「卡片從它原本的位置長大展開」）：打開時內容從摘要列下方長出來、收起時縮回，0.28 秒（同資料夾打開成視窗的 --dur-open）。
+       支援 ::details-content 與 interpolate-size 的瀏覽器才有（目前 Chrome、Edge）；其他瀏覽器照舊直接攤開。減少動態時不做 */
+    @media (prefers-reduced-motion: no-preference) {
+      .group { interpolate-size: allow-keywords; }
+      .group::details-content { block-size: 0; overflow: clip; overflow-clip-margin: calc(var(--focus-w) + var(--focus-offset)); transition: block-size var(--dur-open) var(--ease-out), content-visibility var(--dur-open) var(--ease-out) allow-discrete; }
+      .group[open]::details-content { block-size: auto; }
+    }
     /* 清單：一列一件作品，整列都是連結（資料夾連結的 ::after 蓋滿整列） */
     .folders { display: block; margin: 0 0 8px; }
     .folders li { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 16px; align-items: start; padding: 18px 0 20px; }
@@ -183,7 +197,7 @@ const askOf = (w: Work) => {
     .fold-link::after { content: ''; position: absolute; inset: 0; }
     .fold-link :global(.fi) { width: 52px; height: auto; }
     .fold-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 資料夾名留給報讀器（連結的名字），畫面上不重複 */
-    .folders .peek, .folders li:hover > .peek, .folders li:has(> .fold-link:focus-visible) > .peek { display: grid; opacity: 1; position: static; translate: none; width: auto; padding: 0; gap: 0; border: 0; box-shadow: none; background: none; }
+    .folders .peek, .folders li:hover > .peek, .folders li:has(> .fold-link:focus-visible) > .peek { display: grid; opacity: 1; scale: none; position: static; translate: none; width: auto; padding: 0; gap: 0; border: 0; box-shadow: none; background: none; }
     .peek-t { order: -1; display: block; margin: 0 0 6px; font-size: var(--fs-sub); font-weight: 700; line-height: 1.45; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; } /* 作品名只在空白處換行（「KPMG／不動產顧問實習」），太長才任意斷 */
     .peek-t .tag { display: none; }
     .peek-q { margin: 0 0 10px; font-size: var(--fs-ui); font-weight: 400; line-height: 1.75; color: var(--ink); text-wrap: pretty; }

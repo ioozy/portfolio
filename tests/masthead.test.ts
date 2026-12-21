@@ -86,7 +86,11 @@ test('D-C145：桌面下拉選單點一下定住（滑鼠、觸控都一樣）�
   assert.match(stripComments(m), /\.nav-item\.is-open > \.mega::after \{ pointer-events: auto; \}/);
   // 工程審查：收起（is-shut）後鍵盤 Tab 回來要能展開；Esc 先移焦點再收起，不被 focusin 解除
   assert.match(m, /addEventListener\('focusin', \(e\) => \{ if \(!it\.contains\(e\.relatedTarget as Node \| null\)\) it\.classList\.remove\('is-shut'\); sync\(\); \}\);/);
-  assert.match(m, /top\(it\)\.focus\(\);[^\n]*\n\s*it\.classList\.remove\('is-open'\); it\.classList\.add\('is-shut'\);/);
+  assert.match(m, /top\(here\)\.focus\(\);[^\n]*\n\s*for \(const it of open\) \{ it\.classList\.remove\('is-open'\); it\.classList\.add\('is-shut'\); \}/);
+  // 外部檢查 2026-12-21：Esc 收起所有展開中的下拉層（不只第一個）；捲動時收起點住或游標停著的那一層（鍵盤 Tab 進去的不收）
+  assert.match(m, /const open = megas\.filter\(isOpen\);/);
+  assert.match(m, /addEventListener\('scroll', \(\) => \{\s*if \(Math\.abs\(scrollY - sy\) < 8\) return;/);
+  assert.match(m, /isOpen\(it\) && it\.matches\('\.is-open, :hover'\)/);
 });
 
 test('D-C160：右下角的懸浮選單每一頁都有（Base），取代 D-C154 的語言球；沒有 JS 時主球是連到另一種語言的一般連結；選項收起時 inert；閱讀模式只在有這個功能的頁面、換頁前就套用；頂列的語言切換保留', () => {

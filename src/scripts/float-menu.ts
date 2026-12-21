@@ -10,7 +10,9 @@
  *     放不下時打開先轉到最上面的選項在頂列下緣露出一半（委託人 2026-11-30），讓人看得出上面還有。
  *     這裡只算「轉了幾格」（--off、--trail）和每個選項在哪（data-at）；移動本身是 CSS 轉場（不用 requestAnimationFrame）。
  *   - 手機閱讀時收起（D-C228）：往下捲時加 .tucked，往上捲、頁首、頁尾時拿掉。
+ *   - 按鈕按下微縮（D-C238）：iOS Safari 只在頁面有 touchstart 監聽時才套用 :active，這裡放一個空的被動監聽（不攔截捲動）。
  */
+addEventListener('touchstart', () => {}, { passive: true });
 {
   const READ_KEY = 'read-mode';
   const fm = document.querySelector<HTMLElement>('[data-fm]');
@@ -18,6 +20,7 @@
   const fmList = fm?.querySelector<HTMLElement>('.fm-list');
   if (fm && fmMain && fmList) {
     fmMain.setAttribute('role', 'button');
+    fm.classList.add('js'); // 有 JS 才出現滑過的「更多」標籤（FloatMenu.astro 的 .fm-hint）
     if (fmMain.dataset.label) fmMain.setAttribute('aria-label', fmMain.dataset.label); // 沒有 JS 時的名稱是「English／中文」（換語言的連結）
     fmMain.setAttribute('aria-expanded', 'false');
     fmMain.setAttribute('aria-controls', fmList.id);

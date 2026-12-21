@@ -4,6 +4,7 @@
  * 同首頁作品區的資料夾視窗（WorkFolders）：標題列（C:\{作品短名}\專案　n 個資料夾）＋ 資料夾 ＋ 狀態列；每個資料夾是一個連結，打開專案頁。
  * 資料夾下寫專案的正式名稱（不用簡稱）與她的角色；團隊作品加「團隊作品」標籤（CLAUDE.md）。
  * 桌面：一排並列；手機：一列一個，圖示在左、名稱在右（正式名稱長，並列會擠成很多行）。
+ * 打開專案頁時，專案頁的內容從這個資料夾的位置長大（data-folder＝作品 id/專案 id；Head.astro 的換頁 script，D-C241）。
  */
 import FolderIcon from './FolderIcon.astro';
 import { localePath, type Locale } from '~/i18n/locale';
@@ -31,7 +32,7 @@ const items = projects.flatMap((p) => {
     <ul class="wbody pf-list">
       {items.map((x) => (
         <li>
-          <a class="pf-link folder-host" href={x.href}>
+          <a class="pf-link folder-host" href={x.href} data-folder={`${work.id}/${x.id}`}>
             <FolderIcon size="lg" peek="sheet" />
             <span class="pf-text">
               <span class="pf-name">{x.name}</span>
