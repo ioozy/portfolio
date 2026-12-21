@@ -2,6 +2,7 @@
 /**
  * 首頁的公開履歷下載區與客製履歷表單（D-C126、D-C16、D-C67；委託人 2026-11-09／11-10：公開去個資履歷、雙版本、A＋B）。
  * 公開區用四張縮圖紙張（四個版本，D-C227）與八個下載連結；客製表單保留在原生 <dialog id="resume-request"> 裡。
+ * 縮圖顯示寬 168px（手機 112px），srcset 180／340／500（D-C229）：一般螢幕拿 180，2 倍螢幕拿 340，原本固定 495 寬。
  * 視窗大小跟著視窗走：寬 min(34rem, 視窗寬−兩側 gutter)，高最多視窗高−兩側 gutter，置中；表單太長時只有內容區捲動，標題列留在上面。
  * 關閉：標題列的 ×（44px 觸控範圍）、Esc、點視窗外的灰色背景。
  * 沒有 JS：按鈕是連到 #resume-request 的一般連結，視窗用 :target 直接攤開在邀請段下方（和改版前一樣），表單照樣可以送出。
@@ -63,7 +64,7 @@ const SINK = 'resume-sink';
         const thumb = locale === 'zh' ? doc.zh : doc.en;
         const thumbAlt = locale === 'zh' ? r.thumbAlt(doc.title) : r.thumbAltEn(doc.title);
         return <article class={`resume-doc ${doc.tint} ${doc.star}`}>
-          <figure class="resume-paper resume-paper-shadow"><span class="resume-tape" aria-hidden="true"></span><Image src={thumb} width={495} height={700} alt={thumbAlt} /><svg class="px resume-star" viewBox="0 0 7 7" aria-hidden="true" focusable="false"><rect class="u" x="3" y="0" width="1" height="1"/><rect class="u" x="3" y="1" width="1" height="1"/><rect class="u" x="2" y="2" width="3" height="1"/><rect class="u" x="0" y="3" width="7" height="1"/><rect class="u" x="2" y="4" width="3" height="1"/><rect class="u" x="3" y="5" width="1" height="1"/><rect class="u" x="3" y="6" width="1" height="1"/></svg></figure>
+          <figure class="resume-paper resume-paper-shadow"><span class="resume-tape" aria-hidden="true"></span><Image src={thumb} width={495} height={700} widths={[180, 340, 500]} sizes="(max-width: 767px) 112px, 168px" loading="lazy" decoding="async" alt={thumbAlt} /><svg class="px resume-star" viewBox="0 0 7 7" aria-hidden="true" focusable="false"><rect class="u" x="3" y="0" width="1" height="1"/><rect class="u" x="3" y="1" width="1" height="1"/><rect class="u" x="2" y="2" width="3" height="1"/><rect class="u" x="0" y="3" width="7" height="1"/><rect class="u" x="2" y="4" width="3" height="1"/><rect class="u" x="3" y="5" width="1" height="1"/><rect class="u" x="3" y="6" width="1" height="1"/></svg></figure>
           <div class="resume-info">
             <h3 class="resume-name"><span class={`resume-highlight ${doc.tint}`}>{doc.title}</span></h3>
             <p class="resume-fit">{doc.fit}</p>

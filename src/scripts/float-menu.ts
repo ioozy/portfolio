@@ -9,6 +9,7 @@
  *     上下拖（手指或滑鼠）、滑鼠滾輪／觸控板、Tab 到看不到的選項、點變淡或露出一半的選項。放手後停在最近的一格；轉過頭有阻力。
  *     放不下時打開先轉到最上面的選項在頂列下緣露出一半（委託人 2026-11-30），讓人看得出上面還有。
  *     這裡只算「轉了幾格」（--off、--trail）和每個選項在哪（data-at）；移動本身是 CSS 轉場（不用 requestAnimationFrame）。
+ *   - 手機閱讀時收起（D-C228）：往下捲時加 .tucked，往上捲、頁首、頁尾時拿掉。
  */
 {
   const READ_KEY = 'read-mode';
@@ -154,5 +155,22 @@
       setOpen(false, true);
       scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
+
+    // 手機閱讀時收起（D-C228）：往下捲超過 12px 收起（.tucked，CSS 只在 ≤767 生效），往上捲 12px 以上回來；
+    // 離頁首 80px 以內、捲到頁尾（頁尾已留出球的高度，D-C154）一定看得到。停下來不自動回來：停下來就是在讀。
+    // 打開時不收；鍵盤 Tab 到選單時拿掉 .tucked（CSS 的 :focus-within 也會讓它看得到）
+    const phone = matchMedia('(max-width: 767px)');
+    let lastY = scrollY;
+    const tuck = (on: boolean) => fm.classList.toggle('tucked', on);
+    addEventListener('scroll', () => {
+      const y = scrollY;
+      const atEnd = innerHeight + y >= document.documentElement.scrollHeight - 2;
+      if (!phone.matches || fm.classList.contains('open') || y < 80 || atEnd) { tuck(false); lastY = y; return; }
+      if (Math.abs(y - lastY) < 12) return;
+      tuck(y > lastY);
+      lastY = y;
+    }, { passive: true });
+    phone.addEventListener('change', () => { if (!phone.matches) tuck(false); });
+    fm.addEventListener('focusin', () => tuck(false));
   }
 }
