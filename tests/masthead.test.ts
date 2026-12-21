@@ -127,3 +127,22 @@ test('D-C162：選項是滾輪（圓心在畫面外的圓）；選項沿圓弧�
   assert.match(js, /start = Math\.min\(max, Math\.max\(0, TB \+ items\.length \* STEP - peek\)\);/, '放不下時先轉到最上面的選項在頂列下緣露出一半（委託人 2026-11-30）');
   assert.match(js, /if \(li\?\.dataset\.at === 'near' \|\| li\?\.dataset\.at === 'peek'\)/, '點露出一半的選項會轉出來');
 });
+
+test('D-C228：手機閱讀時懸浮選單收起（往下捲收、往上捲／頁首／頁尾回來）；打開或鍵盤焦點在裡面時一定看得到；平板以上不收', () => {
+  const f = read('components/FloatMenu.astro');
+  assert.match(f, /@media \(max-width: 767px\) \{ \.fm\.tucked:not\(\.open\):not\(:focus-within\) \{ translate: 0 calc\(100% \+ var\(--gutter\)\); opacity: 0; pointer-events: none; \} \}/);
+  assert.match(f, /@media \(prefers-reduced-motion: reduce\) \{ \.fm, /, '減少動態：直接出現、消失');
+  const js = read('scripts/float-menu.ts');
+  assert.match(js, /const phone = matchMedia\('\(max-width: 767px\)'\);/);
+  assert.match(js, /if \(!phone\.matches \|\| fm\.classList\.contains\('open'\) \|\| y < 80 \|\| atEnd\) \{ tuck\(false\);/, '打開時、頁首、頁尾一定看得到');
+  assert.match(js, /fm\.addEventListener\('focusin', \(\) => tuck\(false\)\);/, '鍵盤 Tab 到選單時回來');
+  assert.match(js, /addEventListener\('scroll', \(\) => \{[\s\S]*?\}, \{ passive: true \}\);/, '捲動監聽不擋捲動');
+});
+
+test('D-C230：首頁封面主張句下方有一行 email（mailto），履歷不在封面重複（D-C48）', () => {
+  const c = read('components/Cover.astro');
+  assert.match(c, /\{email && <p class="mail"[^>]*><span class="mail-l">Email<\/span><a href=\{`mailto:\$\{email\}`\}>\{email\}<\/a><\/p>\}/);
+  assert.match(c, /'en en' 'mail mail' 'rule rule'/, '手機：英文主張句之後、墨線之前');
+  assert.doesNotMatch(c, /resume/i, '封面沒有履歷入口');
+  assert.match(read('pages/[...locale]/index.astro'), /email=\{p\.email\}/);
+});

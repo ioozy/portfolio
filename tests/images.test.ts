@@ -80,3 +80,13 @@ test('照片只放在 src/assets/photos/（Astro 的 image() 才會處理它）�
   const photosInPublic = walk('public').filter((f) => /\.(jpe?g|webp|avif|heic|tiff?)$/i.test(f));
   assert.deepEqual(photosInPublic, [], 'public 的檔案原樣上線，不經過 image 管線（不會去 EXIF、不會縮圖）');
 });
+
+test('D-C229：人像與履歷縮圖用符合顯示大小的 srcset', async () => {
+  const { PORTRAIT_WIDTHS } = await import('../src/lib/images.ts');
+  assert.deepEqual([...PORTRAIT_WIDTHS], [320, 480, 720, 1000]);
+  const slot = readFileSync('src/components/PhotoSlot.astro', 'utf8');
+  assert.match(slot, /sizes = '\(min-width: 768px\) 360px, calc\(42vw - 24px\)'/, '首頁封面：手機拍立得約 42% 欄寬');
+  assert.match(slot, /widths=\{\[\.\.\.PORTRAIT_WIDTHS\]\}/);
+  const resume = readFileSync('src/components/ResumeRequest.astro', 'utf8');
+  assert.match(resume, /widths=\{\[180, 340, 500\]\} sizes="\(max-width: 767px\) 112px, 168px" loading="lazy"/, '履歷縮圖顯示 168px（手機 112px）');
+});

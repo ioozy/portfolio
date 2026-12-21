@@ -6,6 +6,7 @@
  * 弧線（鈷藍虛線，就是這個圓的一段）同時畫出來：「中 / En」換語言、「閱讀模式」（只在有這個功能的頁面）、「回到頂端」。
  * 畫面太矮放不下（手機橫放）時可以轉：上下拖、滑鼠滾輪、Tab 到看不到的選項都會轉；轉動時虛線跟著走。放得下時不轉，樣子同 D-C160。
  * ×、點旁邊、Esc 都會收起。減少動態時直接出現、不播動畫。
+ * 手機（≤767）往下捲時整顆球收到畫面外，往上捲、回到頁首、捲到頁尾時回來（D-C228，委託人 2026-12-21：375 寬作品頁球壓到內文）。
  * 沒有 JS：主球就是連到另一種語言的一般連結（同 D-C154；報讀名稱是「English／中文」，有 JS 時改成「更多」），選項不出現（inert）。
  * 幾何（平板以上；手機全部 × 0.875，球 56px、選項 40px）：圓心在主球中心往右 245px、往上 140px，半徑 275px；主球在圓上的角度 150.255°，
  * 相鄰選項差 80px 弧長（16.668°）。放得下時的位置和 D-C160 原本的弧線差不到 5px。
@@ -94,6 +95,10 @@ const glyphRead = locale === 'zh' ? '讀' : 'Aa';
 
 <style>
   .fm { position: fixed; right: var(--gutter); bottom: var(--gutter); z-index: 8; width: 56px; height: 56px; --off: 0deg; --trail: 0px; }
+  /* 手機閱讀時收起（D-C228）：往下捲時主球往下滑出畫面、淡出，不壓在內文上；往上捲、回到頁首或捲到頁尾時回來（float-menu.ts 設 .tucked）。
+     打開時、鍵盤焦點在選單裡時一定看得到；平板以上不收（球在版心外的留白） */
+  .fm { transition: translate var(--dur-state) var(--ease-out), opacity var(--dur-state) var(--ease-out); }
+  @media (max-width: 767px) { .fm.tucked:not(.open):not(:focus-within) { translate: 0 calc(100% + var(--gutter)); opacity: 0; pointer-events: none; } }
   .fm-scrim { position: fixed; inset: 0; background: var(--scrim-soft); opacity: 0; pointer-events: none; transition: opacity var(--dur-state) var(--ease-out); }
   .fm.open .fm-scrim { opacity: 1; pointer-events: auto; }
   .fm-main { position: absolute; inset: 0; z-index: 3; display: block; -webkit-tap-highlight-color: transparent; }
@@ -152,7 +157,7 @@ const glyphRead = locale === 'zh' ? '讀' : 'Aa';
     .fm-icon { width: 46px; height: 46px; }
     .fm-list > li { --r: 275px; right: -236px; bottom: 149px; transform-origin: calc(100% - 23px) 50%; }
   }
-  @media (prefers-reduced-motion: reduce) { .fm-scrim, .fm-star, .fm-x, .a-reveal, .a-line, .fm-list > li, .fm-tag, .fm-icon { transition-duration: 0s; transition-delay: 0s; } } /* 減少動態：直接出現、不播動畫 */
+  @media (prefers-reduced-motion: reduce) { .fm, .fm-scrim, .fm-star, .fm-x, .a-reveal, .a-line, .fm-list > li, .fm-tag, .fm-icon { transition-duration: 0s; transition-delay: 0s; } } /* 減少動態：直接出現、不播動畫 */
   @media print { .fm { display: none; } }
   @media (forced-colors: active) { .fm-star rect, .fm-x rect { fill: CanvasText; } .a-line { stroke: CanvasText; } .fm-main:focus-visible .o-focus { stroke: Highlight; } }
 </style>

@@ -21,6 +21,11 @@ export const PHOTO = {
   quality: 80,
 } as const;
 
+/** 人像照片（PhotoSlot 的 portrait：首頁封面、關於我）的 srcset 寬度（D-C229）。
+ *  顯示寬度：桌面封面 360px、關於我 260px、手機封面拍立得約 130px（375 寬）。PHOTO.widths 最小 640，手機 2 倍螢幕也拿 640；
+ *  補 320、480 讓手機拿到符合顯示大小的版本，720 給桌面 2 倍螢幕（360 × 2），1000 給 3 倍螢幕與放大 */
+export const PORTRAIT_WIDTHS = [320, 480, 720, 1000] as const;
+
 export type ImageKind = 'jpeg' | 'png' | 'webp' | 'gif' | 'avif' | 'heic' | 'tiff' | 'svg' | 'unknown';
 
 export function kindOf(b: Buffer): ImageKind {
