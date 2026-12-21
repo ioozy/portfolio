@@ -4,6 +4,7 @@
  * 左（wall）：歡迎詞（一般內文字，D-C63：取代經歷地層上方的大字題詞）→ 署名 → 主張句（Chiron 900，RGB 色偏，重點詞螢光筆，旁邊兩顆像素星：一顆全息、一顆鈷藍）
  *   → 主張句的技術註記（十字記號＋註記）→ 英文主張句（中文頁：斜體窄體，重點詞草寫）。
  *   封面沒有「索取履歷」對話框（委託人 2026-10-20，D-C48：放在頁首太突兀、和頂列按鈕、頁尾、下方表單區重複）。索取履歷的入口＝頂列按鈕（每一頁）＋頁尾前的表單區；LinkedIn 在頁尾。
+ *   主張句下方有一行小字 email（D-C230，委託人 2026-12-21「只加 email」：第一屏就能聯絡，履歷不重複）。
  * 右（side）：藍色雙色調照片位（準星、選取框與 8 個控制點、全息斜帶、草寫簽名、掃描線）→ Now 定義表。
  *   拿掉的裝飾字（委託人 2026-11-01，D-C60；impeccable：等寬字當「技術感」裝飾）：左上「file No. 00 · portfolio」、照片位的「subject is found」「4:5」；導讀標題上方的「No. 0x」（D-C87，委託人 2026-11-03：同一個理由，編號在作品區的資料夾上已經有）。
  * 下（guides）：三條導讀，前面是小資料夾（FolderIcon sm）。
@@ -42,8 +43,10 @@ interface Props {
   /** 可到職月份與交換期間，用在照片位的技術註記（她的真資料） */
   availableFrom?: string;
   exchange?: { start: string; end: string };
+  /** 公開 email（profile.yaml）：主張句下方一行小字 mailto 連結（D-C230） */
+  email?: string;
 }
-const { locale, greeting, name, claim, claimMark, claimNote, now, leads, availableFrom, exchange } = Astro.props;
+const { locale, greeting, name, claim, claimMark, claimNote, now, leads, availableFrom, exchange, email } = Astro.props;
 const u = ui[locale];
 const claimText = t(claim, locale);
 const mark = claimMark ? (locale === 'zh' ? claimMark.zh : claimMark.en) : undefined;
@@ -99,6 +102,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
     {enClaim && (
       <p class="en-claim" lang="en">{enClaimParts ? <Fragment>{enClaimParts[0]}<span class="acc">{claimMark!.en}</span>{enClaimParts[1]}</Fragment> : enClaim}</p>
     )}
+    {email && <p class="mail" lang={locale === 'zh' ? inlineLang.en : undefined}><span class="mail-l">Email</span><a href={`mailto:${email}`}>{email}</a></p>}{/* D-C230：第一屏就能聯絡（履歷在頂列按鈕，D-C48 不重複） */}
 
   </div>
 
@@ -170,6 +174,11 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
   .en-claim { margin: 30px 0 0 .8em; font-family: var(--font-en-display); font-style: italic; font-weight: 700; font-stretch: 75%; font-size: var(--fs-en-claim); line-height: 1.25; max-width: 17em; transform: rotate(-2deg); transform-origin: 0 50%; }
   @media (max-width: 600px) { .en-claim { margin-left: .3em; } }
 
+  /* 主張句下方的 email（D-C230，委託人 2026-12-21）：一行小字，不做成按鈕；欄名同 Now 表的欄名（--fs-label、ink-2） */
+  .mail { margin: 28px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-family: var(--font-ui); font-size: var(--fs-small); line-height: var(--lh-ui); }
+  .mail-l { font-size: var(--fs-label); line-height: var(--lh-label); color: var(--ink-2); }
+  .mail a { overflow-wrap: anywhere; }
+
   /* 英文頁：主張句是英文大字，斜體窄體粗體；重點詞草寫（Allura）放大 1.5 倍 */
   :global(:root:lang(en)) .claim { font-style: italic; }
   :global(:root:lang(en)) .claim :global(.acc) { padding-inline: .1em; }
@@ -217,7 +226,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
      375×667 的第一屏看得到主張句與「可到職」（scripts/stress-check.mjs 量 .m-key）。 */
   .m-rule, .m-key, .m-memo { display: none; }
   @media (max-width: 767px) {
-    .cover { display: grid; grid-template-columns: 42% minmax(0, 1fr); grid-template-areas: 'greet greet' 'who who' 'claim claim' 'note note' 'en en' 'rule rule' 'photo key' 'memo memo'; column-gap: 18px; row-gap: 0; align-items: start; padding-block: 30px 64px; }
+    .cover { display: grid; grid-template-columns: 42% minmax(0, 1fr); grid-template-areas: 'greet greet' 'who who' 'claim claim' 'note note' 'en en' 'mail mail' 'rule rule' 'photo key' 'memo memo'; column-gap: 18px; row-gap: 0; align-items: start; padding-block: 30px 64px; }
     .wall, .side { display: contents; }
     .greet { grid-area: greet; margin-bottom: 14px; font-size: var(--fs-label); }
     .who { grid-area: who; margin-bottom: 14px; }
@@ -225,6 +234,7 @@ const guides = leads.map((w) => ({ w, role: pick(w.data.cover!.role, locale), no
     .claim { font-size: var(--fs-claim-m); }
     .claim-note { grid-area: note; margin-top: 14px; }
     .en-claim { grid-area: en; margin: 16px 0 0; font-size: var(--fs-lede); transform: none; max-width: none; }
+    .mail { grid-area: mail; margin-top: 16px; }
     .now, .guides { display: none; }
     .m-rule { grid-area: rule; display: block; margin: 40px 0 28px; border-top: var(--rule-list) solid var(--ink); }
     .cover :global(.portrait) { grid-area: photo; align-self: center; margin-left: 2px; }
